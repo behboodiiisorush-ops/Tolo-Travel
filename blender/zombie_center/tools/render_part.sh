@@ -5,6 +5,8 @@
 set -u
 cd "$(dirname "$0")/../../.."          # repo root
 S=$1; MODE=$2; A=$3; B=$4; OUT=$5
+exec 9>/tmp/zc_render_part.lock
+flock -n 9 || { echo "render_part.sh is already running in this machine - not starting a second copy"; exit 0; }
 STEP=1; [ "$MODE" = preview ] && STEP=2
 PREFIX=prev_; [ "$MODE" = final ] && PREFIX=f_
 bash blender/cast/setup.sh > /tmp/zc_setup.log 2>&1 || { echo "SETUP FAILED"; tail -20 /tmp/zc_setup.log; exit 1; }
