@@ -49,3 +49,8 @@ blender/zombie_center/01_CHARACTERS/sheets/_*.png
 blender/zombie_center/test/prev_*.png
 blender/zombie_center/test/city_*.png
 blender/zombie_center/episodes/*/out/
+blender/flight417/assets/
+blender/flight417/frames/
+blender/flight417/test/
+blender/flight417/*.blend
+blender/flight417/out/*.wav
