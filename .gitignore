@@ -84,3 +84,8 @@ blender/door_noir/post_tmp/
 blender/door_noir/*.blend
 blender/door_noir/out/*.wav
 blender/door_noir/out/part_*.mp4
+blender/hostage_school/ep1/test/
+blender/hostage_school/ep1/frames/
+blender/hostage_school/ep1/*.blend
+blender/hostage_school/ep1/post_tmp/
+blender/hostage_school/ep1/test_build.log
