@@ -277,6 +277,17 @@ w = bpy.data.worlds.new("Sky")
 sc.world = w
 w.color = (0.55, 0.68, 0.85)
 
+
+def sky(w):
+    """Blender 5: the world colour only counts through the Background node."""
+    w.use_nodes = True
+    bg = next(n for n in w.node_tree.nodes if n.type == "BACKGROUND")
+    bg.inputs["Color"].default_value = (0.42, 0.62, 0.92, 1)
+    bg.inputs["Strength"].default_value = 1.0
+
+
+sky(w)
+
 # ------------------------------------------------------------------ the cast
 CH = {}
 for k in ("arian", "daniel", "sara", "teacher", "s1", "s2", "s3", "s4", "s5"):
@@ -353,7 +364,8 @@ AR = Vector((22.8, 1.9, Z1 + H + 0.05))
 DA = Vector((22.8, 4.0, Z1 + H + 0.05))
 SA = Vector((25.0, 4.0, Z1 + H))
 TE = Vector((BOARD_X - 1.0, 3.4, Z1 + 1.72))
-camera("1.1", [(0.0, (30, -34, 11), (24, 0, 3.5)), (8.0, (25, -17, 3.2), (24, 0, 4.0))], lens=28)
+CAM11 = [(0.0, (31, -21.5, 13.5), (24, 0, 2.5)), (8.0, (25, -11.5, 3.0), (24, 0, 4.2))]   # in front of the houses (y<-23)
+camera("1.1", CAM11, lens=28)
 camera("1.2", [(8.0, (1.5, 9.6, Z1 + 1.55), (30, 9.4, Z1 + 1.3)), (15.0, (9.0, 9.5, Z1 + 1.55), (36, 9.4, Z1 + 1.3))], lens=28)
 camera("1.3", [(15.0, (18.5, 7.5, Z1 + 2.2), (29.5, 3.2, Z1 + 1.1)), (23.0, (19.3, 6.9, Z1 + 1.95), (29.5, 3.6, Z1 + 1.2))], lens=24)
 camera("1.4", [(23.0, (24.1, 0.75, Z1 + 1.35), AR + Vector((0, 0, -0.1))), (29.0, (23.9, 0.8, Z1 + 1.3), AR + Vector((0, 0, -0.08)))], lens=40)
