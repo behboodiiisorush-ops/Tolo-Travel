@@ -149,4 +149,5 @@ then SC003–SC005, captions, sound mix, branding, QC report, final render split
 ### EP01 final render (started 28 Nov 2026, 20:56 Berlin)
 - Look: Cycles CPU 24 spp + OIDN, `ZC_FOG=0`, `finalize.py` (city: sky ×0.22, moon ×0.3, exposure −1.5; interiors −1.6).
 - 23 sonnet worker chats, branches `claude/zc-ep01-final-01..23` (SC001 4 parts, SC002 6, SC003 2, SC004 4, SC005 7, ~270 frames each).
+- 22:14 UTC: SC002 renders ~1.6 min/frame, so helpers 24–29 render the second half of each SC002 part.
 - Collect with `blender/zombie_center/tools/collect_final.sh` (prints missing frames per scene), then `post.py`.
