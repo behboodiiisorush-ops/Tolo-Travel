@@ -167,11 +167,11 @@ for k, dx in enumerate(DOORS_X):
 for k, x in enumerate([i * 0.5 + 2.0 for i in range(84)]):                       # lockers on the north wall
     box((x, 10.72, Z1 + 0.95), (0.48, 0.5, 1.9), C_LOCK[(k // 6) % 3], "Locker")
     box((x + 0.15, 10.46, Z1 + 1.05), (0.03, 0.02, 0.15), C_METAL, "Locker handle")
-cl_m = emit("Ceiling light", (1.0, 0.98, 0.94), 4.0)
+cl_m = emit("Ceiling light", (1.0, 0.98, 0.94), 2.5)
 for x in range(3, 46, 5):
     box((x, 9.5, Z1 + 2.97), (1.2, 0.4, 0.04), cl_m, "Corridor light panel")
 for x in (8, 20, 32, 44):
-    P.area_light((x, 9.5, Z1 + 2.9), (x, 9.5, Z1), 140, 2.0, (1.0, 0.97, 0.92), size_y=1.0, name="Corridor light")
+    P.area_light((x, 9.5, Z1 + 2.9), (x, 9.5, Z1), 80, 2.0, (1.0, 0.97, 0.92), size_y=1.0, name="Corridor light")
 # classroom 203: x 18-30, y 0-8, walls west/east; the facade (south) has its three windows
 for x in ROOM_X:
     box((x, 4.0, Z1 + 1.5), (0.15, 8.0, 3.0), C_IN, "Class side wall")
@@ -191,8 +191,9 @@ for k in range(12):
 
 
 def hand(name, length, width, angle_deg):
-    o = box(CLOCK + Vector((-0.06, 0, 0)), (0.01, width, length), C_TRIM, name)
-    o.data.transform(__import__("mathutils").Matrix.Translation((0, 0, length / 2)))
+    from mathutils import Matrix
+    o = box(CLOCK + Vector((-0.06, 0, 0)), (0.01, width, length), C_TRIM, name)   # (P.box bakes the location)
+    o.data.transform(Matrix.Translation(-(CLOCK + Vector((-0.06, 0, 0))) + Vector((0, 0, length / 2))))
     o.location = CLOCK + Vector((-0.06, 0, 0))
     o.rotation_euler = (math.radians(angle_deg), 0, 0)     # clockwise as seen from the room (looking +x)
     return o
@@ -219,7 +220,7 @@ for o in (second, minute):
 for x in (21, 27):
     for y in (2.5, 5.5):
         box((x, y, Z1 + 2.97), (1.6, 0.5, 0.04), cl_m, "Class light panel")
-    P.area_light((x, 4.0, Z1 + 2.9), (x, 4.0, Z1), 260, 2.5, (1.0, 0.97, 0.92), size_y=4.0, name="Class light")
+    P.area_light((x, 4.0, Z1 + 2.9), (x, 4.0, Z1), 110, 2.5, (1.0, 0.97, 0.92), size_y=4.0, name="Class light")
 # desks and chairs: students face the board (+x)
 FWD = Vector((1, 0, 0))
 SEATS = {"arian": (22.8, 1.9), "daniel": (22.8, 4.0), "sara": (25.0, 4.0), "s1": (25.0, 1.9), "s2": (25.0, 6.1),
@@ -352,16 +353,16 @@ AR = Vector((22.8, 1.9, Z1 + H + 0.05))
 DA = Vector((22.8, 4.0, Z1 + H + 0.05))
 SA = Vector((25.0, 4.0, Z1 + H))
 TE = Vector((BOARD_X - 1.0, 3.4, Z1 + 1.72))
-camera("1.1", [(0.0, (24, -40, 15), (24, 0, 6)), (8.0, (24, -21, 4.5), (24, 0, 4.2))], lens=30)
+camera("1.1", [(0.0, (30, -34, 11), (24, 0, 3.5)), (8.0, (25, -17, 3.2), (24, 0, 4.0))], lens=28)
 camera("1.2", [(8.0, (1.5, 9.6, Z1 + 1.55), (30, 9.4, Z1 + 1.3)), (15.0, (9.0, 9.5, Z1 + 1.55), (36, 9.4, Z1 + 1.3))], lens=28)
 camera("1.3", [(15.0, (18.5, 7.5, Z1 + 2.2), (29.5, 3.2, Z1 + 1.1)), (23.0, (19.3, 6.9, Z1 + 1.95), (29.5, 3.6, Z1 + 1.2))], lens=24)
-camera("1.4", [(23.0, (24.3, 3.0, Z1 + 1.25), AR + Vector((0, 0, -0.05))), (29.0, (24.0, 2.8, Z1 + 1.2), AR)], lens=45)
-camera("1.5", [(29.0, (25.6, 3.0, Z1 + 1.3), (22.8, 2.95, Z1 + 1.05)), (41.0, (25.3, 2.95, Z1 + 1.25), (22.8, 2.95, Z1 + 1.05))], lens=38)
-camera("1.6", [(41.0, (23.2, 3.55, Z1 + 1.25), SA + Vector((0, 0, -0.05))), (47.0, (23.4, 3.6, Z1 + 1.22), SA)], lens=45)
-camera("1.7a", [(47.0, (24.6, 2.3, Z1 + 1.3), TE), (53.0, (25.2, 2.5, Z1 + 1.35), TE)], lens=40)
-camera("1.7b", [(53.0, (27.0, 2.7, Z1 + 1.5), AR + Vector((0, 0, -0.05))), (57.0, (26.6, 2.6, Z1 + 1.45), AR)], lens=45)
+camera("1.4", [(23.0, (24.6, 3.3, Z1 + 1.35), AR + Vector((0, 0, -0.1))), (29.0, (24.3, 3.1, Z1 + 1.3), AR + Vector((0, 0, -0.08)))], lens=40)
+camera("1.5", [(29.0, (24.3, 0.75, Z1 + 1.4), (22.6, 3.1, Z1 + 0.95)), (41.0, (24.1, 0.8, Z1 + 1.35), (22.6, 3.1, Z1 + 0.95))], lens=26)
+camera("1.6", [(41.0, (23.5, 3.6, Z1 + 1.5), SA + Vector((0, 0, -0.1))), (47.0, (23.65, 3.65, Z1 + 1.45), SA + Vector((0, 0, -0.08)))], lens=38)
+camera("1.7a", [(47.0, (24.4, 2.2, Z1 + 1.5), TE + Vector((0, 0, 0.1))), (53.0, (25.0, 2.4, Z1 + 1.55), TE + Vector((0, 0, 0.12)))], lens=35)
+camera("1.7b", [(53.0, (26.8, 2.5, Z1 + 1.75), AR + Vector((0, 0, -0.1))), (57.0, (26.4, 2.45, Z1 + 1.7), AR + Vector((0, 0, -0.08)))], lens=42)
 camera("1.8", [(57.0, (28.0, 3.9, Z1 + 2.45), CLOCK), (61.0, (28.6, 3.95, Z1 + 2.5), CLOCK)], lens=50)
-camera("1.9", [(61.0, (23.4, 1.0, Z1 + 1.35), (12.0, -17.0, 0.6)), (67.0, (23.5, 0.9, Z1 + 1.3), (20.0, -17.0, 0.6))], lens=32)
+camera("1.9", [(61.0, (23.6, 1.9, Z1 + 1.45), (14.0, -17.0, 0.6)), (67.0, (23.7, 1.7, Z1 + 1.4), (20.0, -17.0, 0.6))], lens=26)
 sc["shots"] = json.dumps([(a, b, s) for a, b, s, _ in SHOTS])
 
 # ------------------------------------------------------------------ faces: lips from the voices, eyes
@@ -406,6 +407,7 @@ sc.cycles.samples = int(os.environ.get("SAMPLES", "16"))
 sc.cycles.use_denoising = True
 sc.cycles.max_bounces = 4
 sc.view_settings.view_transform = "Standard"
+sc.view_settings.exposure = -0.35
 sc.render.resolution_x, sc.render.resolution_y = 1280, 720
 
 

@@ -89,3 +89,5 @@ blender/hostage_school/ep1/frames/
 blender/hostage_school/ep1/*.blend
 blender/hostage_school/ep1/post_tmp/
 blender/hostage_school/ep1/test_build.log
+blender/hostage_school/ep1/out/*.wav
+blender/hostage_school/ep1/out/part_*.mp4
