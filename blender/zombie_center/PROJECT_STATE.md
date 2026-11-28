@@ -151,4 +151,5 @@ then SC003–SC005, captions, sound mix, branding, QC report, final render split
 - 23 sonnet worker chats, branches `claude/zc-ep01-final-01..23` (SC001 4 parts, SC002 6, SC003 2, SC004 4, SC005 7, ~270 frames each).
 - 22:14 UTC: SC002 renders ~1.6 min/frame, so helpers 24–29 render the second half of each SC002 part.
 - QC fix 23:55 UTC: SC001 bin bags moved out of the shambler path (she walked through one at f826–856); shot 5 (f505–888) re-rendered by workers 30–32, whose branches override 02–04 in collect (ascending order).
+- QC fix 00:20 UTC: SC003 shot 11 (f3060–3252) new camera in front of Arin's face (old top camera: driver's shoulder covered 3/4 of the frame); re-rendered by workers 33–34.
 - Collect with `blender/zombie_center/tools/collect_final.sh` (prints missing frames per scene), then `post.py`.
