@@ -1,7 +1,7 @@
 #!/bin/bash
 # Collect EP01 final frames from the worker branches claude/zc-ep01-final-01..29 and report missing frames.
 cd "$(dirname "$0")/../../.."
-for i in $(seq -w 1 32); do
+for i in $(seq -w 1 34); do
   b=claude/zc-ep01-final-$i
   git fetch -q origin "$b" 2>/dev/null || { echo "$b: not pushed yet"; continue; }
   git checkout FETCH_HEAD -- blender/zombie_center/episodes/ep01/out 2>/dev/null && git reset -q blender/zombie_center/episodes/ep01/out
