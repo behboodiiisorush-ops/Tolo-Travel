@@ -93,6 +93,25 @@ mocap.apply(z1, idle, start=700, length=120, offset=(ZX, ZSTOP, 0), facing=-25, 
 mocap.apply(z1, walk, start=820, length=261, in_place=True, loop=True, blend=8,
             place=lambda j: ((ZX + V * j * 0.9, ZSTOP + V * j * 0.45, 0), -63.0))
 Q.ground(z1, 1, 1080)
+# ---- keep the street debris out of the shambler's way (QC 28 Nov: she walked through a bin bag in f826–856)
+_path = []
+for _f in range(1, 1081, 3):
+    sc.frame_set(_f)
+    _p = z1.rig.matrix_world @ z1.rig.pose.bones["pelvis"].head; _path.append(Vector((_p.x, _p.y, 0)))
+MOVED_BAGS = []
+for _o in [o for o in bpy.data.objects if o.name.startswith("ENV_TrashBag") and "Knot" not in o.name]:
+    _b = Vector((_o.location.x, _o.location.y, 0))
+    _q = min(_path, key=lambda v: (v - _b).length)
+    if (_q - _b).length < 1.6:
+        _old = _o.location.copy()
+        _d = (_b - _q); _d = _d.normalized() if _d.length > 1e-3 else Vector((-1, 0, 0))
+        for _k in range(60):                                  # push away until 1.6 m clear of the whole path
+            _b = _b + _d * 0.05
+            if min((v - _b).length for v in _path) >= 1.6:
+                break
+        _o.location.x, _o.location.y = _b.x, _b.y
+        MOVED_BAGS.append(_o)
+        print("BAG moved", _o.name, tuple(round(v, 2) for v in _old), "->", tuple(round(v, 2) for v in _o.location))
 # ---- cameras (one per shot), bound to markers
 def cam(name, loc, tgt, lens, f0, dof=None):
     cd = bpy.data.cameras.new(name); cd.lens = lens; cd.sensor_width = 36
@@ -185,6 +204,22 @@ try:
 except Exception:
     pass
 OUT = os.path.join(HERE, "out", "sc001"); os.makedirs(OUT, exist_ok=True)
+if os.environ.get("ZC_BAGCHECK") == "1":      # which frames show a moved bag (only those need a re-render)
+    from bpy_extras.object_utils import world_to_camera_view
+    mk = sorted(sc.timeline_markers, key=lambda m: m.frame)
+    for o in MOVED_BAGS:
+        hit = []
+        for f in range(1, 1081):
+            cm = [m for m in mk if m.frame <= f][-1].camera
+            v = world_to_camera_view(sc, cm, o.location)
+            if v.z > 0 and -0.15 < v.x < 1.15 and -0.15 < v.y < 1.15:
+                hit.append(f)
+        rng = []
+        for f in hit:
+            if rng and f == rng[-1][1] + 1: rng[-1][1] = f
+            else: rng.append([f, f])
+        print("BAG_VISIBLE", o.name, rng)
+    sys.exit(0)
 if MODE == "layout":
     sc.eevee.taa_render_samples = 8
     sc.render.resolution_x, sc.render.resolution_y = 640, 360
