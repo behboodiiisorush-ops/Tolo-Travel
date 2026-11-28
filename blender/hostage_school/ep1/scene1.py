@@ -303,7 +303,7 @@ for k, (who, (x, y)) in enumerate(SEATS.items()):
          speed=0.6 + 0.1 * (k % 3))
 dx, dy = SEATS["daniel"]
 hold("daniel", "sitting_idle", 0.0, 29.0, (dx, dy, SIT_Z["sitting_idle"]), EAST, loop=True, speed=0.7)
-hold("daniel", "sitting_talking", 29.0, 41.0, (dx, dy, SIT_Z["sitting_talking"]), EAST - 25, src_from=6.0, blend=8)
+hold("daniel", "sitting_idle", 29.0, 41.0, (dx, dy, SIT_Z["sitting_idle"]), EAST - 45, src_from=2.0, blend=8)   # turned to Arian
 hold("daniel", "sitting_idle", 41.0, END + 0.2, (dx, dy, SIT_Z["sitting_idle"]), EAST, loop=True, speed=0.7, blend=8)
 sx, sy = SEATS["sara"]
 hold("sara", "sitting_idle", 0.0, 41.0, (sx, sy, SIT_Z["sitting_idle"]), EAST, loop=True, speed=0.65, src_from=1.0)
@@ -356,13 +356,13 @@ TE = Vector((BOARD_X - 1.0, 3.4, Z1 + 1.72))
 camera("1.1", [(0.0, (30, -34, 11), (24, 0, 3.5)), (8.0, (25, -17, 3.2), (24, 0, 4.0))], lens=28)
 camera("1.2", [(8.0, (1.5, 9.6, Z1 + 1.55), (30, 9.4, Z1 + 1.3)), (15.0, (9.0, 9.5, Z1 + 1.55), (36, 9.4, Z1 + 1.3))], lens=28)
 camera("1.3", [(15.0, (18.5, 7.5, Z1 + 2.2), (29.5, 3.2, Z1 + 1.1)), (23.0, (19.3, 6.9, Z1 + 1.95), (29.5, 3.6, Z1 + 1.2))], lens=24)
-camera("1.4", [(23.0, (24.6, 3.3, Z1 + 1.35), AR + Vector((0, 0, -0.1))), (29.0, (24.3, 3.1, Z1 + 1.3), AR + Vector((0, 0, -0.08)))], lens=40)
-camera("1.5", [(29.0, (24.3, 0.75, Z1 + 1.4), (22.6, 3.1, Z1 + 0.95)), (41.0, (24.1, 0.8, Z1 + 1.35), (22.6, 3.1, Z1 + 0.95))], lens=26)
-camera("1.6", [(41.0, (23.5, 3.6, Z1 + 1.5), SA + Vector((0, 0, -0.1))), (47.0, (23.65, 3.65, Z1 + 1.45), SA + Vector((0, 0, -0.08)))], lens=38)
+camera("1.4", [(23.0, (24.1, 0.75, Z1 + 1.35), AR + Vector((0, 0, -0.1))), (29.0, (23.9, 0.8, Z1 + 1.3), AR + Vector((0, 0, -0.08)))], lens=40)
+camera("1.5", [(29.0, (24.35, 2.95, Z1 + 1.4), (22.8, 2.95, Z1 + 0.98)), (41.0, (24.25, 2.95, Z1 + 1.35), (22.8, 2.95, Z1 + 0.98))], lens=22)
+camera("1.6", [(41.0, (23.6, 3.7, Z1 + 1.75), SA + Vector((0, 0, -0.05))), (47.0, (23.75, 3.72, Z1 + 1.7), SA + Vector((0, 0, -0.03)))], lens=36)
 camera("1.7a", [(47.0, (24.4, 2.2, Z1 + 1.5), TE + Vector((0, 0, 0.1))), (53.0, (25.0, 2.4, Z1 + 1.55), TE + Vector((0, 0, 0.12)))], lens=35)
 camera("1.7b", [(53.0, (26.8, 2.5, Z1 + 1.75), AR + Vector((0, 0, -0.1))), (57.0, (26.4, 2.45, Z1 + 1.7), AR + Vector((0, 0, -0.08)))], lens=42)
 camera("1.8", [(57.0, (28.0, 3.9, Z1 + 2.45), CLOCK), (61.0, (28.6, 3.95, Z1 + 2.5), CLOCK)], lens=50)
-camera("1.9", [(61.0, (23.6, 1.9, Z1 + 1.45), (14.0, -17.0, 0.6)), (67.0, (23.7, 1.7, Z1 + 1.4), (20.0, -17.0, 0.6))], lens=26)
+camera("1.9", [(61.0, (23.6, 1.9, Z1 + 1.45), (14.0, -15.0, 0.0)), (67.0, (23.7, 1.7, Z1 + 1.4), (20.0, -15.0, 0.0))], lens=26)
 sc["shots"] = json.dumps([(a, b, s) for a, b, s, _ in SHOTS])
 
 # ------------------------------------------------------------------ faces: lips from the voices, eyes
