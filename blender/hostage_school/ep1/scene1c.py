@@ -144,14 +144,19 @@ def heading(a, b):
 A1_IN, A2_IN = (26.7, 6.6), (27.75, 6.0)
 TE_IN = (26.1, 4.9)
 A2_PUSH = (26.6, 5.5)
-A1_ME = (24.14, 2.99)                       # 0.85 m in front of me
-A2_ME = (24.2, 2.8)
+A1_ME = (24.29, 3.2)                        # 1.1 m in front of me
+A2_ME = (24.36, 3.07)                       # 1.05 m, facing me
 A2_BACK = (25.4, 5.3)
 KIDS = (23.5, 3.5)
 ME_H = heading(ARIAN_PEEK, A1_IN)           # I stand facing the door side
 hold("arian", "breathing_idle", T_UP, END + 0.2, (*ARIAN_PEEK, SIT), ME_H, loop=True, blend=14)
 for k, who in enumerate(("daniel", "sara")):
     (x, y), _ = AISLE[who]
+    if who == "daniel":                              # he turns to me to whisper (face visible), then cowers again
+        hold(who, "terrified", T_UP, 51.8, (x, y, SIT), heading((x, y), A1_IN), src_from=1.0, loop=True, blend=12)
+        hold(who, "breathing_idle", 51.8, 54.6, (x, y, SIT), heading((x, y), ARIAN_PEEK), loop=True, blend=8)
+        hold(who, "terrified", 54.6, END + 0.2, (x, y, SIT), heading((x, y), A1_IN), src_from=4.0, loop=True, blend=8)
+        continue
     hold(who, "terrified", T_UP, END + 0.2, (x, y, SIT), heading((x, y), A1_IN), src_from=1.0 + k, loop=True, blend=12)
 for k, who in enumerate(("s1", "s2", "s3", "s4", "s5")):
     x, y = SEATS[who]
@@ -159,8 +164,9 @@ for k, who in enumerate(("s1", "s2", "s3", "s4", "s5")):
          src_from=2.0 + 0.7 * k, loop=True, blend=12)
 go("teacher", "walking", T_TE, T_TE + 1.0, (27.0, 3.4), TE_IN)
 hold("teacher", "hands_forward_gesture", T_TE + 1.0, 49.9, (*TE_IN, SIT), heading(TE_IN, A1_IN), blend=6)
-hold("teacher", "falling_down", 49.9, 52.2, (*TE_IN, SIT), heading(TE_IN, A2_PUSH), blend=3)
-hold("teacher", "laying_breathless", 52.2, END + 0.2, (*TE_IN, SIT), heading(TE_IN, A2_PUSH), loop=True, blend=6)
+hold("teacher", "falling_down", 49.9, 52.2, (*TE_IN, SIT + 0.1), heading(TE_IN, A2_PUSH), blend=3)
+hold("teacher", "falling_down", 52.2, END + 0.2, (*TE_IN, SIT + 0.1), heading(TE_IN, A2_PUSH), src_from=2.2,
+     speed=0.002)                                   # he stays down where he fell (propped on an elbow)
 # the big one (a1) and the thin one (a2) come in through the door
 hold("a1", "breathing_idle", 36.2, KICK + 0.05, AWAY, NORTH, loop=True)
 go("a1", "pistol_walk", KICK + 0.05, 42.5, (27.1, 9.4), A1_IN)
@@ -176,7 +182,7 @@ go("a2", "walking", 48.6, 49.4, A2_IN, A2_PUSH)
 hold("a2", "hands_forward_gesture", 49.4, 51.0, (*A2_PUSH, SIT), heading(A2_PUSH, TE_IN), speed=1.4, blend=3)
 hold("a2", "breathing_idle", 51.0, 54.9, (*A2_PUSH, SIT), heading(A2_PUSH, KIDS), loop=True, blend=6)
 go("a2", "walking", 54.9, 56.3, A2_PUSH, A2_ME, speed=1.3)
-hold("a2", "pointing", 56.3, 58.5, (*A2_ME, SIT), heading(A2_ME, ARIAN_PEEK) - 70, blend=4)
+hold("a2", "hands_forward_gesture", 56.3, 58.5, (*A2_ME, SIT), heading(A2_ME, ARIAN_PEEK), blend=4)
 go("a2", "walking", 58.5, 60.3, A2_ME, A2_BACK)
 hold("a2", "breathing_idle", 60.3, END + 0.2, (*A2_BACK, SIT), heading(A2_BACK, ARIAN_PEEK), loop=True, blend=6)
 for ch in CH.values():
@@ -234,7 +240,7 @@ LOOK = [
     (54.9, head_of("a2"), 0.2),                      # «ساکت!» right in my face
     (58.6, head_of("a1"), 0.6),                      # the radio... he walks up to me
 ]
-ZOOM = [(0.0, 17.0), (17.6, 17.0), (20.6, 42.0), (21.45, 42.0), (21.8, 17.0), (64.0, 17.0), (67.2, 25.0)]   # push in on the leader, on a1
+ZOOM = [(0.0, 17.0), (17.6, 17.0), (20.6, 42.0), (21.45, 42.0), (21.8, 17.0), (64.0, 17.0), (67.2, 22.0)]   # push in on the leader, on a1
 
 
 def lens_at(t):
