@@ -346,7 +346,11 @@ def look_target(who, t):
         return WIN_OUT if who in ("arian", "daniel") or t < 6.0 else Vector((24.0, -3.0, Z + 1.0))
     if t < 27.0:
         return TE if t >= 22.0 or who == "teacher" else Vector((24.0, -2.0, Z + 1.2))
-    return {"arian": SA_H, "daniel": AR_H, "sara": DA_H}.get(who, TE)
+    if who in ("arian", "daniel", "sara"):                      # in H: to each other, sideways (pupils stay visible)
+        cam = Vector((24.5, 2.95, Z + 0.95))
+        other = {"arian": DA_H, "daniel": AR_H, "sara": AR_H}[who]
+        return other.lerp(cam, 0.45)
+    return TE
 
 
 for who, ch in CH.items():
