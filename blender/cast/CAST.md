@@ -17,6 +17,7 @@ people here first (with a sheet), then use them.
 | `arian` | آرین | tall lanky boy 15, slate-blue polo, jeans, black hair | best friend, joker |
 | `mahsa` | مهسا | girl 15, navy tee, grey trousers, red flats, **red glasses**, black hair tied back | sharp and brave |
 | `kian` | کیان | small boy 13, light-blue hoodie, jeans, **green backpack** | youngest, scared, holds your hand |
+| `raha` | رها | woman 26, **short black bob**, dark-green hooded jacket, jeans, ankle boots, brown backpack, small scar on the right cheek | always on the run with the narrator, calm, quick, one step ahead («شبِ مرز») |
 | `mom` | مامان | woman 42, cream knitted sweater, navy trousers, brown hair in a **bun** | warm, worried, calls/voice notes |
 | `kazemi` | آقای کاظمی | teacher 50, brown jacket outfit, **black glasses**, greying hair | strict but protects the kids |
 | `rezaei` | آقای رضایی | janitor 58, **blue overalls**, grey hair | friendly; first to turn (`zombie=1`) |

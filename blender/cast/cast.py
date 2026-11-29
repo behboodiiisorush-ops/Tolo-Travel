@@ -75,6 +75,13 @@ CAST = {
         skin_tint=(0.95, 0.78, 0.64), hair="ponytail01", hair_col=(0.3, 0.16, 0.08), brow="eyebrow010",
         clothes={"mindfront_knitted_sweater_02": (0.4, 0.68, 0.92), "toigo_harem_pants": (0.5, 0.25, 0.6),
                  "toigo_ballet_flats": (0.92, 0.42, 0.6)}),
+    "raha": dict(
+        fa="رها", role="Young woman, 26, always on the run with the narrator; short black bob, dark-green hooded jacket, jeans, backpack, small scar on the right cheek. Calm, quick, always one step ahead.",
+        gender=0.0, age=0.5, height=0.5, weight=0.42, muscle=0.5, skin="young_caucasian_female", skin_tint=WARM,
+        hair="bob02", hair_col=(0.03, 0.025, 0.02), brow="eyebrow010",
+        clothes={"elvs_hooded_sweat_jacket1": (0.1, 0.25, 0.16), "punkduck_female_tight_jeans": (0.15, 0.2, 0.35),
+                 "toigo_ankle_boots_female": (0.12, 0.09, 0.07)},
+        backpack=(0.32, 0.2, 0.1)),
     "guard": dict(
         fa="نگهبان", role="Shelter guard, 45, orange work shirt, yellow hard hat (scene prop). Quietly affected by the fallout.",
         gender=1.0, age=0.66, height=0.6, weight=0.6, muscle=0.6, skin="middleage_caucasian_male", skin_tint=WARM,
