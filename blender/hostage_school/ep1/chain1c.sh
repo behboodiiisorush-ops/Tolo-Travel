@@ -1,7 +1,7 @@
 #!/bin/bash
 # build s1c.blend once, then render frames A..B; restarts the renderer if Blender dies.  ./chain.sh [A B]
 cd "$(dirname "$0")"
-N=864
+N=1680
 A=${1:-1}; B=${2:-$N}
 LOG=${LOG:-/tmp/hs_s1c_render.log}
 [ -f s1c.blend ] || ../../cast/bpy.sh scene1c.py --save > /tmp/hs_s1c_build.log 2>&1
