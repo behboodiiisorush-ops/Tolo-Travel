@@ -504,6 +504,7 @@ def run(sc, name, frames_default):
             sc.render.filepath = os.path.join(out_test, f"{name}_f{f:04d}.png")
             bpy.ops.render.render(write_still=True)
     elif md == "final":
+        sc.render.resolution_percentage = int(os.environ.get("FINAL_PCT", 75))   # 540x960, upscaled in post
         a = int(os.environ.get("PREV_START", sc.frame_start))
         b = int(os.environ.get("PREV_END", sc.frame_end))
         for f in range(a, b + 1):
@@ -522,7 +523,7 @@ SARA = dict(
     gender=0.0, age=0.48, height=0.48, weight=0.42, muscle=0.45, skin="young_caucasian_female2", skin_tint=(0.68, 0.52, 0.4),
     hair="ponytail01", hair_col=(0.1, 0.06, 0.04), brow="eyebrow009", brow_col=(0.08, 0.05, 0.035), dark_eyes=True,
     clothes={"female_elegantsuit01": None, "toigo_flats": (0.06, 0.06, 0.07)},
-    flat={"female_elegantsuit01": (0.07, 0.09, 0.2)})
+    flat={"female_elegantsuit01": (0.07, 0.09, 0.2)}, outer=("female_elegantsuit01",))
 
 
 def spawn_sara():
