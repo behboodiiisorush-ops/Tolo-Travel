@@ -34,3 +34,12 @@ flags or emblems. Each needs a visual the template can draw (add a new `visual` 
 - speed bump sign / uneven road warning
 - end of all restrictions sign (white circle with black diagonal stripes)
 - headlight flash from oncoming car: something ahead, slow down
+
+## Themed episodes (one topic per episode, so no two look alike)
+- ep02 «فقط تابلوها»: triangle warning, blue mandatory circle, yield, end of restrictions, speed bump
+- ep03 «رانندگی در زمستان»: ice, fog lights, braking on snow, defrosting windows, tyres
+- ep04 «شب»: dazzle, high/low beam, tired driver, pedestrians in dark clothes, animals on the road
+- ep05 «تقاطع و دوربرگردان»: roundabout priority, green arrow, pedestrian crossing, school bus, railway crossing
+- ep06 «اشتباه‌های رایج»: blind spot, phone, seat belt in the back, child seat, hazard lights
+- ep07 «اضطراری»: emergency triangle, ABS braking, aquaplaning, engine warning light, flat tyre
+Give each themed episode its own accent colour and a new visual kind, so the template does not look the same each time.
