@@ -120,3 +120,7 @@ blender/park/audio/
 blender/park/*.log
 blender/park/__pycache__/
 blender/park/.chain.lock
+blender/mv_meeram/assets/
+blender/mv_meeram/out/
+blender/mv_meeram/test/
+blender/mv_meeram/*.log
