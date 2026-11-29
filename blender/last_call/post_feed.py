@@ -42,8 +42,8 @@ def fill_twos(files):
     """{frame: path} for odd frames -> list over every frame (even = previous odd)."""
     fs = sorted(files)
     out = []
-    for f in range(fs[0], fs[-1] + 2):
-        src = files.get(f) or files.get(f - 1) or out[-1][1]
+    for f in range(fs[0], fs[-1] + 4):
+        src = files.get(f) or out[-1][1]
         out.append((f, src))
     return out
 

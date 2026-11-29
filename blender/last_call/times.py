@@ -5,9 +5,12 @@ from captions import LINES
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+FROZEN = True      # the film is rendered on these slots; recorded lines are fitted to them (fit_voices.py)
+
+
 def dur(key, text):
     p = os.path.join(HERE, "voices", "clips", key + ".wav")
-    if os.path.exists(p):
+    if os.path.exists(p) and not FROZEN:
         out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p],
                              capture_output=True, text=True).stdout
         return float(out)

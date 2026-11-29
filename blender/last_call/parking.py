@@ -152,9 +152,9 @@ sc.world = w
 w.use_nodes = True
 w.node_tree.nodes["Background"].inputs["Color"].default_value = (0.01, 0.01, 0.01, 1)
 sc.render.engine = "BLENDER_EEVEE"
-sc.eevee.taa_render_samples = 8
+sc.eevee.taa_render_samples = 6
 sc.view_settings.view_transform = "Standard"
-sc.render.resolution_x, sc.render.resolution_y = 480, 270
+sc.render.resolution_x, sc.render.resolution_y = 400, 225
 sc.render.image_settings.file_format = "PNG"
 OUT = os.path.join(HERE, "feeds", "parking_raw")
 os.makedirs(OUT, exist_ok=True)
@@ -164,7 +164,7 @@ if "--still" in argv:
         sc.render.filepath = os.path.join(HERE, "test", f"park_{f:04d}.png")
         bpy.ops.render.render(write_still=True)
 else:
-    for f in range(1, N + 1, 2):
+    for f in range(1, N + 1, 4):      # CCTV at 6 fps
         p = os.path.join(OUT, f"p_{f:04d}.png")
         if os.path.exists(p):
             continue

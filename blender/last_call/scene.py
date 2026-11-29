@@ -567,7 +567,7 @@ for f in frames:
     put(lamp_mat.node_tree, f'nodes["{lamp_node}"].inputs[1].default_value', 0, f, 9.0 * lv)
     put(ceil_tree, 'nodes["Principled BSDF"].inputs["Emission Strength"].default_value', 0, f, 0.5 * lv)
     rv = B.red_light(t)
-    put(staff["red"].data, "energy", 0, f, 160 * rv)
+    put(staff["red"].data, "energy", 0, f, 450 * rv)
     put(red_tree, f'nodes["{red_node}"].inputs[1].default_value', 0, f, 40 * rv)
     put(staff["light"].data, "energy", 0, f, 18 * B.staff_light(t))
     # ---------------- camera
@@ -690,7 +690,7 @@ for prop, v in (("use_raytracing", False), ("use_shadows", True), ("use_fast_gi"
 sc.view_settings.view_transform = "AgX"
 sc.view_settings.look = "AgX - Medium High Contrast" if "AgX - Medium High Contrast" in [
     i.identifier for i in sc.view_settings.bl_rna.properties["look"].enum_items] else "None"
-sc.render.resolution_x, sc.render.resolution_y = 1280, 720
+sc.render.resolution_x, sc.render.resolution_y = 960, 540     # upscaled to 1280x720 in post
 sc.render.image_settings.file_format = "PNG"
 sc.frame_set(1)
 
@@ -750,7 +750,7 @@ if FEED_MODE:
             for o in [o for o in bpy.data.objects if o.name.startswith("Me") and o.type == "MESH"]:
                 o.hide_render = False
             aim(Vector((1.25, -18.45, 2.15)), (-0.4, -20.6, 1.0))
-        for f in range(odd(T(B.FEED_START)), T(B.FEED_END) + 1, 2):
+        for f in range(odd(T(B.FEED_START)), T(B.FEED_END) + 1, 4):      # CCTV at 6 fps
             if FEED_MODE == "5" and f < T(B.FEED5):
                 continue
             p_ = os.path.join(out_dir, f"f_{f:04d}.png")
