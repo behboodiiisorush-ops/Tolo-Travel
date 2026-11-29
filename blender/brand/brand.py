@@ -5,9 +5,11 @@
 
 Top-right: the film's name (big). (The user removed the «ساخته شده توسط بلندر» text — CREDIT is empty.)
 Top-left:  the round channel logo (agetobudi_logo_round.png, the user's logo).
+           New films (the user, 2026-11-29): pass the film time — overlay(img, title, t) — and the logo is fainter
+           (about 55 % opacity) and moves: it bobs up and down along the left edge, sways a little and rocks.
 Use it on every frame of every delivered version (with and without captions, with and without sound).
 """
-import os
+import math, os
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,12 +32,43 @@ def _logo(size):
     return _cache[key]
 
 
-def overlay(img, title):
+LOGO_ALPHA = 0.55
+
+
+def _moving_logo(size, t):
+    """The faint logo at film time t, rocking a few degrees (cached per 1/4 degree)."""
+    ang = round(9.0 * math.sin(2 * math.pi * t / 5.2) * 4) / 4
+    key = ("mlogo", size, ang)
+    if key not in _cache:
+        lg = _logo(size).copy()
+        a = lg.getchannel("A").point(lambda v: int(v * LOGO_ALPHA))
+        lg.putalpha(a)
+        _cache[key] = lg.rotate(ang, resample=Image.BICUBIC, expand=True)
+    return _cache[key]
+
+
+def logo_pos(W, H, t, size):
+    """Up and down along the left edge (top to about a third of the height), with a slow sideways sway."""
+    u = min(W, H) / 1080.0
+    m = int(34 * u)
+    span = max(0, int(H * 0.36) - size)
+    y = m + span * 0.5 * (1 - math.cos(2 * math.pi * t / 9.0))
+    x = m + int(W * 0.018) * (1 + math.sin(2 * math.pi * t / 6.7))
+    return int(x), int(y)
+
+
+def overlay(img, title, t=None):
     W, H = img.size
     u = min(W, H) / 1080.0                      # 1.0 for 1080x1920, 0.67 for 1280x720
     m = int(34 * u)
-    lg = _logo(int(170 * u))
-    img.paste(lg, (m, m), lg)
+    size = int(170 * u)
+    if t is None:                               # old films: the fixed logo
+        lg = _logo(size)
+        img.paste(lg, (m, m), lg)
+    else:
+        lg = _moving_logo(size, t)
+        x, y = logo_pos(W, H, t, size)
+        img.paste(lg, (x - (lg.width - size) // 2, y - (lg.height - size) // 2), lg)
     d = ImageDraw.Draw(img)
     d.text((W - m, m + int(52 * u)), title, font=_font(int(78 * u)), fill=(255, 255, 255), anchor="rm",
            direction="rtl", language="fa", stroke_width=max(2, int(7 * u)), stroke_fill=(0, 0, 0))

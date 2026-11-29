@@ -57,7 +57,7 @@ def main():
         t = i / FPS
         img = frame(i, t)
         titles(img, t)
-        overlay(img, TITLE)
+        overlay(img, TITLE, t)
         img.save(os.path.join(TMP, f"n_{i:04d}.jpg"), quality=93)
         for a, b, who, text, _ in LINES:
             if a <= t <= b:
