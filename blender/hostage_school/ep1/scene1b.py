@@ -67,7 +67,7 @@ scorch.keyframe_insert("scale", frame=fr(BOOM) - 1)
 scorch.scale = (1, 1, 1)
 scorch.keyframe_insert("scale", frame=fr(BOOM) + 2)
 
-fire_m = [emit("Fire core", (1.0, 0.85, 0.35), 9.0), emit("Fire", (1.0, 0.45, 0.08), 7.0), emit("Fire deep", (0.85, 0.18, 0.03), 5.0)]
+fire_m = [emit("Fire core", (1.0, 0.7, 0.25), 3.2), emit("Fire", (1.0, 0.38, 0.06), 2.6), emit("Fire deep", (0.8, 0.16, 0.03), 2.0)]
 FIRE = []
 for k in range(14):
     off = Vector((R.uniform(-2.2, 2.2), R.uniform(-1.2, 1.2), R.uniform(0.4, 2.6)))
@@ -88,7 +88,7 @@ for s_, off, big, ph in FIRE:
         s_.location = GATE + off * (1.0 if t < BOOM + 1 else 0.5) + Vector((0, 0, lift))
         s_.keyframe_insert("scale", frame=f)
         s_.keyframe_insert("location", frame=f)
-smoke_m = [PP.toon_mat("smoke dark", (0.16, 0.16, 0.17), 0.05), PP.toon_mat("smoke grey", (0.3, 0.3, 0.31), 0.08)]
+smoke_m = [PP.toon_mat("smoke dark", (0.36, 0.35, 0.34), 0.25), PP.toon_mat("smoke grey", (0.55, 0.54, 0.52), 0.3)]
 for k in range(16):
     t0 = BOOM + 0.15 + k * 0.35
     base = GATE + Vector((R.uniform(-2.5, 1.5), R.uniform(-2.5, 0.0), 1.5))
@@ -138,6 +138,15 @@ for t, e in ((0, 2.5), (BOOM, 2.5), (BOOM + 0.05, 0.0), (BOOM + 0.15, 2.0), (BOO
     st_in.keyframe_insert("default_value", frame=fr(t))
 
 # ------------------------------------------------------------------ the SUVs: along the street, in through the gate
+_cm = CAR_M.node_tree.nodes
+for m_, col in ((CAR_M, (0.11, 0.115, 0.13)), (WIN_M, (0.3, 0.36, 0.42))):
+    for nd in m_.node_tree.nodes:
+        for nm in ("Base Color", "Color"):
+            if nm in nd.inputs and nd.type not in ("OUTPUT_MATERIAL",):
+                try:
+                    nd.inputs[nm].default_value = (*col, 1)
+                except Exception:
+                    pass
 from mathutils import geometry  # noqa: E402,F401
 
 
@@ -154,7 +163,7 @@ def catmull(pts, n=40):
     return out
 
 
-FINAL = [Vector((18.5, -6.5)), Vector((24.0, -5.5)), Vector((29.5, -6.5))]
+FINAL = [Vector((18.5, -6.5)), Vector((23.8, -5.5)), Vector((28.6, -7.6))]
 for k, car in enumerate(CARS):
     car.animation_data_clear()
     pts = [Vector((-40.0 - 12 * k, -16.9)), Vector((14.0, -16.9)), Vector((22.5, -15.4)), Vector((24.0, -12.0)),
@@ -306,7 +315,7 @@ def camera(name, keys, lens=35, shaky=False):
 Z = Z1
 camera("A", [(0.0, (24.35, 2.95, Z + 1.4), (22.8, 2.95, Z + 0.98)), (3.0, (24.3, 2.95, Z + 1.37), (22.8, 2.95, Z + 0.98))], lens=22)
 camera("B", [(3.0, (18.6, 7.4, Z + 2.1), (27.0, 2.6, Z + 1.0)), (6.0, (19.0, 7.1, Z + 2.0), (27.0, 2.9, Z + 1.1))], lens=22, shaky=True)
-camera("C", [(6.0, (36.0, -2.0, 2.8), (23.0, -12.0, 1.4)), (11.0, (35.0, -2.6, 2.5), (23.5, -8.0, 1.2))], lens=24)
+camera("C", [(6.0, (37.0, 0.5, 5.2), (23.0, -12.0, 1.0)), (11.0, (36.0, -0.5, 4.6), (23.5, -8.5, 0.8))], lens=24)
 camera("D", [(11.0, (23.8, -1.9, Z + 1.25), (23.8, 0.6, Z + 1.45)), (14.0, (23.8, -1.6, Z + 1.3), (23.8, 0.6, Z + 1.45))], lens=30)
 camera("E", [(14.0, (26.0, -14.6, 1.7), (23.5, -1.0, 3.0)), (19.0, (25.7, -14.0, 1.75), (23.5, -1.0, 3.2))], lens=26)
 camera("F", [(19.0, (24.25, -9.5, 1.5), (24.0, -11.0, 1.78)), (22.0, (24.2, -9.65, 1.5), (24.0, -11.0, 1.8))], lens=36)
@@ -380,6 +389,12 @@ if "--still" in args:
     for f in [int(v) for v in args[args.index("--still") + 1].split(",")]:
         sc.frame_set(f)
         sc.camera = cam_for(f)
+        shot = shot_at((f - 1) / FPS)
+        out_ = set(MEN) | {"leader"}
+        hide = out_ if shot in ("A", "B", "G", "H") else (set(CH) - out_ if shot in ("E", "F") else set())
+        for who, ch in CH.items():
+            for o in [ch.rig] + list(ch.rig.children_recursive):
+                o.hide_render = who in hide
         sc.render.filepath = os.path.join(HERE, "test", f"b_{f:04d}.png")
         bpy.ops.render.render(write_still=True)
 if "--save" in args:
