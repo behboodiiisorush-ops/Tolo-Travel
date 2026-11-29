@@ -124,3 +124,12 @@ blender/mv_meeram/assets/
 blender/mv_meeram/out/
 blender/mv_meeram/test/
 blender/mv_meeram/*.log
+blender/five_sec/frames/
+blender/five_sec/test/
+blender/five_sec/preview/
+blender/five_sec/out/
+blender/five_sec/post_tmp/
+blender/five_sec/*.blend
+blender/five_sec/*.blend1
+blender/five_sec/*.log
+blender/five_sec/audio/
