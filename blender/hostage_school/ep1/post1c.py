@@ -38,7 +38,7 @@ def titles(img, t):
 
 def fisheye(frames=None):
     """1280x720 -> 1920x1080 with the POV fisheye (my eyes), into post_tmp/u_XXXX.png."""
-    vf = f"scale={W}:{H}:flags=lanczos,lenscorrection=k1=0.22:k2=0.05:i=bilinear"
+    vf = f"scale=2286:1286:flags=lanczos,lenscorrection=k1=0.15:k2=0.03:i=bilinear,crop={W}:{H}"
     if frames is None:
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(SRC, "f_%04d.png"), "-vf", vf,
                         os.path.join(TMP, "u_%04d.png")], check=True)

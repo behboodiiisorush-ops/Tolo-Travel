@@ -14,6 +14,9 @@ src = src.replace('HERE = os.path.dirname(os.path.abspath(__file__))', f'HERE = 
 # Daniel and Sara kneel facing Arian (who kneels in the aisle at (23.0, 2.45))
 src = src.replace('AISLE = {"arian": ((23.0, 2.45), EAST + 25), "daniel": ((23.0, 3.45), EAST - 25), "sara": ((22.35, 2.95), EAST)}',
                   'AISLE = {"daniel": ((23.0, 3.45), 180), "sara": ((22.35, 2.95), -128)}')
+# at the window: Arian in the middle of it, Daniel beside him half turned to him
+src = src.replace('WINDOW = {"arian": (23.2, 0.55), "daniel": (24.4, 0.6)}', 'WINDOW = {"arian": (23.4, 0.5), "daniel": (24.5, 0.6)}')
+src = src.replace("6.0, 14.0, (wx, wy, SIT), SOUTH,", "6.0, 14.0, (wx, wy, SIT), 150,")
 # Arian: his own blocking (POV body), handled before the generic seat code
 src = src.replace("for k, (who, (x, y)) in enumerate(SEATS.items()):\n",
                   "for k, (who, (x, y)) in enumerate(SEATS.items()):\n"
@@ -21,7 +24,7 @@ src = src.replace("for k, (who, (x, y)) in enumerate(SEATS.items()):\n",
                   "        arian_blocking(x, y)\n"
                   "        continue\n", 1)
 PRE = '''
-ARIAN_WIN = (23.2, 0.55)
+ARIAN_WIN = (23.4, 0.5)
 ARIAN_KNEEL = (23.0, 2.45)
 T_WIN0, T_WIN1 = 5.0, 6.2          # seat -> window
 T_DOWN0, T_DOWN1 = 21.6, 23.0      # window -> aisle, then kneel
@@ -56,6 +59,11 @@ import bpy  # noqa: E402
 from mathutils import Vector, Matrix  # noqa: E402
 
 Z = Z1
+# POV from the first-floor window: the entrance canopy below and the middle mullion of this window block the yard
+for o in list(bpy.data.objects):
+    if o.name.startswith("Canopy") or (o.name.startswith("Mullion") and abs(o.location.x - 23.8) < 0.05
+                                       and o.location.z > Z1):
+        bpy.data.objects.remove(o, do_unlink=True)
 ar = CH["arian"]
 arig = ar.rig
 hb = arig.pose.bones["head"]                 # my head is hidden: the camera sits there
@@ -86,7 +94,7 @@ LOOK = [
     (4.9, Vector((23.3, -3.0, Z + 0.6)), 0.6),       # to the window
     (6.2, Vector((24.0, -13.0, 1.2)), 0.6),          # the burning gate
     (8.0, car_target, 0.6),                          # the cars race in
-    (11.4, Vector((24.4, 0.6, Z + 1.5)), 0.35),      # Daniel beside me at the window
+    (11.4, Vector((24.5, 0.6, Z + 1.5)), 0.35),      # Daniel beside me at the window
     (13.3, car_target, 0.45),
     (14.4, Vector((24.0, -2.5, 1.1)), 0.9),          # the men walk to the entrance
     (16.6, Vector((24.0, -11.0, 1.65)), 0.9),        # the leader... looks up at me
