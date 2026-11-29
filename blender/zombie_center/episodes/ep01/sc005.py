@@ -27,7 +27,7 @@ TEX = os.path.join(HERE, "tex")
 FPS = 24
 T = lambda s: 1 + int(round(s * FPS))
 F0, F1 = 1, T(80) - 1
-SHOT_T = [0, 8, 14, 24, 27, 34, 39, 77, 80]
+SHOT_T = [0, 8, 14, 24, 27, 34, 39, 46, 57, 66, 74, 77, 80]   # QC 29 Nov: the call (39–77) cut by where his face points
 SHOTS = [(T(a), T(b) - 1) for a, b in zip(SHOT_T, SHOT_T[1:])]
 LINES = [("arin", "sc005_arin_06", 43.4), ("arin", "sc005_arin_07", 55.4),
          ("mark", "sc005_mark_01", 40.0), ("mark", "sc005_mark_02", 46.4), ("mark", "sc005_mark_03", 58.6)]
@@ -196,17 +196,33 @@ cam("CAM5_S3_counter", CB + Vector((2.3, 0.15, 1.15)), Vector((ek.x + 0.2, ek.y,
 cam("CAM5_S4_flash", grip + Vector((0.12, -0.42, 0.06)), grip, 50, SHOTS[3][0], (0.44, 1.6))     # the two hands only
 cam("CAM5_S5_CU", ek + fwd * 0.6 + right * 0.15 - up * 0.02, ek - up * 0.04, 50, SHOTS[4][0], (0.62, 2.0))
 cam("CAM5_S6_phone", ek + up * 0.04 - right * 0.1 - fwd * 0.04, hold, 50, SHOTS[5][0], ((hold - ek).length, 2.8))   # over his shoulder onto the screen
-e7 = eyes_at(T(50))
-cam("CAM5_S7_CU", e7 + fwd * 1.3 - right * 0.2, e7, 85, SHOTS[6][0], (1.3, 2.0),
-    keys=[(SHOTS[6][0], e7 + fwd * 1.35 - right * 0.22, e7 - up * 0.03), (SHOTS[6][1], e7 + fwd * 0.75 - right * 0.12, e7 - up * 0.02)])
-cam("CAM5_S8_med", Vector((-1.2, -0.6, 1.45)), Vector((CB.x + 0.3, CB.y, 1.3)), 35, SHOTS[7][0], (2.6, 4.0))
+# the call: he kneels facing +X (39–43.4), then paces in the aisle turning between +X and −X (probe 29 Nov).
+# Cameras stay inside the aisle (y 1.45–1.6) on the side his face points; the old single 38 s dolly started inside
+# the drawer cabinet (black frames) and then showed the back of his head.
+AISLE_Y = 1.52
+camA = Vector((1.35, AISLE_Y, 1.32)); tgtA = Vector((0.2, 1.66, 1.3))          # +X side, holds kneeling and standing
+camB = Vector((-1.4, AISLE_Y, 1.5)); tgtB = Vector((-0.2, 1.72, 1.5))          # −X side
+cam("CAM5_S7a_plusX", camA, tgtA, 40, SHOTS[6][0], ((camA - tgtA).length, 2.8))
+cam("CAM5_S7b_minusX", camB, tgtB, 40, SHOTS[7][0], ((camB - tgtB).length, 2.8))
+cam("CAM5_S7c_plusX", camA + Vector((-0.25, 0.04, 0.22)), tgtA + Vector((0.05, 0, 0.25)), 55, SHOTS[8][0], ((camA - tgtA).length - 0.25, 2.8))
+cam("CAM5_S7d_minusX", camB + Vector((0.2, 0.02, 0.05)), tgtB, 55, SHOTS[9][0], ((camB - tgtB).length - 0.2, 2.8))
+cam("CAM5_S7e_plusX", camA + Vector((0.0, 0.0, 0.2)), tgtA + Vector((0, 0, 0.25)), 40, SHOTS[10][0], ((camA - tgtA).length, 2.8))
+cam("CAM5_S8_med", Vector((-1.2, -0.6, 1.45)), Vector((CB.x + 0.3, CB.y, 1.3)), 35, SHOTS[11][0], (2.6, 4.0))
 
+if os.environ.get("ZC_PROBE") == "1":                      # where Arin's face points during the call (camera planning)
+    import math as _m
+    for _t in range(37, 78):
+        _e = eyes_at(T(_t)); _h = arin.rig.matrix_world @ arin.rig.pose.bones["head"].head
+        _d = _e - _h; _ang = _m.degrees(_m.atan2(_d.y, _d.x))
+        print("PROBE t", _t, "eyes", tuple(round(v, 2) for v in _e), "face_deg", round(_ang))
+    print("PROBE CB", tuple(CB), "TV", tuple(TV), "DOOR", tuple(DOOR))
+    sys.exit(0)
 # ---------------------------------------------------------------- render (the flash shot gets a blown-out exposure)
 sc.render.engine = "BLENDER_EEVEE"
 sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Base Contrast"
 ex = sc.view_settings
 ex.exposure = 1.6; ex.keyframe_insert("exposure", frame=SHOTS[3][0] - 1)
-ex.exposure = 3.2; ex.keyframe_insert("exposure", frame=SHOTS[3][0])
+ex.exposure = 2.5; ex.keyframe_insert("exposure", frame=SHOTS[3][0])   # QC: 3.2 was pure white
 ex.keyframe_insert("exposure", frame=SHOTS[3][1])
 ex.exposure = 1.6; ex.keyframe_insert("exposure", frame=SHOTS[3][1] + 1)
 try:
