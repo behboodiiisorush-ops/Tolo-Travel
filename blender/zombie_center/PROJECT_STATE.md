@@ -154,7 +154,7 @@ then SC003–SC005, captions, sound mix, branding, QC report, final render split
 - QC fix 00:20 UTC: SC003 shot 11 (f3060–3252) new camera in front of Arin's face (old top camera: driver's shoulder covered 3/4 of the frame); re-rendered by workers 33–34.
 - Collect with `blender/zombie_center/tools/collect_final.sh` (prints missing frames per scene), then `post.py`.
 
-### ⏸ PAUSED by the user (29 Nov 2026, 00:05 Berlin) — wait for the user before resuming
+### ▶ Resumed 30 Nov 00:00 Berlin, night shift (was paused 29 Nov 00:05; keep-alive trig_01Hc9izPeND9o2wmkwh2tMBU on until 09:00)
 - All local renders stopped; all EP01 worker chats told to stop and push the frames they had.
 - Hourly keep-alive task "ادامه‌ی بی‌وقفه‌ی ساخت…" (trig_01Hc9izPeND9o2wmkwh2tMBU) and check task trig_01CCBYjdQbe2pyp4RFiLuaAZ are DISABLED;
   re-enable the keep-alive with update_trigger when the user says to continue.
