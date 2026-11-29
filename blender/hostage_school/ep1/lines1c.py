@@ -28,6 +28,30 @@ LINES = LINES_B + [
     (58.6, 62.0, "a1", "طبقه‌ی اول تحت کنترله... پسره همین‌جاست.", "16_a1_radio"),
     (65.8, 67.4, "a1", "تو... آرینی؟", "17_a1_arian"),
 ]
+# the user's own recording (voices/user_take, cut by cut.py): where each line starts in the film; captions follow
+# the real lengths. Line 01 is cut off by the blast.
+USER_START = {"01_daniel_quake": 0.05, "06_daniel_who": 11.5, "07_teacher_desks": 22.2, "08_daniel_real": 27.7,
+              "09_sara_breathe": 29.95, "10_arian_money": 32.85, "11_a1_up": 42.5, "12_teacher_me": 46.3,
+              "13_a2_move": 49.35, "14_daniel_die": 52.0, "15_a2_quiet": 54.85, "16_a1_radio": 58.5,
+              "17_a1_arian": 65.6}
+
+
+def _user_lines():
+    import os, wave
+    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "voices", "user_take")
+    out = []
+    for a, b, who, text, fn in LINES:
+        p = os.path.join(d, fn + ".wav")
+        if fn in USER_START and os.path.exists(p):
+            with wave.open(p) as w:
+                dur = w.getnframes() / w.getframerate()
+            a = USER_START[fn]
+            b = min(a + dur - 0.04, BOOM - 0.05) if fn == "01_daniel_quake" else a + dur - 0.04
+        out.append((a, b, who, text, fn))
+    return out
+
+
+LINES = _user_lines()
 NAMES = dict(NAMES_B, a1="مرد نقاب‌دار", a2="مرد لاغر")
 BW_SHOTS = ("F", "K")
 QUESTION = (67.8, "چرا دنبال آرین‌ان؟")

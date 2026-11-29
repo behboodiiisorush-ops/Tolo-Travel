@@ -14,8 +14,28 @@ import audio1b  # noqa: E402
 
 
 def voices(n):
+    """The user's own take (voices/user_take/<fn>.wav, exactly as recorded: one common gain for all lines, no
+    per-line loudness change); a line missing there falls back to voices/<fn>.mp3 (loudness-matched)."""
     v = np.zeros(n, np.float32)
+    from lines1c import USER_START
+    ut = os.path.join(HERE, "voices", "user_take")
+    have = [fn for fn in USER_START if os.path.exists(os.path.join(ut, fn + ".wav"))]
+    if have:
+        xs = {fn: decode(os.path.join(ut, fn + ".wav")) for fn in have}
+        g = 1.0 / (8 * np.median([np.sqrt((x ** 2).mean()) for x in xs.values()]))
+        for fn, x in xs.items():
+            a = USER_START[fn]
+            y = x * g
+            if fn == "01_daniel_quake":                 # the blast cuts Daniel off
+                k = int((BOOM + 0.08 - a) * SR)
+                y = y[:k].copy()
+                f = int(0.04 * SR)
+                y[-f:] *= np.linspace(1, 0, f)
+            add(v, y, a)
+        print("user take:", len(have), "lines, gain", round(float(g), 2))
     for a, b, who, text, fn in LINES:
+        if fn in have:
+            continue
         p = os.path.join(HERE, "voices", fn + ".mp3")
         if not os.path.exists(p):
             print("no voice yet:", fn)
@@ -37,7 +57,7 @@ def effects(n):
     add(br, S("pov_hold_breath"), 23.2, 0.85, fade_in=0.4, max_len=KICK - 23.2, fade_out=0.3)
     add(br, S("pov_gasp"), KICK + 0.1, 0.7, max_len=2.4, fade_out=0.8)
     add(br, S("pov_panting"), 43.0, 0.5, fade_in=0.8, max_len=21.0, fade_out=1.0)
-    add(br, S("pov_hold_breath"), 63.8, 0.9, fade_in=0.4, max_len=END - 63.8, fade_out=0.8)
+    add(br, S("pov_hold_breath"), 63.8, 0.5, fade_in=0.4, max_len=END - 63.8, fade_out=0.8)
     # 36-70 s
     add(fx, S("hiding_breath"), 35.5, 0.25, src_from=4.0, fade_in=0.5, max_len=KICK - 35.5, fade_out=0.3)
     add(fx, S("corridor_boots"), 35.9, 0.7, fade_in=0.6, max_len=4.0, fade_out=0.3)
@@ -51,7 +71,7 @@ def effects(n):
     add(fx, S("radio_squelch"), 58.3, 0.6, max_len=0.6, fade_out=0.1)          # press...
     add(fx, S("radio_squelch"), 62.0, 0.6, src_from=4.0, max_len=1.0, fade_out=0.2)   # ...release
     add(fx, S("a1_steps"), 62.2, 0.85, max_len=3.6, fade_out=0.4)
-    add(fx, S("heartbeat"), 61.5, 0.55, fade_in=1.0, max_len=END - 61.5, fade_out=1.0)
+    add(fx, S("heartbeat"), 61.5, 0.4, fade_in=1.0, max_len=END - 61.5, fade_out=1.0)
     add(fx, S("music_tension"), 36.0, 0.22, src_from=22.0, fade_in=0.5, max_len=8.0, fade_out=1.5)   # (30 s clip)
     add(fx, S("music_tension"), 42.5, 0.22, src_from=2.0, fade_in=1.5, max_len=END - 42.5, fade_out=1.5)
     add(fx, S("whoosh"), END - 2.3, 0.6, max_len=2.0, fade_out=0.8)              # the question card
@@ -66,7 +86,15 @@ def tracks():
     c = np.concatenate([[0.0], np.cumsum(np.abs(v), dtype=np.float64)])
     idx = np.arange(n)
     env = (c[np.minimum(idx + k // 2, n)] - c[np.maximum(idx - k // 2, 0)]) / k
-    duck = 1.0 - 0.75 * np.clip(env / (env.max() * 0.15 + 1e-6), 0, 1) if env.max() > 0 else 1.0
+    # every line ducks the effects fully, whispers too (scaled to a quiet line, not to the loudest shout)
+    duck = 1.0 - 0.9 * np.clip(env / (env.max() * 0.03 + 1e-6), 0, 1) if env.max() > 0 else 1.0
+    duck = np.broadcast_to(duck, (n,)).copy()
+    for a, b, who, text, fn in LINES:                # and stays down through a line's own pauses
+        i, j = int(max(0.0, a - 0.1) * SR), int((b + 0.15) * SR)
+        duck[i:j] = np.minimum(duck[i:j], 0.12)
+    sm = int(0.08 * SR)                              # smooth the edges
+    c2 = np.concatenate([[0.0], np.cumsum(duck, dtype=np.float64)])
+    duck = ((c2[np.minimum(idx + sm, n)] - c2[np.maximum(idx - sm, 0)]) / (np.minimum(idx + sm, n) - np.maximum(idx - sm, 0))).astype(np.float32)
     return v, fx, fx * duck
 
 
