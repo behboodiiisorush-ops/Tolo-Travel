@@ -17,6 +17,8 @@ src = src.replace('AISLE = {"arian": ((23.0, 2.45), EAST + 25), "daniel": ((23.0
 # at the window: Arian in the middle of it, Daniel beside him half turned to him
 src = src.replace('WINDOW = {"arian": (23.2, 0.55), "daniel": (24.4, 0.6)}', 'WINDOW = {"arian": (23.4, 0.5), "daniel": (24.5, 0.6)}')
 src = src.replace("6.0, 14.0, (wx, wy, SIT), SOUTH,", "6.0, 14.0, (wx, wy, SIT), 150,")
+# the leader stands between the middle and the right car (from the window the middle car hid him)
+src = src.replace("LEADER = Vector((24.0, -11.0, 0.0))", "LEADER = Vector((26.3, -10.0, 0.0))")
 # Arian: his own blocking (POV body), handled before the generic seat code
 src = src.replace("for k, (who, (x, y)) in enumerate(SEATS.items()):\n",
                   "for k, (who, (x, y)) in enumerate(SEATS.items()):\n"
@@ -97,7 +99,7 @@ LOOK = [
     (11.4, Vector((24.5, 0.6, Z + 1.5)), 0.35),      # Daniel beside me at the window
     (13.3, car_target, 0.45),
     (14.4, Vector((24.0, -2.5, 1.1)), 0.9),          # the men walk to the entrance
-    (16.6, Vector((24.0, -11.0, 1.65)), 0.9),        # the leader... looks up at me
+    (16.6, Vector((26.3, -10.0, 1.65)), 0.9),        # the leader... looks up at me
     (21.6, TE2, 0.35),                               # the teacher shouts
     (25.2, DA_K, 0.6),                               # Daniel under the desk
     (29.8, SA_K, 0.5),                               # Sara
