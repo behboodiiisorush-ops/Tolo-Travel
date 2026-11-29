@@ -54,3 +54,6 @@ blender/flight417/frames/
 blender/flight417/test/
 blender/flight417/*.blend
 blender/flight417/out/*.wav
+blender/flight417/frames/
+blender/flight417/post_tmp/
+blender/flight417/out/
