@@ -43,7 +43,7 @@ def materials():
     MATS["seatshell"] = P.mat("Seat shell", (0.3, 0.31, 0.33), rough=0.4)
     MATS["steel"] = P.mat("Steel", (0.8, 0.8, 0.82), rough=0.18, metal=1.0)
     MATS["rubber"] = P.mat("Black rubber", (0.03, 0.03, 0.03), rough=0.7)
-    g = P.mat("Window glass", (0.02, 0.025, 0.03), rough=0.04, metal=0.0, alpha=0.42)
+    g = P.mat("Window glass", (0.015, 0.018, 0.022), rough=0.04, metal=0.0, alpha=0.65)
     g.surface_render_method = "BLENDED"
     MATS["glass"] = g
     MATS["lamp"] = P.emit("Ceiling lamp", (0.92, 0.97, 1.0), 9.0)

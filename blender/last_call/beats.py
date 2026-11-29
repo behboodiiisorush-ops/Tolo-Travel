@@ -30,7 +30,7 @@ def vlerp(a, b, u):
     return Vector(a).lerp(Vector(b), u)
 
 
-EYE_STAND, EYE_SIT = 1.68, 1.2
+EYE_STAND, EYE_SIT = 1.68, 1.28
 MY_SEAT = Vector((-1.07, 6.2))
 BOY_SEAT = Vector((0.62, 10.4))
 WOMAN_SEAT = Vector((1.07, 8.3))
