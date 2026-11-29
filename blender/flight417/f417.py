@@ -363,7 +363,7 @@ def box(loc, size, m, name="box", rot=(0, 0, 0), bevel=0.0):
     o.scale = (size[0] / 2, size[1] / 2, size[2] / 2)
     bpy.ops.object.transform_apply(scale=True)
     if bevel:
-        bv = o.modifiers.new("bev", "BEVEL"); bv.width = bevel; bv.segments = 3
+        bv = o.modifiers.new("bev", "BEVEL"); bv.width = bevel; bv.segments = 6
     if m:
         o.data.materials.append(m)
     return o
