@@ -24,7 +24,7 @@ def titles(img, t):
     if 0.2 <= t < 2.9:
         al = min(1.0, (t - 0.2) / 0.3, (2.9 - t) / 0.2)
         c = int(255 * al)
-        d.text((W - 90, H - 110), "۹:۴۱ صبح", font=font(64), fill=(c, c, c), anchor="rm", direction="rtl",
+        d.text((W - 60, 175), "۹:۴۱ صبح", font=font(58), fill=(c, c, c), anchor="rm", direction="rtl",
                language="fa", stroke_width=int(6 * al), stroke_fill=(0, 0, 0))
     a, b = TITLE_AT
     if a <= t < b:
