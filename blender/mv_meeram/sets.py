@@ -13,9 +13,9 @@ OUT = os.path.join(lib.HERE, "test")
 
 
 # ======================================================================= platform
-def platform():
+def platform(view="platform"):
     lib.reset()
-    sun, _ = lib.sky("qwantani_sunset_puresky", strength=1.0, sun_azimuth_deg=22)
+    sun, _ = lib.sky("qwantani_sunset_puresky", strength=1.0, sun_azimuth_deg=22 if view == "platform" else 4)
     R = random.Random(3)
     conc = lib.pbr("platform", "concrete_pavement", scale=2.0, rough_mul=1.0)
     edge = lib.pbr("edge", "concrete_floor_worn_001", scale=1.5)
@@ -80,6 +80,10 @@ def platform():
         lib.box(f"far{i}", (R.uniform(8, 25), R.uniform(6, 15), R.uniform(3, 14)), (x, y, 2), sil)
     lib.volume_box((120, 320, 30), (0, 150, 13), density=0.0012, color=(1.0, 0.92, 0.82), aniso=0.75)
     bpy.context.scene.view_settings.exposure = -0.6
+    if view == "tracks":   # standing between the rails, looking down the line toward the sun and the train
+        lib.camera((4.3, -4.0, 0.62), (4.3, 40, 0.55), lens=26, fstop=2.8, focus=2.5)
+        lib.render(os.path.join(OUT, "tracks.png"))
+        return
     lib.camera((-0.35, -5.2, 1.55), (0.55, 20, 1.2), lens=32, fstop=2.2, focus=5.2)
     lib.render(os.path.join(OUT, "platform.png"))
 
@@ -151,4 +155,4 @@ def street():
 
 
 if __name__ == "__main__":
-    {"platform": platform, "street": street}[sys.argv[-1]]()
+    {"platform": platform, "street": street, "tracks": lambda: platform("tracks")}[sys.argv[-1]]()
