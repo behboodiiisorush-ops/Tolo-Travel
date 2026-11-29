@@ -57,3 +57,8 @@ blender/flight417/out/*.wav
 blender/flight417/frames/
 blender/flight417/post_tmp/
 blender/flight417/out/
+blender/ghost_house/frames/
+blender/ghost_house/post_tmp/
+blender/ghost_house/out/
+blender/ghost_house/test/
+blender/ghost_house/assets/
