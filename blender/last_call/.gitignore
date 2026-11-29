@@ -1,0 +1,9 @@
+frames/
+test/
+*.blend
+*.blend1
+post_tmp/
+out/*.wav
+__pycache__/
+feeds/raw*/
+feeds/parking_raw/

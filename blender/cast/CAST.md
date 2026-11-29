@@ -22,6 +22,9 @@ people here first (with a sheet), then use them.
 | `kazemi` | آقای کاظمی | teacher 50, brown jacket outfit, **black glasses**, greying hair | strict but protects the kids |
 | `rezaei` | آقای رضایی | janitor 58, **blue overalls**, grey hair | friendly; first to turn (`zombie=1`) |
 | `anchor` | گوینده اخبار | man 45, dark suit, tie | TV news (plain studio, no logos) |
+| `me_adult` | من (۳۲ ساله) | man 32, **charcoal hooded jacket**, black jeans, black boots, short black hair, **silver watch on the left wrist** | the grown-up POV hero of the adult thrillers («آخرین تماس»); his double is the same model |
+| `officer` | مأمور | man 35, plain dark-navy uniform (**no badges**), black gloves, torch | police in «آخرین تماس» |
+| `commuter_boy` / `commuter_woman` | پسر جوان / خانم مسافر | boy 20 in a mustard hoodie; woman 45 in a long camel cardigan, hair in a bun | night-train passengers |
 | `soldier` | سرباز | man 28, plain **olive** uniform, M1-style helmet, black gloves | rescuer — bitten above the right elbow |
 | extras | دانش‌آموز / رهگذر | `spawn_extra("student", i)`, `spawn_extra("passerby", i)` | seeded, so student 3 always looks the same |
 

@@ -98,6 +98,29 @@ CAST = {
         gender=1.0, age=0.56, height=0.55, weight=0.5, muscle=0.6, skin="young_caucasian_male", skin_tint=WARM,
         hair="short01", hair_col=(0.06, 0.05, 0.04), brow="eyebrow004",
         clothes={"male_casualsuit04": (0.75, 0.12, 0.1), "shoes03": (0.1, 0.1, 0.1), "toigo_gloves_short": (0.05, 0.05, 0.05)}),
+    "me_adult": dict(
+        fa="من (۳۲ ساله)", role="Grown-up narrator / POV hero of the adult thrillers («آخرین تماس»), 32: short black hair, light stubble, charcoal hooded jacket, black jeans, black boots, silver wristwatch on the LEFT wrist (story prop). His double is the same model.",
+        gender=1.0, age=0.55, height=0.58, weight=0.5, muscle=0.55, skin="young_caucasian_male", skin_tint=WARM,
+        hair="short02", hair_col=(0.03, 0.025, 0.02), brow="eyebrow004",
+        clothes={"elvs_hooded_sweat_jacket1": (0.07, 0.075, 0.08), "punkduck_male_classic_jeans": (0.03, 0.03, 0.035),
+                 "toigo_ankle_boots_male": (0.03, 0.03, 0.03)}),
+    "officer": dict(
+        fa="مأمور", role="Plain-clothes-style officer, 35: dark navy uniform with NO badges or insignia, black gloves, torch.",
+        gender=1.0, age=0.58, height=0.6, weight=0.58, muscle=0.65, skin="middleage_caucasian_male", skin_tint=WARM,
+        hair="short04", hair_col=(0.06, 0.05, 0.04), brow="eyebrow005",
+        clothes={"male_worksuit01": (0.04, 0.05, 0.1), "shoes03": (0.03, 0.03, 0.03), "toigo_gloves_short": (0.03, 0.03, 0.03)}),
+    "commuter_boy": dict(
+        fa="پسر جوان", role="Young passenger, 20, mustard sweatshirt, jeans (shot in «آخرین تماس»).",
+        gender=1.0, age=0.45, height=0.55, weight=0.42, muscle=0.45, skin="young_caucasian_male", skin_tint=WARM,
+        hair="short01", hair_col=(0.08, 0.05, 0.03), brow="eyebrow002",
+        clothes={"elvs_hooded_sweat_jacket1": (0.6, 0.42, 0.05), "elvs_jeans_straight_leg": None, "punkduck_running_shoes_01": None}),
+    "commuter_woman": dict(
+        fa="خانم مسافر", role="Passenger, 45, camel coat-like sweater, dark trousers, hair tied back (no hijab).",
+        gender=0.0, age=0.66, height=0.45, weight=0.5, muscle=0.4, skin="middleage_caucasian_female", skin_tint=WARM,
+        hair="elvs_braid_bun", hair_col=(0.1, 0.06, 0.04), brow="eyebrow011",
+        clothes={"mindfront_cardigan_long_open_front": (0.55, 0.38, 0.2), "toigo_wool_pants": (0.08, 0.08, 0.1),
+                 "toigo_flats": (0.15, 0.08, 0.05)}),
+
 }
 
 EXTRA_HAIR_M = ["short01", "short02", "short03", "short04", "o4saken_curly01", "elvs_short_side_do"]
