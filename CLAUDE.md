@@ -58,8 +58,9 @@
 - **Branding on every video** (all versions, every frame): the film's name in the top-right corner and the channel
   logo (`blender/brand/agetobudi_logo_round.png`, the user's «داستان‌های POV — Agetobudi» logo) in the top-left.
   Use `overlay(img, title)` from `blender/brand/brand.py` in post (works for vertical and 16:9).
-  **New films (the user, 2026-11-29): call `overlay(img, title, t)` with the film time** — the logo is then fainter
-  (~55 % opacity) and moves: it bobs up and down along the left edge, sways and rocks a little. Never the fixed logo again.
+  **New films (the user, 2026-11-29): call `overlay(img, title, t)` with the film time** — the logo is then faint
+  (~35 % opacity) and moves: it bobs up and down along the left edge, sways and rocks a little; «Agetobudi» is written
+  fixed and small in the bottom-right corner of every frame. Never the fixed logo again.
   Never show «ساخته شده توسط بلندر» or "Blender" on screen (the user removed it), closing cards included.
 - Voice scripts: give each line in its own copyable block, per speaker. Put the delivery (how to say it)
   inside the line as ElevenLabs v3 audio tags in square brackets, in English, e.g. `[whispers]`, `[shouting]`,

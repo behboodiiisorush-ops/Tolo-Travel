@@ -6,7 +6,8 @@
 Top-right: the film's name (big). (The user removed the «ساخته شده توسط بلندر» text — CREDIT is empty.)
 Top-left:  the round channel logo (agetobudi_logo_round.png, the user's logo).
            New films (the user, 2026-11-29): pass the film time — overlay(img, title, t) — and the logo is fainter
-           (about 55 % opacity) and moves: it bobs up and down along the left edge, sways a little and rocks.
+           (about 35 % opacity) and moves: it bobs up and down along the left edge, sways a little and rocks;
+           «Agetobudi» stays fixed, small, at the bottom-right corner (the user, 2026-11-29).
 Use it on every frame of every delivered version (with and without captions, with and without sound).
 """
 import math, os
@@ -32,7 +33,7 @@ def _logo(size):
     return _cache[key]
 
 
-LOGO_ALPHA = 0.55
+LOGO_ALPHA = 0.35
 
 
 def _moving_logo(size, t):
@@ -69,6 +70,10 @@ def overlay(img, title, t=None):
         lg = _moving_logo(size, t)
         x, y = logo_pos(W, H, t, size)
         img.paste(lg, (x - (lg.width - size) // 2, y - (lg.height - size) // 2), lg)
+        layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        ImageDraw.Draw(layer).text((W - m, H - m), "Agetobudi", font=_font(int(36 * u)), fill=(255, 255, 255, 190),
+                                   anchor="rd", stroke_width=max(1, int(3 * u)), stroke_fill=(0, 0, 0, 150))
+        img.paste(layer, (0, 0), layer)
     d = ImageDraw.Draw(img)
     d.text((W - m, m + int(52 * u)), title, font=_font(int(78 * u)), fill=(255, 255, 255), anchor="rm",
            direction="rtl", language="fa", stroke_width=max(2, int(7 * u)), stroke_fill=(0, 0, 0))
