@@ -256,10 +256,10 @@ def camera_keys():
     k(BOY_RUN0 + 0.4, MY_SEAT.x + 0.05, MY_SEAT.y, EYE_SIT, -30, -3)            # he runs past me
     k(SHOT1 - 0.1, MY_SEAT.x + 0.08, MY_SEAT.y, EYE_SIT, -150, -6, "stop")
     k(SHOT1 + 0.25, MY_SEAT.x + 0.08, MY_SEAT.y, EYE_SIT, -165, -12, "stop")
-    k(DROP + 0.9, -0.82, 6.72, 0.52, -95, -8, "stop")                          # down between the seats
-    k(APPROACH[0], -0.82, 6.72, 0.5, -92, -6, "stop")
-    k(APPROACH[1], -0.8, 6.72, 0.5, -58, 6, "stop")                            # his boots
-    k(at("x3", 1), -0.8, 6.72, 0.52, -40, 28, "stop")                          # up the gun to the mask
+    k(DROP + 0.9, -0.6, 6.75, 0.55, -25, -4, "stop")                           # down at the end of my row
+    k(APPROACH[0], -0.6, 6.75, 0.53, -15, 0, "stop")
+    k(APPROACH[1], -0.6, 6.75, 0.53, -8, 8, "stop")                            # his boots coming
+    k(at("x3", 1), -0.6, 6.75, 0.55, -6, 34, "stop")                           # up the gun to the mask
     k(RISE + 1.0, -0.6, 6.68, 1.1, -10, 14)
     k(STOOD, -0.38, 6.6, EYE_STAND, 4, 0, "stop")
     # 4. face to face
@@ -267,8 +267,8 @@ def camera_keys():
     k(PHONE0 + 0.4, -0.38, 6.6, EYE_STAND - 0.02, 4, -6, "stop")
     k(at("m4"), -0.38, 6.6, EYE_STAND - 0.03, 3, -8, "stop")
     k(PHONE1 + 0.3, -0.38, 6.6, EYE_STAND, 6, -2, "stop")
-    k(WATCH0, -0.38, 6.6, EYE_STAND - 0.04, 22, -52, "stop")
-    k(WATCH1, -0.38, 6.6, EYE_STAND - 0.04, 20, -50, "stop")
+    k(WATCH0, -0.38, 6.6, EYE_STAND - 0.04, 12, -36, "stop")
+    k(WATCH1, -0.38, 6.6, EYE_STAND - 0.04, 10, -35, "stop")
     k(at("x7"), -0.38, 6.6, EYE_STAND, 6, 0, "stop")
     # 5. blackout and after
     k(LIGHTS_OFF, -0.38, 6.6, EYE_STAND, 4, 2, "stop")
@@ -360,7 +360,7 @@ def shake(t, v):
 def focus(t):
     """(focus distance, f-stop)."""
     if PHONE0 + 0.2 <= t < PHONE1 + 0.3:
-        return 0.36, 2.0
+        return 0.47, 2.2
     if WATCH0 - 0.2 <= t < WATCH1 + 0.2 or WATCH_GLINT[0] <= t < WATCH_GLINT[1]:
         return 0.42, 2.0
     if t < WALK0 - 0.4 and (t < LOOK_UP or at("m1") - 0.2 <= t):
@@ -381,8 +381,8 @@ def my_modes():
     M.append((0.0, WALK0, "breathing_idle", dict(loop=True)))
     M.append((WALK0, SIT0, "walking_3", dict(moving=True, speed=1.05)))
     M.append((SIT0, DROP, "sitting_idle", dict(at=((MY_SEAT.x, MY_SEAT.y - 0.12, 0), 0), loop=True)))
-    M.append((DROP, RISE, "pushing", dict(at=((-0.62, 6.95, 0), -90), speed=0.04)))
-    M.append((RISE, STOOD, "pushing", dict(at=((-0.62, 6.95, 0), -90), src_from=1.6)))
+    M.append((DROP, RISE, "pushing", dict(at=((-0.6, 6.45, 0), 0), speed=0.04)))
+    M.append((RISE, STOOD, "pushing", dict(at=((-0.6, 6.45, 0), 0), src_from=1.6)))
     M.append((STOOD, TO_HP[0], "breathing_idle", dict(loop=True)))
     M.append((TO_HP[0], CROUCH[0], "walking_3", dict(moving=True)))
     M.append((CROUCH[0], CROUCH[1] - 0.2, "kneeling_idle", dict(loop=True)))
@@ -428,7 +428,7 @@ def my_hand(side, t):
         return max(wu, wu2), (-0.2, 0.36, -0.01)
     ww = seg(t, WATCH0 - 0.6, WATCH0) * (1 - seg(t, WATCH1, WATCH1 + 0.5))
     if ww > 0:
-        return ww, (-0.02, 0.33, -0.1)
+        return ww, (-0.03, 0.42, -0.06)
     wg = seg(t, WATCH_GLINT[0] - 0.4, WATCH_GLINT[0]) * (1 - seg(t, WATCH_GLINT[1], WATCH_GLINT[1] + 0.4))
     if wg > 0:
         return wg, (0.0, 0.34, -0.12)
@@ -466,8 +466,8 @@ def masked_modes():
     M.append((APPROACH[0], APPROACH[1], "pistol_walk",
               dict(in_place=True, loop=True, speed=0.8,
                    place=lambda j: (Vector((lerp(0.05, -0.18, smooth(j / 24 / (APPROACH[1] - APPROACH[0]))),
-                                            lerp(12.2, 7.45, smooth(j / 24 / (APPROACH[1] - APPROACH[0]))), 0)), 182))))
-    M.append((APPROACH[1], LIGHTS_OFF + 0.7, "breathing_idle", dict(in_place=True, loop=True, offset=(-0.18, 7.45, 0),
+                                            lerp(12.2, 7.7, smooth(j / 24 / (APPROACH[1] - APPROACH[0]))), 0)), 182))))
+    M.append((APPROACH[1], LIGHTS_OFF + 0.7, "breathing_idle", dict(in_place=True, loop=True, offset=(-0.18, 7.7, 0),
                                                                      facing=182)))
     M.append((DOUBLE_IN, END, "breathing_idle",
               dict(in_place=True, loop=True,
@@ -487,7 +487,7 @@ def his_phone(t, eye, yaw):
     """(weight, world position of his phone)."""
     w = seg(t, PHONE0 - 0.5, PHONE0 + 0.2) * (1 - seg(t, PHONE1, PHONE1 + 0.6))
     f = Vector((-math.sin(D(yaw)), math.cos(D(yaw)), 0))
-    p = eye + f * 0.37 + Vector((0, 0, -0.06))
+    p = eye + f * 0.47 + Vector((0, 0, -0.05))
     if w < 1:
         rest = Vector((-0.4, 7.2, 1.0))
         p = rest.lerp(p, w)
