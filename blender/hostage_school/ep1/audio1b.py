@@ -31,7 +31,10 @@ def tracks():
     add(fx, S("screams"), 22.0, 0.3, src_from=5.0, max_len=2.0, fade_out=0.6)
     add(fx, S("hiding_breath"), 25.0, 0.3, fade_in=0.8, max_len=END - 25.0 + 0.5, fade_out=1.0)
     add(fx, S("music_tension"), 14.0, 0.22, fade_in=2.0, max_len=END - 14.0 + 0.5, fade_out=1.0)
-    env = np.convolve(np.abs(v), np.ones(int(0.25 * SR)) / int(0.25 * SR), "same")
+    k = int(0.25 * SR)                                                             # moving average (fast)
+    c = np.concatenate([[0.0], np.cumsum(np.abs(v), dtype=np.float64)])
+    idx = np.arange(len(v))
+    env = (c[np.minimum(idx + k // 2, len(v))] - c[np.maximum(idx - k // 2, 0)]) / k
     duck = 1.0 - 0.78 * np.clip(env / (env.max() * 0.15 + 1e-6), 0, 1)
     return v, fx * duck
 
