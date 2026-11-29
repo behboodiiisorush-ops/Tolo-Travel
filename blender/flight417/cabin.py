@@ -257,7 +257,7 @@ for o in bpy.data.objects:                  # hair / head proxies right at the l
             o.hide_render = True; print("HIDE", o.name)
 print("EYE", tuple(round(v, 3) for v in eye_me))
 A.look(kaz, F.T(0.8), F.T(5.2), lambda f: eye_me, weight=0.8)
-A.face(kaz, F0, F1, lambda f, t: dict(worry=1.3 if t < 9.5 else 1.9, talking=(1.2 <= t <= 4.2)))
+A.face(kaz, F0, F1, lambda f, t: dict(worry=1.3 if t < 9.5 else 1.9, talking=(1.0 <= t <= 3.9)))
 A.face(me, F0, F1, lambda f, t: dict(worry=1.5))
 for i, p in enumerate(pax):
     A.face(p, F0, F1, lambda f, t: dict(worry=1.2 + (0.8 if t > 9.5 else 0.0), scream=(0.8 if t > 10.5 else 0.0)))

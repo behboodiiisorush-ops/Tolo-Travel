@@ -170,7 +170,7 @@ sara.rig.parent = yank
 for t, z in ((54.25, 0.0), (54.45, 0.35), (55.0, 3.2), (55.5, 7.5), (56.0, 9.5)):
     yank.location = (0, 0, z); yank.keyframe_insert("location", frame=F.T(t))
 A.face(sara, F0, F1, lambda f, t: dict(worry=1.3 if t < 53.5 else 2.0, scream=(1.0 if 54.2 <= t <= 55.6 else 0.0),
-                                       talking=(41.0 <= t <= 42.2)))
+                                       talking=(41.0 <= t <= 43.22)))
 
 # the thing: pale, long-fingered, hanging head-first from the branch; drops, grabs her shoulders, pulls her up
 cre = cast.spawn_extra("passerby", 21, zombie=1.0)
@@ -211,7 +211,7 @@ kaz = cast.spawn("kazemi")
 KZ = Vector((-0.05, 15.35, 0))
 mocap.apply(kaz, idle, start=F0, length=F1 - F0 + 1, offset=(KZ.x, KZ.y - 40, 0), facing=0, in_place=True, loop=True)
 mocap.apply(kaz, idle, start=F.T(63.5), length=F1 - F.T(63.5) + 1, offset=tuple(KZ), facing=0, in_place=True, loop=True)
-A.face(kaz, F0, F1, lambda f, t: dict(worry=1.8, talking=(65.0 <= t <= 66.8)))
+A.face(kaz, F0, F1, lambda f, t: dict(worry=1.8, talking=(65.0 <= t <= 66.32)))
 
 # ---------------------------------------------------------------- POV: walking, stopping, looking up, turning
 cam = F.POV("POV_jungle", lens=22)

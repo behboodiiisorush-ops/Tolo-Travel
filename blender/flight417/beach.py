@@ -204,7 +204,7 @@ for side in (-1, 1):
 bk = F.box(BUCKLE, (0.07, 0.05, 0.012), M_BUCKLE, name="Buckle", bevel=0.004)
 bk.parent = belt[1]; bk.matrix_parent_inverse = belt[1].matrix_world.inverted()
 h = belt[1]
-for t, r in ((20.75, 0.0), (20.95, 70.0), (21.2, 55.0), (21.4, 62.0)):
+for t, r in ((21.0, 0.0), (21.2, 70.0), (21.45, 55.0), (21.65, 62.0)):
     h.rotation_euler = (math.radians(r * 0.3), math.radians(r), 0); h.keyframe_insert("rotation_euler", frame=F.T(t))
 
 # Sara's hands on the buckle, tugging; she lets go when it opens
@@ -223,9 +223,9 @@ A.look(sara, F.T(14.2), F.T(17.6), lambda f: BUCKLE, weight=0.6)
 A.look(sara, F.T(18.0), F.T(25.8), lambda f: EYE, weight=0.75)
 A.look(sara, F.T(26.3), F1, lambda f: Vector((KAZ[0], KAZ[1], 1.65)), weight=0.6)
 A.look(kaz, F.T(26.0), F.T(30.2), lambda f: EYE, weight=0.8)
-A.face(sara, F0, F1, lambda f, t: dict(worry=1.4, talking=(17.8 <= t <= 20.4) or (20.9 <= t <= 21.8)))
-A.face(kaz, F0, F1, lambda f, t: dict(worry=1.6, talking=(26.4 <= t <= 29.8) or (30.2 <= t <= 32.4)))
-A.face(me, F0, F1, lambda f, t: dict(worry=1.6, talking=(23.0 <= t <= 25.4) or (33.4 <= t <= 34.6)))
+A.face(sara, F0, F1, lambda f, t: dict(worry=1.4, talking=(17.8 <= t <= 21.15) or (21.3 <= t <= 22.1)))
+A.face(kaz, F0, F1, lambda f, t: dict(worry=1.6, talking=(26.9 <= t <= 29.61) or (30.0 <= t <= 32.35)))
+A.face(me, F0, F1, lambda f, t: dict(worry=1.6, talking=(23.0 <= t <= 26.67) or (33.4 <= t <= 34.38)))
 
 # ---------------------------------------------------------------- the phone in his right hand (22.0–26.0)
 ph = F.box((0, 0, 0), (0.072, 0.155, 0.008), F.mat("Phone_body", (0.05, 0.05, 0.06), rough=0.3, metal=0.5), name="Phone", bevel=0.006)
@@ -234,22 +234,22 @@ scr.parent = ph
 ph.rotation_mode = "XYZ"
 LOW = EYE + Vector((0.12, 0.25, -0.75))
 HELD = EYE + Vector((0.03, 0.3, -0.3))
-for t, p, tilt in ((14.0, LOW, 20), (21.7, LOW, 20), (22.3, HELD, 55), (25.7, HELD + Vector((0, 0.01, 0.01)), 57), (26.2, LOW, 20)):
+for t, p, tilt in ((14.0, LOW, 20), (21.7, LOW, 20), (22.3, HELD, 55), (26.6, HELD + Vector((0, 0.01, 0.01)), 57), (26.95, LOW, 20)):
     ph.location = p; ph.rotation_euler = (math.radians(tilt), 0, 0)
     ph.keyframe_insert("location", frame=F.T(t)); ph.keyframe_insert("rotation_euler", frame=F.T(t))
-for t, hd in ((14.0, True), (21.6, True), (21.7, False), (26.3, False), (26.4, True)):   # phone only while held
+for t, hd in ((14.0, True), (21.6, True), (21.7, False), (27.0, False), (27.1, True)):   # phone only while held
     for o in (ph, scr):
         o.hide_render = hd; o.keyframe_insert("hide_render", frame=F.T(t))
-A.hand(me, "r", [(F.T(21.8), None), (F.T(22.3), HELD + Vector((0.02, -0.07, -0.05))), (F.T(25.7), HELD + Vector((0.02, -0.06, -0.04))),
-                 (F.T(26.1), None)], ease=6)
+A.hand(me, "r", [(F.T(21.8), None), (F.T(22.3), HELD + Vector((0.02, -0.07, -0.05))), (F.T(26.6), HELD + Vector((0.02, -0.06, -0.04))),
+                 (F.T(26.95), None)], ease=6)
 
 # ---------------------------------------------------------------- POV camera
 cam = F.POV("POV_beach", lens=22)
 keys = [
     (14.0, 0, -14), (15.5, -6, -10), (16.5, 4, -16), (17.5, 0, -22),          # b1 wake
     (18.0, 0, -64), (19.5, 3, -62), (20.4, 0, -40), (21.2, 0, -14),           # b2 belt, then her face
-    (22.3, 2, -42), (25.6, 0, -44),                                           # b3 phone
-    (26.3, 32, -3), (29.8, 35, -1), (30.8, 30, 0), (31.8, 6, 1),               # b4 Kazemi points
+    (22.3, 2, -42), (26.5, 0, -44),                                           # b3 phone
+    (27.1, 32, -3), (29.8, 35, -1), (30.8, 30, 0), (31.8, 6, 1),               # b4 Kazemi points
     (32.8, -40, 4), (34.0, -46, 6), (38.0, -47, 6),                           # b5 the rocks
 ]
 for t, yaw, pitch in keys:
@@ -257,7 +257,7 @@ for t, yaw, pitch in keys:
 cam.shake(F0, F1, amp_deg=0.7, freq=1.0, seed=5, pos=0.3)
 cd = cam.cam.data
 cd.dof.use_dof = True; cd.dof.aperture_fstop = 2.0
-for t, d in ((14.0, 0.12), (15.8, 0.25), (16.8, 0.85), (21.8, 0.85), (22.3, 0.36), (25.8, 0.36), (26.4, 2.6),
+for t, d in ((14.0, 0.12), (15.8, 0.25), (16.8, 0.85), (21.8, 0.85), (22.3, 0.36), (26.6, 0.36), (27.0, 2.6),
              (32.4, 2.6), (33.2, 12.5), (38.0, 12.5)):
     cd.dof.focus_distance = d; cd.dof.keyframe_insert("focus_distance", frame=F.T(t))
 for t, ln in ((14.0, 22), (34.0, 22), (38.0, 40)):                       # slow push on the figures

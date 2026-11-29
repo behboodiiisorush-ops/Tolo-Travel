@@ -47,7 +47,8 @@ def effects(buf):
     # cabin 0–14
     put(buf, fx("amb_cabin"), 0.0, 0.55, length=13.0, fade=0.3, loop=True)
     put(buf, fx("alarm"), 0.7, 0.4, length=5.0)
-    put(buf, fx("alarm"), 7.0, 0.35, length=3.0)
+    put(buf, fx("alarm"), 9.4, 0.35, length=2.5)
+    put(buf, fx("pa_static"), 3.55, 0.5, length=0.9, fade=0.08)        # the cabin speaker crackles on, then the captain
     put(buf, fx("masks"), 2.9, 0.6, length=4.0, fade=0.3)
     put(buf, fx("engine_fire"), 5.6, 0.55, pan=-0.4, length=6.0, fade=0.4)
     put(buf, fx("dive"), 9.4, 0.85, length=3.4, fade=0.2)
@@ -78,11 +79,15 @@ def voices(buf):
         N = "loudnorm=I=-16:TP=-1.5:LRA=7"
         af = {"captain": "highpass=f=300,lowpass=f=4200,aecho=0.8:0.5:30:0.2," + N,          # cabin speaker, light
               "mimic": "aecho=0.8:0.7:120|260:0.35|0.2,lowpass=f=6000," + N}.get(who, N)   # far in the trees
-        x = load(path, af)
-        dur, room = len(x) / SR, (b - a) + 0.5
-        if dur > room:
-            x = load(path, af + f",rubberband=tempo={min(1.3, dur / room):.3f}")
-        put(buf, x, a, 0.8 if who == "mimic" else 1.0, -0.3 if who == "mimic" else 0.0)
+        if os.path.exists(user):          # the user's own recording: placed exactly as recorded, no processing
+            x = load(path)
+            put(buf, x, a, 1.0, 0.0, fade=0.01)
+        else:
+            x = load(path, af)
+            dur, room = len(x) / SR, (b - a) + 0.5
+            if dur > room:
+                x = load(path, af + f",rubberband=tempo={min(1.3, dur / room):.3f}")
+            put(buf, x, a, 0.8 if who == "mimic" else 1.0, -0.3 if who == "mimic" else 0.0)
         win.append((a, a + len(x) / SR))
     return win
 
