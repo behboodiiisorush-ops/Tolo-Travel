@@ -134,9 +134,37 @@ def side_of(a, b):                                  # horizontal direction perpe
 hd0 = head(drv, U(3)); ah = head(arin, U(3))
 sd = side_of(ah, hd0)
 mid = (hd0 + ah) / 2
-# QC 30 Nov: SC004 opens on exactly SC003's last camera (c11/t11 from the SC003 build): a seamless continuation,
-# Arin's face clear, the driver's head at the edge (the old top camera put his shoulder over the frame).
-cam("CAM4_S1_ECU", c11, t11, 50, SHOTS4[0][0], ((c11 - e11).length, 2.8))
+# QC 30 Nov: Arin's head turns during this shot, so the camera is chosen by line of sight: candidates around his
+# face (mean face direction over the shot), each must see his eyes unblocked at the start, middle and end.
+_fr = [SHOTS4[0][0] + 6, (SHOTS4[0][0] + SHOTS4[0][1]) // 2, SHOTS4[0][1] - 6]
+_eyes = {f: eyes_at(arin, f) for f in _fr}
+_face = Vector()
+for f in _fr:
+    _face += (_eyes[f] - head(arin, f)).normalized()
+_face.normalize()
+_away = Vector(((ah - hd0).x, (ah - hd0).y, 0)).normalized()
+_ec = sum(_eyes.values(), Vector()) / len(_eyes)
+_best = None
+for _a in (1.0, 0.8, 0.6):
+    for _b in (-0.3, 0.0, 0.3, 0.6):
+        for _c in (0.0, 0.3, 0.6):
+            _d = (_face * _a + _away * _b + Z * _c).normalized()
+            _ok = True
+            for f in _fr:
+                sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get()
+                _o = _eyes[f] + _d * 0.75
+                _v = _eyes[f] - _o
+                hit, loc, nrm, idx, ob, mtx = sc.ray_cast(dg, _o, _v.normalized(), distance=_v.length)
+                if hit and (loc - _eyes[f]).length > 0.09:
+                    _ok = False; break
+            if _ok:
+                _score = _d.dot(_face) + 0.2 * _d.dot(Z)
+                if _best is None or _score > _best[0]:
+                    _best = (_score, _d)
+_d1 = _best[1] if _best else (_face + Z * 0.6).normalized()
+print("S1 camera dir", tuple(round(v, 2) for v in _d1), "clear" if _best else "NO CLEAR VIEW")
+c1 = _ec + _d1 * 0.75
+cam("CAM4_S1_ECU", c1, _ec - Z * 0.02, 50, SHOTS4[0][0], (0.75, 2.8))
 hd1 = head(drv, U(10.5))
 c2 = hd1 + sd * 1.7 + Z * 0.15
 cam("CAM4_S2_CU", c2, hd1 - Z * 0.15, 50, SHOTS4[1][0], ((c2 - hd1).length, 2.4))
