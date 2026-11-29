@@ -29,6 +29,8 @@ for f in range(a, b + 1):
     sc.camera = bpy.data.objects["Cam POV"]
     if 6.2 <= t < 21.6:                       # at the window (same rule as scene1c.hidden)
         hide = CLASS_PEOPLE - {"Arian"} - ({"Daniel"} if t < 14.0 else set())
+    elif t >= 36.0:                           # the two men in the class
+        hide = OUTSIDE_PEOPLE - {"A1", "A2"}
     else:
         hide = OUTSIDE_PEOPLE
     for o, top in TOPS:

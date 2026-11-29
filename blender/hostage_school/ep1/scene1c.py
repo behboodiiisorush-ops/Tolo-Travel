@@ -11,6 +11,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "scene1b.py")).read()
 src = src.split("# ------------------------------------------------------------------ cameras")[0]
 src = src.replace('HERE = os.path.dirname(os.path.abspath(__file__))', f'HERE = {HERE!r}', 1)
+# 70 s (the user): the timeline of lines1c; the 36 s holds stop where the new blocking (below) takes over
+src = src.replace("from lines1b import SHOTS, LINES, END, FPS, fr, shot_at, BOOM",
+                  "from lines1c import SHOTS, LINES, END, FPS, fr, shot_at, BOOM")
+src = src.replace('hold(who, "kneeling_idle", 24.0, END + 0.2,', 'hold(who, "kneeling_idle", 24.0, T_UP,')
+src = src.replace('hold(who, "male_action_pose", 24.0, END + 0.2,', 'hold(who, "male_action_pose", 24.0, T_UP,')
+src = src.replace('hold("teacher", "nervously_look_around", 25.3, END + 0.2,', 'hold("teacher", "nervously_look_around", 25.3, T_TE,')
+src = src.replace("n = fr(END + 0.2) - fr(14.0)", "n = fr(36.2) - fr(14.0)")
 # Daniel and Sara kneel facing Arian (who kneels in the aisle at (23.0, 2.45))
 src = src.replace('AISLE = {"arian": ((23.0, 2.45), EAST + 25), "daniel": ((23.0, 3.45), EAST - 25), "sara": ((22.35, 2.95), EAST)}',
                   'AISLE = {"daniel": ((23.0, 3.45), 180), "sara": ((22.35, 2.95), -128)}')
@@ -30,6 +37,8 @@ ARIAN_WIN = (23.4, 0.5)
 ARIAN_KNEEL = (23.0, 2.45)
 T_WIN0, T_WIN1 = 5.0, 6.2          # seat -> window
 T_DOWN0, T_DOWN1 = 21.6, 23.0      # window -> aisle, then kneel
+T_UP = 43.0                        # «همه بلند شید!» everyone stands up
+T_TE = 45.4                        # the teacher steps in front of us
 
 
 def walk(who, t0, t1, a, b, z):
@@ -53,7 +62,7 @@ def arian_blocking(x, y):
     walk("arian", T_WIN0, T_WIN1, (x, y), ARIAN_WIN, SIT)
     hold("arian", "breathing_idle", T_WIN1, T_DOWN0, (*ARIAN_WIN, SIT), SOUTH, loop=True, blend=5)
     walk("arian", T_DOWN0, T_DOWN1, ARIAN_WIN, ARIAN_KNEEL, SIT)
-    hold("arian", "kneeling_idle", T_DOWN1, END + 0.2, (*ARIAN_KNEEL, SIT), 23, loop=True, speed=0.6, blend=10)
+    hold("arian", "kneeling_idle", T_DOWN1, T_UP, (*ARIAN_KNEEL, SIT), 23, loop=True, speed=0.6, blend=10)
 '''
 src = src.replace("for k, (who, (x, y)) in enumerate(SEATS.items()):\n", PRE + "\n\nfor k, (who, (x, y)) in enumerate(SEATS.items()):\n", 1)
 exec(compile(src, "scene1b_set", "exec"))
@@ -75,11 +84,111 @@ nb = arig.pose.bones["neck_01"]
 nb.scale = (0.2, 0.2, 0.2)
 nb.keyframe_insert("scale", frame=1)
 
+# ------------------------------------------------------------------ 36-70 s: the door is kicked in (lines1c)
+from lines1c import KICK  # noqa: E402
+# a doorway into classroom 203: the corridor wall was solid behind the door
+for o in [o for o in bpy.data.objects if o.name.startswith("Corridor south wall")]:
+    bpy.data.objects.remove(o, do_unlink=True)
+DX0, DX1 = 26.55, 27.65
+box((DX0 / 2, 8.0, Z1 + 1.5), (DX0, 0.15, 3.0), C_IN, "Corridor south wall")
+box(((DX1 + BW) / 2, 8.0, Z1 + 1.5), (BW - DX1, 0.15, 3.0), C_IN, "Corridor south wall")
+box(((DX0 + DX1) / 2, 8.0, Z1 + 2.6), (DX1 - DX0, 0.15, 0.8), C_IN, "Corridor south wall")
+box(((DX0 + DX1) / 2, 7.92, Z1 + 2.17), (DX1 - DX0 + 0.1, 0.02, 0.08), C_TRIM, "Door frame in")
+HINGE = Vector((26.6, 8.06, 0.0))
+DOOR = []
+for o in bpy.data.objects:
+    if o.type == "MESH" and o.name.split(".")[0] in ("Class door", "Door window", "Door handle"):
+        c = sum((v.co for v in o.data.vertices), Vector()) / len(o.data.vertices)
+        c = o.matrix_world @ c
+        if abs(c.x - 27.1) < 0.6 and abs(c.y - 8.1) < 0.2:
+            o.data.transform(Matrix.Translation(o.matrix_world.translation - HINGE))
+            o.location = HINGE
+            DOOR.append(o)
+print("door parts", [o.name for o in DOOR])
+for o in DOOR:                                   # rattles (someone tries the handle), then flies open inwards
+    o.rotation_mode = "XYZ"
+    for t, a in ((0.0, 0), (38.6, 0), (38.75, -1.6), (38.9, 0.4), (39.05, -1.4), (39.2, 0.3), (39.4, 0), (KICK, 0),
+                 (KICK + 0.22, -104), (KICK + 0.42, -92), (KICK + 0.6, -97), (END, -97)):
+        o.rotation_euler = (0, 0, math.radians(a))
+        o.keyframe_insert("rotation_euler", index=2, frame=fr(t))
+
+
+def go(who, clipname, t0, t1, a, b, z=SIT, speed=1.0):
+    a, b = Vector(a), Vector(b)
+    head = math.degrees(math.atan2(-(b - a).x, (b - a).y))
+    dur = t1 - t0
+
+    def place(i):
+        u = min(1.0, (i / FPS) / dur)
+        u = u * u * (3 - 2 * u)
+        p = a.lerp(b, u)
+        return (p.x, p.y, z), head
+    mocap.apply(CH[who], clip(clipname), start=fr(t0), length=fr(t1) - fr(t0), in_place=True, loop=True,
+                place=place, blend=4, speed=speed)
+
+
+def heading(a, b):
+    return math.degrees(math.atan2(-(b[0] - a[0]), b[1] - a[1]))
+
+
+A1_IN, A2_IN = (26.7, 6.6), (27.75, 6.0)
+TE_IN = (26.1, 4.9)
+A2_PUSH = (26.6, 5.5)
+A1_ME = (23.57, 3.08)                       # 0.85 m in front of me
+A2_ME = (23.6, 2.95)
+A2_BACK = (25.4, 5.3)
+KIDS = (23.5, 3.5)
+ME_H = heading(ARIAN_KNEEL, A1_IN)          # I stand facing the door side
+hold("arian", "breathing_idle", T_UP, END + 0.2, (*ARIAN_KNEEL, SIT), ME_H, loop=True, blend=14)
+for k, who in enumerate(("daniel", "sara")):
+    (x, y), _ = AISLE[who]
+    hold(who, "terrified", T_UP, END + 0.2, (x, y, SIT), heading((x, y), A1_IN), src_from=1.0 + k, loop=True, blend=12)
+for k, who in enumerate(("s1", "s2", "s3", "s4", "s5")):
+    x, y = SEATS[who]
+    hold(who, "terrified", T_UP, END + 0.2, (x, y + 0.45, SIT), heading((x, y), A1_IN) + 15 * (k % 2),
+         src_from=2.0 + 0.7 * k, loop=True, blend=12)
+go("teacher", "walking", T_TE, T_TE + 1.0, (27.0, 3.4), TE_IN)
+hold("teacher", "hands_forward_gesture", T_TE + 1.0, 49.9, (*TE_IN, SIT), heading(TE_IN, A1_IN), blend=6)
+hold("teacher", "falling_down", 49.9, 52.2, (*TE_IN, SIT), heading(TE_IN, A2_PUSH), blend=3)
+hold("teacher", "laying_breathless", 52.2, END + 0.2, (*TE_IN, SIT), heading(TE_IN, A2_PUSH), loop=True, blend=6)
+# the big one (a1) and the thin one (a2) come in through the door
+hold("a1", "breathing_idle", 36.2, KICK + 0.05, AWAY, NORTH, loop=True)
+go("a1", "pistol_walk", KICK + 0.05, 42.5, (27.1, 9.4), A1_IN)
+hold("a1", "pointing", 42.5, 45.0, (*A1_IN, SIT), heading(A1_IN, KIDS) - 70, blend=5)
+hold("a1", "breathing_idle", 45.0, 58.5, (*A1_IN, SIT), heading(A1_IN, KIDS), loop=True, blend=6)
+hold("a1", "talking_phone_pacing", 58.5, 62.2, (*A1_IN, SIT), heading(A1_IN, KIDS), in_place=True, src_from=2.0, blend=6)
+go("a1", "walking", 62.2, 65.6, A1_IN, A1_ME, speed=0.8)
+hold("a1", "breathing_idle", 65.6, END + 0.2, (*A1_ME, SIT), heading(A1_ME, ARIAN_KNEEL), loop=True, blend=8)
+hold("a2", "breathing_idle", 36.2, KICK + 0.4, AWAY, NORTH, loop=True)
+go("a2", "pistol_walk", KICK + 0.4, 43.2, (27.1, 9.7), A2_IN)
+hold("a2", "breathing_idle", 43.2, 48.6, (*A2_IN, SIT), heading(A2_IN, KIDS), loop=True, blend=6)
+go("a2", "walking", 48.6, 49.4, A2_IN, A2_PUSH)
+hold("a2", "hands_forward_gesture", 49.4, 51.0, (*A2_PUSH, SIT), heading(A2_PUSH, TE_IN), speed=1.4, blend=3)
+hold("a2", "breathing_idle", 51.0, 54.9, (*A2_PUSH, SIT), heading(A2_PUSH, KIDS), loop=True, blend=6)
+go("a2", "walking", 54.9, 56.3, A2_PUSH, A2_ME, speed=1.3)
+hold("a2", "pointing", 56.3, 58.5, (*A2_ME, SIT), heading(A2_ME, ARIAN_KNEEL) - 70, blend=4)
+go("a2", "walking", 58.5, 60.3, A2_ME, A2_BACK)
+hold("a2", "breathing_idle", 60.3, END + 0.2, (*A2_BACK, SIT), heading(A2_BACK, ARIAN_KNEEL), loop=True, blend=6)
+for ch in CH.values():
+    for fc in fcurves(ch.rig):
+        if fc.data_path in ("location", "rotation_euler"):
+            for kp in fc.keyframe_points:
+                kp.interpolation = "CONSTANT"
+
 DANIEL_SEAT = Vector((22.8, 4.0, Z + 1.2))
 TEACH = Vector((TX, 3.6, Z + 1.6))
 TE2 = Vector((27.0, 3.4, Z + 1.65))
 DA_K, SA_K = Vector((23.0, 3.45, Z + 1.0)), Vector((22.35, 2.95, Z + 1.0))
 car_mid = CARS[1]
+DOOR_C = Vector((27.1, 8.0, Z + 1.35))
+
+
+def head_of(who):
+    rig = CH[who].rig
+
+    def f_(f):
+        return (rig.matrix_world @ rig.pose.bones["head"].matrix).translation + Vector((0, 0, 0.1))
+    return f_
 
 
 def car_target(f):
@@ -104,8 +213,18 @@ LOOK = [
     (25.2, DA_K, 0.6),                               # Daniel under the desk
     (29.8, SA_K, 0.5),                               # Sara
     (32.6, DA_K.lerp(SA_K, 0.35), 0.6),              # I talk
+    (36.4, DOOR_C, 1.1),                             # footsteps in the corridor... the handle
+    (KICK + 0.3, head_of("a1"), 0.3),                # the door flies open: the big one
+    (43.6, head_of("daniel"), 0.45),                 # Daniel stands up beside me
+    (44.6, head_of("a1"), 0.4),
+    (45.6, head_of("teacher"), 0.5),                 # the teacher steps in front of us
+    (49.3, head_of("a2"), 0.25),                     # the thin one shoves him
+    (50.0, head_of("teacher"), 0.3),                 # he falls
+    (52.0, head_of("daniel"), 0.4),                  # Daniel whispers
+    (54.9, head_of("a2"), 0.2),                      # «ساکت!» right in my face
+    (58.6, head_of("a1"), 0.6),                      # the radio... he walks up to me
 ]
-ZOOM = [(0.0, 17.0), (17.6, 17.0), (20.6, 42.0), (21.45, 42.0), (21.8, 17.0)]   # push in on the leader
+ZOOM = [(0.0, 17.0), (17.6, 17.0), (20.6, 42.0), (21.45, 42.0), (21.8, 17.0), (64.0, 17.0), (67.2, 25.0)]   # push in on the leader, on a1
 
 
 def lens_at(t):
@@ -171,13 +290,29 @@ for fc in list(fcurves(cam)) + list(fcurves(cam.data)):
 
 # ------------------------------------------------------------------ faces (everyone who looks at Arian looks into the lens)
 LS = lipsync.Voices(fps=FPS)
+NOVOICE = []                                   # lines the user has not recorded yet: generic mouth moves
 for a, b, who, text, fn in LINES:
-    LS.add(who, os.path.join(HERE, "voices", fn + ".mp3"), a)
+    vp = os.path.join(HERE, "voices", fn + ".mp3")
+    if os.path.exists(vp):
+        LS.add(who, vp, a)
+    else:
+        NOVOICE.append((a, b, who))
+
+
+def level(who, t):
+    for a, b, w in NOVOICE:
+        if w == who and a <= t <= b:
+            return 0.35 + 0.45 * abs(math.sin(t * 8.3)) * abs(math.sin(t * 3.1 + 0.7))
+    return LS.level(who, t)
+
+
 WIN_OUT = Vector((24.0, -6.0, 1.0))
 
 
 def look_target(who, f, t):
     me = EYE[f]
+    if t >= 36.0:
+        return look_late(who, f, t, me)
     if who == "leader":
         return me
     if who in MEN:
@@ -203,12 +338,33 @@ def look_target(who, f, t):
     return Vector((24.0, -3.0, Z + 1.0)) if t < 22.0 else TE2
 
 
+def look_late(who, f, t, me):
+    a1, a2, te = head_of("a1")(f), head_of("a2")(f), head_of("teacher")(f)
+    if who == "a1":
+        return me if t >= 60.6 else Vector((23.5, 3.2, Z + 1.3))
+    if who == "a2":
+        if 49.0 <= t < 51.0:
+            return te
+        return me if 54.8 <= t < 58.6 else Vector((23.5, 3.2, Z + 1.3))
+    if who in MEN or who == "leader":
+        return None
+    if t < KICK:
+        return DOOR_C
+    if who == "teacher":
+        return a1 if t < 49.4 else a2
+    if who == "daniel" and 52.0 <= t < 54.7:
+        return me
+    if 54.8 <= t < 58.6 or 49.2 <= t < 51.0:
+        return a2
+    return a1
+
+
 for who, ch in CH.items():
     if who == "arian":
         continue
     for f in range(1, N + 1):
         t = (f - 1) / FPS
-        lv = LS.level(who, t) if who in ("daniel", "sara", "teacher") else 0.0
+        lv = level(who, t) if who in ("daniel", "sara", "teacher", "a1", "a2") else 0.0
         hit = t >= BOOM and who != "leader" and who not in MEN
         st = dict(t=t, seed=ch.seed, talking=lv if lv > 0.05 else False, look_at=look_target(who, f, t),
                   worry=0.85 if hit else 0.0)
@@ -219,6 +375,8 @@ for who, ch in CH.items():
             st["worry"] = 0.0
         if hit:
             st["brows"] = "worried"
+        if who in ("a1", "a2") and t >= 36.0:
+            st["brows"] = "angry"
         if st["look_at"] is None:
             del st["look_at"]
         ch.face_pose(f, t, st)
@@ -243,6 +401,8 @@ def hidden(t):
     """Who is never in view at time t (saves memory: 16 people at once kill Cycles)."""
     if T_WIN1 <= t < T_DOWN0:                  # at the window, looking out
         return CLASS - ({"daniel"} if t < 14.0 else set())
+    if t >= 36.0:                              # the two men in the class
+        return OUTSIDE - {"a1", "a2"}
     return OUTSIDE
 
 
