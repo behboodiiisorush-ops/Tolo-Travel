@@ -7,7 +7,7 @@ for K in $(seq 2 12); do
   rm -rf /tmp/hs_part && mkdir -p /tmp/hs_part
   ffmpeg -v error -y -i out/part_$KK.mp4 -start_number $A /tmp/hs_part/f_%04d.png
   for f in /tmp/hs_part/*.png; do n=$(basename $f .png); n=$((10#${n#f_}))
-    [ $n -le 192 ] && continue                       # shot 1.1 (1-192) was re-rendered here after the camera fix
+    { [ $n -le 192 ] || { [ $n -ge 985 ] && [ $n -le 1128 ]; }; } && continue   # shots 1.1 and 1.6 were re-rendered here after fixes
     mv $f frames/; done
   echo "part $KK -> $A.."
 done
