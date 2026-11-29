@@ -153,3 +153,13 @@ then SC003–SC005, captions, sound mix, branding, QC report, final render split
 - QC fix 23:55 UTC: SC001 bin bags moved out of the shambler path (she walked through one at f826–856); shot 5 (f505–888) re-rendered by workers 30–32, whose branches override 02–04 in collect (ascending order).
 - QC fix 00:20 UTC: SC003 shot 11 (f3060–3252) new camera in front of Arin's face (old top camera: driver's shoulder covered 3/4 of the frame); re-rendered by workers 33–34.
 - Collect with `blender/zombie_center/tools/collect_final.sh` (prints missing frames per scene), then `post.py`.
+
+### ⏸ PAUSED by the user (29 Nov 2026, 00:05 Berlin) — wait for the user before resuming
+- All local renders stopped; all EP01 worker chats told to stop and push the frames they had.
+- Hourly keep-alive task "ادامه‌ی بی‌وقفه‌ی ساخت…" (trig_01Hc9izPeND9o2wmkwh2tMBU) and check task trig_01CCBYjdQbe2pyp4RFiLuaAZ are DISABLED;
+  re-enable the keep-alive with update_trigger when the user says to continue.
+- To resume: `tools/collect_final.sh` (branches 01–34, later override earlier) shows what is missing.
+- Open QC work: SC005 call shot split into cameras CAM5_S7a..e (code in sc005.py, NOT yet layout-tested) → then re-render
+  SC005 577–648 (flash exposure 2.5) and 937–1919; SC004 opening (3253–~3310) must match the new SC003 shot 11 camera;
+  SC001 505–888 (bag fix, workers 30–32) and SC003 3060–3252 (camera fix, 33–34) were in progress.
+- Sound mix + whisper check done (QC_EP01.md §1).
