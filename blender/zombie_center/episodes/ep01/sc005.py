@@ -200,13 +200,38 @@ cam("CAM5_S6_phone", ek + up * 0.04 - right * 0.1 - fwd * 0.04, hold, 50, SHOTS[
 # Cameras stay inside the aisle (y 1.45–1.6) on the side his face points; the old single 38 s dolly started inside
 # the drawer cabinet (black frames) and then showed the back of his head.
 AISLE_Y = 1.52
-camA = Vector((1.35, AISLE_Y, 1.32)); tgtA = Vector((0.2, 1.66, 1.3))          # +X side, holds kneeling and standing
-camB = Vector((-1.4, AISLE_Y, 1.5)); tgtB = Vector((-0.2, 1.72, 1.5))          # −X side
-cam("CAM5_S7a_plusX", camA, tgtA, 40, SHOTS[6][0], ((camA - tgtA).length, 2.8))
-cam("CAM5_S7b_minusX", camB, tgtB, 40, SHOTS[7][0], ((camB - tgtB).length, 2.8))
-cam("CAM5_S7c_plusX", camA + Vector((-0.25, 0.04, 0.22)), tgtA + Vector((0.05, 0, 0.25)), 55, SHOTS[8][0], ((camA - tgtA).length - 0.25, 2.8))
-cam("CAM5_S7d_minusX", camB + Vector((0.2, 0.02, 0.05)), tgtB, 55, SHOTS[9][0], ((camB - tgtB).length - 0.2, 2.8))
-cam("CAM5_S7e_plusX", camA + Vector((0.0, 0.0, 0.2)), tgtA + Vector((0, 0, 0.25)), 40, SHOTS[10][0], ((camA - tgtA).length, 2.8))
+CAM_X = {"A": 1.35, "B": -1.4}                      # +X side / −X side of the aisle
+_hb = lambda f: (sc.frame_set(f), arin.rig.matrix_world @ arin.rig.pose.bones["head"].head)[1]
+CALL0, CALL1 = SHOTS[6][0], SHOTS[10][1]
+_smp = []
+for _f in range(CALL0, CALL1 + 1, 6):              # which way his face points, every 1/4 s
+    _e = eyes_at(_f); _smp.append((_f, (_e - _hb(_f)).x, _e))
+_segs = []
+for _f, _dx, _e in _smp:
+    _side = "A" if _dx >= 0 else "B"
+    if not _segs or _segs[-1][1] != _side:
+        _segs.append([_f, _side])
+_merged = []                                        # no shot under 2 s: a short turn stays in the running shot
+for _i, (_f, _side) in enumerate(_segs):
+    _end = _segs[_i + 1][0] if _i + 1 < len(_segs) else CALL1 + 1
+    if _merged and (_end - _f < 48 or _merged[-1][1] == _side):
+        continue
+    _merged.append([_f, _side])
+_merged[0][0] = CALL0
+CALL_CUTS = []
+for _i, (_f0, _side) in enumerate(_merged):
+    _f1 = (_merged[_i + 1][0] if _i + 1 < len(_merged) else CALL1 + 1) - 1
+    _pts = [(f, e) for f, dx, e in _smp if _f0 <= f <= _f1 + 6] or [(_f0, eyes_at(_f0))]
+    _keys = []
+    for _k, (f, e) in enumerate(_pts):              # camera height and aim follow his eyes (smoothed)
+        _win = [p[1] for p in _pts[max(0, _k - 2): _k + 3]]
+        _em = sum(_win, Vector()) / len(_win)
+        _loc = Vector((CAM_X[_side], AISLE_Y, _em.z + 0.04))
+        _keys.append((max(f, _f0), _loc, Vector((_em.x, (_em.y + 1.66) / 2, _em.z - 0.05))))
+    _d = (_keys[0][1] - _keys[0][2]).length
+    cam(f"CAM5_S7_{_i:02d}{_side}", _keys[0][1], _keys[0][2], 40 if _side == "A" else 45, _f0, (_d, 2.8), keys=_keys)
+    CALL_CUTS.append((_f0, _f1, _side))
+print("CALL_CUTS", CALL_CUTS)
 cam("CAM5_S8_med", Vector((-1.2, -0.6, 1.45)), Vector((CB.x + 0.3, CB.y, 1.3)), 35, SHOTS[11][0], (2.6, 4.0))
 
 if os.environ.get("ZC_PROBE") == "1":                      # where Arin's face points during the call (camera planning)
