@@ -81,7 +81,7 @@ for s_, off, big, ph in FIRE:
         else:
             u = t - BOOM
             burst = big * 2.6 * min(1.0, u / 0.35) * math.exp(-max(0.0, u - 0.35) / 0.9)
-            flame = big * 0.55 * min(1.0, u / 0.5) * (0.8 + 0.2 * math.sin(9 * t + ph))
+            flame = big * (0.55 if u < 4.0 else max(0.28, 0.55 - 0.05 * (u - 4.0))) * min(1.0, u / 0.5) * (0.8 + 0.2 * math.sin(9 * t + ph))
             sc_ = max(0.001, burst + flame)
         s_.scale = (sc_, sc_, sc_ * (1.0 if t < BOOM + 1.5 else 1.5))
         lift = 0.0 if t < BOOM else min(2.0, (t - BOOM) * 2.5) * 0.4
@@ -139,7 +139,7 @@ for t, e in ((0, 2.5), (BOOM, 2.5), (BOOM + 0.05, 0.0), (BOOM + 0.15, 2.0), (BOO
 
 # ------------------------------------------------------------------ the SUVs: along the street, in through the gate
 _cm = CAR_M.node_tree.nodes
-for m_, col in ((CAR_M, (0.11, 0.115, 0.13)), (WIN_M, (0.3, 0.36, 0.42))):
+for m_, col in ((CAR_M, (0.022, 0.023, 0.027)), (WIN_M, (0.06, 0.075, 0.09))):
     for nd in m_.node_tree.nodes:
         for nm in ("Base Color", "Color"):
             if nm in nd.inputs and nd.type not in ("OUTPUT_MATERIAL",):
@@ -239,7 +239,7 @@ for k, (who, (x, y)) in enumerate(SEATS.items()):
     if who in AISLE:
         (ax, ay), fa = AISLE[who]
         hold(who, "terrified", 14.0, 24.0, (ax, ay, SIT), fa, src_from=6.0 + k * 0.5, loop=True)
-        hold(who, "male_action_pose", 24.0, END + 0.2, (ax, ay, SIT), fa, blend=10)
+        hold(who, "kneeling_idle", 24.0, END + 0.2, (ax, ay, SIT), fa, loop=True, speed=0.6, src_from=k * 0.4, blend=10)
     else:
         hold(who, "male_action_pose", 24.0, END + 0.2, (x, y + 0.45, SIT), EAST + 20 * ((k % 3) - 1), blend=10)
 TX = BOARD_X - 0.7
@@ -315,12 +315,12 @@ def camera(name, keys, lens=35, shaky=False):
 Z = Z1
 camera("A", [(0.0, (24.35, 2.95, Z + 1.4), (22.8, 2.95, Z + 0.98)), (3.0, (24.3, 2.95, Z + 1.37), (22.8, 2.95, Z + 0.98))], lens=22)
 camera("B", [(3.0, (18.6, 7.4, Z + 2.1), (27.0, 2.6, Z + 1.0)), (6.0, (19.0, 7.1, Z + 2.0), (27.0, 2.9, Z + 1.1))], lens=22, shaky=True)
-camera("C", [(6.0, (37.0, 0.5, 5.2), (23.0, -12.0, 1.0)), (11.0, (36.0, -0.5, 4.6), (23.5, -8.5, 0.8))], lens=24)
+camera("C", [(6.0, (36.5, -3.4, 5.0), (23.0, -12.5, 1.0)), (11.0, (35.8, -3.8, 4.4), (23.5, -9.0, 0.8))], lens=24)
 camera("D", [(11.0, (23.8, -1.9, Z + 1.25), (23.8, 0.6, Z + 1.45)), (14.0, (23.8, -1.6, Z + 1.3), (23.8, 0.6, Z + 1.45))], lens=30)
 camera("E", [(14.0, (26.0, -14.6, 1.7), (23.5, -1.0, 3.0)), (19.0, (25.7, -14.0, 1.75), (23.5, -1.0, 3.2))], lens=26)
 camera("F", [(19.0, (24.25, -9.5, 1.5), (24.0, -11.0, 1.78)), (22.0, (24.2, -9.65, 1.5), (24.0, -11.0, 1.8))], lens=36)
 camera("G", [(22.0, (19.0, 7.3, Z + 1.9), (27.5, 3.4, Z + 1.2)), (27.0, (19.4, 7.0, Z + 1.75), (27.5, 3.2, Z + 1.0))], lens=22)
-camera("H", [(27.0, (24.45, 2.95, Z + 0.55), (22.9, 2.95, Z + 0.6)), (36.0, (24.35, 2.97, Z + 0.52), (22.9, 2.95, Z + 0.6))], lens=22)
+camera("H", [(27.0, (24.5, 2.95, Z + 0.95), (22.8, 2.95, Z + 0.95)), (36.0, (24.4, 2.97, Z + 0.92), (22.8, 2.95, Z + 0.95))], lens=24)
 
 # ------------------------------------------------------------------ faces
 LS = lipsync.Voices(fps=FPS)
@@ -328,7 +328,7 @@ for a, b, who, text, fn in LINES:
     LS.add(who, os.path.join(HERE, "voices", fn + ".mp3"), a)
 WIN_OUT = Vector((24.0, -6.0, 1.0))
 TE = Vector((27.0, 3.4, Z + 1.72))
-AR_H, DA_H, SA_H = Vector((23.0, 2.45, Z + 0.95)), Vector((23.0, 3.45, Z + 0.95)), Vector((22.35, 2.95, Z + 0.95))
+AR_H, DA_H, SA_H = Vector((23.0, 2.45, Z + 1.15)), Vector((23.0, 3.45, Z + 1.15)), Vector((22.35, 2.95, Z + 1.15))
 
 
 def look_target(who, t):
