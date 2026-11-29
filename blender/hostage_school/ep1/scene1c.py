@@ -37,6 +37,7 @@ ARIAN_WIN = (23.4, 0.5)
 ARIAN_KNEEL = (23.0, 2.45)
 T_WIN0, T_WIN1 = 5.0, 6.2          # seat -> window
 T_DOWN0, T_DOWN1 = 21.6, 23.0      # window -> aisle, then kneel
+ARIAN_PEEK = (23.65, 2.3)
 T_UP = 43.0                        # «همه بلند شید!» everyone stands up
 T_TE = 45.4                        # the teacher steps in front of us
 
@@ -62,7 +63,16 @@ def arian_blocking(x, y):
     walk("arian", T_WIN0, T_WIN1, (x, y), ARIAN_WIN, SIT)
     hold("arian", "breathing_idle", T_WIN1, T_DOWN0, (*ARIAN_WIN, SIT), SOUTH, loop=True, blend=5)
     walk("arian", T_DOWN0, T_DOWN1, ARIAN_WIN, ARIAN_KNEEL, SIT)
-    hold("arian", "kneeling_idle", T_DOWN1, T_UP, (*ARIAN_KNEEL, SIT), 23, loop=True, speed=0.6, blend=10)
+    hold("arian", "kneeling_idle", T_DOWN1, 36.0, (*ARIAN_KNEEL, SIT), 23, loop=True, speed=0.6, blend=10)
+    a, b = Vector(ARIAN_KNEEL), Vector(ARIAN_PEEK)       # footsteps: I shuffle forward to peek at the door past Daniel
+
+    def peek(i):
+        u = min(1.0, (i / FPS) / 1.4)
+        u = u * u * (3 - 2 * u)
+        p = a.lerp(b, u)
+        return (p.x, p.y, SIT), 23 + (-31 - 23) * u
+    mocap.apply(CH["arian"], clip("kneeling_idle"), start=fr(36.0), length=fr(T_UP) - fr(36.0), in_place=True,
+                loop=True, speed=0.6, place=peek, blend=6)
 '''
 src = src.replace("for k, (who, (x, y)) in enumerate(SEATS.items()):\n", PRE + "\n\nfor k, (who, (x, y)) in enumerate(SEATS.items()):\n", 1)
 exec(compile(src, "scene1b_set", "exec"))
@@ -134,12 +144,12 @@ def heading(a, b):
 A1_IN, A2_IN = (26.7, 6.6), (27.75, 6.0)
 TE_IN = (26.1, 4.9)
 A2_PUSH = (26.6, 5.5)
-A1_ME = (23.57, 3.08)                       # 0.85 m in front of me
-A2_ME = (23.6, 2.95)
+A1_ME = (24.14, 2.99)                       # 0.85 m in front of me
+A2_ME = (24.2, 2.8)
 A2_BACK = (25.4, 5.3)
 KIDS = (23.5, 3.5)
-ME_H = heading(ARIAN_KNEEL, A1_IN)          # I stand facing the door side
-hold("arian", "breathing_idle", T_UP, END + 0.2, (*ARIAN_KNEEL, SIT), ME_H, loop=True, blend=14)
+ME_H = heading(ARIAN_PEEK, A1_IN)           # I stand facing the door side
+hold("arian", "breathing_idle", T_UP, END + 0.2, (*ARIAN_PEEK, SIT), ME_H, loop=True, blend=14)
 for k, who in enumerate(("daniel", "sara")):
     (x, y), _ = AISLE[who]
     hold(who, "terrified", T_UP, END + 0.2, (x, y, SIT), heading((x, y), A1_IN), src_from=1.0 + k, loop=True, blend=12)
@@ -158,7 +168,7 @@ hold("a1", "pointing", 42.5, 45.0, (*A1_IN, SIT), heading(A1_IN, KIDS) - 70, ble
 hold("a1", "breathing_idle", 45.0, 58.5, (*A1_IN, SIT), heading(A1_IN, KIDS), loop=True, blend=6)
 hold("a1", "talking_phone_pacing", 58.5, 62.2, (*A1_IN, SIT), heading(A1_IN, KIDS), in_place=True, src_from=2.0, blend=6)
 go("a1", "walking", 62.2, 65.6, A1_IN, A1_ME, speed=0.8)
-hold("a1", "breathing_idle", 65.6, END + 0.2, (*A1_ME, SIT), heading(A1_ME, ARIAN_KNEEL), loop=True, blend=8)
+hold("a1", "breathing_idle", 65.6, END + 0.2, (*A1_ME, SIT), heading(A1_ME, ARIAN_PEEK), loop=True, blend=8)
 hold("a2", "breathing_idle", 36.2, KICK + 0.4, AWAY, NORTH, loop=True)
 go("a2", "pistol_walk", KICK + 0.4, 43.2, (27.1, 9.7), A2_IN)
 hold("a2", "breathing_idle", 43.2, 48.6, (*A2_IN, SIT), heading(A2_IN, KIDS), loop=True, blend=6)
@@ -166,9 +176,9 @@ go("a2", "walking", 48.6, 49.4, A2_IN, A2_PUSH)
 hold("a2", "hands_forward_gesture", 49.4, 51.0, (*A2_PUSH, SIT), heading(A2_PUSH, TE_IN), speed=1.4, blend=3)
 hold("a2", "breathing_idle", 51.0, 54.9, (*A2_PUSH, SIT), heading(A2_PUSH, KIDS), loop=True, blend=6)
 go("a2", "walking", 54.9, 56.3, A2_PUSH, A2_ME, speed=1.3)
-hold("a2", "pointing", 56.3, 58.5, (*A2_ME, SIT), heading(A2_ME, ARIAN_KNEEL) - 70, blend=4)
+hold("a2", "pointing", 56.3, 58.5, (*A2_ME, SIT), heading(A2_ME, ARIAN_PEEK) - 70, blend=4)
 go("a2", "walking", 58.5, 60.3, A2_ME, A2_BACK)
-hold("a2", "breathing_idle", 60.3, END + 0.2, (*A2_BACK, SIT), heading(A2_BACK, ARIAN_KNEEL), loop=True, blend=6)
+hold("a2", "breathing_idle", 60.3, END + 0.2, (*A2_BACK, SIT), heading(A2_BACK, ARIAN_PEEK), loop=True, blend=6)
 for ch in CH.values():
     for fc in fcurves(ch.rig):
         if fc.data_path in ("location", "rotation_euler"):
