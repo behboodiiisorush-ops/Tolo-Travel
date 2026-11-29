@@ -209,11 +209,11 @@ carB, _ = car("Car B", (0.15, 0.32, 0.62), (-2.2, -60, 0), 0)       # blue, bump
 carC, _ = car("Car C", (0.92, 0.75, 0.12), (40, 33.0, 0), 90)       # yellow, speeds along the side street
 crash = BEATS["crash"]
 # A: 7 m/s, brakes 1.2 s to stop at y=48 just before the crash, then pushed 0.35 m by the bump
-pa = profile([(crash - 0.2 - 1.2 - 33.0, 7.0, 7.0), (1.2, 7.0, 0.0)], 33.0, 0.0)
+pa = profile([(crash - 0.2 - 1.2 - 26.0, 7.0, 7.0), (1.2, 7.0, 0.0)], 26.0, 0.0)
 off = 48.0 - pa[-1][1]
 pa = [(t, s + off) for t, s in pa] + [(crash, 48.0), (crash + 0.35, 48.35), (END, 48.35)]
 drive(carA, pa, x=-2.2)
-pb = profile([(crash - 0.6 - 33.0, 7.5, 7.5), (0.6, 7.5, 2.0)], 33.0, 0.0)
+pb = profile([(crash - 0.6 - 26.0, 7.5, 7.5), (0.6, 7.5, 2.0)], 26.0, 0.0)
 off = 43.8 - pb[-1][1]
 pb = [(t, s + off) for t, s in pb] + [(crash + 0.2, 43.65), (crash + 0.6, 43.6), (END, 43.6)]
 drive(carB, pb, x=-2.2)
@@ -385,8 +385,13 @@ act("walker2", "walking", 0.0, END, path=W2, in_place=True, loop=True, speed=1.2
 
 for k, tl in TL.items():
     tl.build()
-for k in ("arian", "woman", "rezaei", "driver1", "driver2", "walker1", "walker2"):
-    MO.foot_lock(CH[k], 1, N, free=TL[k].transitions)
+STAND = {"arian": [(10.9, 17.0), (23.0, 31.0), (36.9, 57.1), (60.2, END)], "woman": [(0, END)], "rezaei": [(0, END)],
+         "driver1": [(0, BEATS["doors"] + 0.3), (BEATS["doors"] + 2.0, END)],
+         "driver2": [(0, BEATS["doors"] + 0.3), (BEATS["doors"] + 2.0, END)]}
+for k, spans in STAND.items():
+    for a, b in spans:
+        fa, fb = fr(a), min(N, fr(b))
+        MO.foot_lock(CH[k], fa, fb, free=[(x, y) for x, y in TL[k].transitions if fa <= x and y <= fb])
 
 # who is visible when
 PRESENT = {"me": [(0, END)], "arian": [(0, END)], "woman": [(0, 40)], "rezaei": [(0, 50)],
@@ -611,6 +616,9 @@ for f in range(1, N + 1):
 sc.frame_set(1)
 T.toonify(sc, samples=int(os.environ.get("SAMPLES", "8")))
 LK.after()
+sc.world = w
+w.use_nodes = False
+w.color = (0.55, 0.72, 0.92)
 for attr, v in (("use_raytracing", False), ("shadow_ray_count", 1), ("shadow_step_count", 2)):
     if hasattr(sc.eevee, attr):
         setattr(sc.eevee, attr, v)
@@ -625,8 +633,10 @@ sc.render.film_transparent = False
 args = sys.argv
 if "--check" in args:
     rep = []
-    for k in ("arian", "woman", "rezaei", "driver1", "driver2"):
-        r_ = MO.check(CH[k], 1, N)
+    for k, spans in STAND.items():
+        r_ = []
+        for a, b in spans:
+            r_ += MO.check(CH[k], fr(a), min(N, fr(b)))
         rep.append(f"== {k}: {len(r_)} findings")
         rep += [str(x) for x in r_[:40]]
     open(os.path.join(HERE, "motion_report.txt"), "w").write("\n".join(rep) + "\n")
@@ -639,3 +649,12 @@ if "--still" in args:
         bpy.ops.render.render(write_still=True)
 if "--save" in args:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "five_sec.blend"))
+if "--preview" in args:            # every `step`-th frame at quarter size, for the frame-by-frame review
+    i = args.index("--preview")
+    a, b, st = int(args[i + 1]), int(args[i + 2]), int(args[i + 3])
+    sc.render.resolution_percentage = 50
+    os.makedirs(os.path.join(HERE, "preview"), exist_ok=True)
+    for f in range(a, b + 1, st):
+        sc.frame_set(f)
+        sc.render.filepath = os.path.join(HERE, "preview", f"p_{f:04d}.png")
+        bpy.ops.render.render(write_still=True)
