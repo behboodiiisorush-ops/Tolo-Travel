@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "brand"))
 from brand import overlay  # noqa: E402
 SRC, TMP, OUT = os.path.join(HERE, "framesc"), os.path.join(HERE, "post_tmp"), os.path.join(HERE, "out")
 post1.NAMES.update(NAMES)
+post1.COL.update(a1=(255, 120, 110), a2=(255, 160, 120))
 TITLE_AT = (6.4, 10.6)
 
 
