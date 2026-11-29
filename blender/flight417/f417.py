@@ -148,6 +148,47 @@ def place(name, loc, rot_z=0.0, scale=1.0, tilt=(0.0, 0.0)):
     return e
 
 
+def piece(name, k, loc, rot_z=0.0, scale=1.0):
+    """One mesh out of a Poly Haven *set* (e.g. coast_rocks_01 holds many rocks spread over 60 m):
+    the k-th largest, re-centred at loc (bottom on loc.z)."""
+    from mathutils import Matrix
+    col = asset(name)
+    ms = [o for o in col.all_objects if o.type == "MESH"]
+
+    def vol(o):
+        d = o.matrix_world.to_scale()
+        return o.dimensions.x * o.dimensions.y * o.dimensions.z * (1 if d else 1)
+    ms.sort(key=vol, reverse=True)
+    src = ms[k % len(ms)]
+    o = bpy.data.objects.new(f"P_{name}_{k}", src.data)
+    bpy.context.scene.collection.objects.link(o)
+    lm = src.matrix_world.copy(); lm.translation = (0, 0, 0)
+    pts = [lm @ Vector(b) for b in src.bound_box]
+    c = sum(pts, Vector()) / 8
+    zmin = min(p.z for p in pts)
+    off = Matrix.Translation((-c.x, -c.y, -zmin))
+    o.matrix_world = (Matrix.Translation(loc) @ Matrix.Rotation(math.radians(rot_z), 4, "Z") @ Matrix.Scale(scale, 4)
+                      @ off @ lm)
+    return o
+
+
+def rock(loc, size, m, seed=0, name="Rock"):
+    """A single weathered boulder: displaced icosphere, bottom sunk into the ground."""
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=5, radius=1.0, location=loc)
+    o = bpy.context.object
+    o.name = name
+    o.scale = (size[0] / 2, size[1] / 2, size[2] / 2)
+    bpy.ops.object.transform_apply(scale=True)
+    tx = bpy.data.textures.new(f"{name}_n{seed}", "VORONOI"); tx.noise_scale = 0.9
+    tx2 = bpy.data.textures.new(f"{name}_c{seed}", "CLOUDS"); tx2.noise_scale = 0.35; tx2.noise_depth = 4
+    for t, st in ((tx, 0.45), (tx2, 0.35)):
+        d = o.modifiers.new("disp", "DISPLACE"); d.texture = t; d.strength = st; d.texture_coords = "GLOBAL"
+    o.data.materials.append(m)
+    for p in o.data.polygons:
+        p.use_smooth = True
+    return o
+
+
 # ---------------------------------------------------------------------------- materials
 def lin(c):
     return tuple(((x + 0.055) / 1.055) ** 2.4 if x > 0.04045 else x / 12.92 for x in c)
@@ -472,3 +513,86 @@ def run(sc, name, frames_default):
             sc.frame_set(f)
             sc.render.filepath = p
             bpy.ops.render.render(write_still=True)
+
+
+# ---------------------------------------------------------------------------- the film's people
+# Sara = the ZC Sara face (zc_sara), here as the flight attendant: navy uniform, hair tied back, no badge/logo.
+SARA = dict(
+    fa="سارا (مهماندار)", role="Flight attendant, 26. Dark-brown hair tied back, plain navy uniform, no badge or logo.",
+    gender=0.0, age=0.48, height=0.48, weight=0.42, muscle=0.45, skin="young_caucasian_female2", skin_tint=(0.68, 0.52, 0.4),
+    hair="ponytail01", hair_col=(0.1, 0.06, 0.04), brow="eyebrow009", brow_col=(0.08, 0.05, 0.035), dark_eyes=True,
+    clothes={"female_elegantsuit01": None, "toigo_flats": (0.06, 0.06, 0.07)},
+    flat={"female_elegantsuit01": (0.07, 0.09, 0.2)})
+
+
+def spawn_sara():
+    import cast, zc_cast
+    cast.CAST["f417_sara"] = SARA
+    ch = cast.spawn("f417_sara")
+    zc_cast.finish(ch, SARA)
+    return ch
+
+
+def seat_on(ch, clip, x, y, seat_z, f0, f1, facing=0.0, src_from=0.0):
+    """Mocap a sitting clip and shift the root so the pelvis rests on a cushion at height seat_z."""
+    import mocap
+    mocap.apply(ch, clip, start=f0, length=f1 - f0 + 1, offset=(x, y, 0), facing=facing, in_place=True, loop=True,
+                src_from=src_from)
+    bpy.context.scene.frame_set(f0)
+    pel = ch.rig.matrix_world @ ch.rig.pose.bones["pelvis"].head
+    fwd = Vector((-math.sin(math.radians(facing)), math.cos(math.radians(facing)), 0))
+    want = Vector((x, y, seat_z + 0.1)) - fwd * 0.05
+    dl = want - pel
+    for c in fcurves(ch.rig):
+        if c.data_path == "location" and c.array_index in (0, 1, 2):
+            dv = dl[c.array_index]
+            for kp in c.keyframe_points:
+                kp.co.y += dv; kp.handle_left.y += dv; kp.handle_right.y += dv
+    return ch
+
+
+def eye_of(ch, fwd=0.03, up=0.03, facing=0.0):
+    """World eye point of a character (centre of the Eyes mesh) at the current frame, nudged forward."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    eo = ch.parts["Eyes"][0]
+    em = eo.evaluated_get(dg).to_mesh()
+    c = sum((eo.matrix_world @ v.co for v in em.vertices), Vector()) / len(em.vertices)
+    eo.evaluated_get(dg).to_mesh_clear()
+    f = Vector((-math.sin(math.radians(facing)), math.cos(math.radians(facing)), 0))
+    return c + f * fwd + Vector((0, 0, up))
+
+
+def hide_own_head(ch, eye):
+    """POV body: mask the head skin and hide hair/brows/lashes/teeth near the lens."""
+    for o in [ch.body]:
+        if "head" in o.vertex_groups:
+            mk = o.modifiers.new("nohead", "MASK"); mk.vertex_group = "head"; mk.invert_vertex_group = True
+    dg = bpy.context.evaluated_depsgraph_get()
+    for o in bpy.data.objects:
+        if o.type == "MESH" and o is not ch.body and o.name.startswith(ch.body.name):
+            c = o.evaluated_get(dg).matrix_world @ (sum((Vector(b) for b in o.bound_box), Vector()) / 8)
+            if (c - eye).length < 0.3:
+                o.hide_render = True
+                print("hide (POV head)", o.name)
+    for k in ("Eyes", "Eyebrows", "Eyelashes", "Hair", "Teeth", "Tongue"):
+        for o in ch.parts.get(k, []):
+            if not isinstance(o, str):
+                o.hide_render = True
+                print("hide (POV head)", o.name)
+
+
+def image_mat(name, path, emit=0.0, alpha=False):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    t = nt.nodes.new("ShaderNodeTexImage")
+    t.image = bpy.data.images.load(path, check_existing=True)
+    nt.links.new(t.outputs["Color"], b.inputs["Base Color"])
+    if emit:
+        nt.links.new(t.outputs["Color"], b.inputs["Emission Color"])
+        b.inputs["Emission Strength"].default_value = emit
+    if alpha:
+        nt.links.new(t.outputs["Alpha"], b.inputs["Alpha"])
+    b.inputs["Roughness"].default_value = 0.3
+    return m
