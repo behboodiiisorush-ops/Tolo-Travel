@@ -1,10 +1,10 @@
 """
-Post-processing for «واگن آخر ۷ — اون طرف آب»: frames rendered on twos -> 24 fps, fisheye look, upscale to
+Post-processing for «شبِ مرز»: frames rendered on twos -> 24 fps, fisheye look, upscale to
 1080x1920, captions, question card, channel branding on every frame (brand.overlay).
 
-    python3 post.py     # frames/ -> out/last_wagon7_captions.mp4 (captions, silent), out/last_wagon7_clean.mp4
-                        #   (no captions, silent), out/last_wagon7_sfx.mp4 (captions + effects),
-                        #   out/last_wagon7_voiced.mp4 (captions + voices + effects)  [wav files from el_mix.py]
+    python3 post.py     # frames/ -> out/border_run_captions.mp4 (captions, silent), out/border_run_clean.mp4
+                        #   (no captions, silent), out/border_run_sfx.mp4 (captions + effects),
+                        #   out/border_run_voiced.mp4 (captions + voices + effects)  [wav files from el_mix.py]
 Needs ffmpeg and Pillow with raqm (right-to-left Persian shaping).
 """
 
@@ -40,6 +40,8 @@ SPEAKERS = {  # caption key -> (name shown, colour), the same as episode 1
     "Grandma": ("مامان‌بزرگ", (190, 30, 40)),
     "Jalal": ("آقا جلال", (130, 30, 40)),
     "Rahim": ("عمو رحیم", (235, 120, 20)),
+    "Raha": ("رها", (30, 130, 90)),
+    "Heli": ("بلندگوی بالگرد", (90, 90, 110)),
 }
 
 
@@ -143,8 +145,8 @@ def final_card(img, k):
         return img
     d = ImageDraw.Draw(img)
     draw_text(d, (W // 2, 520), QUESTION, int(80 * (0.8 + 0.2 * k)), stroke=12)
-    for i, (label, col) in enumerate((("جلو می‌رفتم", (30, 110, 170)),
-                                      ("برمی‌گشتم پیش رحیم", (60, 60, 70)))):
+    for i, (label, col) in enumerate((("در می‌زدم", (30, 110, 170)),
+                                      ("از کنارش رد می‌شدم", (60, 60, 70)))):
         y = 950 + i * 220
         d.rounded_rectangle((140, y - 80, W - 140, y + 80), radius=60, fill=col, outline=(255, 255, 255), width=8)
         d.text((W // 2 + 30, y), label, font=font(54), fill=(255, 255, 255), anchor="mm", direction="rtl", language="fa")
@@ -193,9 +195,9 @@ def main():
         subprocess.run(cmd, check=True)
         print(out)
 
-    encode("c", os.path.join(OUT, "last_wagon7_captions.mp4"))
-    encode("n", os.path.join(OUT, "last_wagon7_clean.mp4"))
-    for wav, name in (("sfx.wav", "last_wagon7_sfx.mp4"), ("voiced.wav", "last_wagon7_voiced.mp4")):
+    encode("c", os.path.join(OUT, "border_run_captions.mp4"))
+    encode("n", os.path.join(OUT, "border_run_clean.mp4"))
+    for wav, name in (("sfx.wav", "border_run_sfx.mp4"), ("voiced.wav", "border_run_voiced.mp4")):
         if os.path.exists(os.path.join(OUT, wav)):
             encode("c", os.path.join(OUT, name), os.path.join(OUT, wav))
 
