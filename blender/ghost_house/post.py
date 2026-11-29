@@ -1,8 +1,8 @@
-"""Post for «پرواز ۴۱۷»: upscale 540x960 -> 1080x1920, Persian captions, name + logo, question card.
-    out/f417_captions.mp4   captions, no sound
-    out/f417_clean.mp4      no captions, no sound
-    out/f417_sfx.mp4        captions + ElevenLabs effects only        (out/f417_sfx.wav from sound.py)
-    out/f417_voice.mp4      captions + voices + effects               (out/f417_voice.wav from sound.py)
+"""Post for «خونه‌ی مادربزرگ»: upscale 540x960 -> 1080x1920, Persian captions, name + logo, question card.
+    out/gh_captions.mp4   captions, no sound
+    out/gh_clean.mp4      no captions, no sound
+    out/gh_sfx.mp4        captions + ElevenLabs effects only        (out/gh_sfx.wav from sound.py)
+    out/gh_voice.mp4      captions + voices + effects               (out/gh_voice.wav from sound.py)
 """
 import os, shutil, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -16,9 +16,8 @@ FPS, W, H = 24, 1080, 1920
 CARD = 5.0
 SRC = os.path.join(HERE, "frames")
 TMP, OUT = os.path.join(HERE, "post_tmp"), os.path.join(HERE, "out")
-NAMES = {"mohammad": "محمد", "sara": "سارا", "kazemi": "آقای کاظمی", "captain": "خلبان (بلندگو)", "mimic": "صدایی از جنگل"}
-COL = {"mohammad": (255, 230, 90), "sara": (255, 150, 170), "kazemi": (170, 210, 255), "captain": (200, 200, 200),
-       "mimic": (255, 90, 90)}
+NAMES = {"mohammad": "محمد", "sara": "سارا", "kazemi": "آقای کاظمی", "sara_far": "صدای سارا (از طبقه‌ی بالا)"}
+COL = {"mohammad": (255, 230, 90), "sara": (255, 150, 170), "kazemi": (170, 210, 255), "sara_far": (255, 90, 90)}
 
 
 def font(s):
@@ -54,13 +53,13 @@ def card(t):
     d = ImageDraw.Draw(img)
     a = min(1.0, t / 0.8)
     c = int(255 * a)
-    q = [s.replace("🌴", "").replace("🏖️", "").replace("🏖", "").strip() for s in QUESTION]
+    q = [s.replace("👻", "").strip() for s in QUESTION]
     d.text((W // 2, 640), "؟", font=font(150), fill=(int(230 * a), int(40 * a), int(50 * a)), anchor="mm")
     y = 820
     for k, s in enumerate(q):
         f = font(80 if k == 0 else 62)
         for ln in wrap(d, s, f, W - 160):
-            col = (c, c, c) if k == 0 else ((int(120 * a), int(220 * a), int(120 * a)) if k == 1 else (int(255 * a), int(200 * a), int(90 * a)))
+            col = (c, c, c) if k == 0 else (int(255 * a), int(90 * a), int(90 * a))
             d.text((W // 2, y), ln, font=f, fill=col, anchor="mm", direction="rtl", language="fa")
             y += 105
         y += 50
@@ -99,9 +98,9 @@ def main():
             if a <= t <= b and i < len(names):
                 caption(img, who, text)
         img.save(os.path.join(TMP, f"c_{i:04d}.jpg"), quality=95)
-    encode(os.path.join(TMP, "c_%04d.jpg"), os.path.join(OUT, "f417_captions.mp4"))
-    encode(os.path.join(TMP, "n_%04d.jpg"), os.path.join(OUT, "f417_clean.mp4"))
-    for name in ("f417_sfx", "f417_voice"):
+    encode(os.path.join(TMP, "c_%04d.jpg"), os.path.join(OUT, "gh_captions.mp4"))
+    encode(os.path.join(TMP, "n_%04d.jpg"), os.path.join(OUT, "gh_clean.mp4"))
+    for name in ("gh_sfx", "gh_voice"):
         wav = os.path.join(OUT, name + ".wav")
         if os.path.exists(wav):
             encode(os.path.join(TMP, "c_%04d.jpg"), os.path.join(OUT, name + ".mp4"), wav)
