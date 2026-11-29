@@ -152,6 +152,7 @@ then SC003–SC005, captions, sound mix, branding, QC report, final render split
 - 22:14 UTC: SC002 renders ~1.6 min/frame, so helpers 24–29 render the second half of each SC002 part.
 - QC fix 23:55 UTC: SC001 bin bags moved out of the shambler path (she walked through one at f826–856); shot 5 (f505–888) re-rendered by workers 30–32, whose branches override 02–04 in collect (ascending order).
 - QC fix 00:20 UTC: SC003 shot 11 (f3060–3252) new camera in front of Arin's face (old top camera: driver's shoulder covered 3/4 of the frame); re-rendered by workers 33–34.
+- 30 Nov night shift: SC005 call cameras now follow his face (CALL_CUTS), flash exposure 2.5; SC005 577–648 + 937–1919 re-rendered by workers 35–41. SC004 opening (3253–3396) reuses SC003 shot-11 camera, re-render on 42–43.
 - Collect with `blender/zombie_center/tools/collect_final.sh` (prints missing frames per scene), then `post.py`.
 
 ### ▶ Resumed 30 Nov 00:00 Berlin, night shift (was paused 29 Nov 00:05; keep-alive trig_01Hc9izPeND9o2wmkwh2tMBU on until 09:00)
