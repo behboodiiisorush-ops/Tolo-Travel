@@ -78,7 +78,7 @@ def reset():
     return sc
 
 
-def world_hdri(name, strength=1.0, rot=0.0, tint=(1, 1, 1)):
+def world_hdri(name, strength=1.0, rot=0.0, tint=(1, 1, 1), sky_only=False):
     w = bpy.data.worlds.new("W_" + name)
     bpy.context.scene.world = w
     w.use_nodes = True
@@ -94,7 +94,18 @@ def world_hdri(name, strength=1.0, rot=0.0, tint=(1, 1, 1)):
     mix = nt.nodes.new("ShaderNodeMixRGB"); mix.blend_type = "MULTIPLY"; mix.inputs[0].default_value = 1.0
     mix.inputs[2].default_value = (*tint, 1)
     nt.links.new(tc.outputs["Generated"], mp.inputs["Vector"])
-    nt.links.new(mp.outputs["Vector"], env.inputs["Vector"])
+    if sky_only:                     # mirror the upper half down: no ground/trees from a ground-level photo
+        sp = nt.nodes.new("ShaderNodeSeparateXYZ"); cb = nt.nodes.new("ShaderNodeCombineXYZ")
+        ab = nt.nodes.new("ShaderNodeMath"); ab.operation = "ABSOLUTE"
+        nt.links.new(mp.outputs["Vector"], sp.inputs[0])
+        nt.links.new(sp.outputs[0], cb.inputs[0]); nt.links.new(sp.outputs[1], cb.inputs[1])
+        ma = nt.nodes.new("ShaderNodeMath"); ma.operation = "MULTIPLY_ADD"     # skip the tree line at the horizon
+        ma.inputs[1].default_value = 0.65; ma.inputs[2].default_value = 0.4
+        nt.links.new(sp.outputs[2], ab.inputs[0]); nt.links.new(ab.outputs[0], ma.inputs[0])
+        nt.links.new(ma.outputs[0], cb.inputs[2])
+        nt.links.new(cb.outputs[0], env.inputs["Vector"])
+    else:
+        nt.links.new(mp.outputs["Vector"], env.inputs["Vector"])
     nt.links.new(env.outputs["Color"], mix.inputs[1])
     nt.links.new(mix.outputs[0], bg.inputs["Color"])
     bg.inputs["Strength"].default_value = strength
@@ -257,6 +268,52 @@ def smoke_mat(name="Smoke", density=0.6, color=(0.08, 0.08, 0.08), scale=1.2, ri
     return m
 
 
+def fire_volume(name="FireVol", strength=30.0, density=2.0, scale=2.2, flow=(0, 6.0, 0), stretch=(1.0, 0.3, 1.0)):
+    """Volumetric fire for a box: noise flames fading to the box edges, emission orange, streaming with `flow` m/s."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    L = nt.links.new
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    pv = nt.nodes.new("ShaderNodeVolumePrincipled")
+    pv.inputs["Color"].default_value = (0.05, 0.03, 0.02, 1)
+    pv.inputs["Emission Color"].default_value = (1.0, 0.38, 0.08, 1)
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    loc = mp.inputs["Location"]
+    loc.default_value = (0, 0, 0); loc.keyframe_insert("default_value", frame=1)
+    loc.default_value = tuple(v * 3000 / FPS for v in flow); loc.keyframe_insert("default_value", frame=3001)
+    mp.inputs["Scale"].default_value = stretch          # flames streak along the slipstream
+    linear(m.node_tree)
+    n = nt.nodes.new("ShaderNodeTexNoise"); n.noise_dimensions = "4D"
+    n.inputs["Scale"].default_value = scale; n.inputs["Detail"].default_value = 6; n.inputs["Roughness"].default_value = 0.6
+    w = n.inputs["W"]; w.default_value = 0; w.keyframe_insert("default_value", frame=1)
+    w.default_value = 3000 / FPS * 1.5; w.keyframe_insert("default_value", frame=3001)
+    linear(m.node_tree)
+    L(tc.outputs["Object"], mp.inputs["Vector"]); L(mp.outputs["Vector"], n.inputs["Vector"])
+    # edge falloff from Generated (0..1 in the box)
+    sub = nt.nodes.new("ShaderNodeVectorMath"); sub.operation = "SUBTRACT"; sub.inputs[1].default_value = (0.5, 0.5, 0.5)
+    ln = nt.nodes.new("ShaderNodeVectorMath"); ln.operation = "LENGTH"
+    fo = nt.nodes.new("ShaderNodeMapRange"); fo.inputs[1].default_value = 0.5; fo.inputs[2].default_value = 0.1
+    L(tc.outputs["Generated"], sub.inputs[0]); L(sub.outputs[0], ln.inputs[0]); L(ln.outputs["Value"], fo.inputs[0])
+    rn = nt.nodes.new("ShaderNodeMapRange"); rn.inputs[1].default_value = 0.57; rn.inputs[2].default_value = 0.66
+    L(n.outputs["Fac"], rn.inputs[0])
+    mul = nt.nodes.new("ShaderNodeMath"); mul.operation = "MULTIPLY"
+    L(rn.outputs[0], mul.inputs[0]); L(fo.outputs[0], mul.inputs[1])
+    d = nt.nodes.new("ShaderNodeMath"); d.operation = "MULTIPLY"; d.inputs[1].default_value = density
+    e = nt.nodes.new("ShaderNodeMath"); e.operation = "MULTIPLY"; e.inputs[1].default_value = strength
+    L(mul.outputs[0], d.inputs[0]); L(mul.outputs[0], e.inputs[0])
+    cr = nt.nodes.new("ShaderNodeValToRGB")         # deep red at the thin edges -> orange -> yellow in the core
+    cr.color_ramp.elements[0].position = 0.0; cr.color_ramp.elements[0].color = (0.5, 0.03, 0.0, 1)
+    cr.color_ramp.elements[1].position = 1.0; cr.color_ramp.elements[1].color = (1.0, 0.6, 0.15, 1)
+    mid = cr.color_ramp.elements.new(0.45); mid.color = (1.0, 0.2, 0.01, 1)
+    L(mul.outputs[0], cr.inputs[0]); L(cr.outputs[0], pv.inputs["Emission Color"])
+    L(d.outputs[0], pv.inputs["Density"]); L(e.outputs[0], pv.inputs["Emission Strength"])
+    L(pv.outputs[0], out.inputs["Volume"])
+    return m
+
+
 # ---------------------------------------------------------------------------- geometry
 def box(loc, size, m, name="box", rot=(0, 0, 0), bevel=0.0):
     bpy.ops.mesh.primitive_cube_add(location=loc, rotation=[math.radians(r) for r in rot])
@@ -354,7 +411,7 @@ class POV:
         sc.collection.objects.link(self.cam)
         self.cam.parent = self.rig
         sc.camera = self.cam
-        self.rig.rotation_mode = "ZXY"
+        self.rig.rotation_mode = "XYZ"
 
     def key(self, f, loc, yaw, pitch, roll=0.0):
         """yaw 0 = looking along +Y, 90 = along -X; pitch + = up."""

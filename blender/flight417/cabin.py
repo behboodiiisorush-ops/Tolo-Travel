@@ -15,7 +15,7 @@ from mathutils import Vector
 sc = F.reset()
 F0, F1 = F.T(0.0), F.T(14.0) - 1
 sc.frame_start, sc.frame_end = F0, F1
-bg = F.world_hdri("cloud_layers", strength=1.4, rot=40)
+bg = F.world_hdri("cloud_layers", strength=0.45, rot=40, sky_only=True)
 
 import cast, mocap, perform as A
 
@@ -40,7 +40,7 @@ M_MASK = F.mat("O2_mask", (0.95, 0.78, 0.1), rough=0.55)
 M_TUBE = F.mat("O2_tube", (0.9, 0.9, 0.88), rough=0.5)
 M_SKIN = F.mat("Plane_skin", (0.86, 0.87, 0.89), rough=0.35, metal=0.4)
 M_ENGINE = F.grime(F.mat("Engine", (0.75, 0.76, 0.78), rough=0.4, metal=0.5), (0.05, 0.04, 0.04), scale=2.5, amount=0.8)
-M_FIRE = F.fire_mat("Wing_fire", strength=26.0, scale=3.0, speed=2.2)
+M_FIRE = F.fire_mat("Wing_fire", strength=8.0, scale=3.0, speed=2.2)
 M_SMOKE = F.smoke_mat("Engine_smoke", density=1.4, color=(0.05, 0.05, 0.05), scale=1.4, rise=0.0)
 M_SEA = F.noise_bump(F.mat("Sea", (0.03, 0.12, 0.18), rough=0.08), scale=0.02, strength=0.4, detail=8)
 
@@ -62,16 +62,16 @@ for p in shell.data.polygons:
 # window cutters (left side only: the right side is never seen through)
 cutters = []
 for y in ROWS:
-    c = F.box((-R - 0.05, y + 0.12, 1.32), (0.5, 0.24, 0.34), None, name="WinCut", bevel=0.09)
+    c = F.box((-R - 0.05, y + 0.32, 1.18), (0.5, 0.24, 0.34), None, name="WinCut", bevel=0.09)
     c.display_type = "WIRE"
     c.hide_render = True
     cutters.append(c)
     # bezel ring + raised shade
-    fr = F.box((-R + 0.07, y + 0.12, 1.32), (0.04, 0.34, 0.46), M_FRAME, name="WinBezel", bevel=0.12)
-    holes = F.box((-R + 0.07, y + 0.12, 1.32), (0.2, 0.25, 0.35), None, name="BezelCut", bevel=0.09)
+    fr = F.box((-R + 0.07, y + 0.32, 1.18), (0.04, 0.34, 0.46), M_FRAME, name="WinBezel", bevel=0.12)
+    holes = F.box((-R + 0.07, y + 0.32, 1.18), (0.2, 0.25, 0.35), None, name="BezelCut", bevel=0.09)
     holes.hide_render = True; holes.display_type = "WIRE"
     bo = fr.modifiers.new("hole", "BOOLEAN"); bo.object = holes; bo.operation = "DIFFERENCE"
-    F.box((-R + 0.08, y + 0.12, 1.55), (0.02, 0.24, 0.1), M_SHADE, name="WinShade")
+    F.box((-R + 0.08, y + 0.32, 1.41), (0.02, 0.24, 0.1), M_SHADE, name="WinShade")
 bpy.ops.object.select_all(action="DESELECT")
 for c in cutters:
     c.select_set(True)
@@ -125,7 +125,7 @@ CUSH = 0.47
 def seat(x, y):
     F.box((x, y + 0.02, CUSH - 0.07), (0.46, 0.48, 0.14), M_SEAT, name="SeatCushion", bevel=0.04)
     back = F.box((x, y - 0.27, 0.86), (0.46, 0.12, 0.82), M_SEAT, name="SeatBack", rot=(-8, 0, 0), bevel=0.04)
-    F.box((x, y - 0.25, 1.17), (0.4, 0.13, 0.2), M_SEAT_HEAD, name="SeatHead", rot=(-8, 0, 0), bevel=0.03)
+    F.box((x, y - 0.25, 1.08), (0.4, 0.13, 0.2), M_SEAT_HEAD, name="SeatHead", rot=(-8, 0, 0), bevel=0.03)
     F.box((x, y - 0.2, 0.2), (0.4, 0.4, 0.04), M_SEAT_FRAME, name="SeatFrame")
     return back
 
@@ -176,16 +176,18 @@ for i in range(4):
     bmw.faces.new((vs[i], vs[(i + 1) % 4], top[(i + 1) % 4], top[i]))
 bmw.to_mesh(wing_me); bmw.free()
 wing = bpy.data.objects.new("Wing", wing_me); sc.collection.objects.link(wing)
-wing.data.materials.append(F.grime(F.mat("Wing_skin", (0.86, 0.87, 0.89), rough=0.35, metal=0.4), (0.04, 0.035, 0.03), scale=1.2, amount=0.6))
+wing.data.materials.append(F.grime(F.mat("Wing_skin", (0.5, 0.52, 0.55), rough=0.55, metal=0.15), (0.04, 0.035, 0.03), scale=1.2, amount=0.6))
 eng = F.cyl((-6.0, 1.6, -0.15), 0.95, 3.6, M_ENGINE, name="Engine", rot=(90, 0, 0), verts=32)
 F.box((-6.0, 1.2, 0.45), (0.3, 2.4, 0.6), M_ENGINE, name="Pylon")
 inlet = F.cyl((-6.0, 3.42, -0.15), 0.8, 0.05, F.mat("Inlet", (0.02, 0.02, 0.02), rough=0.6), name="Inlet", rot=(90, 0, 0), verts=32)
 # fire: flames out of the engine's back and along the wing top, smoke trail streaming back (-Y)
-for (x, y, z, h, w) in ((-6.0, -0.4, -0.4, 2.8, 2.2), (-5.2, 0.2, 0.6, 1.6, 1.4), (-6.8, 0.8, 0.7, 1.4, 1.2),
-                        (-4.2, -0.6, 0.55, 1.1, 1.0), (-7.6, -1.2, 0.75, 1.2, 1.1), (-6.0, -1.6, -0.2, 2.2, 1.8)):
-    for o in F.flame((x, y, z), h, w, M_FIRE, name="WingFire", rot_z=x * 17):
-        o.rotation_euler = (math.radians(-55), 0, 0)      # the slipstream lays the flames back toward -Y
-smoke = F.box((-6.5, -14.0, 1.2), (4.5, 26.0, 4.0), M_SMOKE, name="SmokeTrail")
+M_FIREV = F.fire_volume("Engine_fire", strength=20.0, density=14.0, scale=1.5)
+F.box((-6.0, -1.0, 0.0), (2.0, 5.4, 2.4), M_FIREV, name="FireEngine")      # under the wing (seen in the dive)
+F.box((-5.8, -0.4, 1.55), (3.2, 4.6, 1.5), M_FIREV, name="FireWing")        # burning on top of the wing
+F.box((-6.0, -4.6, 0.9), (3.0, 4.0, 2.6), M_FIREV, name="FireTrail")       # streaming off the trailing edge
+F.box((-3.9, -0.6, 1.25), (2.2, 3.4, 1.2), M_FIREV, name="FireNear")        # close to the window, wing root
+F.box((-4.4, -3.2, 2.0), (3.0, 5.0, 2.2), M_SMOKE, name="SmokeNear")       # thick black smoke pouring back
+smoke = F.box((-6.3, -12.0, 1.6), (4.0, 22.0, 3.6), M_SMOKE, name="SmokeTrail")
 # the whole outside world tilts and rises in the dive: an empty carries the sea; the sky rotates
 world = bpy.data.objects.new("OUTSIDE", None); sc.collection.objects.link(world)
 sea = F.plane((0, 0, 0), (6000, 6000), M_SEA, name="Sea")
@@ -236,10 +238,24 @@ for i, (x, y) in enumerate(((-1.35, 0.8), (-0.82, 0.8), (0.29, 0.8), (0.82, 1.6)
 for k in ("Eyes", "Eyebrows", "Eyelashes", "Hair", "Teeth", "Tongue"):
     for o in me.parts.get(k, []):
         o.hide_render = True
+for o in [me.body]:        # his own head skin would sit on the lens: mask the head vertex group
+    if "head" in o.vertex_groups:
+        mk = o.modifiers.new("nohead", "MASK"); mk.vertex_group = "head"; mk.invert_vertex_group = True
+        print("MASKED head on", o.name)
 
 # Mr Kazemi turns his head to Mohammad while he warns him; worried face; lips while talking
 sc.frame_set(F0)
-eye_me = me.rig.matrix_world @ me.rig.pose.bones["head"].head + Vector((0, 0.08, 0.06))
+_dg = bpy.context.evaluated_depsgraph_get()
+_eo = me.parts["Eyes"][0]
+_em = _eo.evaluated_get(_dg).to_mesh()
+eye_me = sum((_eo.matrix_world @ v.co for v in _em.vertices), Vector()) / len(_em.vertices) + Vector((0, 0.03, 0.03))
+_eo.evaluated_get(_dg).to_mesh_clear()
+for o in bpy.data.objects:                  # hair / head proxies right at the lens
+    if o.type == "MESH" and o is not me.body and o.name.startswith(me.body.name):
+        c = o.evaluated_get(_dg).matrix_world @ (sum((Vector(b) for b in o.bound_box), Vector()) / 8)
+        if (c - eye_me).length < 0.22:
+            o.hide_render = True; print("HIDE", o.name)
+print("EYE", tuple(round(v, 3) for v in eye_me))
 A.look(kaz, F.T(0.8), F.T(5.2), lambda f: eye_me, weight=0.8)
 A.face(kaz, F0, F1, lambda f, t: dict(worry=1.3 if t < 9.5 else 1.9, talking=(1.2 <= t <= 4.2)))
 A.face(me, F0, F1, lambda f, t: dict(worry=1.5))
@@ -249,11 +265,12 @@ for i, p in enumerate(pax):
 # ---------------------------------------------------------------- the POV camera
 cam = F.POV("POV_cabin", lens=22)
 EYE = eye_me
-LEAN = Vector((-0.3, 0.15, -0.05))          # leaning to the window
+LEAN = Vector((-0.42, 0.04, -0.02))          # leaning to the window
+UP = Vector((0.06, 0.0, 0.12))              # he strains up in his belt to see the aisle
 keys = [
-    (0.0, EYE, -28, -6), (5.0, EYE, -30, -4),                      # s1 at Mr Kazemi
-    (5.6, EYE, 30, -6), (6.6, EYE + LEAN * 0.8, 78, -14), (9.4, EYE + LEAN, 84, -18),   # s2 to the window
-    (9.7, EYE + LEAN * 0.4, 40, -8), (10.4, EYE, 4, -10), (12.4, EYE, 18, -16), (14.0, EYE, 20, -20),   # s3 dive
+    (0.0, EYE, -86, -6), (5.0, EYE, -90, -5),                      # s1 at Mr Kazemi
+    (5.6, EYE, 20, -6), (6.6, EYE + LEAN * 0.8, 96, -8), (9.4, EYE + LEAN, 104, -11),   # s2 to the window
+    (9.7, EYE + LEAN * 0.4, 40, -8), (10.4, EYE + UP, -30, -2), (12.4, EYE + UP, -40, -4), (14.0, EYE + UP, -40, -8),   # s3 dive
 ]
 for t, loc, yaw, pitch in keys:
     cam.key(F.T(t), loc, yaw, pitch)
@@ -264,5 +281,21 @@ vs = sc.view_settings
 for t, e in ((0.0, 0.0), (12.55, 0.0), (12.75, 6.0), (13.0, 4.0), (13.25, -10.0), (14.0, -10.0)):
     vs.exposure = e; vs.keyframe_insert("exposure", frame=F.T(t))
 
+if os.environ.get("DEBUGCAM"):            # third-person check of the set
+    d = F.POV("DBG", lens=18)
+    d.key(F0, Vector((-2.6, 2.0, 2.4)), 120, -18)
 SHOTS = [F.T(2.5), F.T(7.5), F.T(11.5)]
+for nm in filter(None, os.environ.get("HIDE", "").split(",")):
+    for o in bpy.data.objects:
+        if o.name.startswith(nm):
+            o.hide_render = True
+if os.environ.get("DIAG"):
+    for f in SHOTS:
+        sc.frame_set(f)
+        dg = bpy.context.evaluated_depsgraph_get()
+        mw = cam.cam.matrix_world
+        o = mw.translation; dvec = (mw.to_3x3() @ Vector((0, 0, -1))).normalized()
+        hit = sc.ray_cast(dg, o, dvec)
+        print("DIAG", f, tuple(round(v, 2) for v in o), tuple(round(v, 2) for v in dvec), hit[0], hit[4].name if hit[4] else None, round((hit[1] - o).length, 2) if hit[0] else None)
+    import sys; sys.exit(0)
 F.run(sc, "cabin", SHOTS)
