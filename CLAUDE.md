@@ -58,6 +58,12 @@
   logo (`blender/brand/agetobudi_logo_round.png`, the user's «داستان‌های POV — Agetobudi» logo) in the top-left.
   Use `overlay(img, title)` from `blender/brand/brand.py` in post (works for vertical and 16:9).
   **Never write «ساخته شده توسط بلندر» (or "Blender") on screen** — the user removed it from every film.
+- **Hook cover at the start of every short (the user, 29 Nov — all chats, all films):** pick the film's hook frame
+  (its most gripping/scary moment), write the film's name big on it (optionally one short teaser line) and put it
+  as the first ~1 s of every delivered version, so it is the first frame / thumbnail. Use
+  `hook_cover(img, title, sub)` + `prepend_cover(mp4_in, cover_png, mp4_out, 1.0, sfx=<real ElevenLabs hit/whoosh>)`
+  from `blender/brand/brand.py` (no re-render needed). Keep the title clear of the face/subject. Example:
+  `blender/ghost_house/post.py` (cover = the ghost's face, frame 1622).
 - Voice scripts: give each line in its own copyable block, per speaker. Put the delivery (how to say it)
   inside the line as ElevenLabs v3 audio tags in square brackets, in English, e.g. `[whispers]`, `[shouting]`,
   `[scared]`, `[sighs]` — ElevenLabs performs these and does not read them aloud. Never write the delivery

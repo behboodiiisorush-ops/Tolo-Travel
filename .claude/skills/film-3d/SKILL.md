@@ -49,6 +49,8 @@ they exist, so a restarted chain resumes. Push each finished part (mp4) so nothi
 Speed: ~12–20 s per frame on 4 CPUs (an 80 s film ≈ 7–9 h).
 
 ## 5. Post, voices, delivery
+- **Hook cover first (user rule):** every version starts with ~1 s still of the film's hook frame with the film's
+  name big on it — `hook_cover` + `prepend_cover` in `blender/brand/brand.py` (see CLAUDE.md, example `ghost_house/post.py`).
 - `post.py`: upscale, phone-screen overlays, Persian captions (Vazirmatn, Pillow + raqm), question card;
   outputs with captions, clean, with synthesised effects, and with the user's voices.
 - Voice script format (user rule, always): one copyable code block per line, grouped by speaker; the delivery

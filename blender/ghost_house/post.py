@@ -20,6 +20,9 @@ NAMES = {"mohammad": "محمد", "sara": "سارا", "kazemi": "آقای کاظ�
 COL = {"mohammad": (255, 230, 90), "sara": (255, 150, 170), "kazemi": (170, 210, 255), "sara_far": (255, 90, 90)}
 
 
+HOOK_FRAME, HOOK_SUB = 1622, "هر چی دیدی… فقط خیالته؟"   # hook cover (the ghost's face)
+
+
 def font(s):
     return ImageFont.truetype(FONT, s, layout_engine=ImageFont.Layout.RAQM)
 
@@ -105,6 +108,17 @@ def main():
         if os.path.exists(wav):
             encode(os.path.join(TMP, "c_%04d.jpg"), os.path.join(OUT, name + ".mp4"), wav)
     shutil.rmtree(TMP, ignore_errors=True)
+    # hook cover first (the user's rule): the ghost's face + the film's name, 1 s, with the real ElevenLabs hit
+    from brand import hook_cover, prepend_cover
+    cov = os.path.join(OUT, "gh_cover.png")
+    hook_cover(Image.open(os.path.join(SRC, f"f_{HOOK_FRAME:04d}.png")).convert("RGB").resize((W, H), Image.LANCZOS),
+               TITLE, HOOK_SUB).save(cov)
+    for v in ("gh_voice", "gh_sfx", "gh_captions", "gh_clean"):
+        mp4 = os.path.join(OUT, v + ".mp4")
+        if os.path.exists(mp4):
+            raw = os.path.join(OUT, v + "_nocover.mp4")
+            os.replace(mp4, raw)
+            prepend_cover(raw, cov, mp4, 1.0, os.path.join(HERE, "el", "scare.mp3") if v in ("gh_voice", "gh_sfx") else None)
 
 
 if __name__ == "__main__":
