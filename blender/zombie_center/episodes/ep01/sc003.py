@@ -367,7 +367,12 @@ except Exception:
 OUT = os.path.join(HERE, "out", "sc003"); os.makedirs(OUT, exist_ok=True)
 sc.render.image_settings.file_format = "PNG"
 if MODE != "build":
-    import pov_cam; OUT = pov_cam.hook(sc, arin, OUT)      # style law: POV only (ZC_POV=1)
+    # POV gaze: snaps to the footsteps -> runs (eyes ahead) -> whips back at the Driver -> ahead -> falls -> the Driver on him
+    _drv = lambda f: drv.rig.matrix_world @ drv.rig.pose.bones["head"].head
+    _back = R0 + (FALL - R0) // 2
+    GAZE = [(F0, "ahead"), (F0 + 8, _drv, 9), (BOLT - 4, "ahead", 8), (_back, _drv, 8), (FALL - 12, "ahead", 7),
+            (FALL, None, 6), (FALL + 26, _drv, 14)]
+    import pov_cam; OUT = pov_cam.hook(sc, arin, OUT, gaze=GAZE)      # style law: POV only (ZC_POV=1)
 if MODE == "layout":
     sc.eevee.taa_render_samples = 8
     sc.render.resolution_x, sc.render.resolution_y = 640, 360

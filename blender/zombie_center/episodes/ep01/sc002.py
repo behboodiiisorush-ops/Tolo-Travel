@@ -200,7 +200,11 @@ except Exception:
     pass
 OUT = os.path.join(HERE, "out", "sc002"); os.makedirs(OUT, exist_ok=True)
 sc.render.image_settings.file_format = "PNG"
-import pov_cam; OUT = pov_cam.hook(sc, arin, OUT)      # style law: POV only (ZC_POV=1)
+# POV gaze: way ahead while crawling -> the phone -> over the shoulder to the Driver far up the avenue -> the phone
+_phone = lambda f: ph.matrix_world.translation.copy()
+_drv = lambda f: drv.rig.matrix_world @ drv.rig.pose.bones["head"].head
+GAZE = [(F0, "ahead"), (F0 + N_CRAWL + 10, _phone, 18), (2236, _drv, 34), (2410, _phone, 22)]
+import pov_cam; OUT = pov_cam.hook(sc, arin, OUT, gaze=GAZE)      # style law: POV only (ZC_POV=1)
 if MODE == "debug":       # third-person check of the kneel + phone hold
     sc.timeline_markers.clear(); f = int(os.environ.get("DBG_F", 1400)); sc.frame_set(f)
     print("DBG phone", tuple(round(v, 2) for v in ph.matrix_world.translation),

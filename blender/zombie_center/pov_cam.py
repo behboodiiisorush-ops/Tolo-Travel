@@ -33,7 +33,7 @@ def _smoothstep(x):
 
 
 def build(sc, ch, f0, f1, step=2, ahead=0.09, smooth=3, lens=22, look=None, look_w=0.0, name="CAM_POV_Arin",
-          gaze=None, turn=12, up_world=0.5):
+          gaze=None, turn=12, up_world=0.85, keep=None):
     """gaze: [(frame, target), ...] — from that frame on he looks at target (Vector, callable f->Vector, or None = where
     his face points); each change is a head turn of `turn` frames (eased). up_world blends 'up' toward world Z so a
     lying head does not roll the picture fully sideways."""
@@ -56,6 +56,9 @@ def build(sc, ch, f0, f1, step=2, ahead=0.09, smooth=3, lens=22, look=None, look
             def gdir(tg):
                 if tg is None:
                     return d
+                if tg == "ahead":                     # crawling / running: eyes on the way ahead, a little down
+                    h = Vector((d.x, d.y, 0)).normalized()
+                    return (h - Vector((0, 0, 0.27))).normalized()
                 v = tg(f) if callable(tg) else Vector(tg)
                 return (v - e).normalized()
             ks = [k for k in gaze if k[0] <= f] or [gaze[0]]
@@ -85,8 +88,15 @@ def build(sc, ch, f0, f1, step=2, ahead=0.09, smooth=3, lens=22, look=None, look
     for fc in (cam.animation_data.action.fcurves if hasattr(cam.animation_data.action, "fcurves") else []):
         for k in fc.keyframe_points:
             k.interpolation = "BEZIER"
+    keep = keep or []
+    olds = {m.camera.name: m.camera for m in sc.timeline_markers if m.camera}
     sc.timeline_markers.clear()                              # one eye, no cuts inside a scene
     sc.camera = cam
+    if keep:                                                 # e.g. a memory flash: keeps its own camera
+        sc.timeline_markers.new("POV", frame=f0).camera = cam
+        for a, b, cname in keep:
+            sc.timeline_markers.new(cname, frame=a).camera = olds[cname]
+            sc.timeline_markers.new("POV_back", frame=b + 1).camera = cam
     return cam
 
 
@@ -94,6 +104,9 @@ def hide_head(ch):
     """His own hair/eyes/brows/lashes/teeth never reach the camera (they still cast shadows)."""
     for k in ("Hair", "Eyes", "Eyebrows", "Eyelashes", "Teeth", "Tongue"):
         for o in ch.parts.get(k, []):
+            o.visible_camera = False
+    for o in bpy.data.objects:                       # strand hair curves parented to his head bone
+        if o.parent == ch.rig and o.parent_bone == "head":
             o.visible_camera = False
 
 
