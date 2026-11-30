@@ -256,7 +256,16 @@ except Exception:
     pass
 OUT = os.path.join(HERE, "out", "sc005"); os.makedirs(OUT, exist_ok=True)
 sc.render.image_settings.file_format = "PNG"
-import pov_cam; OUT = pov_cam.hook(sc, arin, OUT)      # style law: POV only (ZC_POV=1)
+# POV gaze: the door he shoves -> the shelf he drags -> ahead -> the TV -> ahead -> his left palm (gauze) -> the phone
+# (memory flash keeps its own shot) -> on the call his head moves freely -> the door when it is hit
+_b = lambda ch, b, dz=0.0: (lambda f: (ch.rig.matrix_world @ ch.rig.pose.bones[b].head) + Vector((0, 0, dz)))
+_phone = lambda f: ph.matrix_world.translation.copy()
+GAZE = [(1, DOOR + Vector((0, 0, 1.1))), (T(3.0), lambda f: shelf.matrix_world.translation + Vector((0, 0, 0.8)), 14),
+        (T(7.6), "ahead", 14), (T(8.6), TV + Vector((0, 0, -0.2)), 16), (T(12.6), "ahead", 16),
+        (T(14.8), _b(arin, "hand_l"), 18), (T(27.2), None, 10), (T(29.0), _phone, 12), (T(39.5), None, 20),
+        (T(77.2), DOOR + Vector((0, 0, 1.2)), 6)]
+import pov_cam; OUT = pov_cam.hook(sc, arin, OUT, gaze=GAZE,
+                                   keep=[(SHOTS[3][0], SHOTS[4][0] - 1, "CAM5_S4_flash")])      # style law: POV only
 if MODE == "layout":
     sc.eevee.taa_render_samples = 8
     sc.render.resolution_x, sc.render.resolution_y = 640, 360
