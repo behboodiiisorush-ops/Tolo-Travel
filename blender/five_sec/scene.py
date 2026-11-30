@@ -210,12 +210,12 @@ carC, _ = car("Car C", (0.92, 0.75, 0.12), (40, 33.0, 0), 90)       # yellow, sp
 crash = BEATS["crash"]
 # A: 7 m/s, brakes 1.2 s to stop at y=48 just before the crash, then pushed 0.35 m by the bump
 pa = profile([(crash - 0.2 - 1.2 - 26.0, 7.0, 7.0), (1.2, 7.0, 0.0)], 26.0, 0.0)
-off = 48.0 - pa[-1][1]
-pa = [(t, s + off) for t, s in pa] + [(crash, 48.0), (crash + 0.35, 48.35), (END, 48.35)]
+off = 42.0 - pa[-1][1]
+pa = [(t, s + off) for t, s in pa] + [(crash, 42.0), (crash + 0.35, 42.35), (END, 42.35)]
 drive(carA, pa, x=-2.2)
 pb = profile([(crash - 0.6 - 26.0, 7.5, 7.5), (0.6, 7.5, 2.0)], 26.0, 0.0)
-off = 43.8 - pb[-1][1]
-pb = [(t, s + off) for t, s in pb] + [(crash + 0.2, 43.65), (crash + 0.6, 43.6), (END, 43.6)]
+off = 37.8 - pb[-1][1]
+pb = [(t, s + off) for t, s in pb] + [(crash + 0.2, 37.65), (crash + 0.6, 37.6), (END, 37.6)]
 drive(carB, pb, x=-2.2)
 for root, (t, a) in ((carB, (crash, -4)),):          # B's nose dips on the bump
     for tt, aa in ((crash - 0.05, 0), (crash + 0.1, a), (crash + 0.5, 0)):
@@ -326,8 +326,9 @@ AR = Path([(0, (1.6, 0.2, SW), 0), (9.6, (1.6, 12.2, SW), 0), (11.0, (1.6, 13.3,
            (22.6, (1.6, 21.6, SW), -15), (31.0, (1.6, 21.6, SW), -15), (31.4, (1.6, 22.0, SW), 0),
            (36.0, (1.5, 29.8, SW), 20), (50.4, (1.5, 29.8, SW), 20), (51.0, (1.5, 29.8, SW), -95),
            (57.3, (1.5, 29.8, SW), -95), (57.9, (1.5, 30.2, SW), 10), (58.6, (1.55, 30.9, 0.06), 15),
-           (59.4, (1.6, 31.7, 0.0), 15), (60.0, (1.75, 30.5, SW), 15), (61.0, (1.7, 30.3, SW), -95),
-           (END, (1.7, 30.3, SW), -95)])
+           (59.4, (1.6, 31.7, 0.0), 15), (60.0, (1.75, 30.5, SW), 15), (61.6, (1.75, 30.5, SW), 15),
+           (62.0, (1.68, 30.35, SW), 120), (62.8, (1.32, 29.78, SW), 150), (63.4, (1.3, 29.75, SW), 297),
+           (END, (1.3, 29.75, SW), 297)])
 act("me", "walking", 0.0, 10.4, path=ME, in_place=True, loop=True, speed=walk_speed(ME, 0, 9.6))
 act("me", "breathing_idle", 10.4, 17.0, path=ME, blend=16)
 act("me", "walking", 17.0, 22.4, path=ME, in_place=True, loop=True, speed=walk_speed(ME, 17, 22), blend=12)
@@ -336,7 +337,7 @@ act("me", "walking", 31.0, 36.4, path=ME, in_place=True, loop=True, speed=walk_s
 act("me", "breathing_idle", 36.4, 58.6, path=ME, blend=16)
 act("me", "hands_forward_gesture", 58.6, 61.0, path=ME, blend=6, speed=1.3)
 act("me", "breathing_idle", 61.0, BEATS["ring2"] + 0.2, path=ME, blend=16, src_from=2.0)
-act("me", "reloading", BEATS["ring2"] + 0.2, END, path=ME, blend=12, speed=0.5)
+act("me", "breathing_idle", BEATS["ring2"] + 0.2, END, path=ME, blend=12, src_from=5.0)
 
 act("arian", "walking", 0.0, 2.0, path=AR, in_place=True, loop=True, speed=walk_speed(AR, 0, 9.6))
 act("arian", "walking", 2.0, 10.4, path=AR, in_place=True, loop=True, speed=walk_speed(AR, 0, 9.6), src_from=0.5, blend=4)
@@ -352,7 +353,8 @@ act("arian", "hands_forward_gesture", 50.4, 53.4, path=AR, blend=14)
 act("arian", "thinking", 53.4, 57.3, path=AR, blend=14)
 act("arian", "walking", 57.3, 59.4, path=AR, in_place=True, loop=True, speed=0.75, blend=10)
 act("arian", "terrified", 59.4, 61.6, path=AR, blend=4, src_from=0.0)
-act("arian", "nervously_look_around", 61.6, END, path=AR, blend=16)
+act("arian", "walking", 61.6, 63.0, path=AR, in_place=True, loop=True, speed=0.6, blend=10)
+act("arian", "nervously_look_around", 63.0, END, path=AR, blend=14)
 
 # --- the woman on the bench: sits, phone rings, stands and paces while talking
 WPOS = (4.0, 17.5, SW + 0.02)
@@ -367,10 +369,10 @@ act("rezaei", "breathing_idle", 27.8, BEATS["water"] + 0.4, pos=RZ, facing=125, 
 act("rezaei", "terrified", BEATS["water"] + 0.4, 34.0, pos=RZ, facing=125, blend=5)
 act("rezaei", "nervously_look_around", 34.0, END, pos=RZ, facing=125, blend=16)
 # --- the drivers: out of their cars after the bump, shouting at each other on the kerb side
-D1 = Path([(0, (-0.55, 48.6, 0), 180), (BEATS["doors"] + 0.4, (-0.55, 48.6, 0), 180), (BEATS["doors"] + 1.6, (-0.55, 46.7, 0), 180),
-           (END, (-0.55, 46.7, 0), 180)])
-D2 = Path([(0, (-0.55, 43.0, 0), 0), (BEATS["doors"] + 0.4, (-0.55, 43.0, 0), 0), (BEATS["doors"] + 1.6, (-0.55, 44.9, 0), 0),
-           (END, (-0.55, 44.9, 0), 0)])
+D1 = Path([(0, (-0.55, 42.6, 0), 180), (BEATS["doors"] + 0.4, (-0.55, 42.6, 0), 180), (BEATS["doors"] + 1.6, (-0.55, 40.7, 0), 180),
+           (END, (-0.55, 40.7, 0), 180)])
+D2 = Path([(0, (-0.55, 37.0, 0), 0), (BEATS["doors"] + 0.4, (-0.55, 37.0, 0), 0), (BEATS["doors"] + 1.6, (-0.55, 38.9, 0), 0),
+           (END, (-0.55, 38.9, 0), 0)])
 for who, pth in (("driver1", D1), ("driver2", D2)):
     act(who, "breathing_idle", 0.0, BEATS["doors"] + 0.4, path=pth)
     act(who, "walking", BEATS["doors"] + 0.4, BEATS["doors"] + 1.7, path=pth, in_place=True, loop=True, speed=0.9, blend=8)
@@ -385,13 +387,26 @@ act("walker2", "walking", 0.0, END, path=W2, in_place=True, loop=True, speed=1.2
 
 for k, tl in TL.items():
     tl.build()
-STAND = {"arian": [(10.9, 17.0), (23.0, 31.0), (36.9, 57.1), (60.2, END)], "woman": [(0, END)], "rezaei": [(0, END)],
+STAND = {"arian": [(10.9, 17.0), (23.0, 31.0), (36.9, 57.1), (60.2, 61.5), (63.5, END)], "woman": [(0, END)], "rezaei": [(0, END)],
          "driver1": [(0, BEATS["doors"] + 0.3), (BEATS["doors"] + 2.0, END)],
          "driver2": [(0, BEATS["doors"] + 0.3), (BEATS["doors"] + 2.0, END)]}
 for k, spans in STAND.items():
     for a, b in spans:
         fa, fb = fr(a), min(N, fr(b))
         MO.foot_lock(CH[k], fa, fb, free=[(x, y) for x, y in TL[k].transitions if fa <= x and y <= fb])
+        # foot_lock adds always-on constraints; with several windows per character each one must act only inside
+        # its own window (eased in/out over 6 frames, where its targets still follow the capture)
+        rg = CH[k].rig
+        news = [rg.pose.bones[f"calf_{s_}"].constraints[-1] for s_ in "lr"] + \
+               [rg.pose.bones[f"foot_{s_}"].constraints[-1] for s_ in "lr"]
+        ra = 0 if fa <= 1 else 6
+        rb = 0 if fb >= N else 6
+        for c_ in news:
+            for f_, v_ in ((fa - 1, 0.0), (fa, 0.0 if ra else 1.0), (fa + ra, 1.0), (fb - rb, 1.0),
+                           (fb, 0.0 if rb else 1.0), (fb + 1, 0.0)):
+                if 1 <= f_ <= N:
+                    c_.influence = v_
+                    c_.keyframe_insert("influence", frame=f_)
 
 # who is visible when
 PRESENT = {"me": [(0, END)], "arian": [(0, END)], "woman": [(0, 40)], "rezaei": [(0, 50)],
@@ -433,6 +448,11 @@ HEAD = {}
 for f in range(1, N + 1):
     sc.frame_set(f)
     HEAD[f] = {w_: (c.rig.matrix_world @ c.rig.pose.bones["head"].head).copy() for w_, c in CH.items()}
+# my own head would fill the POV lens: collapse it (face, hair, eyes, teeth) into the neck joint
+_ls = CH["me"].rig.pose.bones["head"].constraints.new("LIMIT_SCALE")
+_ls.use_max_x = _ls.use_max_y = _ls.use_max_z = True
+_ls.max_x = _ls.max_y = _ls.max_z = 0.001
+_ls.owner_space = "LOCAL"
 
 
 def head(who, t):
@@ -511,7 +531,7 @@ show(lap_phone, [(0, BEATS["answer1"])])
 # my phone: its screen shows the unknown caller
 scr_img = os.path.join(HERE, "textures", "unknown_call.png")
 my_phone = in_hand("My phone", "me", BEATS["ring2"] + 2.0, (0.075, 0.155, 0.012), local=(0.0, 0.1, 0.03))
-show(my_phone, [(BEATS["ring2"] + 0.3, END)])
+show(my_phone, [(BEATS["ring2"] + 0.1, END)])
 if os.path.exists(scr_img):
     sm = bpy.data.materials.new("Phone screen")
     sm.use_nodes = True
@@ -569,14 +589,26 @@ def gaze(t):
     if 36.0 <= t < 50.4:
         if BEATS["doors"] + 0.3 <= t:
             return (head("driver1", t) + head("driver2", t)) / 2
-        return Vector((-1.8, 45.0, 0.9))                                    # the two cars
+        ya, yb = interp(pa, t), interp(pb, t)
+        me_y = HEAD[fr(t)]["me"].y
+        tgt = max(me_y + 6.0, min(39.5, (ya + yb) / 2))                     # the two cars, once ahead of us
+        return Vector((-1.9, tgt, 0.9))
     if 57.3 <= t < 59.4:
         return head("arian", t) + Vector((0, 0.6, -0.3))
     if 59.4 <= t < 60.8:
         return Vector((1.6 - 14 * (t - BEATS["car_pass"]) * 0.6, 33.0, 0.9))
     if t >= BEATS["ring2"] + 0.4:
-        return HAND(t)
+        return head("arian", t) + Vector((0, 0, -0.45))
     return head("arian", t)
+
+
+def interp(pts, t):
+    if t <= pts[0][0]:
+        return pts[0][1]
+    for (t0, s0), (t1, s1) in zip(pts, pts[1:]):
+        if t0 <= t <= t1:
+            return s0 + (s1 - s0) * ((t - t0) / max(1e-6, t1 - t0))
+    return pts[-1][1]
 
 
 def HAND(t):
@@ -588,7 +620,7 @@ def HAND(t):
 cam = bpy.data.objects.new("POV", bpy.data.cameras.new("POV"))
 sc.collection.objects.link(cam)
 sc.camera = cam
-cam.data.lens = 22
+cam.data.lens = 24
 cam.data.clip_start = 0.06
 yaw = pitch = None
 prev_h = None
@@ -612,13 +644,43 @@ for f in range(1, N + 1):
     cam.keyframe_insert("location", frame=f)
     cam.keyframe_insert("rotation_euler", frame=f)
 
+# my phone comes up from below the frame into my view (classic POV hold): it rides on a grip under the camera,
+# and my right forearm reaches it by IK, so the hand really holds it
+r2 = BEATS["ring2"]
+grip = P.empty("Phone grip")
+grip.parent = cam
+for t_, loc_ in ((r2 + 0.1, (0.07, -0.40, -0.32)), (r2 + 0.75, (0.03, -0.095, -0.30)), (r2 + 2.5, (0.028, -0.09, -0.295)),
+                 (END, (0.03, -0.10, -0.30))):
+    grip.location = loc_
+    grip.keyframe_insert("location", frame=fr(t_))
+my_phone.constraints.clear()
+my_phone.parent = grip
+my_phone.matrix_parent_inverse.identity()
+my_phone.location = (0, 0, 0)
+my_phone.rotation_euler = (math.radians(14), 0, math.radians(-4))
+wrist = P.empty("My wrist target")
+wrist.parent = grip
+wrist.location = (0.035, -0.095, -0.02)
+elbow = P.empty("My elbow pole")
+elbow.parent = cam
+elbow.location = (0.45, -0.35, 0.05)
+ik_ = CH["me"].rig.pose.bones["lowerarm_r"].constraints.new("IK")
+ik_.target, ik_.chain_count, ik_.use_tail = wrist, 2, True
+ik_.pole_target = elbow
+ik_.pole_angle = math.radians(-90)
+for t_, v_ in ((0, 0.0), (r2 - 0.05, 0.0), (r2 + 0.6, 1.0), (END, 1.0)):
+    ik_.influence = v_
+    ik_.keyframe_insert("influence", frame=max(1, fr(t_)))
+
 # ------------------------------------------------------------------ look
 sc.frame_set(1)
 T.toonify(sc, samples=int(os.environ.get("SAMPLES", "8")))
 LK.after()
 sc.world = w
-w.use_nodes = False
-w.color = (0.55, 0.72, 0.92)
+w.use_nodes = True                     # Blender 5 always renders the world's node tree
+_bg = next(n for n in w.node_tree.nodes if n.type == "BACKGROUND")
+_bg.inputs["Color"].default_value = (0.55, 0.72, 0.92, 1)
+_bg.inputs["Strength"].default_value = 1.0
 for attr, v in (("use_raytracing", False), ("shadow_ray_count", 1), ("shadow_step_count", 2)):
     if hasattr(sc.eevee, attr):
         setattr(sc.eevee, attr, v)
