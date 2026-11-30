@@ -4,6 +4,14 @@ Read this file first at the start of every new conversation. Never continue from
 
 ---
 
+## 0b. STYLE LAW — POV only, user voices (set by the user, 2026-11-30)
+- **The whole series is POV only: the camera is always Arin's eyes.** No outside shots of him; the viewer sees his hands,
+  his body from his own eyes, a phone in his hands, and the world. EP01 is being remade in this style.
+- **Natural motion matters even more now** — the user found many motions wrong; every motion is QC'd and fixed.
+- **No character voices from us.** The user records all dialogue himself. We put only the world's sound: ambience and
+  real ElevenLabs effects (steps, breathing, doors, zombies, cars, phone). Deliver the episode without voices plus a
+  line sheet (who, exact start time and length per line) so he can record to it.
+
 ## 0. PERMANENT PROJECT LAW — quality before speed (set by the user, 2026-11-26)
 **The two-day release rhythm is a production target, not permission to deliver unfinished work.**
 If an episode needs more time to reach this standard, say so honestly and deliver it late. Never trade quality for the date.
