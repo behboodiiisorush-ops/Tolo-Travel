@@ -18,6 +18,7 @@ FPS, W, H = 24, 1080, 1920
 CARD = 4.0
 SRC = os.path.join(HERE, "frames")
 TMP, OUT = os.path.join(HERE, "post_tmp"), os.path.join(HERE, "out")
+NAME = os.environ.get("NAME", "rules2_pov")    # rules2 = the first (comic, outside camera) version
 COL = {"me": (150, 190, 255), "arian": (170, 220, 110), "nina": (255, 140, 160), "fake": (255, 110, 90),
        "rule": (255, 255, 255)}
 MSG = {"rule6": ("شماره‌ی خودم", "قانون ۶: ده ثانیه دیگه نینا گوشیش رو درمیاره. نذار زنگ بزنه.", None),
@@ -164,14 +165,14 @@ def main():
                 if a <= t <= b and who != "rule":          # phone messages are on the phone itself
                     caption(img, who, text)
         img.save(os.path.join(TMP, f"c_{i:04d}.jpg"), quality=94)
-    encode(os.path.join(TMP, "c_%04d.jpg"), os.path.join(OUT, "rules2_captions.mp4"))
-    encode(os.path.join(TMP, "n_%04d.jpg"), os.path.join(OUT, "rules2_clean.mp4"))
+    encode(os.path.join(TMP, "c_%04d.jpg"), os.path.join(OUT, NAME + "_captions.mp4"))
+    encode(os.path.join(TMP, "n_%04d.jpg"), os.path.join(OUT, NAME + "_clean.mp4"))
     sfx = os.path.join(OUT, "rules2_sfx.wav")
     if os.path.exists(sfx):
-        encode(os.path.join(TMP, "c_%04d.jpg"), os.path.join(OUT, "rules2_sfx.mp4"), sfx)
+        encode(os.path.join(TMP, "c_%04d.jpg"), os.path.join(OUT, NAME + "_sfx.mp4"), sfx)
     mix = os.path.join(OUT, "rules2_mix.wav")
     if os.path.exists(mix):
-        encode(os.path.join(TMP, "c_%04d.jpg"), os.path.join(OUT, "rules2.mp4"), mix)
+        encode(os.path.join(TMP, "c_%04d.jpg"), os.path.join(OUT, NAME + ".mp4"), mix)
     shutil.rmtree(TMP, ignore_errors=True)
 
 

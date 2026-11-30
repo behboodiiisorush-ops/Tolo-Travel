@@ -377,7 +377,7 @@ blue = P.area_light((4.9, -1.8, 1.7), (2.6, 3.0, 1.0), 0, 1.0, (0.1, 0.25, 1.0),
 for f in range(1, fr(43.0) + 1, 3):
     t = (f - 1) / FPS
     on = int(t / 0.3) % 2
-    _k = 1.0 if os.environ.get("LOOK", "comic") in ("comic", "noir") else 0.3   # smooth shading shows light much more
+    _k = 1.0 if os.environ.get("LOOK", "toy") in ("comic", "noir") else 0.3   # smooth shading shows light much more
     red.data.energy = (900 if on else 60) * _k
     blue.data.energy = (60 if on else 900) * _k
     red.data.keyframe_insert("energy", frame=f)
@@ -570,7 +570,27 @@ def held_in_front(who, spans, side="r", reach=0.3, drop=0.24):
     return ph
 
 
-MY_PHONE = held_in_front("me", [(18.5, 24.5), (62.0, 68.0)])
+MY_PHONE = held_in_front("me", [(18.5, 24.5), (62.0, 68.0)], reach=0.36, drop=0.3)
+
+
+def seat_in_palm(ph, who, spans, side="r"):
+    """Second pass, after the IK is keyed: put the phone in the palm (between wrist and fingers), screen to the eyes."""
+    rig = CH[who].rig
+    for a, b in spans:
+        for f in range(fr(a), fr(b) + 1):
+            sc.frame_set(f)
+            mw = rig.matrix_world
+            hb = rig.pose.bones[f"hand_{side}"]
+            h0, h1 = mw @ hb.head, mw @ hb.tail
+            head = (mw @ rig.pose.bones["head"].matrix).translation + Vector((0, 0, 0.1))
+            p = h1 + (h1 - h0).normalized() * 0.05     # the hand bone ends at the knuckles: the phone sits in the fingers
+            ph.location = p
+            ph.rotation_quaternion = (head - p).normalized().to_track_quat("-Y", "Z")
+            ph.keyframe_insert("location", frame=f)
+            ph.keyframe_insert("rotation_quaternion", frame=f)
+
+
+seat_in_palm(MY_PHONE, "me", [(18.5, 24.5), (62.0, 68.0)])
 for _t in (21.0, 65.0):
     sc.frame_set(fr(_t))
     _r = CH["me"].rig
@@ -697,18 +717,20 @@ POV = os.environ.get("POV", "1") == "1"
 if POV:
     _me = CH["me"]
     _keep = ("jacket", "jeans", "shoe")       # my own hair / eyes / brows are never seen
+    POV_HIDDEN = []
     for o in _me.objects:
         if o.type == "MESH" and o is not _me.body and not any(k in o.name.lower() for k in _keep):
             if o.animation_data:
                 o.animation_data_clear()
             o.hide_render = True
+            POV_HIDDEN.append(o)
             print("POV hides", o.name)
     def _head(who):
         r = CH[who].rig
         return (r.matrix_world @ r.pose.bones["head"].matrix).translation + Vector((0, 0, 0.1))
     def _live(name):
         if name == "phone":
-            return lambda: MY_PHONE.matrix_world.translation.copy()
+            return lambda: MY_PHONE.matrix_world.translation + Vector((0, 0, 0.12))   # phone in the lower half
         return lambda: _head(name)
     # (from t, what I look at): a point, or a live target (someone's face, my phone)
     LOOK_AT = [(0.0, WIN + Vector((0, 0, 0.2))), (3.9, _live("arian")), (5.2, WIN),
@@ -718,7 +740,7 @@ if POV:
                (24.5, _live("nina")),
                (33.0, Vector((1.25, 0, 1.35))), (34.1, _live("nina")), (35.9, Vector((4.2, -0.6, 1.55))),
                (38.0, Vector((4.65, 5.0, 1.25))), (40.6, _live("nina")),
-               (43.0, _live("nina")), (45.6, Vector((4.5, 4.8, 1.6))), (46.9, Vector((7.6, 9.5, 1.3))),
+               (43.0, _live("nina")), (47.0, Vector((7.6, 9.5, 1.3))),
                (50.0, _live("arian")), (52.9, Vector((7.7, 10.6, 0.9))),
                (55.0, Vector((7.6, 9.5, 1.0))), (55.8, _live("nina")), (59.2, Vector((7.6, 9.5, 1.0))),
                (62.0, _live("phone")),
@@ -761,7 +783,7 @@ if POV:
 
 # ------------------------------------------------------------------ look
 sc.frame_set(1)
-LOOK = os.environ.get("LOOK", "comic")      # comic | noir | toy | cinema   (sample stills: --styles)
+LOOK = os.environ.get("LOOK", "toy")        # toy (the user picked it for the POV version) | comic | noir | cinema
 _spp = int(os.environ.get("SAMPLES", "8"))
 if LOOK in ("comic", "noir"):
     T.SAT = 0.6 if LOOK == "comic" else 0.18  # noir: almost grey, a faint trace of colour keeps clothes readable
@@ -769,7 +791,7 @@ if LOOK in ("comic", "noir"):
 elif LOOK == "toy":
     sys.path.insert(0, os.path.join(HERE, "..", "studio"))
     import stylized_look as STY
-    STY.stylize(sc, samples=max(_spp, 32))
+    STY.stylize(sc, samples=_spp)
 else:                                      # cinema: the cast's real skin / cloth, soft shadows, film grade, shallow focus
     sc.render.engine = "BLENDER_EEVEE"
     sc.eevee.taa_render_samples = max(_spp, 48)
@@ -824,9 +846,13 @@ if "--spy" in args:                        # the photo the hidden camera sends m
     spy.rotation_euler = (Vector((7.75, 10.1, 0.55)) - spy.location).to_track_quat("-Z", "Y").to_euler()
     spy.data.lens = 18
     sc.camera = spy
+    for o in (POV_HIDDEN if POV else []):  # the spy camera sees my head
+        o.hide_render = False
     sc.render.resolution_x, sc.render.resolution_y = 720, 540
     sc.render.filepath = os.path.join(TEX, "spy.png")
     bpy.ops.render.render(write_still=True)
+    for o in (POV_HIDDEN if POV else []):
+        o.hide_render = True
     sc.camera = cam
     sc.render.resolution_x, sc.render.resolution_y = 540, 960
 if "--still" in args:
