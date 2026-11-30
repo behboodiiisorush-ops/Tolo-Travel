@@ -1,5 +1,5 @@
-"""Lines of «شهر در آتش ۲» (vertical POV short).  Voices: ElevenLabs eleven_multilingual_v2, one fixed voice per
-character (see VOICES in el_voices.py).  Times from times.py (layout.py)."""
+"""Lines of «شهر در آتش ۲» (vertical POV short).  Voices: the user's own take
+(user_voice/take1.mp3, cut by cut_voice.py).  Times from times.py (layout.py)."""
 
 LINES = [
     ("me1", "Me", "آرین! پوشش بده...\nمن رضایی رو می‌برم!"),
