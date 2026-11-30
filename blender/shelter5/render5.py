@@ -1,10 +1,10 @@
-"""Render the odd frames a..b of pov.blend (on twos):  ../cast/bpy.sh render_pov.py a-b  -> frames/f_XXXX.png
+"""Render the odd frames a..b of scene5.blend (on twos):  ../cast/bpy.sh render5.py a-b  -> frames/f_XXXX.png
 Skips frames already on disk, so it can be restarted any time."""
 import bpy, sys, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 WIDE = os.environ.get("WIDE", "") == "1"
 FR = "frames_wide" if WIDE else "frames"
-bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, "scene4.blend" if WIDE else "scene4.blend"))
+bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, "scene5.blend" if WIDE else "scene5.blend"))
 sc = bpy.context.scene
 sc.cycles.samples = int(os.environ.get("SAMPLES", "12"))
 a, b = [int(v) for v in sys.argv[-1].split("-")]

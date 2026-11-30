@@ -120,7 +120,7 @@ HX, HY, HZ = 420.0, 0.0, 7.0
 HL, HW2, HH = 28.0, 4.2, 3.4
 BED_U = [3.0 + 2.0 * k for k in range(12)]
 LENA_BED = (BED_U[7], -1)                # (u, side): Lena sits on the 8th bed on the left
-YARD_CAGE_X = HX - HL - 12.0
+YARD_CAGE_X = HX - HL - 9.5
 
 
 def H(u, v, z):
@@ -277,14 +277,15 @@ def gate_wall():
         box((x + 0.3, y, WH + 5.0), (0.5, 1.6, 0.6), steel, "Tower lamp box")
         box((x + 0.57, y, WH + 5.0), (0.04, 1.4, 0.45), lamp, "Tower lamp")
     # loudspeaker + red lamp on a bracket over the gate
-    box((x + 1.2, ROAD_Y, GH + 2.0), (0.6, 0.3, 0.3), steel, "Speaker bracket")
+    SPY = ROAD_Y + GW / 2 + 0.7
+    box((x + 1.3, SPY, 5.6), (0.9, 0.3, 0.3), steel, "Speaker bracket")
     horns = []
-    for dy in (-0.45, 0.45):
+    for dy in (-0.4, 0.4):
         bpy.ops.mesh.primitive_cone_add(radius1=0.42, radius2=0.1, depth=0.8, vertices=16,
-                                        location=(x + 1.7, ROAD_Y + dy, GH + 2.1), rotation=(0, D(-75), D(dy * 30)))
+                                        location=(x + 1.9, SPY + dy, 5.6), rotation=(0, D(-80), D(dy * 40)))
         horns.append(finish(bpy.context.object, toon("Speaker horn", (0.75, 0.74, 0.68), 0.1), "Speaker horn", True))
     red = glow_mat("Gate red lamp", (1.0, 0.08, 0.05), 0.0)
-    ball((x + 1.25, ROAD_Y, GH + 2.6), 0.16, red, "Gate red lamp")
+    ball((x + 1.25, SPY, 6.3), 0.16, red, "Gate red lamp")
     # the dead strip: tank traps and a wire fence line in front
     for k in range(8):
         y = ROAD_Y + (-1 if k % 2 else 1) * (6.0 + 3.2 * (k // 2))
@@ -402,7 +403,7 @@ def hall():
     box((HX + 0.1, HY, HZ + HH / 2), (0.2, 2 * HW2, HH), wall_m, "Hall door wall")
     box((HX - 0.02, HY, HZ + 1.1), (0.08, 1.4, 2.2), toon("Hall door", (0.92, 0.92, 0.9), 0.2), "Hall door")
     # the end wall with a barred window (3 x 1.6 m)
-    ex, WY, WZ0, WZ1 = HX - HL - 0.1, 1.5, 0.9, 2.5
+    ex, WY, WZ0, WZ1 = HX - HL - 0.1, 1.5, 0.7, 2.5
     box((ex, HY, HZ + WZ0 / 2), (0.2, 2 * HW2, WZ0), wall_m, "End wall low")
     box((ex, HY, HZ + (WZ1 + HH) / 2), (0.2, 2 * HW2, HH - WZ1), wall_m, "End wall high")
     for sy in (-1, 1):
@@ -479,9 +480,9 @@ def yard():
     box((gx - 0.1, HY, HZ / 2), (0.3, 2 * HW2 + 0.4, HZ), toon("Hall wall", (0.78, 0.8, 0.82), 0.08),
         "Hall outer wall")
     con = toon("Inner wall", (0.5, 0.5, 0.48), 0.05)
-    box((gx - 6, HY, 1.5), (0.8, 40, 3.0), con, "Second wall")
+    box((gx - 5, HY, 1.5), (0.8, 40, 3.0), con, "Second wall")
     for k in range(-10, 11):
-        torus((gx - 6, HY + k * 2.0, 3.35), 0.35, 0.02, toon("Wire", (0.2, 0.2, 0.2), 0.0), "Wire coil",
+        torus((gx - 5, HY + k * 2.0, 3.35), 0.35, 0.02, toon("Wire", (0.2, 0.2, 0.2), 0.0), "Wire coil",
               (0, D(90), 0))
     bars = toon("Cage bars dark", (0.28, 0.29, 0.3), 0.05)
     cages = []
@@ -506,7 +507,7 @@ def yard():
         sp = bpy.context.object
         d = Vector((YARD_CAGE_X, HY + y * 0.35, 1.0)) - sp.location
         sp.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
-        sp.data.energy = 9000
+        sp.data.energy = 30000
         sp.data.spot_size = D(70)
         sp.data.spot_blend = 0.5
         sp.data.color = (0.92, 0.95, 1.0)
@@ -714,7 +715,7 @@ def build():
                       reach=(70, -5) if tr < 0.5 else (90, 20), reach2=(60, 5), look=(lerp(0, 20, tr), 0),
                       worry=1.4)
         elif C:
-            resc.pose(f, t, Wb(t, 0.9, BUS_HW + 0.35, 0.0), facing=270 - 25 * win(t, at("resc2"), at("resc2", 1)),
+            resc.pose(f, t, Wb(t, -0.8, -BUS_HW + 0.1, 0.0), facing=lerp_yaw(270, 225, win(t, at("resc2"), at("resc2", 1))),
                       reach2=(40, 10), look=(0, 12 * (t < at("n4"))), worry=1.2)
         else:
             resc.pose(f, t, AWAY, facing=0, talk=False)
@@ -931,7 +932,7 @@ def strangers_pose(s1, s2, guard, f, t, C, Dd, doors):
         walking = (0 < u < 1) or (T_MOM_GO < t < T_MOM_GO + 4.0)
         face = yaw_to(meet - desk) if 0 < u < 1 else (yaw_to(doors["blue"] - meet) if t > T_MOM_GO else 270)
         s1.pose(f, t, p, facing=face, run=0.35 * walking, run_rate=1.1, lean=-3,
-                reach=(lerp(lerp(10, 92, point_r), 90, point_l), lerp(lerp(0, -0, point_r), 0, point_l)),
+                reach=(lerp(10, 90, point_l), 0),
                 reach2=(lerp(10, 90, point_r), 0) if point_r > 0.01 else (8, 0),
                 look=(lerp(lerp(0, -55, point_l), 55, point_r), 5))
         if point_l > 0.01:                                   # his right arm (on our left) points at the white door
@@ -951,10 +952,10 @@ def strangers_pose(s1, s2, guard, f, t, C, Dd, doors):
                    run=0.35 * ((0.02 < step < 0.98) or (T_MOM_GO < t < T_MOM_GO + 4.5)), run_rate=1.1, lean=-3,
                    talk=False)
     elif Dd:
-        come = seg(t, T_COME, T_COME + 6.0)
+        come = seg(t, T_COME, T_COME + 8.0)
         door = H(0.6, 0, 0)
         for who, st in enumerate((s1, guard)):
-            p = (door + Vector((0, -0.45 + 0.9 * who, 0))).lerp(H(5.5, -0.45 + 0.9 * who, 0), come)
+            p = (door + Vector((0, -0.45 + 0.9 * who, 0))).lerp(H(13.0, -0.45 + 0.9 * who, 0), come)
             vis = t > T_CALL + 0.4
             st.pose(f, t, p if vis else AWAY, facing=90, run=0.35 * (0 < come < 1), run_rate=1.0, lean=-3,
                     talk=False)
@@ -984,14 +985,14 @@ def lena_d(lena, f, t, Dd):
                   look=(lerp(0, 40, win(t, at("lena2"), at("lena2", 1), 0.4)), 10))
     else:
         p = (seat + Vector((0, 0.35, 0))).lerp(win_spot, go)
-        front = H(HL - 1.95, 0.25, 0)
+        front = H(HL - 1.5, -0.45, 0)
         turn = seg(t, T_CALL, T_CALL + 0.9)
         p = p.lerp(front, turn)
         show_band = win(t, at("lena3") - 0.3, END, 0.5)
         lena.pose(f, t, p, facing=lerp_yaw(yaw_to(win_spot - seat) if go < 1 else 90, 90, turn),
                   run=0.4 * ((go < 0.99) or (0.02 < turn < 0.98)), run_rate=1.6, worry=2.4,
                   reach=(40, 10) if go < 1 else None,
-                  reach2=(lerp(10, 95, show_band), lerp(0, 20, show_band)) if show_band > 0.02 else None,
+                  reach2=(lerp(10, 125, show_band), lerp(0, -10, show_band)) if show_band > 0.02 else None,
                   look=(0, lerp(10, -30, show_band)))
 
 
@@ -1026,7 +1027,7 @@ def cam_pose(cam, arms, my_band, my_tag, f, t, shake, P):
         pos = g + Vector((0, 0, EYE_))
         wall_top = Vector((X_WALL, ROAD_Y, 9.0))
         yaw, pitch = look(pos, wall_top if t < T_WALK0 else Vector((X_WALL - 25, ROAD_Y, 1.8)))
-        shots = [("str2a", None, Vector((X_WALL + 1.7, ROAD_Y, 11.1))),
+        shots = [("str2a", None, Vector((X_WALL + 1.9, ROAD_Y + 4.2, 5.4))),
                  ("resc2", None, P["resc"].p["root"].location + Vector((0, 0, 1.6))),
                  ((at("n4"), T_WALK0 + 1.0), None, Vector((X_WALL - 10, ROAD_Y, 2.2))),
                  ((T_WALK0 + 1.0, at("me1")), None, Vector((X_WALL - 25, ROAD_Y, 1.8))),
@@ -1074,7 +1075,7 @@ def cam_pose(cam, arms, my_band, my_tag, f, t, shake, P):
             y_, p_ = look(pos, lena_p + Vector((0, 0, 0.15)))
             yaw, pitch = lerp_yaw(yaw, y_, kneel), lerp(pitch, p_, kneel)
         go = seg(t, at("n7") + 0.2, at("n7", 1) - 0.4)
-        win_spot = H(HL - 1.0, 0.3, EYE_)
+        win_spot = H(HL - 0.45, 0.3, EYE_)
         if go > 0:
             pos = H(u_, side * (HW2 - 2.55), 0.95).lerp(win_spot, go)
             y_, p_ = look(pos, Vector((YARD_CAGE_X, HY, 1.8)))
