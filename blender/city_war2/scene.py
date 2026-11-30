@@ -133,8 +133,8 @@ def street(rnd):
             "Debris")
     smoke = toon("Smoke", (0.1, 0.095, 0.09), 0.02)
     pls = [plume(Vector((470.0, 14.0, 1.5)), 14, 30, smoke, rnd, 0.6),
-           plume(Vector((490.0, 40.0, 10.0)), 18, 50, smoke, rnd, 3.5),
-           plume(Vector((455.0, 95.0, 6.0)), 22, 70, smoke, rnd, 5.0)]
+           plume(Vector((490.0, 40.0, 10.0)), 18, 50, smoke, rnd, 1.6),
+           plume(Vector((455.0, 95.0, 6.0)), 22, 70, smoke, rnd, 2.2)]
     return fire, pls
 
 
@@ -231,8 +231,8 @@ def lane_and_bridge(rnd):
     for x in (482.5, 489.5):
         box((x, CHECK_Y - 6, 0.6), (2.2, 0.8, 1.2), conc, "Concrete block", bevel=0.05)
     smoke = toon("Smoke", (0.1, 0.095, 0.09), 0.02)
-    return [plume(Vector((520.0, 190.0, 15.0)), 26, 80, smoke, rnd, 6.0),
-            plume(Vector((430.0, 160.0, 8.0)), 22, 60, smoke, rnd, 5.0)]
+    return [plume(Vector((520.0, 190.0, 15.0)), 26, 80, smoke, rnd, 2.4),
+            plume(Vector((430.0, 160.0, 8.0)), 22, 60, smoke, rnd, 2.0)]
 
 
 # ================================================================== build
