@@ -269,9 +269,24 @@ sc.render.image_settings.file_format = "PNG"
 # (memory flash keeps its own shot) -> on the call his head moves freely -> the door when it is hit
 _b = lambda ch, b, dz=0.0: (lambda f: (ch.rig.matrix_world @ ch.rig.pose.bones[b].head) + Vector((0, 0, dz)))
 _phone = lambda f: ph.matrix_world.translation.copy()
+def _call_look(f):
+    from mathutils import Matrix
+    base = DOOR.lerp(TV, 0.42 + 0.3 * math.sin(f * 0.017)) + Vector((0, 0, 1.0 + 0.1 * math.sin(f * 0.033)))
+    e = arin.rig.matrix_world @ arin.rig.pose.bones["head"].head + Vector((0, 0, 0.08))
+    h = arin.rig.matrix_world @ arin.rig.pose.bones["hand_r"].head
+    d = base - e; dh = h - e
+    d2, dh2 = Vector((d.x, d.y, 0)).normalized(), Vector((dh.x, dh.y, 0)).normalized()
+    ang = d2.angle(dh2) if dh2.length > 0 else math.pi
+    lim = math.radians(60)
+    if ang < lim:                                   # turn the look away from the phone hand
+        sgn = 1 if dh2.cross(d2).z >= 0 else -1
+        d2 = Matrix.Rotation(sgn * (lim - ang), 3, "Z") @ d2
+    return e + d2 * 3.0 + Vector((0, 0, d.z / max(0.01, d.length) * 3.0))
+
+
 GAZE = [(1, DOOR + Vector((0, 0, 1.1))), (T(3.0), lambda f: shelf.matrix_world.translation + Vector((0, 0, 0.8)), 14),
         (T(7.6), "ahead", 14), (T(8.6), TV + Vector((0, 0, -0.2)), 16), (T(12.6), "ahead", 16),
-        (T(14.8), _b(arin, "hand_l"), 18), (T(27.2), None, 10), (T(29.0), _phone, 12), (T(39.5), lambda f: DOOR.lerp(TV, 0.42 + 0.3 * math.sin(f * 0.017)) + Vector((0, 0, 1.0 + 0.1 * math.sin(f * 0.033))), 24),   # door <-> lit TV
+        (T(14.8), _b(arin, "hand_l"), 18), (T(27.2), None, 10), (T(29.0), _phone, 12), (T(39.5), _call_look, 24),   # door <-> lit TV, never toward the hand at his ear
         (T(77.2), DOOR + Vector((0, 0, 1.2)), 6)]
 import pov_cam; OUT = pov_cam.hook(sc, arin, OUT, gaze=GAZE,
                                    keep=[(SHOTS[3][0], SHOTS[4][0] - 1, "CAM5_S4_flash")])      # style law: POV only
