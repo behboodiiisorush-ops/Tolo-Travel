@@ -268,9 +268,9 @@ def build_staff_room(root):
             fr = P.box((x, y1 + 0.16, z), (0.72, 0.18, 0.48), m("dark"), f"Monitor {r * 3 + c + 1}", bevel=0.01)
             P.parent_keep(fr, root)
             sm = P.mat(f"Screen {r * 3 + c + 1}", (0.02, 0.02, 0.02), rough=0.15)
-            scr = P.plane((x, y1 + 0.255, z), (0.64, 0.4), sm, (math.pi / 2, 0, 0), f"Screen {r * 3 + c + 1}")
-            # face +Y (towards the room)
-            scr.rotation_euler = (math.pi / 2, 0, math.pi)
+            # facing +Y (towards the room).  P.plane bakes location + rotation into the mesh, so the rotation goes in
+            # here — setting rotation_euler afterwards swung the screen around the world origin (21 m under the floor)
+            scr = P.plane((x, y1 + 0.255, z), (0.64, 0.4), sm, (math.pi / 2, 0, math.pi), f"Screen {r * 3 + c + 1}")
             P.parent_keep(scr, root)
             screens.append(scr)
     door = P.box((0, y2 + 0.06, 1.0), (0.9, 0.05, 2.0), m("dark"), "Staff door")
