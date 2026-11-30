@@ -341,14 +341,14 @@ act("me", "breathing_idle", BEATS["ring2"] + 0.2, END, path=ME, blend=12, src_fr
 
 act("arian", "walking", 0.0, 2.0, path=AR, in_place=True, loop=True, speed=walk_speed(AR, 0, 9.6))
 act("arian", "walking", 2.0, 10.4, path=AR, in_place=True, loop=True, speed=walk_speed(AR, 0, 9.6), src_from=0.5, blend=4)
-act("arian", "dismissing_gesture", 10.4, 12.6, path=AR, blend=14, speed=0.65)
+act("arian", "dismissing_gesture", 10.4, 12.6, path=AR, blend=14, speed=0.5)
 act("arian", "breathing_idle", 12.6, 14.4, path=AR, blend=14)
 act("arian", "shaking_head_no", 14.4, 17.2, path=AR, blend=12)
 act("arian", "walking", 17.2, 22.6, path=AR, in_place=True, loop=True, speed=walk_speed(AR, 17.5, 22), blend=12)
 act("arian", "breathing_idle", 22.6, BEATS["water"] + 0.1, path=AR, blend=16)
 act("arian", "nervously_look_around", BEATS["water"] + 0.1, 31.2, path=AR, blend=12)
 act("arian", "walking", 31.2, 36.4, path=AR, in_place=True, loop=True, speed=walk_speed(AR, 31.4, 36), blend=14)
-act("arian", "nervously_look_around", 36.4, 50.4, path=AR, blend=16)
+act("arian", "breathing_idle", 36.4, 50.4, path=AR, blend=16, speed=0.7)
 act("arian", "hands_forward_gesture", 50.4, 53.4, path=AR, blend=14)
 act("arian", "thinking", 53.4, 57.3, path=AR, blend=14)
 act("arian", "walking", 57.3, 59.4, path=AR, in_place=True, loop=True, speed=0.75, blend=10)
@@ -364,7 +364,7 @@ act("woman", "talking_phone_pacing", BEATS["answer1"], END, pos=(3.4, 17.8, SW),
 # --- Rezaei under the balcony
 RZ = (3.55, 25.0, SW)
 act("rezaei", "breathing_idle", 0.0, 25.0, pos=RZ, facing=95)
-act("rezaei", "dismissing_gesture", 25.0, 27.8, pos=RZ, facing=160, blend=20, speed=0.65)
+act("rezaei", "dismissing_gesture", 25.0, 27.8, pos=RZ, facing=160, blend=20, speed=0.5)
 act("rezaei", "breathing_idle", 27.8, BEATS["water"] + 0.4, pos=RZ, facing=125, blend=14)
 act("rezaei", "nervously_look_around", BEATS["water"] + 0.4, 34.0, pos=RZ, facing=125, blend=10, src_from=1.0)
 act("rezaei", "breathing_idle", 34.0, END, pos=RZ, facing=125, blend=16, speed=0.6)
@@ -377,7 +377,7 @@ for who, pth in (("driver1", D1), ("driver2", D2)):
     act(who, "breathing_idle", 0.0, BEATS["doors"] + 0.4, path=pth)
     act(who, "walking", BEATS["doors"] + 0.4, BEATS["doors"] + 1.7, path=pth, in_place=True, loop=True, speed=0.9, blend=8)
     act(who, "hands_forward_gesture" if who == "driver1" else "dismissing_gesture", BEATS["doors"] + 1.7, 50.5, path=pth,
-        blend=10, speed=0.65)
+        blend=10, speed=0.5)
     act(who, "breathing_idle", 50.5, END, path=pth, blend=26, speed=0.33)
 # --- two passers-by on the far sidewalk
 W1 = Path([(0, (-11.2, 60, SW), 180), (END, (-11.2, 60 - 1.25 * END, SW), 180)])
@@ -387,7 +387,7 @@ act("walker2", "walking", 0.0, END, path=W2, in_place=True, loop=True, speed=1.2
 
 for k, tl in TL.items():
     tl.build()
-STAND = {"arian": [(11.1, 16.8), (23.35, 30.8), (37.7, 57.1), (60.2, 61.5), (63.5, END)], "woman": [(0, BEATS["answer1"] - 0.2)], "rezaei": [(0, END)],
+STAND = {"arian": [(11.1, 16.8), (23.35, 30.5), (37.3, 57.1), (60.2, 61.5), (63.5, END)], "woman": [(0, BEATS["answer1"] - 0.2)], "rezaei": [(0, END)],
          "driver1": [(BEATS["doors"] + 2.3, END)],
          "driver2": [(BEATS["doors"] + 2.3, END)]}
 for k, spans in STAND.items():
