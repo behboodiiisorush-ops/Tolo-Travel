@@ -3,7 +3,7 @@
 # odd frames here (from the end of the film backwards, so a helper still working from its start is not duplicated)
 cd "$(dirname "$0")"
 mkdir -p frames
-for x in a b c d e f g h i j k l m n o p q r; do
+for x in a b c d e f g h i j k l m n o p q r s t u v; do
   git -C ../.. fetch -q origin claude/lastcall-frames-$x 2>/dev/null || continue
   git -C ../.. archive FETCH_HEAD blender/last_call/frames 2>/dev/null | tar -x -C /tmp/claude-0/ 2>/dev/null && \
     cp -n /tmp/claude-0/blender/last_call/frames/f_*.png frames/ 2>/dev/null
