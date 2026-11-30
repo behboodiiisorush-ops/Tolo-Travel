@@ -41,6 +41,7 @@ def build(sc, ch, f0, f1, step=2, ahead=0.09, smooth=3, lens=22, look=None, look
     frames = list(range(f0, f1 + 1, step))
     if frames[-1] != f1:
         frames.append(f1)
+    own = {ch.body} | {o for k, v in ch.parts.items() if isinstance(v, list) for o in v}
     pos, fwd, up = [], [], []
     for f in frames:
         sc.frame_set(f)
@@ -60,6 +61,13 @@ def build(sc, ch, f0, f1, step=2, ahead=0.09, smooth=3, lens=22, look=None, look
                     h = Vector((d.x, d.y, 0)).normalized()
                     return (h - Vector((0, 0, 0.27))).normalized()
                 v = tg(f) if callable(tg) else Vector(tg)
+                for _ in range(14):                   # his own body must not block the look: lift the aim until clear
+                    dd = (v - e).normalized()
+                    o0 = e + dd * (ahead + 0.01)
+                    hit, loc, _n, _i, ob, _m = sc.ray_cast(dg, o0, dd, distance=max(0.0, (v - o0).length - 0.18))   # (hands at the target do not count)
+                    if not hit or ob is None or ob.original not in own:
+                        break
+                    v = v + Vector((0, 0, 0.05))
                 return (v - e).normalized()
             ks = [k for k in gaze if k[0] <= f] or [gaze[0]]
             cur = ks[-1]
