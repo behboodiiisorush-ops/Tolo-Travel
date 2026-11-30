@@ -112,8 +112,8 @@ def final_card(img, k):
 def _job(n):
     i = int(n[2:7]) - 1                    # d_00001.png is frame index 0
     src = Image.open(os.path.join(TMP, n)).convert("RGB")
-    overlay(src.copy(), i / FPS).save(os.path.join(TMP, f"c_{i:05d}.png"))
-    overlay(src, i / FPS, captions=False).save(os.path.join(TMP, f"k_{i:05d}.png"))
+    overlay(src.copy(), i / FPS).save(os.path.join(TMP, f"c_{i:05d}.jpg"), quality=94)
+    overlay(src, i / FPS, captions=False).save(os.path.join(TMP, f"k_{i:05d}.jpg"), quality=94)
     os.remove(os.path.join(TMP, n))
 
 
@@ -134,7 +134,7 @@ def main():
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i",
                         os.path.join(seq, "s_%04d.png"), "-vf",
                         f"lenscorrection=k1=0.22:k2=0.05:i=bilinear,scale={int(W * 1.2)}:{int(H * 1.2)}:flags=lanczos,"
-                        f"crop={W}:{H}", os.path.join(TMP, "d_%05d.png")], check=True)
+                        f"crop={W}:{H}", "-q:v", "2", os.path.join(TMP, "d_%05d.jpg")], check=True)
     names = sorted(n for n in os.listdir(TMP) if n.startswith("d_"))
     with Pool(max(1, (os.cpu_count() or 2) - 1)) as pool:
         pool.map(_job, names, chunksize=8)
@@ -143,13 +143,13 @@ def main():
     last = Image.open(os.path.join(FRAMES, sorted(os.listdir(FRAMES))[-1])).convert("RGB").resize((W, H))
     for j in range(CARD_SECONDS * FPS):
         card = final_card(last.copy(), min(1.0, j / 12))
-        card.save(os.path.join(TMP, f"c_{LAST + j:05d}.png"))
-        card.save(os.path.join(TMP, f"k_{LAST + j:05d}.png"))
+        card.save(os.path.join(TMP, f"c_{LAST + j:05d}.jpg"), quality=94)
+        card.save(os.path.join(TMP, f"k_{LAST + j:05d}.jpg"), quality=94)
     enc = ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart"]
     cap, clean = os.path.join(OUT, "city_war_captions.mp4"), os.path.join(OUT, "city_war_clean.mp4")
     for pre, out in (("c", cap), ("k", clean)):
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i",
-                        os.path.join(TMP, pre + "_%05d.png")] + enc + [out], check=True)
+                        os.path.join(TMP, pre + "_%05d.jpg")] + enc + [out], check=True)
         print(out)
     for wav, name in (("sfx.wav", "city_war_sfx.mp4"), ("voice.wav", "city_war_voice.mp4")):
         a = os.path.join(OUT, wav)
