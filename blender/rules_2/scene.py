@@ -764,7 +764,7 @@ sc.frame_set(1)
 LOOK = os.environ.get("LOOK", "comic")      # comic | noir | toy | cinema   (sample stills: --styles)
 _spp = int(os.environ.get("SAMPLES", "8"))
 if LOOK in ("comic", "noir"):
-    T.SAT = 0.6 if LOOK == "comic" else 0.0  # noir: grey world, only the lights carry colour
+    T.SAT = 0.6 if LOOK == "comic" else 0.18  # noir: almost grey, a faint trace of colour keeps clothes readable
     T.toonify(sc, samples=_spp)
 elif LOOK == "toy":
     sys.path.insert(0, os.path.join(HERE, "..", "studio"))
