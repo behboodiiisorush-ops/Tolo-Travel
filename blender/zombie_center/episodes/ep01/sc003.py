@@ -214,7 +214,7 @@ chest_at = a_pel + body_dir * 0.15
 # his eyes, nor at his side, where his own shoulder hid it) and its face comes up ~0.4 m in front of his eyes
 side = body_dir.cross(Vector((0, 0, 1))).normalized()
 PIN_FACE = math.degrees(math.atan2(-body_dir.x, body_dir.y))    # facing up his body, toward his face
-PIN_HEAD = a_head - body_dir * 0.42 + Vector((0, 0, -0.12))      # where its head should hover (measured, then corrected)
+PIN_HEAD = a_head - body_dir * 0.38 + Vector((0, 0, -0.05))      # where its head should hover (measured, then corrected)
 PIN_OFF = a_pel - body_dir * 0.15                               # first guess for its root
 
 # ---------------------------------------------------------------- the Driver (Z6, fresh: sprints)
@@ -256,8 +256,8 @@ if PIN > D2 + nD2:
 _last = dict(mocap.LAST)
 for _pass in range(3):                                          # place it so its head really hovers at PIN_HEAD
     mocap.LAST.clear(); mocap.LAST.update(_last)
-    mocap.apply(drv, zbite, start=PIN, length=F1 - PIN + 1, offset=(PIN_OFF.x, PIN_OFF.y, 0.0),
-                facing=PIN_FACE, in_place=True, loop=True, blend=8)
+    mocap.apply(drv, zcrawl, start=PIN, length=F1 - PIN + 1, offset=(PIN_OFF.x, PIN_OFF.y, 0.0),   # POV: on all fours over
+                facing=PIN_FACE, in_place=True, loop=True, speed=0.09, blend=8)                  # him, head up, creeping
     _hs = []
     for _f in range(PIN + 16, F1 + 1, 12):
         sc.frame_set(_f); _hs.append(drv.rig.matrix_world @ drv.rig.pose.bones["head"].head)

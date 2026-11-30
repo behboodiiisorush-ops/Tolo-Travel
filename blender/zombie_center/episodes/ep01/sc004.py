@@ -35,8 +35,8 @@ sc.frame_start, sc.frame_end = G0, G1
 zb_full = mocap.load(os.path.join(MOCAP, "zombie_biting.fbx"))
 zid = mocap.load(os.path.join(MOCAP, "zombie_idle.fbx"))
 face_dir = PIN_FACE                                           # kneels beside him (sc003, POV)
-mocap.apply(drv, zbite, start=G0, length=U(10) - G0, offset=(PIN_OFF.x, PIN_OFF.y, 0.0), facing=face_dir,
-            in_place=True, loop=True)
+mocap.apply(drv, zcrawl, start=G0, length=U(10) - G0, offset=(PIN_OFF.x, PIN_OFF.y, 0.0), facing=face_dir,   # same slow
+            in_place=True, loop=True, speed=0.09, src_from=((G0 - PIN) / FPS * 0.09) % zcrawl.seconds)  # all-fours as SC003
 mocap.apply(drv, zb_full, start=U(10), length=U(14) - U(10), offset=(PIN_OFF.x, PIN_OFF.y, 0.0), facing=face_dir,
             in_place=True, src_from=4.6, speed=0.6, blend=10)                       # the getting-up part, slowed
 mocap.apply(drv, zid, start=U(14), length=U(16) - U(14), offset=((PIN_OFF - body_dir * 0.6).x, (PIN_OFF - body_dir * 0.6).y, 0.0), facing=PIN_FACE + 180,
