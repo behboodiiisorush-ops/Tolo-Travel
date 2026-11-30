@@ -194,3 +194,8 @@ then SC003–SC005, captions, sound mix, branding, QC report, final render split
 - post.py: `ZC_POV=1` default -> POV frames, no character voices (effects still duck under the line windows),
   `EP01_line_sheet.md` (who/start/end/length per line, +1 s cover) for the user's own recording.
 - Final render: worker branches `claude/zc-ep01-pov-NN`, collect with `tools/collect_pov.sh`.
+- ✅ EP01 POV delivered 30 Nov ~21:20 Berlin: out/EP01/EP01_{final,nocaptions,silent}.mp4 (269.5 s, 1 s cover = Driver's
+  face SC004 f3300), line sheet `episodes/ep01/EP01_line_sheet.md` (16 lines), QC `episodes/ep01/QC_EP01_POV.md`.
+  Frames: branches claude/zc-ep01-pov-09..19 (SC002), 32–39 (SC001), 40–51 (SC005), 52–63 (SC003/SC004, new camera;
+  20–31 and 01–08 are older and overridden). Next: when the user sends his recordings, cut per line, place at the
+  sheet's start times, loudnorm −16, mix over EP01_mix.wav (effects already duck there), mux onto nocaptions/silent.

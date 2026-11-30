@@ -64,7 +64,8 @@
   `hook_cover(img, title, sub)` + `prepend_cover(mp4_in, cover_png, mp4_out, 1.0, sfx=<real ElevenLabs hit/whoosh>)`
   from `blender/brand/brand.py` (no re-render needed). Keep the title clear of the face/subject. Example:
   `blender/ghost_house/post.py` (cover = the ghost's face, frame 1622).
-- Voice scripts: give each line in its own copyable block, per speaker. Put the delivery (how to say it)
+- Voice scripts (the user, 30 Nov — always): give ALL of one speaker's lines together in ONE copyable block, on a single
+  line, in story order (one block per speaker, e.g. Arin / Nika / Mark); list the timings separately if needed. Put the delivery (how to say it)
   inside the line as ElevenLabs v3 audio tags in square brackets, in English, e.g. `[whispers]`, `[shouting]`,
   `[scared]`, `[sighs]` — ElevenLabs performs these and does not read them aloud. Never write the delivery
   as plain text, and never put Persian words in brackets.
