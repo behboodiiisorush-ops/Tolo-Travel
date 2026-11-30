@@ -501,6 +501,10 @@ for who, ch in CH.items():
     for bn, inf in (("head", 0.7), ("neck_01", 0.3)):
         c_ = ch.rig.pose.bones[bn].constraints.new("DAMPED_TRACK")
         c_.target, c_.track_axis, c_.influence = e_, "TRACK_Z", inf
+        if who == "arian":      # while he cowers the clip owns his head: a look target would twist his neck
+            for t_, k_ in ((0, 1), (59.3, 1), (59.7, 0), (61.5, 0), (62.3, 1)):
+                c_.influence = inf * k_
+                c_.keyframe_insert("influence", frame=max(1, fr(t_)))
 HEAD = {}
 for f in range(1, N + 1):
     sc.frame_set(f)
