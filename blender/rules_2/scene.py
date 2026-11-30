@@ -417,9 +417,9 @@ act("me", "breathing_idle", 18.5, 24.5, tuple(ME_D), 150, src_from=3.0)
 act("arian", "breathing_idle", 18.5, 24.5, tuple(AR_C), 200)
 # E: Nina gets up and takes out her phone; I face her
 NI_E = Vector((2.4, 3.15, 0))
-act("nina", "sit_to_stand", 24.5, 26.8, tuple(NI_SOFA + Vector((0, -0.12, 0))), 180)
-act("nina", "breathing_idle", 26.8, 33.0, tuple(NI_E), 200, src_from=2.0)
 ME_E = Vector((1.55, 2.2, 0))
+act("nina", "sit_to_stand", 24.5, 26.8, tuple(NI_SOFA + Vector((0, -0.12, 0))), 180)
+act("nina", "breathing_idle", 26.8, 33.0, tuple(NI_E), facing_to(NI_E, ME_E) - 25, src_from=2.0)
 act("me", "breathing_idle", 24.5, 27.3, tuple(ME_E), facing_to(ME_E, NI_E))
 act("me", "hands_forward_gesture", 27.3, 30.4, tuple(ME_E), facing_to(ME_E, NI_E))
 act("me", "breathing_idle", 30.4, 33.0, tuple(ME_E), facing_to(ME_E, NI_E), src_from=1.0)
@@ -691,10 +691,98 @@ for owner in (cam, cam.data):
         for k in fc.keyframe_points:
             k.interpolation = "LINEAR"
 
+# ------------------------------------------------------------------ POV: the camera is my eyes (POV=1, the default)
+POV = os.environ.get("POV", "1") == "1"
+if POV:
+    _me = CH["me"]
+    _keep = ("jacket", "jeans", "shoe")       # my own hair / eyes / brows are never seen
+    for o in _me.objects:
+        if o.type == "MESH" and o is not _me.body and not any(k in o.name.lower() for k in _keep):
+            if o.animation_data:
+                o.animation_data_clear()
+            o.hide_render = True
+            print("POV hides", o.name)
+    def _head(who):
+        r = CH[who].rig
+        return (r.matrix_world @ r.pose.bones["head"].matrix).translation + Vector((0, 0, 0.1))
+    def _live(name):
+        if name == "phone":
+            return lambda: MY_PHONE.matrix_world.translation.copy()
+        return lambda: _head(name)
+    # (from t, what I look at): a point, or a live target (someone's face, my phone)
+    LOOK_AT = [(0.0, WIN + Vector((0, 0, 0.2))), (3.9, _live("arian")), (5.2, WIN),
+               (6.0, _live("arian")),
+               (11.5, LAP_SCREEN_C), (15.5, _live("arian")), (17.9, LAP_SCREEN_C),
+               (18.5, _live("phone")),
+               (24.5, _live("nina")),
+               (33.0, Vector((1.25, 0, 1.35))), (34.1, _live("nina")), (35.9, Vector((4.2, -0.6, 1.55))),
+               (38.0, Vector((4.65, 5.0, 1.25))), (40.6, _live("nina")),
+               (43.0, _live("nina")), (45.6, Vector((4.5, 4.8, 1.6))), (46.9, Vector((7.6, 9.5, 1.3))),
+               (50.0, _live("arian")), (52.9, Vector((7.7, 10.6, 0.9))),
+               (55.0, Vector((7.6, 9.5, 1.0))), (55.8, _live("nina")), (59.2, Vector((7.6, 9.5, 1.0))),
+               (62.0, _live("phone")),
+               (68.0, Vector((7.6, 9.5, 0.9))), (69.5, _live("masked2"))]
+    def _target(t):
+        cur = LOOK_AT[0][1]
+        for a, v in LOOK_AT:
+            if t >= a:
+                cur = v
+        return cur() if callable(cur) else Vector(cur)
+    cam.animation_data_clear()
+    cam.data.animation_data_clear()
+    cam.rotation_mode = "QUATERNION"
+    cam.data.lens = 19
+    cam.data.sensor_width = 36
+    cam.data.clip_start = 0.04
+    _r = _me.rig
+    d_prev, q_prev = None, None
+    for f in range(1, N + 1):
+        t = (f - 1) / FPS
+        sc.frame_set(f)
+        hm = _r.matrix_world @ _r.pose.bones["head"].matrix
+        want = (_target(t) - (hm.translation + Vector((0, 0, 0.1)))).normalized()
+        cut = any(abs(t - c) < 0.5 / FPS for c in CUTS)
+        speed = 0.07 if t >= 68.0 else 0.16
+        d = want if d_prev is None or cut else (d_prev.lerp(want, speed)).normalized()
+        d_prev = d
+        flat = Vector((d.x, d.y, 0)).normalized()
+        eye = hm.translation + Vector((0, 0, 0.1)) + flat * 0.11
+        cam.location = eye
+        q = d.to_track_quat("-Z", "Y")
+        if q_prev is not None and q_prev.dot(q) < 0:
+            q.negate()
+        q_prev = q
+        cam.rotation_quaternion = q
+        cam.keyframe_insert("location", frame=f)
+        cam.keyframe_insert("rotation_quaternion", frame=f)
+        cam.data.dof.focus_distance = max(0.25, (_target(t) - eye).length)
+        cam.data.keyframe_insert("dof.focus_distance", frame=f)
+
 # ------------------------------------------------------------------ look
 sc.frame_set(1)
-T.SAT = 0.6                                # fewer, quieter colours (as in «دیوار»)
-T.toonify(sc, samples=int(os.environ.get("SAMPLES", "8")))
+LOOK = os.environ.get("LOOK", "comic")      # comic | noir | toy | cinema   (sample stills: --styles)
+_spp = int(os.environ.get("SAMPLES", "8"))
+if LOOK in ("comic", "noir"):
+    T.SAT = 0.6 if LOOK == "comic" else 0.0  # noir: grey world, only the lights carry colour
+    T.toonify(sc, samples=_spp)
+elif LOOK == "toy":
+    sys.path.insert(0, os.path.join(HERE, "..", "studio"))
+    import stylized_look as STY
+    STY.stylize(sc, samples=_spp)
+else:                                      # cinema: the cast's real skin / cloth, soft shadows, film grade, shallow focus
+    sc.render.engine = "BLENDER_EEVEE"
+    sc.eevee.taa_render_samples = max(_spp, 16)
+    sc.eevee.use_shadows = True
+    sc.eevee.use_fast_gi = True
+    sc.eevee.fast_gi_method = "GLOBAL_ILLUMINATION"
+    sc.eevee.fast_gi_distance = 2.0
+    sc.view_settings.view_transform = "AgX"
+    sc.view_settings.look = "AgX - Medium High Contrast"
+    sc.view_settings.exposure = 0.6
+    cam.data.dof.use_dof = True
+    cam.data.dof.aperture_fstop = 2.2
+if LOOK == "noir":
+    sc.view_settings.look = "None"
 for o in (led, ):                          # keep the spy LED a pure glowing red
     o.data.materials.clear()
     o.data.materials.append(P.emit("Spy LED 2", (1.0, 0.05, 0.05), 40.0))
@@ -719,7 +807,10 @@ for o in bpy.data.objects:
 inked = [o for o in bpy.data.objects if o.type == "MESH" and not any(
     k in o.name.lower() for k in ("high-poly", "lash", "brow", "teeth", "tongue", "screen", "led", "floor", "ceiling",
                                   "grass", "street", "rug", "far house", "yard far", "mask eye", "laptop lid", "phone"))]
-T.ink(inked, 0.005)
+if LOOK in ("comic", "noir"):
+    _mine = set(CH["me"].objects)
+    T.ink([o for o in inked if o not in _mine], 0.005 if LOOK == "comic" else 0.007)
+    T.ink([o for o in inked if o in _mine], 0.0012)     # my own arms are right at the lens
 sc.render.resolution_x, sc.render.resolution_y = 540, 960
 sc.render.film_transparent = False
 
@@ -741,7 +832,7 @@ if "--still" in args:
     os.makedirs(os.path.join(HERE, "test"), exist_ok=True)
     for f in [int(v) for v in args[args.index("--still") + 1].split(",")]:
         sc.frame_set(f)
-        sc.render.filepath = os.path.join(HERE, "test", f"s_{f:04d}.png")
+        sc.render.filepath = os.path.join(HERE, "test", f"{LOOK}_{f:04d}.png")
         bpy.ops.render.render(write_still=True)
 if "--save" in args:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "rules_2.blend"))

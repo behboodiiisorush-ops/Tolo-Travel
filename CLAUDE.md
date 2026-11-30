@@ -16,6 +16,9 @@
 - Older cartoon (toon) films: `blender/school_pov/`, `blender/train_pov/` — workflow skill `/film-toon`.
 
 ## Rules the user set
+- **Every film is first-person POV of «من»** (the camera is my eyes, my own hands/phone in frame) — no
+  outside "third-person" camera. The look must be cinematic or a deliberate style the user picked
+  (offer a few styles as sample stills when starting something new).
 - No hijab on anyone. No flags, emblems, logos or anything that ties a shot to a real place.
 - The story never depends on the audience; a film may end with one question to the viewer.
 - The user records the voices (ElevenLabs); deliver a version without sound, and keep `talking=True`
