@@ -166,3 +166,11 @@ then SC003–SC005, captions, sound mix, branding, QC report, final render split
   SC005 577–648 (flash exposure 2.5) and 937–1919; SC004 opening (3253–~3310) must match the new SC003 shot 11 camera;
   SC001 505–888 (bag fix, workers 30–32) and SC003 3060–3252 (camera fix, 33–34) were in progress.
 - Sound mix + whisper check done (QC_EP01.md §1).
+
+### ✅ EP01 delivered — 30 Nov 2026, 07:30 Berlin
+- `episodes/ep01/out/EP01/`: EP01_final.mp4 (captions + sound), EP01_nocaptions.mp4, EP01_silent.mp4, EP01_captions.srt —
+  4:29.5, 1 s hook cover (sc004 f3300) + 8 s cold open + SC001–SC005. QC report: `episodes/ep01/QC_EP01.md`.
+- Night-shift keep-alive task disabled after delivery. Worker chats archived.
+- Lessons for EP02: build phone screens AFTER their video exists (or composite in post); test every camera with a
+  line-of-sight check (ray_cast to the eyes) before the final render; worker containers restart — tell workers to
+  push every ~15 frames and wake every ~15 min; one local render job is limited to 2 h in this chat.
