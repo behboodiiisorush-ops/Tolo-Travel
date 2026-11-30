@@ -387,7 +387,7 @@ act("walker2", "walking", 0.0, END, path=W2, in_place=True, loop=True, speed=1.2
 
 for k, tl in TL.items():
     tl.build()
-STAND = {"arian": [(11.1, 16.6), (23.35, 28.8), (38.0, 50.2), (51.6, 56.9), (60.6, 61.3), (63.5, END)], "woman": [(0, BEATS["answer1"] - 0.2)], "rezaei": [(0, END)],
+STAND = {"arian": [(11.1, 16.6), (23.35, 28.8), (38.0, 50.2), (51.6, 56.9), (63.5, END)], "woman": [(0, BEATS["answer1"] - 0.2)], "rezaei": [(0, END)],
          "driver1": [(BEATS["doors"] + 2.3, END)],
          "driver2": [(BEATS["doors"] + 2.3, END)]}
 LOCKS = {}
@@ -397,7 +397,7 @@ for k, spans in STAND.items():
         MO.foot_lock(CH[k], fa, fb, free=[(x, y) for x, y in TL[k].transitions if fa <= x and y <= fb])
         rg = CH[k].rig
         LOCKS.setdefault(k, []).append(dict(
-            fa=fa, fb=fb, ra=0 if fa <= 1 else 10, rb=0 if fb >= N else 10,
+            fa=fa, fb=fb, ra=0 if fa <= 1 else 16, rb=0 if fb >= N else 16,
             tg={}, pole={}, angle={}))
         # keep only its targets: the next window must be sampled from the pure capture (even a muted IK
         # constraint still disturbs the legacy solver), so the constraints themselves go away now
@@ -410,7 +410,7 @@ for k, spans in STAND.items():
 
 # Several IK constraints on one bone are solved together (even muted ones still disturb the legacy solver), so
 # every character gets ONE IK + rotation per foot: its targets follow the window that is active, and its influence
-# eases in and out (10 frames) at the window edges.
+# eases in and out (16 frames) at the window edges.
 def lock_weight(wn, f):
     if not (wn["fa"] <= f <= wn["fb"]):
         return 0.0
