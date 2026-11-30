@@ -133,3 +133,5 @@ blender/five_sec/*.blend
 blender/five_sec/*.blend1
 blender/five_sec/*.log
 blender/five_sec/audio/
+blender/five_sec/.chain.lock
+blender/five_sec/render.log
