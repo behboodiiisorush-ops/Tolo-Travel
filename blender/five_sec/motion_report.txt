@@ -1,6 +1,5 @@
 == arian: 0 findings
 == woman: 0 findings
-== rezaei: 1 findings
-(680, 'POP', 'ball_r', '3.0 m/s² (kink)')
+== rezaei: 0 findings
 == driver1: 0 findings
 == driver2: 0 findings
