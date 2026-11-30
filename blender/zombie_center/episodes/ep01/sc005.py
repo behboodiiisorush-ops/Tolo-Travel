@@ -63,7 +63,40 @@ def walk_place(j, n=T(14) - T(8)):
     return ((p.x, p.y, 0.0), math.degrees(math.atan2(-v.x, v.y)))
 
 
-mocap.apply(arin, kneel, start=F0, length=T(8) - F0, offset=(W0.x, W0.y, 0), facing=0.0, in_place=True, loop=True)
+# POV (30 Nov): 0–8 s, natural: walks in through the half-open door, goes behind the shelf and pushes it (hands on its
+# side, slow push-walk) until it blocks the door, then stands and looks back at the door
+pwalk = mocap.load(os.path.join(MOCAP, "pistol_walk.fbx"))
+idle = mocap.load(os.path.join(MOCAP, "breathing_idle.fbx"))
+S_END = Vector((DOOR.x + 0.2, DOOR.y + 0.45, 0))
+PUSH_OFF = Vector((1.02, 0.0, 0))                                       # behind the shelf's east end (shelf is 1.2 m long in X)
+IN0, IN1 = Vector((DOOR.x + 0.05, DOOR.y - 0.6, 0)), Vector((DOOR.x + 0.35, DOOR.y + 0.9, 0))
+B0 = s0 + PUSH_OFF                                                      # behind the shelf at its start
+
+
+def in_place(j, n=T(3.0) - F0):
+    u = j / n
+    if u < 0.55:
+        p = IN0.lerp(IN1, u / 0.55); v = IN1 - IN0
+    else:
+        p = IN1.lerp(B0, (u - 0.55) / 0.45); v = B0 - IN1
+    return ((p.x, p.y, 0.0), math.degrees(math.atan2(-v.x, v.y)))
+
+
+def push_place(j, n=T(7.0) - T(3.0)):
+    u = j / n; u = u * u * (3 - 2 * u)
+    p = s0.lerp(S_END, u) + PUSH_OFF
+    return ((p.x, p.y, 0.0), 90.0)                                     # facing -X: pushing toward the door wall
+
+
+mocap.apply(arin, walk, start=F0, length=T(3.0) - F0, in_place=True, loop=True, speed=0.85, place=in_place)
+mocap.apply(arin, pwalk, start=T(3.0), length=T(7.0) - T(3.0), in_place=True, loop=True, speed=0.55, place=push_place, blend=8)
+END_P = S_END + PUSH_OFF
+mocap.apply(arin, idle, start=T(7.0), length=T(8) - T(7.0), offset=(END_P.x, END_P.y, 0), facing=90.0, in_place=True, blend=8)
+W0 = END_P
+# hands on the shelf's end post (x + 0.6) at the 1.1 m board while he pushes; elbows down
+_he = lambda f_, sy: (s0.lerp(S_END, 0 if f_ <= T(3.0) else 1) + Vector((0.6, sy, 1.12)))
+A.hand(arin, "l", [(T(2.6), None), (T(3.0), s0 + Vector((0.62, -0.16, 1.12))), (T(7.0), S_END + Vector((0.62, -0.16, 1.12))), (T(7.4), None)], ease=8)
+A.hand(arin, "r", [(T(2.6), None), (T(3.0), s0 + Vector((0.62, 0.16, 1.12))), (T(7.0), S_END + Vector((0.62, 0.16, 1.12))), (T(7.4), None)], ease=8)
 mocap.apply(arin, walk, start=T(8), length=T(14) - T(8), in_place=True, loop=True, speed=0.9, place=walk_place, blend=8)
 # 14–43.4: kneels in the narrow aisle behind the counter, side-on to it (facing +X, along the aisle)
 mocap.apply(arin, kneel, start=T(14), length=T(43.4) - T(14), offset=(CB.x, CB.y, 0), facing=-90.0, in_place=True,
@@ -287,11 +320,11 @@ def _call_look(f):
     return e + d2 * 3.0 + Vector((0, 0, d.z / max(0.01, d.length) * 3.0))
 
 
-GAZE = [(1, DOOR + Vector((0, 0, 1.1))), (T(3.0), lambda f: shelf.matrix_world.translation + Vector((0, 0, 0.8)), 14),
-        (T(7.6), "ahead", 14), (T(8.6), TV + Vector((0, 0, -0.2)), 16), (T(12.6), "ahead", 16),
-        (T(14.8), _b(arin, "hand_l"), 18), (T(27.2), None, 10), (T(29.0), _phone, 12), (T(39.5), _call_look, 24),   # door <-> lit TV, never toward the hand at his ear
+GAZE = [(1, "ahead"), (T(1.4), lambda f: shelf.matrix_world.translation + Vector((0, 0, 0.9)), 14),
+        (T(6.9), DOOR + Vector((0.2, 0, 1.2)), 12), (T(7.9), "ahead", 12), (T(8.6), TV + Vector((0, 0, -0.2)), 16), (T(12.6), "ahead", 16),
+        (T(14.8), _b(arin, "hand_l"), 18), (T(27.2), None, 10), (T(29.0), _phone, 12), (T(39.5), lambda f: DOOR.lerp(TV, 0.42 + 0.3 * math.sin(f * 0.017)) + Vector((0, 0, 1.0 + 0.1 * math.sin(f * 0.033))), 24),   # door <-> lit TV, never toward the hand at his ear
         (T(77.2), DOOR + Vector((0, 0, 1.2)), 6)]
-import pov_cam; OUT = pov_cam.hook(sc, arin, OUT, gaze=GAZE,
+import pov_cam; OUT = pov_cam.hook(sc, arin, OUT, gaze=GAZE, max_turn=50,
                                    keep=[(SHOTS[3][0], SHOTS[4][0] - 1, "CAM5_S4_flash")])      # style law: POV only
 if MODE == "layout":
     sc.eevee.taa_render_samples = 8

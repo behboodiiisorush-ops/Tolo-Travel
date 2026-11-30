@@ -8,7 +8,7 @@ jitter from the mocap does not shake the picture), looking where his face points
 he lies down the horizon tilts like a real head. His own head never shows (camera ahead of the eyes, short clip).
 Optional `look(f) -> Vector` bends the view toward a target (e.g. the phone in his hands) with weight `look_w`.
 """
-import bpy
+import bpy, math
 from mathutils import Vector, Matrix
 
 
@@ -33,7 +33,7 @@ def _smoothstep(x):
 
 
 def build(sc, ch, f0, f1, step=2, ahead=0.09, smooth=3, lens=22, look=None, look_w=0.0, name="CAM_POV_Arin",
-          gaze=None, turn=12, up_world=0.85, keep=None):
+          gaze=None, turn=12, up_world=0.85, keep=None, max_turn=None):
     """gaze: [(frame, target), ...] — from that frame on he looks at target (Vector, callable f->Vector, or None = where
     his face points); each change is a head turn of `turn` frames (eased). up_world blends 'up' toward world Z so a
     lying head does not roll the picture fully sideways."""
@@ -76,6 +76,10 @@ def build(sc, ch, f0, f1, step=2, ahead=0.09, smooth=3, lens=22, look=None, look
             if len(ks) > 1:
                 dp = gdir(ks[-2][1]); tw = cur[2] if len(cur) > 2 else turn
                 dc = dp.lerp(dc, _smoothstep((f - cur[0]) / tw)).normalized()
+            if max_turn is not None:                  # eyes alone cannot turn far from where the face points
+                ang = dc.angle(fd) if dc.length > 0 else 0.0
+                if ang > math.radians(max_turn):
+                    dc = fd.slerp(dc, math.radians(max_turn) / ang) if hasattr(fd, "slerp") else fd.lerp(dc, math.radians(max_turn) / ang).normalized()
             d = dc
         if look is not None and look_w > 0:
             t = look(f)
@@ -130,6 +134,16 @@ def hook(sc, ch, out, f0=None, f1=None, **kw):
     build(sc, ch, f0, f1, **kw)
     hide_head(ch)
     out = out.rstrip("/") + "_pov"; os.makedirs(out, exist_ok=True)
+    if os.environ.get("ZC_PICK"):                       # which object is at these pixels of the POV view?
+        for f in [int(x) for x in os.environ["ZC_PICK"].split(",")]:
+            sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get(); cam = sc.camera
+            fr = [cam.matrix_world @ p for p in cam.data.view_frame(scene=sc)]
+            tl, tr, br, bl = fr[3], fr[0], fr[1], fr[2]
+            for u, v in ((0.25, 0.25), (0.5, 0.5), (0.75, 0.5), (0.5, 0.8), (0.9, 0.5)):
+                p = tl.lerp(tr, u).lerp(bl.lerp(br, u), v); o = cam.matrix_world.translation; dd = (p - o).normalized()
+                hit, loc, _n, _i, ob, _m = sc.ray_cast(dg, o + dd * 0.08, dd, distance=50)
+                print("PICK", f, (u, v), ob.name if hit else None, round((loc - o).length, 2) if hit else None)
+        sys.exit(0)
     n = int(os.environ.get("ZC_POVTEST", "0"))
     if n:
         sc.render.engine = "BLENDER_EEVEE"
