@@ -87,12 +87,13 @@ def eyes_at(f):
 ek = eyes_at(T(18))
 fwd = Vector((1, 0, 0)); up = Vector((0, 0, 1)); right = fwd.cross(up)
 # bandaging (14–24): left hand held out palm-up, right hand works over it; disinfectant bottle, then gauze
-work = ek + fwd * 0.34 - up * 0.38                    # POV: close under his eyes
-A.hand(arin, "l", [(T(14.5), None), (T(15.5), work - right * 0.04), (T(23.5), work - right * 0.04), (T(24.5), None)], ease=10)
+work = ek + fwd * 0.20 - up * 0.47                    # POV: hands near his body at belly height (arms bent, not stretched)
+_elb = lambda sd, s_: (arin.rig.matrix_world @ arin.rig.pose.bones[f"upperarm_{sd}"].head) - up * 0.55 + right * (0.18 * s_)   # elbows down
+A.hand(arin, "l", [(T(14.5), None), (T(15.5), work - right * 0.04), (T(23.5), work - right * 0.04), (T(24.5), None)], ease=10, pole_at=_elb("l", -1))
 A.hand(arin, "r", [(T(14.5), None), (T(15.5), work + right * 0.07 + up * 0.08),     # right hand works right over the palm
                    (T(17.0), work + right * 0.01 + up * 0.06), (T(18.5), work + right * 0.04 + up * 0.04),
                    (T(20.0), work - right * 0.01 + up * 0.03), (T(21.5), work + right * 0.03 + up * 0.05),
-                   (T(23.5), work + right * 0.02), (T(24.5), None)], ease=10)
+                   (T(23.5), work + right * 0.02), (T(24.5), None)], ease=10, pole_at=_elb("r", 1))
 # rubs his eyes (27–29.5) then dials (29.5–34): right hand to the eyes, then phone held low in both hands
 A.hand(arin, "r", [(T(26.8), None), (T(27.4), ek + fwd * 0.05 - up * 0.01), (T(29.2), ek + fwd * 0.05), (T(29.8), None)], ease=8)
 dis_m = P.mat("MAT_Disinfectant", (0.85, 0.9, 0.95), rough=0.2, alpha=0.8)
@@ -130,9 +131,9 @@ def _screen(scene, *_):
 
 bpy.app.handlers.frame_change_pre.append(_screen)
 sc.frame_set(T(29.6))
-hold = ek + fwd * 0.30 - up * 0.30 + right * 0.06          # POV: low and a little right, his arm out of the view
+hold = ek + fwd * 0.26 - up * 0.36 + right * 0.04          # POV: low in front of him, elbow down: his arm out of the view
 ph.location = hold; ph.rotation_mode = "QUATERNION"; ph.rotation_quaternion = (ek - hold).normalized().to_track_quat("Z", "Y")
-A.hand(arin, "r", [(T(29.6), None), (T(30.2), hold + right * 0.03), (T(39.4), hold + right * 0.03), (T(40.0), None)], ease=6)
+A.hand(arin, "r", [(T(29.6), None), (T(30.2), hold + right * 0.03), (T(39.4), hold + right * 0.03), (T(40.0), None)], ease=6, pole_at=_elb("r", 1))
 A.carry(ph, arin, "r", T(30.2), F1)
 ph.location = hold - up * 5.0; ph.keyframe_insert("location", frame=F0); ph.keyframe_insert("location", frame=T(29.5))   # in his pocket
 ph.location = hold; ph.keyframe_insert("location", frame=T(29.6))
@@ -234,6 +235,14 @@ for _i, (_f0, _side) in enumerate(_merged):
 print("CALL_CUTS", CALL_CUTS)
 cam("CAM5_S8_med", Vector((-1.2, -0.6, 1.45)), Vector((CB.x + 0.3, CB.y, 1.3)), 35, SHOTS[11][0], (2.6, 4.0))
 
+if os.environ.get("ZC_HANDPROBE") == "1":                   # where his hands really are vs. their targets
+    for t in (16.0, 18.0, 21.0, 31.0, 36.0):
+        sc.frame_set(T(t)); P_ = lambda b: arin.rig.matrix_world @ arin.rig.pose.bones[b].head
+        print("HANDPROBE", t, "eyes", tuple(round(v, 2) for v in eyes_at(T(t))), "work", tuple(round(v, 2) for v in work),
+              "hold", tuple(round(v, 2) for v in hold), "hand_l", tuple(round(v, 2) for v in P_("hand_l")),
+              "hand_r", tuple(round(v, 2) for v in P_("hand_r")), "elbow_r", tuple(round(v, 2) for v in P_("lowerarm_r")),
+              "sh_l", tuple(round(v, 2) for v in P_("upperarm_l")))
+    sys.exit(0)
 if os.environ.get("ZC_PROBE") == "1":                      # where Arin's face points during the call (camera planning)
     import math as _m
     for _t in range(37, 78):
@@ -262,7 +271,7 @@ _b = lambda ch, b, dz=0.0: (lambda f: (ch.rig.matrix_world @ ch.rig.pose.bones[b
 _phone = lambda f: ph.matrix_world.translation.copy()
 GAZE = [(1, DOOR + Vector((0, 0, 1.1))), (T(3.0), lambda f: shelf.matrix_world.translation + Vector((0, 0, 0.8)), 14),
         (T(7.6), "ahead", 14), (T(8.6), TV + Vector((0, 0, -0.2)), 16), (T(12.6), "ahead", 16),
-        (T(14.8), _b(arin, "hand_l"), 18), (T(27.2), None, 10), (T(29.0), _phone, 12), (T(39.5), lambda f: DOOR + Vector((0.25 * math.sin(f * 0.021), 0, 1.0 + 0.12 * math.sin(f * 0.033))), 24),
+        (T(14.8), _b(arin, "hand_l"), 18), (T(27.2), None, 10), (T(29.0), _phone, 12), (T(39.5), lambda f: DOOR.lerp(TV, 0.42 + 0.3 * math.sin(f * 0.017)) + Vector((0, 0, 1.0 + 0.1 * math.sin(f * 0.033))), 24),   # door <-> lit TV
         (T(77.2), DOOR + Vector((0, 0, 1.2)), 6)]
 import pov_cam; OUT = pov_cam.hook(sc, arin, OUT, gaze=GAZE,
                                    keep=[(SHOTS[3][0], SHOTS[4][0] - 1, "CAM5_S4_flash")])      # style law: POV only
