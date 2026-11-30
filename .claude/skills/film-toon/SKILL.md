@@ -11,6 +11,8 @@ For realistic films with the permanent human cast use `/film-3d` instead.
 ## Rules from the user (always)
 - No hijab on anyone. No flags, emblems, logos or place names in any shot.
 - The story never depends on the audience; the film may end with one question card.
+- Never generate character voices yourself (ElevenLabs/TTS). Only reuse the user's recorded voices from earlier
+  episodes of the same film/series if they exist; otherwise deliver silent + the voice script.
 - The user records the voices (ElevenLabs). Deliver a silent version, give the voice script as copyable
   code blocks per speaker, then cut and place their recording when it arrives.
 

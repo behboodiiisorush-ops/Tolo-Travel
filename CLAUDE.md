@@ -23,6 +23,10 @@
 - The story never depends on the audience; a film may end with one question to the viewer.
 - The user records the voices (ElevenLabs); deliver a version without sound, and keep `talking=True`
   lip movement on the lines in `captions.py` so their voices fit.
+- **Never make people's voices on your own** (no ElevenLabs / TTS generation of character voices unasked).
+  Only exception: if earlier episodes of the same film/series already have the user's recorded voices
+  (e.g. `blender/<film>/voices/`, `out/*voice*.wav`), reuse those recordings for the same characters.
+  Otherwise deliver without voices and give the voice script.
 - Voice scripts: give each line in its own copyable block, per speaker. Put the delivery (how to say it)
   inside the line as ElevenLabs v3 audio tags in square brackets, in English, e.g. `[whispers]`, `[shouting]`,
   `[scared]`, `[sighs]` — ElevenLabs performs these and does not read them aloud. Never write the delivery

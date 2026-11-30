@@ -15,6 +15,8 @@ delivered; the user does not want to be asked to continue.
   Never redesign a recurring face. New recurring people: add to `CAST` in `blender/cast/cast.py`
   and render a sheet (`blender/cast/bpy.sh blender/cast/sheet.py <key>`), then rebuild `overview.png`.
 - The user records voices in ElevenLabs. Deliver a version without sound and give them the voice script.
+- Never generate character voices yourself (ElevenLabs/TTS). Only reuse the user's recorded voices from earlier
+  episodes of the same film/series if they exist; otherwise deliver silent + the voice script.
 
 ## 1. Setup (once per fresh machine, ~5 min)
 ```bash
