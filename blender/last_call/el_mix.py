@@ -79,7 +79,7 @@ def effects(buf, duck=()):
     n = buf.shape[0]
     d = np.ones(n, np.float32)
     for a, b in duck:
-        d[max(0, int((a - 0.15) * SR)):int((b + 0.2) * SR)] = 10 ** (-13 / 20)
+        d[max(0, int((a - 0.15) * SR)):int((b + 0.2) * SR)] = 10 ** (-17 / 20)
     d = np.convolve(d, np.ones(5760) / 5760, mode="same").astype(np.float32)
     # 1. platform: room tone, the message buzz, the train coming in, doors
     pa = loop(fx("platform_amb"), B.DEPART + 4)
@@ -143,7 +143,7 @@ def effects(buf, duck=()):
     put(buf, fx("stopped_silence"), B.STOP, 0.6, 0.0, length=B.SIDE_OPEN - B.STOP + 1, fade=0.5)
     put(buf, fx("police_outside"), B.TORCHES - 1.0, 0.6, -0.4, length=B.SIDE_OPEN - B.TORCHES + 1.5, fade=0.5)
     put(buf, fx("doors_open"), B.SIDE_OPEN - 0.4, 0.8, -0.4)
-    put(buf, fx("police_enter"), B.OFF1_IN[0], 0.85, -0.3)
+    put(buf, fx("police_enter"), B.OFF1_IN[0] - 0.6, 0.55, -0.3)
     # 9. the call: buzz, end beeps, the shot, silence, a horn far away
     put(buf, fx("phone_ring"), B.RING, 0.8, 0.1, length=B.ANSWER - B.RING + 0.2, fade=0.1)
     put(buf, fx("call_end"), TM.at("x15", 1) + 0.25, 0.8, 0.25)
@@ -175,4 +175,4 @@ if __name__ == "__main__":
     write(os.path.join(OUT, "sfx.wav"), e)
     e2 = np.zeros((n, 2), np.float32)
     effects(e2, win)
-    write(os.path.join(OUT, "voiced.wav"), e2 * 0.55 + v)
+    write(os.path.join(OUT, "voiced.wav"), e2 * 0.5 + v * 1.1)
