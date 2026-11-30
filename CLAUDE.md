@@ -27,12 +27,13 @@
 ## Rules the user set
 - No hijab on anyone. No flags, emblems, logos or anything that ties a shot to a real place.
 - The story never depends on the audience; a film may end with one question to the viewer.
-- **Voices and sound effects always come from ElevenLabs** (the connected ElevenLabs MCP tools, `mcp__ElevenLabs__*`):
-  Claude generates every spoken line (one fixed voice per character — designed once with `creative_design_voice` +
-  `creative_save_designed_voice` and reused across films, never a voice_id from memory) and every sound effect
-  (no synthesised numpy effects any more). Keep `talking=True` lip movement on the lines in `captions.py` and fit
-  captions + lips to the generated lengths. Also keep a version without sound. If the ElevenLabs tools are not
-  available in a chat, say so to the user instead of falling back silently.
+- **Human voices: the user records them himself (rule since 2026-11-30, to save ElevenLabs credits).**
+  Claude NEVER generates spoken lines / character voices with ElevenLabs any more (no `creative_generate_speech`,
+  no `creative_design_voice`). Give the user the line list (one copyable block per line, per speaker, with
+  [English tags]) and wait for his recording; cut it with the film's `cut_voice.py`, fit captions + lips to it.
+  Until it arrives, build/test with silent timing estimates only. **Sound effects and ambiences still come from
+  ElevenLabs** (`mcp__ElevenLabs__*`, never synthesised numpy effects). Also keep a version without sound.
+  If the ElevenLabs tools are not available in a chat, say so to the user instead of falling back silently.
 - **Voices must be clear and easy to understand** (the user rejected «واگن آخر ۶» v1): for Persian use
   `eleven_multilingual_v2` (much clearer than v3; put emotion in punctuation/wording since v2 ignores [tags]),
   loudness-match every line (`loudnorm=I=-16`), pitch child voices gently with `formant=preserved` (≤ +3 st),
@@ -64,7 +65,7 @@
 - Its §0 is a permanent law from the user: quality and natural, realistic motion before speed. Every episode ships
   with a QC report; any important problem is fixed before delivery, even if the episode is late.
 - 12 episodes × ~5 min, 16:9 720p, every 2 days, the user publishes at 19:00 Berlin. For this series the user
-  connected ElevenLabs and asked Claude to generate the voices (one fixed designed voice per character) — now the rule for every film.
+  connected ElevenLabs; since 2026-11-30 the user records all human voices himself and Claude makes only the sound effects.
 - Long renders are always split across several chats (the user's wish): render one frame range here and start
   ~6 worker chats with create_session, each rendering its range (`chain.sh A B`, see `blender/bird/chain.sh`)
   with a keep-alive waiter and pushing only its frames to its own branch `claude/<film>-frames-a…f`;
