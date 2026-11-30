@@ -350,9 +350,9 @@ act("arian", "nervously_look_around", BEATS["water"] + 0.1, 31.2, path=AR, blend
 act("arian", "walking", 31.2, 36.4, path=AR, in_place=True, loop=True, speed=walk_speed(AR, 31.4, 36), blend=14)
 act("arian", "breathing_idle", 36.4, 50.4, path=AR, blend=16, speed=0.7)
 act("arian", "hands_forward_gesture", 50.4, 53.4, path=AR, blend=14)
-act("arian", "thinking", 53.4, 57.3, path=AR, blend=22)
+act("arian", "thinking", 53.4, 57.3, path=AR, blend=22, src_from=0.3, speed=0.85)
 act("arian", "walking", 57.3, 59.4, path=AR, in_place=True, loop=True, speed=0.75, blend=10)
-act("arian", "terrified", 59.4, 61.6, path=AR, blend=4, src_from=0.0)
+act("arian", "terrified", 59.4, 61.6, path=AR, blend=6, src_from=0.0)
 act("arian", "walking", 61.6, 63.0, path=AR, in_place=True, loop=True, speed=0.6, blend=10)
 act("arian", "nervously_look_around", 63.0, END, path=AR, blend=14)
 
@@ -387,7 +387,7 @@ act("walker2", "walking", 0.0, END, path=W2, in_place=True, loop=True, speed=1.2
 
 for k, tl in TL.items():
     tl.build()
-STAND = {"arian": [(11.1, 16.8), (23.35, 30.2), (38.0, 50.2), (51.6, 57.1), (60.2, 61.5), (63.5, END)], "woman": [(0, BEATS["answer1"] - 0.2)], "rezaei": [(0, END)],
+STAND = {"arian": [(11.1, 16.6), (23.35, 28.8), (38.0, 50.2), (51.6, 56.9), (60.6, 61.3), (63.5, END)], "woman": [(0, BEATS["answer1"] - 0.2)], "rezaei": [(0, END)],
          "driver1": [(BEATS["doors"] + 2.3, END)],
          "driver2": [(BEATS["doors"] + 2.3, END)]}
 LOCKS = {}
