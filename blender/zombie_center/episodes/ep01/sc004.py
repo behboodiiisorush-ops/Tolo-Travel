@@ -134,13 +134,69 @@ def side_of(a, b):                                  # horizontal direction perpe
 hd0 = head(drv, U(3)); ah = head(arin, U(3))
 sd = side_of(ah, hd0)
 mid = (hd0 + ah) / 2
-c1 = mid + sd * 0.6 + Z * 1.0                      # above them: his nose along Arin's neck
-cam("CAM4_S1_ECU", c1, mid, 85, SHOTS4[0][0], ((c1 - mid).length, 2.2))
+# QC 30 Nov: Arin's head turns during this shot, so the camera is chosen by line of sight: candidates around his
+# face (mean face direction over the shot), each must see his eyes unblocked at the start, middle and end.
+_fr = [SHOTS4[0][0] + 6, (SHOTS4[0][0] + SHOTS4[0][1]) // 2, SHOTS4[0][1] - 6]
+_eyes = {f: eyes_at(arin, f) for f in _fr}
+_face = Vector()
+for f in _fr:
+    _face += (_eyes[f] - head(arin, f)).normalized()
+_face.normalize()
+_away = Vector(((ah - hd0).x, (ah - hd0).y, 0)).normalized()
+_ec = sum(_eyes.values(), Vector()) / len(_eyes)
+_best = None
+for _a in (1.0, 0.8, 0.6):
+    for _b in (-0.3, 0.0, 0.3, 0.6):
+        for _c in (0.0, 0.3, 0.6):
+            _d = (_face * _a + _away * _b + Z * _c).normalized()
+            _ok = True
+            for f in _fr:
+                sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get()
+                _o = _eyes[f] + _d * 0.75
+                _v = _eyes[f] - _o
+                hit, loc, nrm, idx, ob, mtx = sc.ray_cast(dg, _o, _v.normalized(), distance=_v.length)
+                if hit and (loc - _eyes[f]).length > 0.09:
+                    _ok = False; break
+            if _ok:
+                _score = _d.dot(_face) + 0.2 * _d.dot(Z)
+                if _best is None or _score > _best[0]:
+                    _best = (_score, _d)
+_d1 = _best[1] if _best else (_face + Z * 0.6).normalized()
+print("S1 camera dir", tuple(round(v, 2) for v in _d1), "clear" if _best else "NO CLEAR VIEW")
+c1 = _ec + _d1 * 0.75
+cam("CAM4_S1_ECU", c1, _ec - Z * 0.02, 50, SHOTS4[0][0], (0.75, 2.8))
 hd1 = head(drv, U(10.5))
 c2 = hd1 + sd * 1.7 + Z * 0.15
 cam("CAM4_S2_CU", c2, hd1 - Z * 0.15, 50, SHOTS4[1][0], ((c2 - hd1).length, 2.4))
-cam("CAM4_S3_wide", Vector((ah.x, ah.y, 0.12)) + sd * 0.7 - Vector(((30.0 - ah.x), 0, 0)).normalized() * 0.5,
-    Vector((30.0, 22.6, 1.1)), 28, SHOTS4[2][0], (6.0, 5.6))                       # low beside his head, past it
+# QC 30 Nov: the old ground-level camera sat behind a parked car's wheel (5 s of black). Now chosen by line of sight:
+# low, behind Arin's head, with a clear view of his head AND of the driver (standing, then running off) all shot long.
+def _clear(o, t, tol):
+    dg = bpy.context.evaluated_depsgraph_get(); v = t - o
+    hit, loc, *_ = sc.ray_cast(dg, o, v.normalized(), distance=v.length)
+    return (not hit) or (loc - t).length < tol
+_f3 = [SHOTS4[2][0] + 8, (SHOTS4[2][0] + SHOTS4[2][1]) // 2, SHOTS4[2][1] - 8]
+_away3 = Vector((36.0, 23.0, 0.0)) - Vector((ah.x, ah.y, 0.0)); _away3.normalize()
+_best3 = None
+for _r in (1.4, 2.0, 2.8):
+    for _k in range(16):
+        _ang = 2 * math.pi * _k / 16
+        for _hgt in (0.45, 0.8, 1.2):
+            _o = Vector((ah.x + _r * math.cos(_ang), ah.y + _r * math.sin(_ang), _hgt))
+            _ok = True
+            for f in _f3:
+                sc.frame_set(f)
+                if not (_clear(_o, head(drv, f), 0.35) and _clear(_o, head(arin, f), 0.2)):
+                    _ok = False; break
+            if _ok:
+                _look = (Vector((36.0, 23.0, 0.0)) - Vector((_o.x, _o.y, 0.0))).normalized()
+                _score = _look.dot(_away3) - 0.15 * _hgt - 0.05 * _r
+                if _best3 is None or _score > _best3[0]:
+                    _best3 = (_score, _o)
+c3 = _best3[1] if _best3 else Vector((ah.x, ah.y, 1.4)) - _away3 * 2.0
+_dm = head(drv, _f3[1])
+t3 = Vector((ah.x, ah.y, 0.2)).lerp(_dm, 0.55)
+print("S3 camera", tuple(round(v, 2) for v in c3), "clear" if _best3 else "NO CLEAR VIEW")
+cam("CAM4_S3_wide", c3, t3, 28, SHOTS4[2][0], ((c3 - t3).length, 5.6))
 cam("CAM4_S4_top", (a_head + a_pel) / 2 + Vector((0.15, 0.1, 2.8)), (a_head + a_pel) / 2, 35, SHOTS4[3][0], (2.6, 2.8))
 cam("CAM4_S5_ins", ankle + Vector((0.2, -1.6, 0.35)), ankle + Vector((0.4, 0.4, 0.1)), 50, SHOTS4[4][0], (1.7, 2.8))
 cam("CAM4_S6_med", C_TO + Vector((0.5, -3.2, 1.0)), C_TO + Vector((0.3, 0.6, 0.4)), 35, SHOTS4[5][0], (3.3, 4.0))

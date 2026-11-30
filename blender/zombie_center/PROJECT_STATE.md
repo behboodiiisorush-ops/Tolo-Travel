@@ -4,6 +4,14 @@ Read this file first at the start of every new conversation. Never continue from
 
 ---
 
+## 0b. STYLE LAW — POV only, user voices (set by the user, 2026-11-30)
+- **The whole series is POV only: the camera is always Arin's eyes.** No outside shots of him; the viewer sees his hands,
+  his body from his own eyes, a phone in his hands, and the world. EP01 is being remade in this style.
+- **Natural motion matters even more now** — the user found many motions wrong; every motion is QC'd and fixed.
+- **No character voices from us.** The user records all dialogue himself. We put only the world's sound: ambience and
+  real ElevenLabs effects (steps, breathing, doors, zombies, cars, phone). Deliver the episode without voices plus a
+  line sheet (who, exact start time and length per line) so he can record to it.
+
 ## 0. PERMANENT PROJECT LAW — quality before speed (set by the user, 2026-11-26)
 **The two-day release rhythm is a production target, not permission to deliver unfinished work.**
 If an episode needs more time to reach this standard, say so honestly and deliver it late. Never trade quality for the date.
@@ -152,9 +160,12 @@ then SC003–SC005, captions, sound mix, branding, QC report, final render split
 - 22:14 UTC: SC002 renders ~1.6 min/frame, so helpers 24–29 render the second half of each SC002 part.
 - QC fix 23:55 UTC: SC001 bin bags moved out of the shambler path (she walked through one at f826–856); shot 5 (f505–888) re-rendered by workers 30–32, whose branches override 02–04 in collect (ascending order).
 - QC fix 00:20 UTC: SC003 shot 11 (f3060–3252) new camera in front of Arin's face (old top camera: driver's shoulder covered 3/4 of the frame); re-rendered by workers 33–34.
+- 30 Nov night shift: SC005 call cameras now follow his face (CALL_CUTS), flash exposure 2.5; SC005 577–648 + 937–1919 re-rendered by workers 35–41. SC004 opening (3253–3396) reuses SC003 shot-11 camera, re-render on 42–43.
+  This chat also renders the SC005 call backwards; its new frames are kept in the scratchpad new5/ folder — copy them over out/sc005 AFTER collect_final.sh (collect writes old branches 20–23 first). SC004 opening: line-of-sight camera, workers 42–43.
+- out/sc002_screen is no longer in git (750 MB once rebuilt): run `python3 episodes/ep01/sc002_screen.py` before SC002 renders or post. post.py composites these screens onto the rendered phone (the render shows a blank panel).
 - Collect with `blender/zombie_center/tools/collect_final.sh` (prints missing frames per scene), then `post.py`.
 
-### ⏸ PAUSED by the user (29 Nov 2026, 00:05 Berlin) — wait for the user before resuming
+### ▶ Resumed 30 Nov 00:00 Berlin, night shift (was paused 29 Nov 00:05; keep-alive trig_01Hc9izPeND9o2wmkwh2tMBU on until 09:00)
 - All local renders stopped; all EP01 worker chats told to stop and push the frames they had.
 - Hourly keep-alive task "ادامه‌ی بی‌وقفه‌ی ساخت…" (trig_01Hc9izPeND9o2wmkwh2tMBU) and check task trig_01CCBYjdQbe2pyp4RFiLuaAZ are DISABLED;
   re-enable the keep-alive with update_trigger when the user says to continue.
@@ -163,3 +174,11 @@ then SC003–SC005, captions, sound mix, branding, QC report, final render split
   SC005 577–648 (flash exposure 2.5) and 937–1919; SC004 opening (3253–~3310) must match the new SC003 shot 11 camera;
   SC001 505–888 (bag fix, workers 30–32) and SC003 3060–3252 (camera fix, 33–34) were in progress.
 - Sound mix + whisper check done (QC_EP01.md §1).
+
+### ✅ EP01 delivered — 30 Nov 2026, 07:30 Berlin
+- `episodes/ep01/out/EP01/`: EP01_final.mp4 (captions + sound), EP01_nocaptions.mp4, EP01_silent.mp4, EP01_captions.srt —
+  4:29.5, 1 s hook cover (sc004 f3300) + 8 s cold open + SC001–SC005. QC report: `episodes/ep01/QC_EP01.md`.
+- Night-shift keep-alive task disabled after delivery. Worker chats archived.
+- Lessons for EP02: build phone screens AFTER their video exists (or composite in post); test every camera with a
+  line-of-sight check (ray_cast to the eyes) before the final render; worker containers restart — tell workers to
+  push every ~15 frames and wake every ~15 min; one local render job is limited to 2 h in this chat.
