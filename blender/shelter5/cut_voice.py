@@ -9,7 +9,8 @@ TRIM = ("silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
         "silenceremove=start_periods=1:start_threshold=-45dB,areverse")
 VISOR = "highpass=f=180,lowpass=f=5200,aecho=0.8:0.5:12|24:0.25|0.15"          # inside a glass helmet
 PA = "highpass=f=300,lowpass=f=4500,aecho=0.8:0.4:60|130:0.18|0.1"              # loudspeaker, light echo
-FX = {"str1a": VISOR, "str1b": VISOR, "str1c": VISOR, "str2a": PA, "str2b": PA}
+LENA = "rubberband=pitch=1.189:formant=preserved"                               # +3 st, child
+FX = {"lena1": LENA, "lena2": LENA, "lena3": LENA, "str1a": VISOR, "str1b": VISOR, "str1c": VISOR, "str2a": PA, "str2b": PA}
 out = os.path.join(HERE, "voices", "clips")
 os.makedirs(out, exist_ok=True)
 for k, a, b in SEG:
