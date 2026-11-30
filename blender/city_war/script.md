@@ -8,7 +8,7 @@ Cast: من (30, POV, rarely seen) · آرین (his younger brother, 16) · آق�
    A boom shakes the windows; black smoke over the roofs.
 2. The radio: the city's power and phones are cut; people are attacking shops and buildings.
 3. From the window: the street in chaos, everyone armed, gunfire; Rezaei bangs on our door: they're coming into the buildings.
-4. Down the stairs to the basement; armed men break into the lobby; we hide, then slip out the back alley.
+4. Down the stairs to the basement; Rezaei hands us his old hunting rifle — from here on the rifle is in OUR hands (POV, first-person view, both hands on it). Armed men break into the lobby; we hide, then slip out the back alley.
 5. In the alley a man walking right beside us (a stranger fleeing with us) is shot and falls; we freeze, then run.
 6. The alley opens onto a street fight between two groups; we run across, Rezaei is hit in the leg (falls behind a car), we drag him on.
-7. A fighter falls beside a burnt car; his rifle slides to Arian's feet. Arian picks it up. End question.
+7. We fire back to cover Rezaei (POV rifle kicks). A fighter falls beside a burnt car; his rifle slides to Arian's feet. Arian picks it up — now both of us are armed. End question.
