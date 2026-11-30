@@ -350,7 +350,7 @@ act("arian", "nervously_look_around", BEATS["water"] + 0.1, 31.2, path=AR, blend
 act("arian", "walking", 31.2, 36.4, path=AR, in_place=True, loop=True, speed=walk_speed(AR, 31.4, 36), blend=14)
 act("arian", "breathing_idle", 36.4, 50.4, path=AR, blend=16, speed=0.7)
 act("arian", "hands_forward_gesture", 50.4, 53.0, path=AR, blend=14)
-act("arian", "thinking", 53.0, 57.3, path=AR, blend=24, src_from=0.3, speed=0.85)
+act("arian", "thinking", 53.0, 57.3, path=AR, blend=32, src_from=0.3, speed=0.85)
 act("arian", "walking", 57.3, 59.4, path=AR, in_place=True, loop=True, speed=0.75, blend=10)
 act("arian", "terrified", 59.4, 61.6, path=AR, blend=6, src_from=0.0)
 act("arian", "walking", 61.6, 63.0, path=AR, in_place=True, loop=True, speed=0.6, blend=10)
@@ -365,7 +365,7 @@ act("woman", "talking_phone_pacing", BEATS["answer1"], END, pos=(3.4, 17.8, SW),
 RZ = (3.55, 25.0, SW)
 act("rezaei", "breathing_idle", 0.0, 25.0, pos=RZ, facing=95)
 act("rezaei", "dismissing_gesture", 25.0, 27.8, pos=RZ, facing=160, blend=20, speed=0.5)
-act("rezaei", "breathing_idle", 27.8, BEATS["water"] + 0.4, pos=RZ, facing=125, blend=14)
+act("rezaei", "breathing_idle", 27.8, BEATS["water"] + 0.4, pos=RZ, facing=125, blend=22)
 act("rezaei", "nervously_look_around", BEATS["water"] + 0.4, 34.0, pos=RZ, facing=125, blend=10, src_from=1.0)
 act("rezaei", "breathing_idle", 34.0, END, pos=RZ, facing=125, blend=16, speed=0.6)
 # --- the drivers: out of their cars after the bump, shouting at each other on the kerb side
@@ -387,7 +387,7 @@ act("walker2", "walking", 0.0, END, path=W2, in_place=True, loop=True, speed=1.2
 
 for k, tl in TL.items():
     tl.build()
-STAND = {"arian": [(11.1, 16.6), (23.35, 28.8), (38.0, 50.2), (51.6, 56.9), (63.5, END)], "woman": [(0, BEATS["answer1"] - 0.2)], "rezaei": [(0, END)],
+STAND = {"arian": [(11.1, 16.6), (23.35, 28.8), (38.0, 50.2), (51.6, 56.6), (63.8, END)], "woman": [(0, BEATS["answer1"] - 0.2)], "rezaei": [(0, END)],
          "driver1": [(BEATS["doors"] + 2.3, END)],
          "driver2": [(BEATS["doors"] + 2.3, END)]}
 LOCKS = {}
