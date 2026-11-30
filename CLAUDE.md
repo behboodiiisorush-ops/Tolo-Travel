@@ -27,6 +27,11 @@
 ## Rules the user set
 - No hijab on anyone. No flags, emblems, logos or anything that ties a shot to a real place.
 - The story never depends on the audience; a film may end with one question to the viewer.
+- **Never generate the characters' voices yourself (user rule, 30 Nov 2026: «صداها رو دیگه از خودت نساز خودم میسازم همیشه»).**
+  No ElevenLabs/TTS speech for people. The user records every voice himself: give him the dialogue (one copyable
+  block per speaker, English delivery tags in brackets) and build/deliver the film without voices until his take
+  arrives; voices he uploads are used as they are. Reusing his own earlier recordings of the same characters is fine.
+  Sound effects still come from ElevenLabs. The voice-generation parts of the rules below no longer apply.
 - **Voices and sound effects always come from ElevenLabs** (the connected ElevenLabs MCP tools, `mcp__ElevenLabs__*`):
   Claude generates every spoken line (one fixed voice per character — designed once with `creative_design_voice` +
   `creative_save_designed_voice` and reused across films, never a voice_id from memory) and every sound effect
