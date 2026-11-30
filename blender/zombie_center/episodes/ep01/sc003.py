@@ -210,11 +210,12 @@ a_head = arin.rig.matrix_world @ arin.rig.pose.bones["head"].head
 a_pel = arin.rig.matrix_world @ arin.rig.pose.bones["pelvis"].head
 body_dir = Vector(((a_head - a_pel).x, (a_head - a_pel).y, 0)).normalized()
 chest_at = a_pel + body_dir * 0.15
-# POV (30 Nov): the Driver kneels BESIDE him (not on his chest, which filled his eyes), its face comes down to his neck
+# POV (30 Nov): he lies propped on his elbows; the Driver kneels over his legs/belly (not on his chest, which filled
+# his eyes, nor at his side, where his own shoulder hid it) and its face comes up ~0.4 m in front of his eyes
 side = body_dir.cross(Vector((0, 0, 1))).normalized()
-PIN_FACE = math.degrees(math.atan2(side.x, -side.y))           # facing -side: toward him
-PIN_HEAD = a_head + side * 0.30 + Vector((0, 0, 0.10))          # where its head should hover (measured, then corrected)
-PIN_OFF = a_head - body_dir * 0.30 + side * 0.80                # first guess for its root (knees by his shoulder)
+PIN_FACE = math.degrees(math.atan2(-body_dir.x, body_dir.y))    # facing up his body, toward his face
+PIN_HEAD = a_head - body_dir * 0.42 + Vector((0, 0, -0.12))      # where its head should hover (measured, then corrected)
+PIN_OFF = a_pel - body_dir * 0.15                               # first guess for its root
 
 # ---------------------------------------------------------------- the Driver (Z6, fresh: sprints)
 drv = zc_cast.spawn("zc_z6_driver")
@@ -243,7 +244,7 @@ def placeD(j):
 
 mocap.apply(drv, zcrawl, start=D_ARRIVE, length=ND, in_place=True, loop=True, place=placeD, blend=3)
 legD2 = [CAR_VAULT + Vector((1.7, 0.2, 0)), TROLLEY + Vector((-1.2, 1.4, 0)), TROLLEY + Vector((0.7, 1.5, 0)),
-         PIN_OFF + side * 0.7]
+         PIN_OFF - body_dir * 0.8]
 fD2, lenD2 = path_fn(legD2, VD); nD2 = frames_for(lenD2, VD)
 D2 = D_ARRIVE + ND
 mocap.apply(drv, zrun, start=D2, length=nD2, in_place=True, loop=True, speed=1.2,
@@ -285,6 +286,7 @@ for f, p, rz in ((FALL + 6, FALL_AT + fall_dir * 0.5, 0.0), (FALL + 16, FALL_AT 
 LS = lipsync.Voices(fps=FPS)
 LS.add("arin", os.path.join(VOICE, "sc003_arin_03.wav"), start=(PIN + 64 - 1) / FPS)
 A.face(arin, F0, F1, lambda f, t: dict(worry=(1.4 if f < BOLT else 1.9), talking=LS.level("arin", t)))
+A.look(drv, PIN + 4, F1, lambda f: a_head + Vector((0, 0, 0.04)), weight=0.8)          # POV: its face turns up to his eyes
 A.face(drv, F0, PIN + 40 + 8 * FPS, lambda f, t: dict(scream=(0.6 if PIN <= f < PIN + 60 else 0.0)))
 A.look(arin, F0 + 6, BOLT + 10, lambda f: DP + Vector((0, 0, 1.6)), weight=0.6)
 

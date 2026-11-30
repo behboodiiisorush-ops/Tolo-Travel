@@ -39,9 +39,9 @@ mocap.apply(drv, zbite, start=G0, length=U(10) - G0, offset=(PIN_OFF.x, PIN_OFF.
             in_place=True, loop=True)
 mocap.apply(drv, zb_full, start=U(10), length=U(14) - U(10), offset=(PIN_OFF.x, PIN_OFF.y, 0.0), facing=face_dir,
             in_place=True, src_from=4.6, speed=0.6, blend=10)                       # the getting-up part, slowed
-mocap.apply(drv, zid, start=U(14), length=U(16) - U(14), offset=((PIN_OFF + side * 0.6).x, (PIN_OFF + side * 0.6).y, 0.0), facing=PIN_FACE + 180,
+mocap.apply(drv, zid, start=U(14), length=U(16) - U(14), offset=((PIN_OFF - body_dir * 0.6).x, (PIN_OFF - body_dir * 0.6).y, 0.0), facing=PIN_FACE + 180,
             in_place=True, loop=True, blend=8)
-AWAY = [Vector(((PIN_OFF + side * 0.6).x, (PIN_OFF + side * 0.6).y, 0)), Vector((34.0, 22.6, 0)), Vector((44.0, 23.0, 0))]
+AWAY = [Vector(((PIN_OFF - body_dir * 0.6).x, (PIN_OFF - body_dir * 0.6).y, 0)), Vector((34.0, 22.6, 0)), Vector((44.0, 23.0, 0))]
 fW, lenW = path_fn(AWAY, 6.4)
 mocap.apply(drv, zrun, start=U(16), length=G1 - U(16) + 1, in_place=True, loop=True, speed=1.2,
             place=lambda j: (lambda p, h, d: ((p.x, p.y, 0.0), h))(*fW(j)), blend=4)
