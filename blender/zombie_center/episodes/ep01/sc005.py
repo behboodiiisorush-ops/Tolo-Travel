@@ -133,7 +133,8 @@ bpy.app.handlers.frame_change_pre.append(_screen)
 sc.frame_set(T(29.6))
 hold = ek + fwd * 0.26 - up * 0.36 + right * 0.04          # POV: low in front of him, elbow down: his arm out of the view
 ph.location = hold; ph.rotation_mode = "QUATERNION"; ph.rotation_quaternion = (ek - hold).normalized().to_track_quat("Z", "Y")
-A.hand(arin, "r", [(T(29.6), None), (T(30.2), hold + right * 0.03), (T(39.4), hold + right * 0.03), (T(40.0), None)], ease=6, pole_at=_elb("r", 1))
+A.hand(arin, "r", [(T(29.6), None), (T(30.2), hold + right * 0.03), (T(39.4), hold + right * 0.03), (T(76.6), hold + right * 0.03 - up * 0.04),   # POV: call on speaker, phone low
+                   (T(77.2), None)], ease=6, pole_at=_elb("r", 1))
 A.carry(ph, arin, "r", T(30.2), F1)
 ph.location = hold - up * 5.0; ph.keyframe_insert("location", frame=F0); ph.keyframe_insert("location", frame=T(29.5))   # in his pocket
 ph.location = hold; ph.keyframe_insert("location", frame=T(29.6))
@@ -277,7 +278,7 @@ def _call_look(f):
     d = base - e; dh = h - e
     d2, dh2 = Vector((d.x, d.y, 0)).normalized(), Vector((dh.x, dh.y, 0)).normalized()
     ang = d2.angle(dh2) if dh2.length > 0 else math.pi
-    lim = math.radians(60)
+    lim = math.radians(40)
     if ang < lim:                                   # turn the look away from the phone hand
         sgn = 1 if dh2.cross(d2).z >= 0 else -1
         d2 = Matrix.Rotation(sgn * (lim - ang), 3, "Z") @ d2
