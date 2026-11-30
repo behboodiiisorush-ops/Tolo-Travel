@@ -407,6 +407,11 @@ for k, spans in STAND.items():
                 if 1 <= f_ <= N:
                     c_.influence = v_
                     c_.keyframe_insert("influence", frame=f_)
+            # several IK constraints on one leg are solved TOGETHER even at zero influence: switch the others off
+            for f_, on in ((fa - 1, False), (fa, True), (fb, True), (fb + 1, False)):
+                if 1 <= f_ <= N:
+                    c_.enabled = on
+                    c_.keyframe_insert("enabled", frame=f_)
 
 # who is visible when
 PRESENT = {"me": [(0, END)], "arian": [(0, END)], "woman": [(0, 40)], "rezaei": [(0, 50)],
