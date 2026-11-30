@@ -210,6 +210,11 @@ a_head = arin.rig.matrix_world @ arin.rig.pose.bones["head"].head
 a_pel = arin.rig.matrix_world @ arin.rig.pose.bones["pelvis"].head
 body_dir = Vector(((a_head - a_pel).x, (a_head - a_pel).y, 0)).normalized()
 chest_at = a_pel + body_dir * 0.15
+# POV (30 Nov): the Driver kneels BESIDE him (not on his chest, which filled his eyes), its face comes down to his neck
+side = body_dir.cross(Vector((0, 0, 1))).normalized()
+PIN_FACE = math.degrees(math.atan2(side.x, -side.y))           # facing -side: toward him
+PIN_HEAD = a_head + side * 0.30 + Vector((0, 0, 0.10))          # where its head should hover (measured, then corrected)
+PIN_OFF = a_head - body_dir * 0.30 + side * 0.80                # first guess for its root (knees by his shoulder)
 
 # ---------------------------------------------------------------- the Driver (Z6, fresh: sprints)
 drv = zc_cast.spawn("zc_z6_driver")
@@ -238,7 +243,7 @@ def placeD(j):
 
 mocap.apply(drv, zcrawl, start=D_ARRIVE, length=ND, in_place=True, loop=True, place=placeD, blend=3)
 legD2 = [CAR_VAULT + Vector((1.7, 0.2, 0)), TROLLEY + Vector((-1.2, 1.4, 0)), TROLLEY + Vector((0.7, 1.5, 0)),
-         chest_at - body_dir * 0.9]
+         PIN_OFF + side * 0.7]
 fD2, lenD2 = path_fn(legD2, VD); nD2 = frames_for(lenD2, VD)
 D2 = D_ARRIVE + ND
 mocap.apply(drv, zrun, start=D2, length=nD2, in_place=True, loop=True, speed=1.2,
@@ -247,8 +252,18 @@ PIN = max(D2 + nD2, LIE - 6)                                 # drops onto him: c
 if PIN > D2 + nD2:
     mocap.apply(drv, zrun, start=D2 + nD2, length=PIN - (D2 + nD2), in_place=True, loop=True, speed=0.6,
                 place=lambda j: ((legD2[-1].x, legD2[-1].y, 0.0), math.degrees(math.atan2(-fall_dir.x, fall_dir.y))), blend=3)
-mocap.apply(drv, zbite, start=PIN, length=F1 - PIN + 1, offset=(chest_at.x, chest_at.y, 0.0),
-            facing=math.degrees(math.atan2(-body_dir.x, body_dir.y)), in_place=True, loop=True, blend=8)
+_last = dict(mocap.LAST)
+for _pass in range(3):                                          # place it so its head really hovers at PIN_HEAD
+    mocap.LAST.clear(); mocap.LAST.update(_last)
+    mocap.apply(drv, zbite, start=PIN, length=F1 - PIN + 1, offset=(PIN_OFF.x, PIN_OFF.y, 0.0),
+                facing=PIN_FACE, in_place=True, loop=True, blend=8)
+    _hs = []
+    for _f in range(PIN + 16, F1 + 1, 12):
+        sc.frame_set(_f); _hs.append(drv.rig.matrix_world @ drv.rig.pose.bones["head"].head)
+    _avg = sum(_hs, Vector()) / len(_hs); _d = PIN_HEAD - _avg
+    print("PIN pass", _pass, "head", tuple(round(v, 2) for v in _avg), "miss", round(Vector((_d.x, _d.y, 0)).length, 2), "dz", round(_d.z, 2))
+    if _pass < 2:
+        PIN_OFF = PIN_OFF + Vector((_d.x, _d.y, 0))
 print("LYING head", tuple(round(v, 2) for v in a_head), "pelvis", tuple(round(v, 2) for v in a_pel))
 Q.ground(drv, F0, PIN - 1, keep_flight=True)
 Q.ground_body(drv, PIN, F1)

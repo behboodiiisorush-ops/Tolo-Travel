@@ -34,14 +34,14 @@ sc.frame_start, sc.frame_end = G0, G1
 # ---------------------------------------------------------------- the Driver: sniffs, recoils, climbs off, runs
 zb_full = mocap.load(os.path.join(MOCAP, "zombie_biting.fbx"))
 zid = mocap.load(os.path.join(MOCAP, "zombie_idle.fbx"))
-face_dir = math.degrees(math.atan2(-body_dir.x, body_dir.y))
-mocap.apply(drv, zbite, start=G0, length=U(10) - G0, offset=(chest_at.x, chest_at.y, 0.0), facing=face_dir,
+face_dir = PIN_FACE                                           # kneels beside him (sc003, POV)
+mocap.apply(drv, zbite, start=G0, length=U(10) - G0, offset=(PIN_OFF.x, PIN_OFF.y, 0.0), facing=face_dir,
             in_place=True, loop=True)
-mocap.apply(drv, zb_full, start=U(10), length=U(14) - U(10), offset=(chest_at.x, chest_at.y, 0.0), facing=face_dir,
+mocap.apply(drv, zb_full, start=U(10), length=U(14) - U(10), offset=(PIN_OFF.x, PIN_OFF.y, 0.0), facing=face_dir,
             in_place=True, src_from=4.6, speed=0.6, blend=10)                       # the getting-up part, slowed
-mocap.apply(drv, zid, start=U(14), length=U(16) - U(14), offset=(chest_at.x + 0.6, chest_at.y, 0.0), facing=-90.0,
+mocap.apply(drv, zid, start=U(14), length=U(16) - U(14), offset=((PIN_OFF + side * 0.6).x, (PIN_OFF + side * 0.6).y, 0.0), facing=PIN_FACE + 180,
             in_place=True, loop=True, blend=8)
-AWAY = [chest_at + Vector((0.6, 0, 0)), Vector((34.0, 22.6, 0)), Vector((44.0, 23.0, 0))]
+AWAY = [Vector(((PIN_OFF + side * 0.6).x, (PIN_OFF + side * 0.6).y, 0)), Vector((34.0, 22.6, 0)), Vector((44.0, 23.0, 0))]
 fW, lenW = path_fn(AWAY, 6.4)
 mocap.apply(drv, zrun, start=U(16), length=G1 - U(16) + 1, in_place=True, loop=True, speed=1.2,
             place=lambda j: (lambda p, h, d: ((p.x, p.y, 0.0), h))(*fW(j)), blend=4)
