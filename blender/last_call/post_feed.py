@@ -20,7 +20,7 @@ def cctv(im, label, stamp, seed):
     r = random.Random(seed)
     im = im.convert("L").convert("RGB")
     im = ImageEnhance.Contrast(im).enhance(1.25)
-    im = ImageEnhance.Brightness(im).enhance(1.1)
+    im = ImageEnhance.Brightness(im).enhance(0.78)
     w, h = im.size
     px = im.load()
     for _ in range(w * h // 9):
