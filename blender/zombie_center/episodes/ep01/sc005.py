@@ -87,11 +87,11 @@ def eyes_at(f):
 ek = eyes_at(T(18))
 fwd = Vector((1, 0, 0)); up = Vector((0, 0, 1)); right = fwd.cross(up)
 # bandaging (14–24): left hand held out palm-up, right hand works over it; disinfectant bottle, then gauze
-work = ek + fwd * 0.38 - up * 0.42
+work = ek + fwd * 0.34 - up * 0.38                    # POV: close under his eyes
 A.hand(arin, "l", [(T(14.5), None), (T(15.5), work - right * 0.04), (T(23.5), work - right * 0.04), (T(24.5), None)], ease=10)
-A.hand(arin, "r", [(T(14.5), None), (T(15.5), work + right * 0.12 + up * 0.08),
-                   (T(17.0), work + right * 0.02 + up * 0.06), (T(18.5), work + right * 0.08 + up * 0.02),
-                   (T(20.0), work - right * 0.02 - up * 0.04), (T(21.5), work + right * 0.06 + up * 0.03),
+A.hand(arin, "r", [(T(14.5), None), (T(15.5), work + right * 0.07 + up * 0.08),     # right hand works right over the palm
+                   (T(17.0), work + right * 0.01 + up * 0.06), (T(18.5), work + right * 0.04 + up * 0.04),
+                   (T(20.0), work - right * 0.01 + up * 0.03), (T(21.5), work + right * 0.03 + up * 0.05),
                    (T(23.5), work + right * 0.02), (T(24.5), None)], ease=10)
 # rubs his eyes (27–29.5) then dials (29.5–34): right hand to the eyes, then phone held low in both hands
 A.hand(arin, "r", [(T(26.8), None), (T(27.4), ek + fwd * 0.05 - up * 0.01), (T(29.2), ek + fwd * 0.05), (T(29.8), None)], ease=8)
@@ -130,7 +130,7 @@ def _screen(scene, *_):
 
 bpy.app.handlers.frame_change_pre.append(_screen)
 sc.frame_set(T(29.6))
-hold = ek + fwd * 0.28 - up * 0.2
+hold = ek + fwd * 0.30 - up * 0.30 + right * 0.06          # POV: low and a little right, his arm out of the view
 ph.location = hold; ph.rotation_mode = "QUATERNION"; ph.rotation_quaternion = (ek - hold).normalized().to_track_quat("Z", "Y")
 A.hand(arin, "r", [(T(29.6), None), (T(30.2), hold + right * 0.03), (T(39.4), hold + right * 0.03), (T(40.0), None)], ease=6)
 A.carry(ph, arin, "r", T(30.2), F1)
@@ -262,7 +262,7 @@ _b = lambda ch, b, dz=0.0: (lambda f: (ch.rig.matrix_world @ ch.rig.pose.bones[b
 _phone = lambda f: ph.matrix_world.translation.copy()
 GAZE = [(1, DOOR + Vector((0, 0, 1.1))), (T(3.0), lambda f: shelf.matrix_world.translation + Vector((0, 0, 0.8)), 14),
         (T(7.6), "ahead", 14), (T(8.6), TV + Vector((0, 0, -0.2)), 16), (T(12.6), "ahead", 16),
-        (T(14.8), _b(arin, "hand_l"), 18), (T(27.2), None, 10), (T(29.0), _phone, 12), (T(39.5), None, 20),
+        (T(14.8), _b(arin, "hand_l"), 18), (T(27.2), None, 10), (T(29.0), _phone, 12), (T(39.5), lambda f: DOOR + Vector((0.25 * math.sin(f * 0.021), 0, 1.0 + 0.12 * math.sin(f * 0.033))), 24),
         (T(77.2), DOOR + Vector((0, 0, 1.2)), 6)]
 import pov_cam; OUT = pov_cam.hook(sc, arin, OUT, gaze=GAZE,
                                    keep=[(SHOTS[3][0], SHOTS[4][0] - 1, "CAM5_S4_flash")])      # style law: POV only
