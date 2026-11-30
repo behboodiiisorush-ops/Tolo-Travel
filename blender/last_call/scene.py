@@ -728,7 +728,7 @@ if FEED_MODE:
             # the me on the monitor: the reflection model, sitting in MY seat, head down, then looking up at the lens
             mirror.rig.scale.x = 1.0
             for f in range(T(B.FEED_START) - 2, T(B.FEED_END) + 2):
-                mirror._put(mirror.rig, "location", 0, f, B.MY_SEAT.x)
+                mirror._put(mirror.rig, "location", 0, f, B.MY_SEAT.x + 1.87)   # the clip offset already puts him at x -1.87
             mirror.flush()
             lk = LOOK[mirror.name]
             lk.animation_data_clear()
