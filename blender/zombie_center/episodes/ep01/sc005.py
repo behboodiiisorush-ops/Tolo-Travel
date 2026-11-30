@@ -321,7 +321,7 @@ def _call_look(f):
 
 
 GAZE = [(1, "ahead"), (T(1.4), lambda f: shelf.matrix_world.translation + Vector((0, 0, 0.9)), 14),
-        (T(6.9), DOOR + Vector((0.2, 0, 1.2)), 12), (T(7.9), "ahead", 12), (T(8.6), TV + Vector((0, 0, -0.2)), 16), (T(12.6), "ahead", 16),
+        (T(3.2), DOOR + Vector((0.2, 0, 1.3)), 16), (T(7.9), "ahead", 12), (T(8.6), TV + Vector((0, 0, -0.2)), 16), (T(12.6), "ahead", 16),
         (T(14.8), _b(arin, "hand_l"), 18), (T(27.2), None, 10), (T(29.0), _phone, 12), (T(39.5), lambda f: DOOR.lerp(TV, 0.42 + 0.3 * math.sin(f * 0.017)) + Vector((0, 0, 1.0 + 0.1 * math.sin(f * 0.033))), 24),   # door <-> lit TV, never toward the hand at his ear
         (T(77.2), DOOR + Vector((0, 0, 1.2)), 6)]
 import pov_cam; OUT = pov_cam.hook(sc, arin, OUT, gaze=GAZE, max_turn=50,
