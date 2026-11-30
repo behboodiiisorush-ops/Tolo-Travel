@@ -377,8 +377,9 @@ blue = P.area_light((4.9, -1.8, 1.7), (2.6, 3.0, 1.0), 0, 1.0, (0.1, 0.25, 1.0),
 for f in range(1, fr(43.0) + 1, 3):
     t = (f - 1) / FPS
     on = int(t / 0.3) % 2
-    red.data.energy = 900 if on else 60
-    blue.data.energy = 60 if on else 900
+    _k = 1.0 if os.environ.get("LOOK", "comic") in ("comic", "noir") else 0.3   # smooth shading shows light much more
+    red.data.energy = (900 if on else 60) * _k
+    blue.data.energy = (60 if on else 900) * _k
     red.data.keyframe_insert("energy", frame=f)
     blue.data.keyframe_insert("energy", frame=f)
 for l_ in (red, blue):                       # off once we are outside (no red glints in the eyes later)
@@ -768,10 +769,10 @@ if LOOK in ("comic", "noir"):
 elif LOOK == "toy":
     sys.path.insert(0, os.path.join(HERE, "..", "studio"))
     import stylized_look as STY
-    STY.stylize(sc, samples=_spp)
+    STY.stylize(sc, samples=max(_spp, 32))
 else:                                      # cinema: the cast's real skin / cloth, soft shadows, film grade, shallow focus
     sc.render.engine = "BLENDER_EEVEE"
-    sc.eevee.taa_render_samples = max(_spp, 16)
+    sc.eevee.taa_render_samples = max(_spp, 48)
     sc.eevee.use_shadows = True
     sc.eevee.use_fast_gi = True
     sc.eevee.fast_gi_method = "GLOBAL_ILLUMINATION"
