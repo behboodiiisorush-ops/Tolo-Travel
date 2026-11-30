@@ -1,0 +1,18 @@
+# ElevenLabs flow D6Acu9cugRAAfekaZS8V ("Shelter 5 sound effects"), eleven_text_to_sound_v2
+gate_open Uu8ztHP7pQwjXNzQklBo
+car_away 6I7gBZ6WAZuFwRalnchK
+bus_start mP5K3o0R3HZLmUQlNwrJ
+bus_drive z3Rs77GakjHyGOmGQfQV
+wind_wall KlWYcxvCVm0J4hq3KAPY
+pa_on w2diRReuxqtBX1O73xSH
+city_amb szKKni4MOpCu96nuZVDv
+steps_street zQ5KCfGMpOhbM171ZGYN
+band_snap rMbd4jx5YmhAdEnvgALK
+hall_amb Pl1kz58YjXkko1qwufeK
+steps_hall Iyav7lsgJWlM8FCNQhX5
+cages 0RMe2OWyPLrO2VVAic7F
+pa_chime yQQbkiR3hlECOA4eY8OZ
+red_lamp UWEpg1YQpEHd2uBEyR5X
+hall_door vnGrP1K3DdKT5zzGRblh
+eyes_close ijKkr2G9WnrjwpjLsuYU
+# from episode 4 (same forest, same beast, same strangers): amb_forest heartbeat drone beast_scream dogs_flee suit_steps
