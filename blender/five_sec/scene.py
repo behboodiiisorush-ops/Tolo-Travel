@@ -365,7 +365,7 @@ act("woman", "talking_phone_pacing", BEATS["answer1"], END, pos=(3.4, 17.8, SW),
 RZ = (3.55, 25.0, SW)
 act("rezaei", "breathing_idle", 0.0, 25.0, pos=RZ, facing=95)
 act("rezaei", "dismissing_gesture", 25.0, 27.8, pos=RZ, facing=160, blend=20, speed=0.5)
-act("rezaei", "breathing_idle", 27.8, BEATS["water"] + 0.4, pos=RZ, facing=125, blend=22)
+act("rezaei", "breathing_idle", 27.8, BEATS["water"] + 0.4, pos=RZ, facing=125, blend=28)
 act("rezaei", "nervously_look_around", BEATS["water"] + 0.4, 34.0, pos=RZ, facing=125, blend=10, src_from=1.0)
 act("rezaei", "breathing_idle", 34.0, END, pos=RZ, facing=125, blend=16, speed=0.6)
 # --- the drivers: out of their cars after the bump, shouting at each other on the kerb side

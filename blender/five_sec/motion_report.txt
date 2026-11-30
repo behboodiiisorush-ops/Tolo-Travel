@@ -1,10 +1,6 @@
-== arian: 4 findings
-(1287, 'POP', 'calf_l', '6.4 m/s² (kink)')
-(1362, 'SLIDE', 'foot l', '6 cm/s while planted')
-(1363, 'SLIDE', 'foot l', '6 cm/s while planted')
-(1526, 'SLIDE', 'foot l', '7 cm/s while planted')
+== arian: 0 findings
 == woman: 0 findings
 == rezaei: 1 findings
-(676, 'POP', 'ball_r', '4.7 m/s² (kink)')
+(680, 'POP', 'ball_r', '3.0 m/s² (kink)')
 == driver1: 0 findings
 == driver2: 0 findings
