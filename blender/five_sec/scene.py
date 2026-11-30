@@ -349,12 +349,12 @@ act("arian", "breathing_idle", 22.6, BEATS["water"] + 0.1, path=AR, blend=16)
 act("arian", "nervously_look_around", BEATS["water"] + 0.1, 31.2, path=AR, blend=12)
 act("arian", "walking", 31.2, 36.4, path=AR, in_place=True, loop=True, speed=walk_speed(AR, 31.4, 36), blend=14)
 act("arian", "breathing_idle", 36.4, 50.4, path=AR, blend=16, speed=0.7)
-act("arian", "hands_forward_gesture", 50.4, 53.4, path=AR, blend=14)
-act("arian", "thinking", 53.4, 57.3, path=AR, blend=22, src_from=0.3, speed=0.85)
+act("arian", "hands_forward_gesture", 50.4, 53.0, path=AR, blend=14)
+act("arian", "thinking", 53.0, 57.3, path=AR, blend=24, src_from=0.3, speed=0.85)
 act("arian", "walking", 57.3, 59.4, path=AR, in_place=True, loop=True, speed=0.75, blend=10)
 act("arian", "terrified", 59.4, 61.6, path=AR, blend=6, src_from=0.0)
 act("arian", "walking", 61.6, 63.0, path=AR, in_place=True, loop=True, speed=0.6, blend=10)
-act("arian", "nervously_look_around", 63.0, END, path=AR, blend=14)
+act("arian", "breathing_idle", 63.0, END, path=AR, blend=14, speed=0.58)
 
 # --- the woman on the bench: sits, phone rings, stands and paces while talking
 WPOS = (4.0, 17.5, SW + 0.02)
@@ -397,7 +397,7 @@ for k, spans in STAND.items():
         MO.foot_lock(CH[k], fa, fb, free=[(x, y) for x, y in TL[k].transitions if fa <= x and y <= fb])
         rg = CH[k].rig
         LOCKS.setdefault(k, []).append(dict(
-            fa=fa, fb=fb, ra=0 if fa <= 1 else 6, rb=0 if fb >= N else 6,
+            fa=fa, fb=fb, ra=0 if fa <= 1 else 10, rb=0 if fb >= N else 10,
             tg={}, pole={}, angle={}))
         # keep only its targets: the next window must be sampled from the pure capture (even a muted IK
         # constraint still disturbs the legacy solver), so the constraints themselves go away now
@@ -410,7 +410,7 @@ for k, spans in STAND.items():
 
 # Several IK constraints on one bone are solved together (even muted ones still disturb the legacy solver), so
 # every character gets ONE IK + rotation per foot: its targets follow the window that is active, and its influence
-# eases in and out (6 frames) at the window edges.
+# eases in and out (10 frames) at the window edges.
 def lock_weight(wn, f):
     if not (wn["fa"] <= f <= wn["fb"]):
         return 0.0
