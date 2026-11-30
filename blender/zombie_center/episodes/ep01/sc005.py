@@ -69,8 +69,10 @@ mocap.apply(arin, walk, start=T(8), length=T(14) - T(8), in_place=True, loop=Tru
 mocap.apply(arin, kneel, start=T(14), length=T(43.4) - T(14), offset=(CB.x, CB.y, 0), facing=-90.0, in_place=True,
             loop=True, blend=14)
 # 43.4–80: stands on «تو کی هستی؟», paces two steps with the phone at his ear
-mocap.apply(arin, pace, start=T(43.4), length=F1 - T(43.4) + 1, offset=(CB.x, CB.y, 0), facing=-90.0,
-            in_place=True, src_from=2.0, speed=0.8, blend=24)      # paces on the spot: stays in the aisle
+# POV (30 Nov): the pacing clip swung his free arm across his eyes -> stands, scared, looking round (hands low)
+nerv = mocap.load(os.path.join(MOCAP, "nervously_look_around.fbx"))
+mocap.apply(arin, nerv, start=T(43.4), length=F1 - T(43.4) + 1, offset=(CB.x, CB.y, 0), facing=-90.0,
+            in_place=True, loop=True, speed=0.8, blend=24)
 Q.ground(arin, F0, F1)
 sc.frame_set(T(18))
 eyes = arin.parts["Eyes"][0]
