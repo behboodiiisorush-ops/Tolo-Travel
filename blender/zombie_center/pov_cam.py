@@ -42,7 +42,7 @@ def build(sc, ch, f0, f1, step=2, ahead=0.09, smooth=3, lens=22, look=None, look
     if frames[-1] != f1:
         frames.append(f1)
     own = {ch.body} | {o for k, v in ch.parts.items() if isinstance(v, list) for o in v}
-    pos, fwd, up = [], [], []
+    pos, fwd, up, face = [], [], [], []
     for f in frames:
         sc.frame_set(f)
         dg = bpy.context.evaluated_depsgraph_get()
@@ -53,6 +53,7 @@ def build(sc, ch, f0, f1, step=2, ahead=0.09, smooth=3, lens=22, look=None, look
         d = (e - h0)
         crown = (h1 - h0).normalized()
         d = (d - crown * d.dot(crown)).normalized()          # face direction, square to the neck
+        fd = d.copy()
         if gaze:
             def gdir(tg):
                 if tg is None:
@@ -63,7 +64,7 @@ def build(sc, ch, f0, f1, step=2, ahead=0.09, smooth=3, lens=22, look=None, look
                 v = tg(f) if callable(tg) else Vector(tg)
                 for _ in range(14):                   # his own body must not block the look: lift the aim until clear
                     dd = (v - e).normalized()
-                    o0 = e + dd * (ahead + 0.01)
+                    o0 = e + fd * ahead + dd * 0.03
                     hit, loc, _n, _i, ob, _m = sc.ray_cast(dg, o0, dd, distance=max(0.0, (v - o0).length - 0.18))   # (hands at the target do not count)
                     if not hit or ob is None or ob.original not in own:
                         break
@@ -80,17 +81,17 @@ def build(sc, ch, f0, f1, step=2, ahead=0.09, smooth=3, lens=22, look=None, look
             t = look(f)
             if t is not None:
                 d = d.lerp((t - e).normalized(), look_w).normalized()
-        pos.append(e); fwd.append(d); up.append(crown.lerp(Vector((0, 0, 1)), up_world).normalized())
-    pos, fwd, up = _smooth(pos, smooth), _smooth(fwd, smooth), _smooth(up, smooth)
+        pos.append(e); fwd.append(d); face.append(fd); up.append(crown.lerp(Vector((0, 0, 1)), up_world).normalized())
+    pos, fwd, up, face = _smooth(pos, smooth), _smooth(fwd, smooth), _smooth(up, smooth), _smooth(face, smooth)
 
-    cd = bpy.data.cameras.new(name); cd.lens = lens; cd.sensor_width = 36; cd.clip_start = 0.02
+    cd = bpy.data.cameras.new(name); cd.lens = lens; cd.sensor_width = 36; cd.clip_start = 0.08   # his own cheek/arm closer than 8 cm never shows
     cam = bpy.data.objects.new(name, cd); sc.collection.objects.link(cam)
     cam.rotation_mode = "QUATERNION"
-    for f, p, d, u in zip(frames, pos, fwd, up):
+    for f, p, d, u, fd in zip(frames, pos, fwd, up, face):
         d = d.normalized(); u = (u - d * u.dot(d)).normalized()
         x = d.cross(u).normalized()
         m = Matrix((x, u, -d)).transposed()                  # camera looks down −Z with +Y up
-        cam.location = p + d * ahead
+        cam.location = p + fd.normalized() * ahead + d * 0.02     # in front of the FACE (eyes turn, skull stays)
         cam.rotation_quaternion = m.to_quaternion()
         cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_quaternion", frame=f)
     for fc in (cam.animation_data.action.fcurves if hasattr(cam.animation_data.action, "fcurves") else []):
