@@ -38,7 +38,7 @@ DOOR_Y = 7.0
 REZ_SIT = Vector((477.6, 5.15, 0))
 CAM_KNEEL = Vector((477.6, 6.75, 1.05))
 ARIAN_P = Vector((476.4, 6.2, 0))
-LANE_X = 485.8
+LANE_X = 487.0
 BR_Y0, CHECK_Y = 50.0, 74.0
 
 
@@ -133,8 +133,8 @@ def street(rnd):
             "Debris")
     smoke = toon("Smoke", (0.1, 0.095, 0.09), 0.02)
     pls = [plume(Vector((470.0, 14.0, 1.5)), 14, 30, smoke, rnd, 0.6),
-           plume(Vector((490.0, 40.0, 10.0)), 10, 50, smoke, rnd, 3.5),
-           plume(Vector((455.0, 95.0, 6.0)), 12, 70, smoke, rnd, 5.0)]
+           plume(Vector((490.0, 40.0, 10.0)), 18, 50, smoke, rnd, 3.5),
+           plume(Vector((455.0, 95.0, 6.0)), 22, 70, smoke, rnd, 5.0)]
     return fire, pls
 
 
@@ -231,8 +231,8 @@ def lane_and_bridge(rnd):
     for x in (482.5, 489.5):
         box((x, CHECK_Y - 6, 0.6), (2.2, 0.8, 1.2), conc, "Concrete block", bevel=0.05)
     smoke = toon("Smoke", (0.1, 0.095, 0.09), 0.02)
-    return [plume(Vector((520.0, 190.0, 15.0)), 12, 80, smoke, rnd, 6.0),
-            plume(Vector((430.0, 160.0, 8.0)), 12, 60, smoke, rnd, 5.0)]
+    return [plume(Vector((520.0, 190.0, 15.0)), 26, 80, smoke, rnd, 6.0),
+            plume(Vector((430.0, 160.0, 8.0)), 22, 60, smoke, rnd, 5.0)]
 
 
 # ================================================================== build
@@ -349,7 +349,7 @@ def build():
             mv, yw = moving(t, keys)
             turn = win(t, at("arian6") - 0.3, at("me10", 1), 0.5)
             grip = seg(t, at("sol3") - 0.3, at("sol3") + 0.5)
-            arian.pose(f, t, pos, facing=(yw if mv else lerp_yaw(0, 300, turn)), run=0.3 if mv else 0, run_rate=1.2,
+            arian.pose(f, t, pos, facing=(yw if mv else lerp_yaw(lerp_yaw(0, 208, turn), 245, seg(t, at("n4") - 1.0, at("n4")))), run=0.3 if mv else 0, run_rate=1.2,
                        worry=lerp(1.5, 2.3, turn), look=(0, 0), reach=(55, -14), reach2=(55, 28))
             rifle_pose(arian, arian_gun, "hug", f, lerp(0.4, 1.0, grip))
         show(arian_gun["parts"][:-1], f, True)
@@ -387,14 +387,14 @@ def build():
 
         # ------------------------------------------------ the camera (my eyes)
         if place == "S":
-            keys = [(0, Vector((466.6, 1.1, 0.95))), (T_DRAG0, Vector((466.6, 1.1, 0.95))),
+            keys = [(0, Vector((466.6, 1.1, 0.95))), (T_DRAG0, Vector((466.6, 1.1, 0.95))), (T_DRAG0 + 0.5, Vector((467.2, 1.6, 1.5))),
                     (T_DRAG1, Vector((PX0 + 1.8, DOOR_Y - 0.8, 1.45)))]
             pos = path(t, keys)
             tg = [(-1, at("arian1"), arian.p["root"].location + Vector((0, 0, 0.9))),
                   (at("arian1"), at("rez1") - 0.2, Vector((468.0, 30.0, 1.5))),
                   (at("rez1") - 0.2, at("me2") - 0.1, rez.p["root"].location + Vector((0, 0, 0.5))),
                   (at("me2") - 0.1, T_DRAG0 + 0.5, Vector((PX0, DOOR_Y, 1.2))),
-                  (T_DRAG0 + 0.5, CUT_P + 1, rez.p["root"].location + Vector((0, 0, 0.4)))]
+                  (T_DRAG0 + 0.5, CUT_P + 1, Vector((PX0, DOOR_Y, 1.3)))]
         elif place == "P":
             stand = seg(t, T_LIFT, T_LIFT + 1.0)
             keys = [(CUT_P, Vector((477.0, DOOR_Y + 0.4, 1.6))), (at("arian2") - 0.6, CAM_KNEEL),
@@ -495,7 +495,7 @@ def build():
         show([pov_box], f, box_on)
         pull = seg(t, at("me3", 1) - 0.2, T_BELT)
         pov_belt.location = (0.0, -0.42, -0.55)
-        pov_belt.rotation_euler = (0, 0, 0)
+        pov_belt.rotation_euler = (0, D(90), 0)
         pov_box.location = (0.08, -0.12 + 0.05 * seg(t, T_GIVE0, at("me6", 1)), -0.55 - 0.15 * seg(t, T_GIVE0, at("me6", 1)))
         pov_box.rotation_euler = (D(70), 0, D(10))
         for o in (pov_belt, pov_box):
@@ -512,8 +512,8 @@ def build():
             arms.set(f, "R", Vector(pov_box.location) + Vector((0.0, -0.06, 0.04)))
             arms.set(f, "L", (-0.3, -0.62, -0.42))
         elif hands_up:
-            arms.set(f, "R", (0.32, 0.12, -0.45))
-            arms.set(f, "L", (-0.32, 0.12, -0.45))
+            arms.set(f, "R", (0.46, 0.02, -0.36))
+            arms.set(f, "L", (-0.46, 0.02, -0.36))
         elif place == "L" or (place == "P" and t > T_LIFT - 0.4):
             arms.set(f, "L", (-0.35, -0.2, -0.55))                    # supporting Rezaei
             arms.set(f, "R", (0.3, -0.62, -0.42))
