@@ -204,6 +204,12 @@ try:
 except Exception:
     pass
 OUT = os.path.join(HERE, "out", "sc001"); os.makedirs(OUT, exist_ok=True)
+# POV gaze (style law 30 Nov): what Arin's eyes follow, beat by beat
+_zb = lambda b, dz=0.0: (lambda f: (z1.rig.matrix_world @ z1.rig.pose.bones[b].head) + Vector((0, 0, dz)))
+_phone = lambda f: ph.matrix_world.translation.copy()
+GAZE = [(1, _phone), (72, _zb("head"), 24), (289, _phone, 16), (409, _zb("pelvis", -0.6), 16),
+        (505, _zb("pelvis", -0.55), 12), (712, _zb("head"), 20), (805, _zb("pelvis", -0.55), 18), (889, _phone, 14)]
+import pov_cam; OUT = pov_cam.hook(sc, arin, OUT, gaze=GAZE)      # style law: POV only (ZC_POV=1)
 if os.environ.get("ZC_BAGCHECK") == "1":      # which frames show a moved bag (only those need a re-render)
     from bpy_extras.object_utils import world_to_camera_view
     mk = sorted(sc.timeline_markers, key=lambda m: m.frame)

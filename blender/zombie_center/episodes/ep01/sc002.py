@@ -200,6 +200,7 @@ except Exception:
     pass
 OUT = os.path.join(HERE, "out", "sc002"); os.makedirs(OUT, exist_ok=True)
 sc.render.image_settings.file_format = "PNG"
+import pov_cam; OUT = pov_cam.hook(sc, arin, OUT)      # style law: POV only (ZC_POV=1)
 if MODE == "debug":       # third-person check of the kneel + phone hold
     sc.timeline_markers.clear(); f = int(os.environ.get("DBG_F", 1400)); sc.frame_set(f)
     print("DBG phone", tuple(round(v, 2) for v in ph.matrix_world.translation),

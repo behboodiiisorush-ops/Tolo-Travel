@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "brand"))
 from brand import overlay                                                         # noqa: E402
 
 PREVIEW = len(sys.argv) > 1 and sys.argv[1] == "preview"
+POV = os.environ.get("ZC_POV", "1") == "1"            # style law 30 Nov: POV frames (out/<scene>_pov), no character voices
 FPS, W, H, SR = 24, 1280, 720, 48000
 TITLE = "مرکز زامبی‌ها · قسمت ۱"
 FONT = os.path.join(HERE, "..", "..", "..", "fonts", "Vazirmatn-FD-ExtraBold.ttf")
@@ -37,7 +38,7 @@ HOOK = [("black", 0, int(0.8 * FPS)), ("sc001", 889, 922), ("video", 650, 702), 
 
 
 def frame_path(scene, f):
-    d = os.path.join(HERE, "out", scene)
+    d = os.path.join(HERE, "out", scene + ("_pov" if POV else ""))
     if not PREVIEW:
         return os.path.join(d, f"f_{f:04d}.png")
     g = f if f % 2 == 1 else f - 1                                               # previews: every 2nd frame
@@ -154,13 +155,16 @@ def mix():
     colour = {"mark": "highpass=f=320,lowpass=f=3300,asetrate=48000*0.95,aresample=48000,atempo=1.0526",   # light voice changer
               "nika_video": "highpass=f=180,lowpass=f=6500", "phone": "highpass=f=400,lowpass=f=3000", "arin": None}
     for name, who, t, _ in LINES:
-        place(speech, load(os.path.join(VO, name + ".wav"), colour[who]), t, 0)
+        x = load(os.path.join(VO, name + ".wav"), colour[who])
+        if POV:                                   # the user records the voices: keep only the window (for ducking)
+            x = np.full(len(x), 0.03, np.float32)
+        place(speech, x, t, 0)
     for name, t, g, loop in FXC:
         place(fx, load(os.path.join(FX, name + ".mp3")), t, g, loop)
     env = np.convolve(np.abs(speech), np.ones(SR // 10) / (SR // 10), mode="same")
     duck = 1.0 - 0.78 * np.clip(env / 0.02, 0, 1)                                 # ≈ −13 dB under every line
     duck = np.convolve(duck, np.ones(SR // 8) / (SR // 8), mode="same")
-    out = speech + fx * duck
+    out = (0 * speech if POV else speech) + fx * duck
     out /= max(1.0, float(np.abs(out).max()) / 0.95)
     p = os.path.join(OUT, "EP01_mix_raw.wav")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", p],
@@ -215,7 +219,7 @@ def picture(i):
     if kind == "video":
         return video_frame(f)
     im = Image.open(frame_path(kind, f)).convert("RGB").resize((W, H))
-    return phone_fix(im, f) if kind == "sc002" else im
+    return phone_fix(im, f) if (kind == "sc002" and not POV) else im
 
 
 # ---------------------------------------------------------------- phone screen (QC 30 Nov)
@@ -288,6 +292,24 @@ def encode(name, captions, sound):
     p.stdin.close(); p.wait()
 
 
+WHO_FA = {"arin": "آرین (تو)", "nika_video": "نیکا (ویدیوی گوشی)", "mark": "مارک (پشت تلفن، صدای تغییرکرده)",
+          "phone": "پیغام اپراتور (اختیاری)"}
+
+
+def line_sheet():
+    """Timed line sheet for the user's own recording (times in the delivered file, the 1 s cover included)."""
+    rows = []
+    for k, (name, who, t0, text) in enumerate(sorted(LINES, key=lambda l: l[2]), 1):
+        a = t0 + COVER_S; d = dur(name)
+        mmss = lambda t: f"{int(t // 60)}:{t % 60:05.2f}"
+        rows.append(f"| {k} | {WHO_FA[who]} | {mmss(a)} | {mmss(a + d)} | {d:.1f} ث | {text} |")
+    md = ["# مرکز زامبی‌ها · قسمت ۱ — برگه‌ی دیالوگ‌ها (برای ضبط صدای خودت)", "",
+          "زمان‌ها از اولِ فایل نهایی است (۱ ثانیه کاور اول هم حساب شده). «مدت» یعنی جایی که برای این جمله خالی است؛",
+          "زیر این بازه‌ها صدای محیط خودش آرام می‌شود.", "",
+          "| # | کی | شروع | پایان | مدت | جمله |", "|---|---|---|---|---|---|"] + rows
+    open(os.path.join(OUT, "EP01_line_sheet.md"), "w").write("\n".join(md) + "\n")
+
+
 def srt():
     def ts(t):
         return f"{int(t // 3600):02d}:{int(t % 3600 // 60):02d}:{int(t % 60):02d},{int(t * 1000 % 1000):03d}"
@@ -318,7 +340,7 @@ def cover_all(names):
 
 
 if __name__ == "__main__":
-    mix(); srt()
+    mix(); srt(); line_sheet()
     encode("EP01_final.mp4", captions=True, sound=True)
     names = ["EP01_final.mp4"]
     if not PREVIEW:
