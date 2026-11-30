@@ -390,28 +390,80 @@ for k, tl in TL.items():
 STAND = {"arian": [(11.1, 16.8), (23.35, 30.2), (38.0, 50.2), (51.6, 57.1), (60.2, 61.5), (63.5, END)], "woman": [(0, BEATS["answer1"] - 0.2)], "rezaei": [(0, END)],
          "driver1": [(BEATS["doors"] + 2.3, END)],
          "driver2": [(BEATS["doors"] + 2.3, END)]}
+LOCKS = {}
 for k, spans in STAND.items():
     for a, b in spans:
         fa, fb = fr(a), min(N, fr(b))
         MO.foot_lock(CH[k], fa, fb, free=[(x, y) for x, y in TL[k].transitions if fa <= x and y <= fb])
-        # foot_lock adds always-on constraints; with several windows per character each one must act only inside
-        # its own window (eased in/out over 6 frames, where its targets still follow the capture)
         rg = CH[k].rig
-        news = [rg.pose.bones[f"calf_{s_}"].constraints[-1] for s_ in "lr"] + \
-               [rg.pose.bones[f"foot_{s_}"].constraints[-1] for s_ in "lr"]
-        ra = 0 if fa <= 1 else 6
-        rb = 0 if fb >= N else 6
-        for c_ in news:
-            for f_, v_ in ((fa - 1, 0.0), (fa, 0.0 if ra else 1.0), (fa + ra, 1.0), (fb - rb, 1.0),
-                           (fb, 0.0 if rb else 1.0), (fb + 1, 0.0)):
-                if 1 <= f_ <= N:
-                    c_.influence = v_
-                    c_.keyframe_insert("influence", frame=f_)
-            # several IK constraints on one leg are solved TOGETHER even at zero influence: switch the others off
-            for f_, on in ((fa - 1, False), (fa, True), (fb, True), (fb + 1, False)):
-                if 1 <= f_ <= N:
-                    c_.enabled = on
-                    c_.keyframe_insert("enabled", frame=f_)
+        LOCKS.setdefault(k, []).append(dict(
+            fa=fa, fb=fb, ra=0 if fa <= 1 else 6, rb=0 if fb >= N else 6,
+            tg={}, pole={}, angle={}))
+        # keep only its targets: the next window must be sampled from the pure capture (even a muted IK
+        # constraint still disturbs the legacy solver), so the constraints themselves go away now
+        for s_ in "lr":
+            ikc = rg.pose.bones[f"calf_{s_}"].constraints[-1]
+            LOCKS[k][-1]["tg"][s_], LOCKS[k][-1]["pole"][s_] = ikc.target, ikc.pole_target
+            LOCKS[k][-1]["angle"][s_] = ikc.pole_angle
+            rg.pose.bones[f"calf_{s_}"].constraints.remove(ikc)
+            rg.pose.bones[f"foot_{s_}"].constraints.remove(rg.pose.bones[f"foot_{s_}"].constraints[-1])
+
+# Several IK constraints on one bone are solved together (even muted ones still disturb the legacy solver), so
+# every character gets ONE IK + rotation per foot: its targets follow the window that is active, and its influence
+# eases in and out (6 frames) at the window edges.
+def lock_weight(w, f):
+    if not (w["fa"] <= f <= w["fb"]):
+        return 0.0
+    u = 1.0
+    if w["ra"]:
+        u = min(u, (f - w["fa"]) / w["ra"])
+    if w["rb"]:
+        u = min(u, (w["fb"] - f) / w["rb"])
+    return MO.smooth(u)
+
+
+REC = {(k, s_): {"loc": [], "rot": [], "pole": []} for k in LOCKS for s_ in "lr"}
+for f in range(1, N + 1):
+    sc.frame_set(f)
+    for k, wins in LOCKS.items():
+        w = next((w for w in wins if w["fa"] <= f <= w["fb"]), None)
+        if w is None:
+            continue
+        for s_ in "lr":
+            tg, pl = w["tg"][s_], w["pole"][s_]
+            mw = tg.matrix_world
+            REC[(k, s_)]["loc"].append((f, mw.translation.copy()))
+            REC[(k, s_)]["rot"].append((f, mw.to_quaternion()))
+            REC[(k, s_)]["pole"].append((f, pl.matrix_world.translation.copy()))
+for k, wins in LOCKS.items():
+    rg = CH[k].rig
+    for s_ in "lr":
+        R_ = REC[(k, s_)]
+        e_ = P.empty(f"{rg.name}_lock_foot_{s_}")
+        e_.rotation_mode = "QUATERNION"
+        pe_ = P.empty(f"{rg.name}_lock_knee_{s_}")
+        for ob, chans in ((e_, (("location", 3, [(f, v) for f, v in R_["loc"]]),
+                                ("rotation_quaternion", 4, [(f, q) for f, q in R_["rot"]]))),
+                          (pe_, (("location", 3, R_["pole"]),))):
+            ob.animation_data_create()
+            act_ = bpy.data.actions.new(ob.name + "Action")
+            ob.animation_data.action = act_
+            for path_, nc, pts in chans:
+                for c in range(nc):
+                    MO._fc(ob, act_, path_, c, [(f, v[c]) for f, v in pts])
+        ik = rg.pose.bones[f"calf_{s_}"].constraints.new("IK")
+        ik.target, ik.chain_count, ik.use_tail, ik.use_rotation = e_, 2, True, False
+        ik.pole_target, ik.pole_angle = pe_, wins[0]["angle"][s_]
+        cr = rg.pose.bones[f"foot_{s_}"].constraints.new("COPY_ROTATION")
+        cr.target = e_
+        keys = sorted({f for w in wins for f in (w["fa"] - 1, w["fa"], w["fa"] + w["ra"], w["fb"] - w["rb"], w["fb"],
+                                                 w["fb"] + 1) if 1 <= f <= N} |
+                      {f for w in wins for f in range(w["fa"], w["fa"] + w["ra"])} |
+                      {f for w in wins for f in range(w["fb"] - w["rb"], w["fb"] + 1)})
+        for c_ in (ik, cr):
+            for f in keys:
+                c_.influence = max(lock_weight(w, f) for w in wins)
+                c_.keyframe_insert("influence", frame=f)
 
 # who is visible when
 PRESENT = {"me": [(0, END)], "arian": [(0, END)], "woman": [(0, 40)], "rezaei": [(0, 50)],
