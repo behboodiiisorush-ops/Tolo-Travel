@@ -210,6 +210,7 @@ print("CRAWLER head at 43 s", tuple(round(v, 2) for v in head(crawler, U(43.0)))
 
 # ---------------------------------------------------------------- render
 OUT4 = os.path.join(HERE, "out", "sc004"); os.makedirs(OUT4, exist_ok=True)
+import pov_cam; OUT4 = pov_cam.hook(sc, arin, OUT4)      # style law: POV only (ZC_POV=1)
 if MODE4 == "layout":
     sc.eevee.taa_render_samples = 8
     sc.render.resolution_x, sc.render.resolution_y = 640, 360

@@ -256,6 +256,7 @@ except Exception:
     pass
 OUT = os.path.join(HERE, "out", "sc005"); os.makedirs(OUT, exist_ok=True)
 sc.render.image_settings.file_format = "PNG"
+import pov_cam; OUT = pov_cam.hook(sc, arin, OUT)      # style law: POV only (ZC_POV=1)
 if MODE == "layout":
     sc.eevee.taa_render_samples = 8
     sc.render.resolution_x, sc.render.resolution_y = 640, 360
