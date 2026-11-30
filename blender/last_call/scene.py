@@ -518,10 +518,10 @@ def screen_material(scr, folder, start=1):
     nt = mt.node_tree
     p_ = nt.nodes["Principled BSDF"]
     path = os.path.join(FEED, folder)
-    if not (os.path.isdir(path) and os.listdir(path)):
+    files = sorted(n for n in os.listdir(path) if n.endswith((".jpg", ".png"))) if os.path.isdir(path) else []
+    if not files:
         return None
     tex = nt.nodes.new("ShaderNodeTexImage")
-    files = sorted(os.listdir(path))
     img = bpy.data.images.load(os.path.join(path, files[0]))
     if len(files) > 1:
         img.source = "SEQUENCE"
