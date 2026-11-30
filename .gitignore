@@ -95,3 +95,4 @@ blender/shelter5/post_tmp/
 blender/shelter5/*.blend
 blender/shelter5/*.blend1
 blender/shelter5/test/
+blender/shelter5/out/*.wav
