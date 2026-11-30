@@ -240,13 +240,36 @@ def srt():
     with open(os.path.join(OUT, "EP01_captions.srt"), "w") as fh:
         for k, (name, who, t0, text) in enumerate(sorted(LINES, key=lambda l: l[2]), 1):
             d = dur(name)
-            fh.write(f"{k}\n{ts(t0)} --> {ts(t0 + d + 0.4)}\n{text}\n\n")
+            fh.write(f"{k}\n{ts(t0 + COVER_S)} --> {ts(t0 + d + 0.4 + COVER_S)}\n{text}\n\n")   # +1 s hook cover
+
+
+# hook cover (rule 29 Nov): ~1 s still of the most gripping frame with the film's name, first frame of every version
+COVER_SCENE, COVER_FRAME = os.environ.get("COVER", "sc004:3300").split(":")
+COVER_SUB = None                              # a sub line falls off the bottom edge at 16:9
+COVER_S = 1.0
+
+
+def cover_all(names):
+    from brand import hook_cover, prepend_cover
+    cov = os.path.join(OUT, "EP01_cover.png")
+    hook_cover(Image.open(frame_path(COVER_SCENE, int(COVER_FRAME))).convert("RGB").resize((W, H), Image.LANCZOS),
+               "مرکز زامبی‌ها", COVER_SUB).save(cov)
+    for name in names:
+        mp4 = os.path.join(OUT, name)
+        raw = mp4.replace(".mp4", "_nocover.mp4")
+        os.replace(mp4, raw)
+        hit = os.path.join(FX, "hook_sub_hit.mp3") if "silent" not in name else None
+        prepend_cover(raw, cov, mp4, 1.0, hit)
+        os.remove(raw)
 
 
 if __name__ == "__main__":
     mix(); srt()
     encode("EP01_final.mp4", captions=True, sound=True)
+    names = ["EP01_final.mp4"]
     if not PREVIEW:
         encode("EP01_nocaptions.mp4", captions=False, sound=True)
         encode("EP01_silent.mp4", captions=True, sound=False)
+        names += ["EP01_nocaptions.mp4", "EP01_silent.mp4"]
+    cover_all(names)
     print("done", OUT)
