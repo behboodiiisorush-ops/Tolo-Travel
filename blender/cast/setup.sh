@@ -33,7 +33,7 @@ shirts02/shirts02_ccby shirts03/shirts03_ccby pants02/pants02_ccby shoes02/shoes
 for p in $PACKS; do
   f="$V/dl/$(basename "$p").zip"
   [ -s "$f" ] || curl -sL -o "$f" "https://files.makehumancommunity.org/asset_packs/$p.zip"
-  (cd "$V/assets" && unzip -qo "$f")
+  (cd "$V/assets" && unzip -qo "$f") || (cd "$V/assets" && unzip -qo "$f")
 done
 
 U="$V/ext/.user/user_default/mpfb/data"

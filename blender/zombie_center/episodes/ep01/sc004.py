@@ -134,8 +134,9 @@ def side_of(a, b):                                  # horizontal direction perpe
 hd0 = head(drv, U(3)); ah = head(arin, U(3))
 sd = side_of(ah, hd0)
 mid = (hd0 + ah) / 2
-c1 = mid + sd * 0.6 + Z * 1.0                      # above them: his nose along Arin's neck
-cam("CAM4_S1_ECU", c1, mid, 85, SHOTS4[0][0], ((c1 - mid).length, 2.2))
+# QC 30 Nov: SC004 opens on exactly SC003's last camera (c11/t11 from the SC003 build): a seamless continuation,
+# Arin's face clear, the driver's head at the edge (the old top camera put his shoulder over the frame).
+cam("CAM4_S1_ECU", c11, t11, 50, SHOTS4[0][0], ((c11 - e11).length, 2.8))
 hd1 = head(drv, U(10.5))
 c2 = hd1 + sd * 1.7 + Z * 0.15
 cam("CAM4_S2_CU", c2, hd1 - Z * 0.15, 50, SHOTS4[1][0], ((c2 - hd1).length, 2.4))

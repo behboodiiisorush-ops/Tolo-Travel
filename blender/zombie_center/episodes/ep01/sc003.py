@@ -342,8 +342,14 @@ cam("CAM_S10_top", FALL_AT + fall_dir * 0.5 + Vector((0.4, 0.3, 4.4)), FALL_AT +
 hf = head(arin, PIN + 90); hz = head(drv, PIN + 90)
 mid = (hf + hz) / 2
 side = (hz - hf).cross(Vector((0, 0, 1))).normalized()
-c11 = mid + side * 0.75 + Vector((0, 0, 1.05))      # above the hands and shoulders, looking down at both faces
-cam("CAM_S11_ECU", c11, mid, 85, SHOTS[10][0], ((c11 - mid).length, 2.4))
+# QC 29 Nov: the old top camera put the driver's shoulder over 3/4 of the frame. Now: in front of Arin's face,
+# offset away from the driver, so Arin's face is clear and the driver's head sits at the frame edge.
+e11 = eyes_at(arin, PIN + 90)
+f11 = (e11 - hf).normalized()                                       # out of Arin's face (he lies on his back: ~up)
+away = Vector(((hf - hz).x, (hf - hz).y, 0)).normalized()
+c11 = e11 + f11 * float(os.environ.get("S11_DIST", 0.62)) + away * float(os.environ.get("S11_AWAY", 0.34))
+t11 = e11.lerp(hz, float(os.environ.get("S11_MIX", 0.3)))
+cam("CAM_S11_ECU", c11, t11, 50, SHOTS[10][0], ((c11 - e11).length, 2.8))
 
 import json
 os.makedirs(os.path.join(HERE, "out", "sc003"), exist_ok=True)
