@@ -30,6 +30,7 @@ import beats as B  # noqa: E402
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
 FPS = 24
 N = int(B.END * FPS) + 1
+FEED_MODE = os.environ.get("FEED")
 D = math.radians
 
 
@@ -620,7 +621,7 @@ for f in frames:
     put_vec(LOOK[masked.name], "location", f, B.masked_look(t, pos))
     face(masked, f, t, talking=talk("Masked", t), worry=0.0, smile=0.25 * seg(t, B.at("x13"), B.at("x13") + 0.6))
     # ---------------- the reflection (only while I look out of the window in scene 2)
-    mirror.hide(f, not B.mirror_visible(t))
+    mirror.hide(f, not (B.mirror_visible(t) or FEED_MODE == "4"))
     put_vec(LOOK[mirror.name], "location", f, B.mirror_look(t, pos))
     face(mirror, f, t, worry=0.2)
     # ---------------- passengers
@@ -728,7 +729,6 @@ if FEED_MODE:
             mirror.rig.scale.x = 1.0
             for f in range(T(B.FEED_START) - 2, T(B.FEED_END) + 2):
                 mirror._put(mirror.rig, "location", 0, f, B.MY_SEAT.x)
-            mirror.hide(T(B.FEED_START) - 2, False)
             mirror.flush()
             lk = LOOK[mirror.name]
             lk.animation_data_clear()
@@ -750,7 +750,10 @@ if FEED_MODE:
             for o in [o for o in bpy.data.objects if o.name.startswith("Me") and o.type == "MESH"]:
                 o.hide_render = False
             aim(Vector((1.25, -18.45, 2.15)), (-0.4, -20.6, 1.0))
+        fr = [int(v) for v in os.environ.get("FEED_RANGE", "1-99999").split("-")]
         for f in range(odd(T(B.FEED_START)), T(B.FEED_END) + 1, 4):      # CCTV at 6 fps
+            if not fr[0] <= f <= fr[1]:
+                continue
             if FEED_MODE == "5" and f < T(B.FEED5):
                 continue
             p_ = os.path.join(out_dir, f"f_{f:04d}.png")
