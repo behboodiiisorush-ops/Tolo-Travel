@@ -219,7 +219,9 @@ def picture(i):
     if kind == "video":
         return video_frame(f)
     im = Image.open(frame_path(kind, f)).convert("RGB").resize((W, H))
-    return phone_fix(im, f) if (kind == "sc002" and not POV) else im
+    if kind == "sc002":
+        return pov_screen(im, f) if POV else phone_fix(im, f)
+    return im
 
 
 # ---------------------------------------------------------------- phone screen (QC 30 Nov)
@@ -273,6 +275,41 @@ def phone_fix(im, f):
     m = Image.fromarray((mask[y0:y1 + 1, x0:x1 + 1] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))
     im = im.copy(); im.paste(patch, (x0, y0), m)
     return im
+
+
+# POV (30 Nov): the screen is laid into its exact place in the frame (corners exported by sc002.py ZC_QUADS=1);
+# warm skin (his fingers) over the screen stays in front.
+_Q = None
+
+
+def pov_screen(im, f):
+    global _Q
+    if _Q is None:
+        _Q = json.load(open(os.path.join(HERE, "sc002_screen_quads.json")))
+    q = _Q["quads"].get(str(f))
+    if not q or min(c[2] for c in q) <= 0:
+        return im
+    loc = _Q["local"]
+    corner = {}
+    for (lx, ly, _), (x, y, _) in zip(loc, q):
+        corner[(lx > 0, ly > 0)] = (x * W, y * H)
+    dst = [corner[(False, True)], corner[(True, True)], corner[(True, False)], corner[(False, False)]]   # TL TR BR BL
+    scr = _screen_img(f); sw, sh = scr.size
+    src = [(0, 0), (sw, 0), (sw, sh), (0, sh)]
+    A_, B_ = [], []
+    for (x, y), (u, v) in zip(dst, src):                       # output pixel -> screen pixel
+        A_ += [[x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -v * x, -v * y]]; B_ += [u, v]
+    co = np.linalg.solve(np.array(A_, float), np.array(B_, float))
+    warped = scr.transform((W, H), Image.PERSPECTIVE, tuple(co), Image.BICUBIC)
+    from PIL import ImageFilter
+    poly = Image.new("L", (W, H), 0); ImageDraw.Draw(poly).polygon(dst, fill=255)
+    a = np.asarray(im).astype(np.int16)
+    skin = ((a[..., 0] - a[..., 2]) > 22) & (a[..., 0] > 60)
+    m = (np.asarray(poly) > 0) & ~skin
+    mask = Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))
+    lit = Image.eval(warped, lambda v: int(v * 0.92))           # a screen at night: bright but not white
+    out = im.copy(); out.paste(lit, (0, 0), mask)
+    return out
 
 
 def encode(name, captions, sound):

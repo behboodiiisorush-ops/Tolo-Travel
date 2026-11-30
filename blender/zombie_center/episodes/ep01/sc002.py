@@ -206,6 +206,20 @@ _phone = lambda f: ph.matrix_world.translation.copy()
 _drv = lambda f: drv.rig.matrix_world @ drv.rig.pose.bones["head"].head
 GAZE = [(F0, "ahead"), (F0 + N_CRAWL + 10, _phone, 18), (2236, _drv, 34), (2410, _phone, 22)]
 import pov_cam; OUT = pov_cam.hook(sc, arin, OUT, gaze=GAZE)      # style law: POV only (ZC_POV=1)
+if os.environ.get("ZC_POV") == "1" and os.environ.get("ZC_QUADS") == "1":   # where the screen lands in each POV frame
+    import json                                                              # (post lays the real video into it)
+    from bpy_extras.object_utils import world_to_camera_view
+    so = bpy.data.objects[ph.name + "_screen"]; me = so.data
+    vs = [v.co.copy() for v in me.vertices]
+    quads = {}
+    for f in range(F0, F1 + 1):
+        sc.frame_set(f)
+        if ph.hide_render:
+            continue
+        pts = [world_to_camera_view(sc, sc.camera, so.matrix_world @ v) for v in vs]
+        quads[f] = [[round(q.x, 5), round(1 - q.y, 5), round(q.z, 4)] for q in pts]   # x, y from top, depth
+    json.dump(dict(local=[list(v) for v in vs], quads=quads), open(os.path.join(HERE, "sc002_screen_quads.json"), "w"))
+    print("QUADS", len(quads)); sys.exit(0)
 if MODE == "debug":       # third-person check of the kneel + phone hold
     sc.timeline_markers.clear(); f = int(os.environ.get("DBG_F", 1400)); sc.frame_set(f)
     print("DBG phone", tuple(round(v, 2) for v in ph.matrix_world.translation),
