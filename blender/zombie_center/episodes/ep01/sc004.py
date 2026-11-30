@@ -214,7 +214,7 @@ OUT4 = os.path.join(HERE, "out", "sc004"); os.makedirs(OUT4, exist_ok=True)
 # the hand on his ankle -> the crawler -> his own cut palm -> the phone -> run (eyes ahead) -> one look back -> ahead
 _b = lambda ch, b, dz=0.0: (lambda f: (ch.rig.matrix_world @ ch.rig.pose.bones[b].head) + Vector((0, 0, dz)))
 _phone = lambda f: ph.matrix_world.translation.copy()
-GAZE = [(G0, _b(drv, "head")), (U(19.5), None, 30), (U(29.6), _phone, 18), (U(32.95), _b(arin, "foot_l"), 6),
+GAZE = [(G0, _b(drv, "head")), (U(19.5), _b(drv, "head"), 20), (U(24.6), None, 30), (U(29.6), _phone, 18), (U(32.95), _b(arin, "foot_l"), 6),
         (U(34.0), _b(crawler, "head"), 8), (U(37.3), _b(arin, "hand_l"), 6), (U(38.9), _phone, 8),
         (U(39.6), "ahead", 8), (U(41.6), _b(crawler, "head"), 12), (U(43.4), "ahead", 12)]
 import pov_cam; OUT4 = pov_cam.hook(sc, arin, OUT4, gaze=GAZE)      # style law: POV only (ZC_POV=1)
