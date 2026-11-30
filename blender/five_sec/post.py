@@ -2,12 +2,15 @@
     out/five_sec_captions.mp4   captions, no sound (for the user's ElevenLabs voices)
     out/five_sec_clean.mp4      no captions, no sound
     out/five_sec_sfx.mp4        captions + synthesised sound effects (if out/five_sec_sfx.wav exists)
+    out/five_sec_voice.mp4      captions + the user's voices + effects (if voice.py made out/mix.wav)
 """
 import os, shutil, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from captions import LINES, NAMES, END, QUESTION, BEATS  # noqa: E402
+import json
+CAPS = list(LINES)
 FONT = os.path.join(HERE, "..", "fonts", "Vazirmatn-FD-ExtraBold.ttf")
 FPS, W, H = 24, 1080, 1920
 CARD = 4.0
@@ -98,6 +101,10 @@ def encode(pattern, out, audio=None):
 
 
 def main():
+    # once the user's voices are placed (voice.py), the captions follow the spoken lines
+    vt = os.path.join(OUT, "voice_times.json")
+    if os.path.exists(vt):
+        CAPS[:] = [(p["start"], p["end"] + 0.15, p["who"], p["text"]) for p in json.load(open(vt))]
     shutil.rmtree(TMP, ignore_errors=True)
     os.makedirs(TMP)
     os.makedirs(OUT, exist_ok=True)
@@ -125,7 +132,7 @@ def main():
         else:
             img = card(t - len(names) / FPS)
         img.save(os.path.join(TMP, f"n_{i:04d}.jpg"), quality=95)
-        for a, b, who, text in LINES:
+        for a, b, who, text in CAPS:
             if a <= t <= b and i < len(names):
                 caption(img, who, text)
         img.save(os.path.join(TMP, f"c_{i:04d}.jpg"), quality=95)
@@ -134,6 +141,9 @@ def main():
     sfx = os.path.join(OUT, "five_sec_sfx.wav")
     if os.path.exists(sfx):
         encode(os.path.join(TMP, "c_%04d.jpg"), os.path.join(OUT, "five_sec_sfx.mp4"), sfx)
+    mix = os.path.join(OUT, "mix.wav")
+    if os.path.exists(mix):
+        encode(os.path.join(TMP, "c_%04d.jpg"), os.path.join(OUT, "five_sec_voice.mp4"), mix)
     shutil.rmtree(TMP, ignore_errors=True)
 
 
