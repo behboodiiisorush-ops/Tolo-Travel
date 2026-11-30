@@ -411,14 +411,14 @@ for k, spans in STAND.items():
 # Several IK constraints on one bone are solved together (even muted ones still disturb the legacy solver), so
 # every character gets ONE IK + rotation per foot: its targets follow the window that is active, and its influence
 # eases in and out (6 frames) at the window edges.
-def lock_weight(w, f):
-    if not (w["fa"] <= f <= w["fb"]):
+def lock_weight(wn, f):
+    if not (wn["fa"] <= f <= wn["fb"]):
         return 0.0
     u = 1.0
-    if w["ra"]:
-        u = min(u, (f - w["fa"]) / w["ra"])
-    if w["rb"]:
-        u = min(u, (w["fb"] - f) / w["rb"])
+    if wn["ra"]:
+        u = min(u, (f - wn["fa"]) / wn["ra"])
+    if wn["rb"]:
+        u = min(u, (wn["fb"] - f) / wn["rb"])
     return MO.smooth(u)
 
 
@@ -426,11 +426,11 @@ REC = {(k, s_): {"loc": [], "rot": [], "pole": []} for k in LOCKS for s_ in "lr"
 for f in range(1, N + 1):
     sc.frame_set(f)
     for k, wins in LOCKS.items():
-        w = next((w for w in wins if w["fa"] <= f <= w["fb"]), None)
-        if w is None:
+        wn = next((wn for wn in wins if wn["fa"] <= f <= wn["fb"]), None)
+        if wn is None:
             continue
         for s_ in "lr":
-            tg, pl = w["tg"][s_], w["pole"][s_]
+            tg, pl = wn["tg"][s_], wn["pole"][s_]
             mw = tg.matrix_world
             REC[(k, s_)]["loc"].append((f, mw.translation.copy()))
             REC[(k, s_)]["rot"].append((f, mw.to_quaternion()))
@@ -456,13 +456,13 @@ for k, wins in LOCKS.items():
         ik.pole_target, ik.pole_angle = pe_, wins[0]["angle"][s_]
         cr = rg.pose.bones[f"foot_{s_}"].constraints.new("COPY_ROTATION")
         cr.target = e_
-        keys = sorted({f for w in wins for f in (w["fa"] - 1, w["fa"], w["fa"] + w["ra"], w["fb"] - w["rb"], w["fb"],
-                                                 w["fb"] + 1) if 1 <= f <= N} |
-                      {f for w in wins for f in range(w["fa"], w["fa"] + w["ra"])} |
-                      {f for w in wins for f in range(w["fb"] - w["rb"], w["fb"] + 1)})
+        keys = sorted({f for wn in wins for f in (wn["fa"] - 1, wn["fa"], wn["fa"] + wn["ra"], wn["fb"] - wn["rb"], wn["fb"],
+                                                 wn["fb"] + 1) if 1 <= f <= N} |
+                      {f for wn in wins for f in range(wn["fa"], wn["fa"] + wn["ra"])} |
+                      {f for wn in wins for f in range(wn["fb"] - wn["rb"], wn["fb"] + 1)})
         for c_ in (ik, cr):
             for f in keys:
-                c_.influence = max(lock_weight(w, f) for w in wins)
+                c_.influence = max(lock_weight(wn, f) for wn in wins)
                 c_.keyframe_insert("influence", frame=f)
 
 # who is visible when
