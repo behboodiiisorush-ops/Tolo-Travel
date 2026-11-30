@@ -1,0 +1,9 @@
+me4     0.57  | صبر کن یکی اومد تو  ->  سبر کنی کی آمت دو
+
+low (<0.60): ['me4']
+
+QC notes (delivery 30 Nov 2026):
+- 1302/1302 rendered frames present; four versions made (voice, sfx, captions, clean); branding on every frame.
+- voices: ElevenLabs eleven_multilingual_v2, one fixed voice per character (el_voices.py); clean clips all >= 0.67 in whisper.
+- speech over effects: worst line 20.9 dB (target >= 10).
+- me4 «صبر کن... یکی اومد تو» scores 0.57 in the mix: whisper hears «سبر کنی کی اومد تو» (word split only); glass steps under it lowered.
