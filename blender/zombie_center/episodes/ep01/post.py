@@ -214,7 +214,61 @@ def picture(i):
         return im
     if kind == "video":
         return video_frame(f)
-    return Image.open(frame_path(kind, f)).convert("RGB").resize((W, H))
+    im = Image.open(frame_path(kind, f)).convert("RGB").resize((W, H))
+    return phone_fix(im, f) if kind == "sc002" else im
+
+
+# ---------------------------------------------------------------- phone screen (QC 30 Nov)
+# The rendered SC002 phone screen came out as a blank light panel (screen images were built before Nika's video
+# frames existed, and Cycles over-exposes the emissive screen). Fix in post, no re-render:
+#  - medium shots of the phone in his hands: the real screen image (out/sc002_screen) is laid onto the bright
+#    screen area of the frame, masked by brightness so his thumbs stay in front;
+#  - extreme close-ups (thumbs over the whole screen): cut to the screen itself, full height (what he watches).
+PHONE_MED = [(1249, 1497), (1849, 2012)]
+PHONE_ECU = [(1498, 1848)]
+_scr_cache = {}
+
+
+def _scr_crop():                                                  # rows of the player that show the video (from a playing frame)
+    sa = np.asarray(Image.open(os.path.join(HERE, "out", "sc002_screen", "s_1400.png")).convert("L")).astype(np.int16)
+    w = sa.shape[1]; rows = np.nonzero(sa[:, w // 2 - 60: w // 2 + 60].max(axis=1) > 30)[0]
+    rows = rows[rows < sa.shape[0] * 0.85]                        # stop above the progress bar
+    return (0, int(rows[0]), w, int(rows[-1]) + 1)
+
+
+SCR_CROP = _scr_crop()
+
+
+def _screen_img(f):
+    p = os.path.join(HERE, "out", "sc002_screen", f"s_{f:04d}.png")
+    return Image.open(p).convert("RGB")
+
+
+def phone_fix(im, f):
+    inr = lambda rs: any(a <= f <= b for a, b in rs)
+    if inr(PHONE_ECU):
+        scr = _screen_img(f)
+        h = H; w = int(scr.width * h / scr.height)
+        from PIL import ImageFilter, ImageEnhance
+        bg = ImageEnhance.Brightness(im.filter(ImageFilter.GaussianBlur(18))).enhance(0.35)
+        bg.paste(scr.resize((w, h), Image.LANCZOS), ((W - w) // 2, 0))
+        return bg
+    if not inr(PHONE_MED):
+        return im
+    a = np.asarray(im).astype(np.int16)
+    R, G, B = a[..., 0], a[..., 1], a[..., 2]
+    mn, mx = a.min(axis=2), a.max(axis=2)
+    mask = (mn > 150) & ((mx - mn) < 40) & (B >= R - 4)        # cool/neutral light: the screen, not warm skin
+    ys, xs = np.nonzero(mask)
+    if len(xs) < 0.004 * W * H:
+        return im
+    x0, x1 = np.percentile(xs, [2, 98]).astype(int); y0, y1 = np.percentile(ys, [2, 98]).astype(int)
+    scr = _screen_img(f).crop(SCR_CROP)                          # the lit video area of the player screen
+    from PIL import ImageFilter
+    patch = scr.resize((x1 - x0 + 1, y1 - y0 + 1), Image.LANCZOS)
+    m = Image.fromarray((mask[y0:y1 + 1, x0:x1 + 1] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))
+    im = im.copy(); im.paste(patch, (x0, y0), m)
+    return im
 
 
 def encode(name, captions, sound):
