@@ -1,5 +1,5 @@
 #!/bin/bash
-# Render frames A..B of «روستای مه» (film.py) into bakhtak/frames/, restarting Blender if it
+# Render frames A..B of «روستای مه» (film.py) into village/frames/, restarting Blender if it
 # dies, until every frame exists.   usage: render_range.sh A B   (540x960, Cycles 24 spp)
 set -u
 cd "$(dirname "$0")"
