@@ -271,6 +271,12 @@ def build_staff_room(root):
             scr = P.plane((x, y1 + 0.255, z), (0.64, 0.4), sm, (math.pi / 2, 0, 0), f"Screen {r * 3 + c + 1}")
             # face +Y (towards the room)
             scr.rotation_euler = (math.pi / 2, 0, math.pi)
+            # bake the rotation into the mesh: later steps bake locations, which would swing a rotated plane
+            # around the world origin (the screens ended up 21 m under the floor)
+            bpy.ops.object.select_all(action="DESELECT")
+            scr.select_set(True)
+            bpy.context.view_layer.objects.active = scr
+            bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
             P.parent_keep(scr, root)
             screens.append(scr)
     door = P.box((0, y2 + 0.06, 1.0), (0.9, 0.05, 2.0), m("dark"), "Staff door")
