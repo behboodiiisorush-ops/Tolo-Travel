@@ -210,6 +210,18 @@ _phone = lambda f: ph.matrix_world.translation.copy()
 GAZE = [(1, _phone), (72, _zb("head"), 24), (289, _phone, 16), (409, _zb("pelvis", -0.6), 16),
         (505, _zb("pelvis", -0.55), 12), (712, _zb("head"), 20), (805, _zb("pelvis", -0.55), 18), (889, _phone, 14)]
 import pov_cam; OUT = pov_cam.hook(sc, arin, OUT, gaze=GAZE)      # style law: POV only (ZC_POV=1)
+if os.environ.get("ZC_PICK"):                                     # which object is at these pixels of the POV view?
+    from bpy_extras import view3d_utils
+    for f in [int(x) for x in os.environ["ZC_PICK"].split(",")]:
+        sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get(); cam = sc.camera
+        for u, v in ((0.25, 0.25), (0.4, 0.35), (0.5, 0.5), (0.2, 0.7), (0.6, 0.6)):
+            fr = [cam.matrix_world @ p for p in cam.data.view_frame(scene=sc)]   # tr, br, bl, tl
+            tl, tr, br, bl = fr[3], fr[0], fr[1], fr[2]
+            p = tl.lerp(tr, u).lerp(bl.lerp(br, u), v)
+            o = cam.matrix_world.translation; d = (p - o).normalized()
+            hit, loc, n, i, ob, m = sc.ray_cast(dg, o, d, distance=50)
+            print("PICK", f, (u, v), ob.name if hit else None, round((loc - o).length, 2) if hit else None)
+    sys.exit(0)
 if os.environ.get("ZC_BAGCHECK") == "1":      # which frames show a moved bag (only those need a re-render)
     from bpy_extras.object_utils import world_to_camera_view
     mk = sorted(sc.timeline_markers, key=lambda m: m.frame)

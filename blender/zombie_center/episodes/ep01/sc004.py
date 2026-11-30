@@ -34,14 +34,14 @@ sc.frame_start, sc.frame_end = G0, G1
 # ---------------------------------------------------------------- the Driver: sniffs, recoils, climbs off, runs
 zb_full = mocap.load(os.path.join(MOCAP, "zombie_biting.fbx"))
 zid = mocap.load(os.path.join(MOCAP, "zombie_idle.fbx"))
-face_dir = math.degrees(math.atan2(-body_dir.x, body_dir.y))
-mocap.apply(drv, zbite, start=G0, length=U(10) - G0, offset=(chest_at.x, chest_at.y, 0.0), facing=face_dir,
-            in_place=True, loop=True)
-mocap.apply(drv, zb_full, start=U(10), length=U(14) - U(10), offset=(chest_at.x, chest_at.y, 0.0), facing=face_dir,
+face_dir = PIN_FACE                                           # kneels beside him (sc003, POV)
+mocap.apply(drv, zcrawl, start=G0, length=U(10) - G0, offset=(PIN_OFF.x, PIN_OFF.y, 0.0), facing=face_dir,   # same slow
+            in_place=True, loop=True, speed=0.09, src_from=((G0 - PIN) / FPS * 0.09) % zcrawl.seconds)  # all-fours as SC003
+mocap.apply(drv, zb_full, start=U(10), length=U(14) - U(10), offset=(PIN_OFF.x, PIN_OFF.y, 0.0), facing=face_dir,
             in_place=True, src_from=4.6, speed=0.6, blend=10)                       # the getting-up part, slowed
-mocap.apply(drv, zid, start=U(14), length=U(16) - U(14), offset=(chest_at.x + 0.6, chest_at.y, 0.0), facing=-90.0,
+mocap.apply(drv, zid, start=U(14), length=U(16) - U(14), offset=((PIN_OFF - body_dir * 0.6).x, (PIN_OFF - body_dir * 0.6).y, 0.0), facing=PIN_FACE + 180,
             in_place=True, loop=True, blend=8)
-AWAY = [chest_at + Vector((0.6, 0, 0)), Vector((34.0, 22.6, 0)), Vector((44.0, 23.0, 0))]
+AWAY = [Vector(((PIN_OFF - body_dir * 0.6).x, (PIN_OFF - body_dir * 0.6).y, 0)), Vector((34.0, 22.6, 0)), Vector((44.0, 23.0, 0))]
 fW, lenW = path_fn(AWAY, 6.4)
 mocap.apply(drv, zrun, start=U(16), length=G1 - U(16) + 1, in_place=True, loop=True, speed=1.2,
             place=lambda j: (lambda p, h, d: ((p.x, p.y, 0.0), h))(*fW(j)), blend=4)
@@ -214,7 +214,7 @@ OUT4 = os.path.join(HERE, "out", "sc004"); os.makedirs(OUT4, exist_ok=True)
 # the hand on his ankle -> the crawler -> his own cut palm -> the phone -> run (eyes ahead) -> one look back -> ahead
 _b = lambda ch, b, dz=0.0: (lambda f: (ch.rig.matrix_world @ ch.rig.pose.bones[b].head) + Vector((0, 0, dz)))
 _phone = lambda f: ph.matrix_world.translation.copy()
-GAZE = [(G0, _b(drv, "head")), (U(19.5), None, 30), (U(29.6), _phone, 18), (U(32.95), _b(arin, "foot_l"), 6),
+GAZE = [(G0, _b(drv, "head")), (U(19.5), _b(drv, "head"), 20), (U(24.6), None, 30), (U(29.6), _phone, 18), (U(32.95), _b(arin, "foot_l"), 6),
         (U(34.0), _b(crawler, "head"), 8), (U(37.3), _b(arin, "hand_l"), 6), (U(38.9), _phone, 8),
         (U(39.6), "ahead", 8), (U(41.6), _b(crawler, "head"), 12), (U(43.4), "ahead", 12)]
 import pov_cam; OUT4 = pov_cam.hook(sc, arin, OUT4, gaze=GAZE)      # style law: POV only (ZC_POV=1)

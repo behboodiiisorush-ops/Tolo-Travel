@@ -182,3 +182,15 @@ then SC003–SC005, captions, sound mix, branding, QC report, final render split
 - Lessons for EP02: build phone screens AFTER their video exists (or composite in post); test every camera with a
   line-of-sight check (ray_cast to the eyes) before the final render; worker containers restart — tell workers to
   push every ~15 frames and wake every ~15 min; one local render job is limited to 2 h in this chat.
+
+### ▶ EP01 POV remake (30 Nov, from ~10:00 Berlin)
+- `pov_cam.py`: camera = Arin's eyes (ahead 9 cm, smoothed head motion, up 85% world-Z), his hair/eyes/brows hidden from
+  the camera; `GAZE` schedule per scene [(frame, target|None|"ahead", turn frames)]; `hook(sc, arin, OUT, gaze=, keep=)`
+  in every scene: `ZC_POV=1` -> frames in `out/<scene>_pov`, `ZC_POVTEST=N` -> 480x270 test stills every N frames.
+- SC002: phone screen in POV = post lays out/sc002_screen into the exact screen quad (`sc002_screen_quads.json`, made
+  by `ZC_POV=1 ZC_QUADS=1 sc002.py`; REDO it whenever sc002 motion changes). Screens need out/sc002_video (local only).
+- SC003/SC004 pin redone for POV: the Driver on all fours (zombie_running_crawl, speed 0.09) over his legs, head at his
+  eye level; root placed by measurement (3 passes). SC005: arms bent, elbows down (pole_at), call gaze door<->TV.
+- post.py: `ZC_POV=1` default -> POV frames, no character voices (effects still duck under the line windows),
+  `EP01_line_sheet.md` (who/start/end/length per line, +1 s cover) for the user's own recording.
+- Final render: worker branches `claude/zc-ep01-pov-NN`, collect with `tools/collect_pov.sh`.

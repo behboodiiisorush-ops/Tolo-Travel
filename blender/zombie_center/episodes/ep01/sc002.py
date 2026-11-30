@@ -103,7 +103,7 @@ if not os.path.exists(first):
 if not os.path.exists(first):                                 # no screen frames yet: grey placeholder
     os.makedirs(screen_dir, exist_ok=True)
     phone.screen_off(first)
-ph = phone.build(first, strength=0.55)
+ph = phone.build(first, strength=(0.16 if os.environ.get("ZC_POV") == "1" else 0.55))   # POV: screen readable, not blown
 img = bpy.data.images[bpy.data.materials[ph["screen_mat"]].node_tree.nodes[ph["screen_tex"]].image.name]
 # one screen image per frame, swapped by a frame-change handler (image sequences don't refresh on still renders)
 def _screen(scene, *_):
@@ -131,7 +131,8 @@ ph.hide_render = False; ph.keyframe_insert("hide_render", frame=F0 + N_CRAWL + 1
 A.place(ph, F0 + N_CRAWL + 18, HOLD, q_face)
 A.place(ph, F1, HOLD, q_face)
 for side, s in (("l", -1), ("r", 1)):
-    grip = HOLD + right * (0.085 * s) - up * 0.035 - (HOLD - eyec).normalized() * 0.01   # wrists at the phone's sides, a little below
+    _pov = os.environ.get("ZC_POV") == "1"           # POV: wrists wider and lower so the thumbs rest on the edges, not the video
+    grip = HOLD + right * ((0.105 if _pov else 0.085) * s) - up * (0.075 if _pov else 0.035) - (HOLD - eyec).normalized() * 0.01   # wrists at the phone's sides, a little below
     sh = arin.rig.matrix_world @ arin.rig.pose.bones[f"upperarm_{side}"].head
     elbow_aim = sh - up * 0.55 + right * (0.32 * s) - fwd * 0.05          # elbows down and a little out
     A.hand(arin, side, [(F0 + N_CRAWL, None), (F0 + N_CRAWL + 18, grip), (F1, grip)], ease=14, pole_at=elbow_aim)
@@ -205,6 +206,20 @@ _phone = lambda f: ph.matrix_world.translation.copy()
 _drv = lambda f: drv.rig.matrix_world @ drv.rig.pose.bones["head"].head
 GAZE = [(F0, "ahead"), (F0 + N_CRAWL + 10, _phone, 18), (2236, _drv, 34), (2410, _phone, 22)]
 import pov_cam; OUT = pov_cam.hook(sc, arin, OUT, gaze=GAZE)      # style law: POV only (ZC_POV=1)
+if os.environ.get("ZC_POV") == "1" and os.environ.get("ZC_QUADS") == "1":   # where the screen lands in each POV frame
+    import json                                                              # (post lays the real video into it)
+    from bpy_extras.object_utils import world_to_camera_view
+    so = bpy.data.objects[ph.name + "_screen"]; me = so.data
+    vs = [v.co.copy() for v in me.vertices]
+    quads = {}
+    for f in range(F0, F1 + 1):
+        sc.frame_set(f)
+        if ph.hide_render:
+            continue
+        pts = [world_to_camera_view(sc, sc.camera, so.matrix_world @ v) for v in vs]
+        quads[f] = [[round(q.x, 5), round(1 - q.y, 5), round(q.z, 4)] for q in pts]   # x, y from top, depth
+    json.dump(dict(local=[list(v) for v in vs], quads=quads), open(os.path.join(HERE, "sc002_screen_quads.json"), "w"))
+    print("QUADS", len(quads)); sys.exit(0)
 if MODE == "debug":       # third-person check of the kneel + phone hold
     sc.timeline_markers.clear(); f = int(os.environ.get("DBG_F", 1400)); sc.frame_set(f)
     print("DBG phone", tuple(round(v, 2) for v in ph.matrix_world.translation),

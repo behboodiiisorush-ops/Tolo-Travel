@@ -63,14 +63,49 @@ def walk_place(j, n=T(14) - T(8)):
     return ((p.x, p.y, 0.0), math.degrees(math.atan2(-v.x, v.y)))
 
 
-mocap.apply(arin, kneel, start=F0, length=T(8) - F0, offset=(W0.x, W0.y, 0), facing=0.0, in_place=True, loop=True)
+# POV (30 Nov): 0–8 s, natural: walks in through the half-open door, goes behind the shelf and pushes it (hands on its
+# side, slow push-walk) until it blocks the door, then stands and looks back at the door
+pwalk = mocap.load(os.path.join(MOCAP, "pistol_walk.fbx"))
+idle = mocap.load(os.path.join(MOCAP, "breathing_idle.fbx"))
+S_END = Vector((DOOR.x + 0.2, DOOR.y + 0.45, 0))
+PUSH_OFF = Vector((1.02, 0.0, 0))                                       # behind the shelf's east end (shelf is 1.2 m long in X)
+IN0, IN1 = Vector((DOOR.x + 0.05, DOOR.y - 0.6, 0)), Vector((DOOR.x + 0.35, DOOR.y + 0.9, 0))
+B0 = s0 + PUSH_OFF                                                      # behind the shelf at its start
+
+
+def in_place(j, n=T(3.0) - F0):
+    u = j / n
+    if u < 0.55:
+        p = IN0.lerp(IN1, u / 0.55); v = IN1 - IN0
+    else:
+        p = IN1.lerp(B0, (u - 0.55) / 0.45); v = B0 - IN1
+    return ((p.x, p.y, 0.0), math.degrees(math.atan2(-v.x, v.y)))
+
+
+def push_place(j, n=T(7.0) - T(3.0)):
+    u = j / n; u = u * u * (3 - 2 * u)
+    p = s0.lerp(S_END, u) + PUSH_OFF
+    return ((p.x, p.y, 0.0), 90.0)                                     # facing -X: pushing toward the door wall
+
+
+mocap.apply(arin, walk, start=F0, length=T(3.0) - F0, in_place=True, loop=True, speed=0.85, place=in_place)
+mocap.apply(arin, pwalk, start=T(3.0), length=T(7.0) - T(3.0), in_place=True, loop=True, speed=0.55, place=push_place, blend=8)
+END_P = S_END + PUSH_OFF
+mocap.apply(arin, idle, start=T(7.0), length=T(8) - T(7.0), offset=(END_P.x, END_P.y, 0), facing=90.0, in_place=True, blend=8)
+W0 = END_P
+# hands on the shelf's end post (x + 0.6) at the 1.1 m board while he pushes; elbows down
+_he = lambda f_, sy: (s0.lerp(S_END, 0 if f_ <= T(3.0) else 1) + Vector((0.6, sy, 1.12)))
+A.hand(arin, "l", [(T(2.6), None), (T(3.0), s0 + Vector((0.62, -0.16, 1.12))), (T(7.0), S_END + Vector((0.62, -0.16, 1.12))), (T(7.4), None)], ease=8)
+A.hand(arin, "r", [(T(2.6), None), (T(3.0), s0 + Vector((0.62, 0.16, 1.12))), (T(7.0), S_END + Vector((0.62, 0.16, 1.12))), (T(7.4), None)], ease=8)
 mocap.apply(arin, walk, start=T(8), length=T(14) - T(8), in_place=True, loop=True, speed=0.9, place=walk_place, blend=8)
 # 14–43.4: kneels in the narrow aisle behind the counter, side-on to it (facing +X, along the aisle)
 mocap.apply(arin, kneel, start=T(14), length=T(43.4) - T(14), offset=(CB.x, CB.y, 0), facing=-90.0, in_place=True,
             loop=True, blend=14)
 # 43.4–80: stands on «تو کی هستی؟», paces two steps with the phone at his ear
-mocap.apply(arin, pace, start=T(43.4), length=F1 - T(43.4) + 1, offset=(CB.x, CB.y, 0), facing=-90.0,
-            in_place=True, src_from=2.0, speed=0.8, blend=24)      # paces on the spot: stays in the aisle
+# POV (30 Nov): the pacing clip swung his free arm across his eyes -> stands, scared, looking round (hands low)
+nerv = mocap.load(os.path.join(MOCAP, "nervously_look_around.fbx"))
+mocap.apply(arin, nerv, start=T(43.4), length=F1 - T(43.4) + 1, offset=(CB.x, CB.y, 0), facing=-90.0,
+            in_place=True, loop=True, speed=0.8, blend=24)
 Q.ground(arin, F0, F1)
 sc.frame_set(T(18))
 eyes = arin.parts["Eyes"][0]
@@ -87,12 +122,13 @@ def eyes_at(f):
 ek = eyes_at(T(18))
 fwd = Vector((1, 0, 0)); up = Vector((0, 0, 1)); right = fwd.cross(up)
 # bandaging (14–24): left hand held out palm-up, right hand works over it; disinfectant bottle, then gauze
-work = ek + fwd * 0.38 - up * 0.42
-A.hand(arin, "l", [(T(14.5), None), (T(15.5), work - right * 0.04), (T(23.5), work - right * 0.04), (T(24.5), None)], ease=10)
-A.hand(arin, "r", [(T(14.5), None), (T(15.5), work + right * 0.12 + up * 0.08),
-                   (T(17.0), work + right * 0.02 + up * 0.06), (T(18.5), work + right * 0.08 + up * 0.02),
-                   (T(20.0), work - right * 0.02 - up * 0.04), (T(21.5), work + right * 0.06 + up * 0.03),
-                   (T(23.5), work + right * 0.02), (T(24.5), None)], ease=10)
+work = ek + fwd * 0.20 - up * 0.47                    # POV: hands near his body at belly height (arms bent, not stretched)
+_elb = lambda sd, s_: (arin.rig.matrix_world @ arin.rig.pose.bones[f"upperarm_{sd}"].head) - up * 0.55 + right * (0.18 * s_)   # elbows down
+A.hand(arin, "l", [(T(14.5), None), (T(15.5), work - right * 0.04), (T(23.5), work - right * 0.04), (T(24.5), None)], ease=10, pole_at=_elb("l", -1))
+A.hand(arin, "r", [(T(14.5), None), (T(15.5), work + right * 0.07 + up * 0.08),     # right hand works right over the palm
+                   (T(17.0), work + right * 0.01 + up * 0.06), (T(18.5), work + right * 0.04 + up * 0.04),
+                   (T(20.0), work - right * 0.01 + up * 0.03), (T(21.5), work + right * 0.03 + up * 0.05),
+                   (T(23.5), work + right * 0.02), (T(24.5), None)], ease=10, pole_at=_elb("r", 1))
 # rubs his eyes (27–29.5) then dials (29.5–34): right hand to the eyes, then phone held low in both hands
 A.hand(arin, "r", [(T(26.8), None), (T(27.4), ek + fwd * 0.05 - up * 0.01), (T(29.2), ek + fwd * 0.05), (T(29.8), None)], ease=8)
 dis_m = P.mat("MAT_Disinfectant", (0.85, 0.9, 0.95), rough=0.2, alpha=0.8)
@@ -130,9 +166,10 @@ def _screen(scene, *_):
 
 bpy.app.handlers.frame_change_pre.append(_screen)
 sc.frame_set(T(29.6))
-hold = ek + fwd * 0.28 - up * 0.2
+hold = ek + fwd * 0.26 - up * 0.36 + right * 0.04          # POV: low in front of him, elbow down: his arm out of the view
 ph.location = hold; ph.rotation_mode = "QUATERNION"; ph.rotation_quaternion = (ek - hold).normalized().to_track_quat("Z", "Y")
-A.hand(arin, "r", [(T(29.6), None), (T(30.2), hold + right * 0.03), (T(39.4), hold + right * 0.03), (T(40.0), None)], ease=6)
+A.hand(arin, "r", [(T(29.6), None), (T(30.2), hold + right * 0.03), (T(39.4), hold + right * 0.03), (T(76.6), hold + right * 0.03 - up * 0.04),   # POV: call on speaker, phone low
+                   (T(77.2), None)], ease=6, pole_at=_elb("r", 1))
 A.carry(ph, arin, "r", T(30.2), F1)
 ph.location = hold - up * 5.0; ph.keyframe_insert("location", frame=F0); ph.keyframe_insert("location", frame=T(29.5))   # in his pocket
 ph.location = hold; ph.keyframe_insert("location", frame=T(29.6))
@@ -234,6 +271,14 @@ for _i, (_f0, _side) in enumerate(_merged):
 print("CALL_CUTS", CALL_CUTS)
 cam("CAM5_S8_med", Vector((-1.2, -0.6, 1.45)), Vector((CB.x + 0.3, CB.y, 1.3)), 35, SHOTS[11][0], (2.6, 4.0))
 
+if os.environ.get("ZC_HANDPROBE") == "1":                   # where his hands really are vs. their targets
+    for t in (16.0, 18.0, 21.0, 31.0, 36.0):
+        sc.frame_set(T(t)); P_ = lambda b: arin.rig.matrix_world @ arin.rig.pose.bones[b].head
+        print("HANDPROBE", t, "eyes", tuple(round(v, 2) for v in eyes_at(T(t))), "work", tuple(round(v, 2) for v in work),
+              "hold", tuple(round(v, 2) for v in hold), "hand_l", tuple(round(v, 2) for v in P_("hand_l")),
+              "hand_r", tuple(round(v, 2) for v in P_("hand_r")), "elbow_r", tuple(round(v, 2) for v in P_("lowerarm_r")),
+              "sh_l", tuple(round(v, 2) for v in P_("upperarm_l")))
+    sys.exit(0)
 if os.environ.get("ZC_PROBE") == "1":                      # where Arin's face points during the call (camera planning)
     import math as _m
     for _t in range(37, 78):
@@ -260,11 +305,26 @@ sc.render.image_settings.file_format = "PNG"
 # (memory flash keeps its own shot) -> on the call his head moves freely -> the door when it is hit
 _b = lambda ch, b, dz=0.0: (lambda f: (ch.rig.matrix_world @ ch.rig.pose.bones[b].head) + Vector((0, 0, dz)))
 _phone = lambda f: ph.matrix_world.translation.copy()
-GAZE = [(1, DOOR + Vector((0, 0, 1.1))), (T(3.0), lambda f: shelf.matrix_world.translation + Vector((0, 0, 0.8)), 14),
-        (T(7.6), "ahead", 14), (T(8.6), TV + Vector((0, 0, -0.2)), 16), (T(12.6), "ahead", 16),
-        (T(14.8), _b(arin, "hand_l"), 18), (T(27.2), None, 10), (T(29.0), _phone, 12), (T(39.5), None, 20),
+def _call_look(f):
+    from mathutils import Matrix
+    base = DOOR.lerp(TV, 0.42 + 0.3 * math.sin(f * 0.017)) + Vector((0, 0, 1.0 + 0.1 * math.sin(f * 0.033)))
+    e = arin.rig.matrix_world @ arin.rig.pose.bones["head"].head + Vector((0, 0, 0.08))
+    h = arin.rig.matrix_world @ arin.rig.pose.bones["hand_r"].head
+    d = base - e; dh = h - e
+    d2, dh2 = Vector((d.x, d.y, 0)).normalized(), Vector((dh.x, dh.y, 0)).normalized()
+    ang = d2.angle(dh2) if dh2.length > 0 else math.pi
+    lim = math.radians(40)
+    if ang < lim:                                   # turn the look away from the phone hand
+        sgn = 1 if dh2.cross(d2).z >= 0 else -1
+        d2 = Matrix.Rotation(sgn * (lim - ang), 3, "Z") @ d2
+    return e + d2 * 3.0 + Vector((0, 0, d.z / max(0.01, d.length) * 3.0))
+
+
+GAZE = [(1, "ahead"), (T(1.4), lambda f: shelf.matrix_world.translation + Vector((0, 0, 0.9)), 14),
+        (T(3.2), DOOR + Vector((0.2, 0, 1.3)), 16), (T(7.9), "ahead", 12), (T(8.6), TV + Vector((0, 0, -0.2)), 16), (T(12.6), "ahead", 16),
+        (T(14.8), _b(arin, "hand_l"), 18), (T(27.2), None, 10), (T(29.0), _phone, 12), (T(39.5), lambda f: DOOR.lerp(TV, 0.42 + 0.3 * math.sin(f * 0.017)) + Vector((0, 0, 1.0 + 0.1 * math.sin(f * 0.033))), 24),   # door <-> lit TV, never toward the hand at his ear
         (T(77.2), DOOR + Vector((0, 0, 1.2)), 6)]
-import pov_cam; OUT = pov_cam.hook(sc, arin, OUT, gaze=GAZE,
+import pov_cam; OUT = pov_cam.hook(sc, arin, OUT, gaze=GAZE, max_turn=50,
                                    keep=[(SHOTS[3][0], SHOTS[4][0] - 1, "CAM5_S4_flash")])      # style law: POV only
 if MODE == "layout":
     sc.eevee.taa_render_samples = 8
