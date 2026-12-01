@@ -3,8 +3,9 @@
 # odd frames here (from the end of the film backwards, so a helper still working from its start is not duplicated)
 cd "$(dirname "$0")"
 mkdir -p frames
-for x in a b c d e f g h i j k l m n o p q r s t u v; do
-  git -C ../.. fetch -q origin claude/lastcall-frames-$x 2>/dev/null || continue
+for x in fix-a fix-b fix-c fix-d fix-e fix-f fix-g fix-h frames-a frames-b frames-c frames-d frames-e frames-f frames-g frames-h frames-i frames-j frames-k frames-l frames-m frames-n frames-o frames-p frames-q frames-r frames-s frames-t frames-u frames-v; do
+  git -C ../.. fetch -q origin claude/lastcall-$x 2>/dev/null || continue
+  rm -rf /tmp/claude-0/blender/last_call/frames
   git -C ../.. archive FETCH_HEAD blender/last_call/frames 2>/dev/null | tar -x -C /tmp/claude-0/ 2>/dev/null && \
     cp -n /tmp/claude-0/blender/last_call/frames/f_*.png frames/ 2>/dev/null
 done
