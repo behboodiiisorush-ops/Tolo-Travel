@@ -123,7 +123,7 @@ hold("daniel", "falling_down", 3.25, 5.55, (*DA, SIT + 0.1), heading(DA, A1_ME),
 hold("daniel", "falling_down", 5.55, END + 0.2, (*DA, SIT + 0.1), heading(DA, A1_ME), src_from=2.2, speed=0.002)
 # Sara: cowers, then (40-50 s) holds her phone low and records
 hold("sara", "terrified", 0.0, 40.0, (*SA, SIT), heading(SA, A1_IN), src_from=2.0, loop=True)
-hold("sara", "breathing_idle", 40.0, 50.0, (*SA, SIT), heading(SA, ME), loop=True, blend=10)
+hold("sara", "terrified", 40.0, 50.0, (*SA, SIT), heading(SA, A1_IN), src_from=2.0, loop=True)   # stays down (standing she stood on Daniel), recording low
 hold("sara", "terrified", 50.0, END + 0.2, (*SA, SIT), heading(SA, LS2), src_from=6.0, loop=True, blend=10)
 for k, who in enumerate(("s1", "s2", "s3", "s4", "s5")):
     x, y = SEATS[who]
