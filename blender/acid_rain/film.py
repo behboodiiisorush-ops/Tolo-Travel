@@ -195,8 +195,8 @@ K_POS = Vector((9.85, -2.05, 0))
 stay(keeper, "nervously_look_around", F0, T(25.4), Vector((11.3, -1.6, 0)), 135.0)
 k_end = along(keeper, "walking", T(25.4) + 1, [Vector((11.3, -1.6, 0)), K_POS], 1.6, blend=8)
 stay(keeper, "breathing_idle", k_end, T(26.9) - 1, K_POS, 70.0)                       # presses the button (26.25 s)
-K_PUSH = Vector((10.1, -1.15, 0)); K_WAIT = Vector((10.45, -2.1, 0)); K_GRIP = Vector((9.85, -2.2, 0))
-k1 = along(keeper, "walking", T(26.9), [K_POS, K_PUSH], 1.4, blend=6)
+K_PUSH = Vector((10.1, -1.05, 0)); K_WAIT = Vector((10.45, -2.1, 0)); K_GRIP = Vector((9.85, -2.2, 0))
+k1 = along(keeper, "walking", T(26.9), [K_POS, Vector((10.1, -1.45, 0)), K_PUSH], 1.1, blend=6)   # keeps ~0.6 m from Arin as he backs off
 stay(keeper, "hands_forward_gesture", k1, T(29.2), K_PUSH, 0.0, spd=1.3)                 # pushes Arin back
 k2 = along(keeper, "walking", T(29.2) + 1, [K_PUSH, K_WAIT], 1.0, blend=8)
 stay(keeper, "breathing_idle", k2, T(49.6) - 1, K_WAIT, 45.0, spd=0.8)
@@ -386,6 +386,11 @@ if MODE == "probe":
               "hit", ob.name if hit else None, round((loc - o).length, 2) if hit else None,
               "arin_rz", round(math.degrees(arin.rig.rotation_euler.z) - 180, 1),
               "keeper", tuple(round(v, 2) for v in bone(keeper, "head")), "shutter_z", round(sh.location.z, 2))
+        from bpy_extras.object_utils import world_to_camera_view as w2c
+        for nm, pt in (("BTN", BTN), ("handL", bone(arin, "hand_l")), ("MESH", MESH), ("kHandR", bone(keeper, "hand_r")),
+                       ("lenaHead", bone(lena, "head")), ("rabbit", rabbit.matrix_world.translation)):
+            v = w2c(sc, cam, pt); print("   ", nm, tuple(round(c, 2) for c in pt), "view", tuple(round(c, 2) for c in v))
+        print("    arin_head", tuple(round(v, 2) for v in bone(arin, "head")))
     sys.exit(0)
 if MODE == "test":
     sc.render.engine = "BLENDER_EEVEE"; sc.eevee.taa_render_samples = 6
