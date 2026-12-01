@@ -57,8 +57,13 @@ def main():
                     "-bufsize", "5000k", "-g", str(2 * FPS), "-keyint_min", str(2 * FPS), "-sc_threshold", "0",
                     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
                     "-movflags", "+faststart", out], check=True)
+    # the app takes files up to 500 MB: two halves, played in a row by list.txt
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", out, "-c", "copy", "-map", "0", "-f", "segment",
+                    "-segment_times", "1150", "-reset_timestamps", "1", "-segment_start_number", "1",
+                    "-movflags", "+faststart", os.path.join(OUT, "tolo_live_%d.mp4")], check=True)
+    os.remove(out)
     shutil.rmtree(TMP, ignore_errors=True)
-    print(out)
+    print(OUT)
 
 
 if __name__ == "__main__":

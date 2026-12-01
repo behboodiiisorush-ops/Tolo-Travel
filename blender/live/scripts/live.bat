@@ -10,5 +10,5 @@ if errorlevel 1 (
   for /r "%LOCALAPPDATA%\Microsoft\WinGet" %%f in (ffmpeg.exe) do if exist "%%f" set "FF=%%f"
 )
 echo %date% %time% start >> live_log.txt
-"%FF%" -hide_banner -loglevel warning -re -stream_loop -1 -i tolo_live.mp4 -t %DUR% -c copy -f flv "rtmp://a.rtmp.youtube.com/live2/%KEY%" 2>> live_log.txt
+"%FF%" -hide_banner -loglevel warning -re -f concat -safe 0 -stream_loop -1 -i list.txt -t %DUR% -c copy -f flv "rtmp://a.rtmp.youtube.com/live2/%KEY%" 2>> live_log.txt
 echo %date% %time% end >> live_log.txt
