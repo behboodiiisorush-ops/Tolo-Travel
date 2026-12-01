@@ -81,6 +81,27 @@ CAST = {
         hair=None, brow="eyebrow006", balaclava=(0.05, 0.05, 0.055),
         clothes={"elvs_hooded_sweat_jacket1": (0.07, 0.07, 0.08), "punkduck_male_classic_jeans": (0.08, 0.08, 0.09),
                  "shoes03": (0.05, 0.05, 0.05)}),
+    # --- early humans (history channel, blender/history/): hide clothes, barefoot, no modern items
+    "firekeeper": dict(
+        fa="آتش‌دار", role="Early human woman, ~25, the first to pick up fire. Hide wrap, long messy dark hair, barefoot.",
+        gender=0.0, age=0.5, height=0.45, weight=0.4, muscle=0.6, skin="young_caucasian_female",
+        skin_tint=(0.6, 0.42, 0.3), hair="punkduck_alpha7_long", hair_col=(0.05, 0.04, 0.035), brow="eyebrow011",
+        clothes={"joepal_crude_t-shirt_female": (0.36, 0.24, 0.14), "cortu_jeans_shorts": (0.3, 0.2, 0.12)}),
+    "hunter": dict(
+        fa="شکارچی", role="Early human man, ~30, strong, wary. Hide top and wrap, shaggy hair, barefoot.",
+        gender=1.0, age=0.55, height=0.6, weight=0.5, muscle=0.8, skin="young_caucasian_male",
+        skin_tint=(0.52, 0.36, 0.25), hair="elvs_grump_hair", hair_col=(0.06, 0.045, 0.035), brow="eyebrow006",
+        clothes={"elvs_crude_t-shirt_male": (0.42, 0.3, 0.18), "cortu_jeans_shorts": (0.26, 0.18, 0.11)}),
+    "elder": dict(
+        fa="پیر", role="Early human elder, ~55, grey hair, hide tunic with a sash, barefoot. The storyteller.",
+        gender=1.0, age=0.8, height=0.5, weight=0.45, muscle=0.45, skin="old_caucasian_male",
+        skin_tint=(0.56, 0.4, 0.29), hair="long01", hair_set=(0.55, 0.53, 0.5), brow="eyebrow005",
+        clothes={"drednicolson_asymmetric_tunic_and_sash": (0.4, 0.29, 0.18)}),
+    "child": dict(
+        fa="بچه", role="Early human child, ~9, curious. Small hide wrap, curly hair, barefoot.",
+        gender=1.0, age=0.2, height=0.2, weight=0.4, muscle=0.35, skin="young_caucasian_male",
+        skin_tint=(0.58, 0.4, 0.28), hair="o4saken_curly01", hair_col=(0.06, 0.045, 0.035), brow="eyebrow003",
+        clothes={"elvs_crude_t-shirt_male": (0.45, 0.33, 0.2), "cortu_jeans_shorts": (0.3, 0.21, 0.13)}),
 }
 
 EXTRA_HAIR_M = ["short01", "short02", "short03", "short04", "o4saken_curly01", "elvs_short_side_do"]
