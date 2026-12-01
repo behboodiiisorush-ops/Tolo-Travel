@@ -1,6 +1,7 @@
-local - 1 470
-a session_0195jcA6v4QN1vGkmA8QNF8m 471 940
-b session_0195jcA6EdLH8VA91ud45zaY 941 1410
-c session_0195jcA5tSekmc6KGHS5tXSV 1411 1880
-d session_0195jcA5QwvCARbUeVPQzs88 1881 2350
-e session_0195jcA4PXZpWxzW21D2uEQV 2351 2809
+# render 2 (user's own voice take), branches claude/shelter5v-frames-X, N=2857
+local - 1 476
+a session_0195jcA6T4BvhKkHSgjSWq1q 477 952
+b session_0195jcA7siYRwrHQYiKYKfkg 953 1428
+c session_0195jcA4j44hMzieMfmTjFhL 1429 1904
+d session_0195jcA5XJAXriQgkqXe3Jcu 1905 2380
+e session_0195jcA4NfyFMaE1RU14pucq 2381 2857
