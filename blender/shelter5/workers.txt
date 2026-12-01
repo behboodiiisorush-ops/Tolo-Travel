@@ -5,3 +5,6 @@ b session_0195jcA7siYRwrHQYiKYKfkg 953 1428
 c session_0195jcA4j44hMzieMfmTjFhL 1429 1904
 d session_0195jcA5XJAXriQgkqXe3Jcu 1905 2380
 e session_0195jcA4NfyFMaE1RU14pucq 2381 2857
+# local chain died at frame 79 (container restart); local restarted 81-300, extra workers:
+f session_0195jcA6xLLMviaRy51UkdCb 301 388
+g session_0195jcA5m1RAkUC56nKYafwp 389 476
