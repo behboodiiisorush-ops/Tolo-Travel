@@ -214,6 +214,29 @@ def mesh_from(name, verts, faces, m):
     return o
 
 
+def flame_mesh(name, base, r, h, m, tilt=(0, 0, 0)):
+    """Teardrop: round bottom, pulled to a soft point at the top (origin at the base)."""
+    vs, fs = [], []
+    rings, seg_ = 9, 14
+    for i in range(rings + 1):
+        u = i / rings                       # 0 bottom .. 1 tip
+        z = h * u
+        rr = r * (math.sin(math.pi * min(1.0, u * 2.2)) if u < 0.23 else (1 - u) ** 1.3 * 1.25)
+        for k in range(seg_):
+            a = 2 * math.pi * k / seg_
+            vs.append((rr * math.cos(a), rr * math.sin(a), z))
+    for i in range(rings):
+        for k in range(seg_):
+            a0, a1 = i * seg_ + k, i * seg_ + (k + 1) % seg_
+            fs.append((a0, a1, a1 + seg_, a0 + seg_))
+    o = mesh_from(name, vs, fs, m)
+    for p_ in o.data.polygons:
+        p_.use_smooth = True
+    o.location = base
+    o.rotation_euler = tilt
+    return o
+
+
 def cone(name, base, r, h, m, verts=10, tilt=(0, 0, 0)):
     vs = [(r * math.cos(2 * math.pi * i / verts), r * math.sin(2 * math.pi * i / verts), 0) for i in range(verts)]
     vs.append((0, 0, h))
@@ -263,7 +286,6 @@ tuft.location = (0, 0, -50)
 emit_area = mesh_from("Grass area", [(-30, -25, 0), (30, -25, 0), (30, 30, 0), (-30, 30, 0)], [(0, 1, 2, 3)],
                       M_["ground"])
 emit_area.location = (2, 4, 0.02)
-emit_area.hide_render = True
 ps = emit_area.modifiers.new("Grass", "PARTICLE_SYSTEM").particle_system
 pset = ps.settings
 pset.type = "HAIR"
@@ -385,7 +407,7 @@ def fire(name, loc, size, spans, light=60.0, grow=None, parent=None):
         a = 2 * math.pi * k / 6 + R.uniform(-0.3, 0.3)
         r = 0.0 if k == 0 else 0.35
         base = (r * size * math.cos(a), r * size * math.sin(a), 0)
-        fl = cone(f"{name} flame {k}", base, size * (0.28 if k == 0 else 0.18), size * (1.0 if k == 0 else 0.6),
+        fl = flame_mesh(f"{name} flame {k}", base, size * (0.3 if k == 0 else 0.2), size * (1.1 if k == 0 else 0.65),
                   FLAME_IN if k % 2 == 0 else FLAME_OUT, tilt=(R.uniform(-0.15, 0.15), R.uniform(-0.15, 0.15), 0))
         fl.parent = root
         flames.append((fl, R.uniform(0, 10), base))
@@ -582,8 +604,9 @@ for who, a, clipn, sf in (("hunter", -35, "reloading", 0.0), ("elder", 70, "knee
 # F (48-58): she kneels and strikes two stones over a little nest of dry grass
 F_POS = Vector((PIT.x + 2.4, PIT.y - 0.6, CAVE.z))
 F_FACE = 90.0       # facing -X
-for t in (48.0, 51.7, 55.4):
-    act("firekeeper", "reloading", t, min(58.0, t + 3.7), tuple(F_POS), F_FACE)
+act("firekeeper", "opening_a_filing_cabinet", 48.0, 58.0, tuple(F_POS), F_FACE, src_from=2.2)
+for _t in (48.5, 50, 52, 54, 56, 57.8):
+    print("F HANDS", _t, tuple(round(v, 2) for v in hands_mid("firekeeper", fr(_t))[2]))
 for who in ("hunter", "elder", "child"):
     away(who, 48.0, 58.0)
 # G (58-70): night in the shelter: the elder tells a story on a rock, the others listen
@@ -646,7 +669,8 @@ for f in range(fr(36.0), fr(48.0) + 1):
 TINDER = F_POS + fwd_of("firekeeper") * 0.0
 sc.frame_set(fr(48.0))
 _fw = fwd_of("firekeeper")
-TINDER = F_POS + _fw * 0.42 + Vector((0, 0, 0.03))
+_lo = min((hands_mid("firekeeper", f)[2] for f in range(fr(49.0), fr(53.0), 3)), key=lambda v: v.z)
+TINDER = Vector((_lo.x, _lo.y, CAVE.z + 0.03)) + _fw * 0.08
 P.sphere(tuple(TINDER), 0.09, M_["tinder"], "Tinder nest", scale=(1.3, 1.3, 0.5))
 dists = []
 for f in range(fr(48.0), fr(58.0) + 1):
@@ -655,7 +679,7 @@ for f in range(fr(48.0), fr(58.0) + 1):
         s.location = h + (m - h).normalized() * 0.02
         s.keyframe_insert("location", frame=f)
     dists.append((f, (l - r).length, m.copy()))
-hits = [f for (f, d, m), (_, d0, _), (_, d1, _) in zip(dists[1:-1], dists[:-2], dists[2:]) if d < d0 and d <= d1 and d < 0.2]
+hits = [f for (f, d, m), (_, d0, _), (_, d1, _) in zip(dists[1:-1], dists[:-2], dists[2:]) if d < d0 and d <= d1 and d < 0.25]
 print("STRIKES", [(h - 1) / FPS for h in hits])
 spark_n = 0
 for h in hits[:12]:
@@ -740,8 +764,8 @@ flash.rotation_euler = (math.radians(40), 0, math.radians(160))
 flash.data.color = (0.8, 0.85, 1.0)
 
 # (t, horizon, zenith, star strength, bg strength, moon energy, moon colour)
-NIGHT = ((0.035, 0.04, 0.07), (0.005, 0.007, 0.018), 2.0, 1.0, 0.35, (0.55, 0.65, 1.0))
-STORM = ((0.03, 0.032, 0.045), (0.01, 0.01, 0.015), 0.0, 1.0, 0.12, (0.6, 0.65, 0.8))
+NIGHT = ((0.06, 0.07, 0.12), (0.008, 0.011, 0.028), 2.0, 1.0, 0.9, (0.55, 0.65, 1.0))
+STORM = ((0.05, 0.052, 0.07), (0.015, 0.015, 0.022), 0.0, 1.0, 0.35, (0.6, 0.65, 0.8))
 DAWN = ((0.38, 0.3, 0.28), (0.08, 0.1, 0.16), 0.0, 1.0, 1.2, (1.0, 0.72, 0.5))
 SKY = [(0.0, NIGHT), (8.0, STORM), (16.0, DAWN), (26.0, NIGHT), (36.0, NIGHT), (48.0, NIGHT), (58.0, NIGHT),
        (70.0, NIGHT)]
@@ -795,17 +819,17 @@ def ev(v):
 # per shot: keys (t, eye, look-at, lens); between keys the camera eases; look-at may follow someone
 SHOTS = [
     [(0.0, (3.2, -13.0, 1.7), (0.0, 1.0, 1.0), 30), (8.0, (1.6, -6.8, 1.3), (0.0, 0.8, 0.8), 32)],
-    [(8.0, (-2.6, -4.2, 1.2), DEAD + Vector((0, 0, 3.5)), 24), (16.0, (-2.0, -3.4, 1.0), DEAD + Vector((0, 0, 4.0)), 26)],
+    [(8.0, (-1.9, -4.6, 1.3), DEAD + Vector((0, 0, 3.0)), 26), (16.0, (-1.5, -3.8, 1.15), DEAD + Vector((0, 0, 3.6)), 28)],
     [(16.0, (10.8, 5.2, 1.5), head("firekeeper"), 35), (20.6, (10.2, 7.6, 1.2), head("firekeeper"), 40),
      (26.0, (9.4, 8.6, 0.9), hands("firekeeper"), 45)],
     [(26.0, (0.5, 5.2, 1.6), head("firekeeper"), 30), (36.0, (0.0, -3.6, 1.6), head("firekeeper"), 30)],
     [(36.0, PIT + Vector((-3.2, -2.6, 1.3)), PIT + Vector((0, 0, 0.5)), 28),
      (48.0, PIT + Vector((1.5, -3.6, 1.0)), PIT + Vector((0, 0, 0.5)), 30)],
-    [(48.0, F_POS + Vector((-0.2, -1.3, 0.8)), hands("firekeeper"), 50),
-     (53.5, F_POS + Vector((-0.5, -1.0, 0.5)), TINDER + Vector((0, 0, 0.15)), 55),
-     (58.0, F_POS + Vector((-0.7, -0.8, 0.35)), TINDER + Vector((0, 0, 0.1)), 60)],
-    [(58.0, PIT + Vector((2.8, -2.0, 1.2)), head("elder"), 40), (64.0, PIT + Vector((2.0, -1.6, 1.4)), head("elder"), 34),
-     (70.0, PIT + Vector((0.8, -0.6, 1.5)), WALL_C, 26)],
+    [(48.0, TINDER + Vector((-0.9, -1.4, 0.7)), hands("firekeeper"), 40),
+     (53.5, TINDER + Vector((-0.8, -1.1, 0.45)), TINDER + Vector((0, 0, 0.12)), 45),
+     (58.0, TINDER + Vector((-0.7, -0.9, 0.3)), TINDER + Vector((0, 0, 0.1)), 50)],
+    [(58.0, PIT + Vector((1.3, 2.7, 1.35)), head("elder"), 40), (64.0, PIT + Vector((0.7, 2.4, 1.45)), head("elder"), 34),
+     (70.0, PIT + Vector((-1.0, 0.6, 1.5)), WALL_C, 26)],
     [(70.0, PIT + Vector((0, -2.0, 1.6)), PIT + Vector((0, 0, 0.5)), 24),
      (73.0, CAVE + Vector((0, -6.0, 6.0)), CAVE + Vector((0, -30, 0)), 22),
      (80.0, CAVE + Vector((0, -12.0, 32.0)), CAVE + Vector((10, -110, 0)), 20)],

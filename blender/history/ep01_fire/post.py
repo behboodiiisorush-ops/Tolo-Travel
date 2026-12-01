@@ -5,7 +5,7 @@
     out/fire.mp4         subtitles + narrator + effects (if out/fire_mix.wav exists)
 """
 import os, shutil, subprocess, sys
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from captions import LINES, END, CARD, QUESTION, TITLE, SUBTITLE, SERIES  # noqa: E402
@@ -49,6 +49,13 @@ def chunks(a, b, text, maxw, d, f):
         out.append((t, t + dt, g))
         t += dt
     return out
+
+
+def glow(img):
+    """Soft bloom around the flames, sparks and eyes (bright pixels blurred and screened back on)."""
+    hi = img.point(lambda v: max(0, v - 185) * 3)
+    g = hi.resize((W // 4, H // 4)).filter(ImageFilter.GaussianBlur(9)).resize((W, H), Image.BILINEAR)
+    return ImageChops.screen(img, g)
 
 
 def subtitle(img, t):
@@ -120,6 +127,7 @@ def main():
         if i < len(names):
             img = Image.open(os.path.join(TMP, names[i])).convert("RGB")
             os.remove(os.path.join(TMP, names[i]))
+            img = glow(img)
             if t < 6.5:
                 img = title(img, t)
             fade = min(1.0, max(0.0, (END - t) / 0.8), max(0.0, t / 0.6))
