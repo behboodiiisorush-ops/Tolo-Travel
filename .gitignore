@@ -60,3 +60,4 @@ blender/radio/post_tmp/
 blender/radio/*.blend
 blender/radio/*.blend1
 blender/radio/out/*.wav
+wallet/*.json
