@@ -324,6 +324,18 @@ sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Base Con
 sc.render.resolution_x, sc.render.resolution_y = 1080, 1920
 json.dump(dict(F0=F0, F1=F1, FPS=FPS), open(os.path.join(HERE, "out", "events.json"), "w"))
 if MODE == "probe":
+    import mathutils
+    for x in os.environ.get("PROBE_LIST", "").split(","):
+        if not x: continue
+        f = T(float(x)); sc.frame_set(f); cam = sc.camera
+        fw = cam.matrix_world.to_quaternion() @ Vector((0, 0, -1))
+        dg = bpy.context.evaluated_depsgraph_get()
+        o = cam.matrix_world.translation
+        hit, loc, _n, _i, ob, _m = sc.ray_cast(dg, o + fw * 0.08, fw, distance=60)
+        print("PROBE", x, "cam", tuple(round(v, 2) for v in o), "fwd", tuple(round(v, 2) for v in fw),
+              "hit", ob.name if hit else None, round((loc - o).length, 2) if hit else None,
+              "arin_rz", round(math.degrees(arin.rig.rotation_euler.z) - 180, 1),
+              "keeper", tuple(round(v, 2) for v in bone(keeper, "head")), "shutter_z", round(sh.location.z, 2))
     sys.exit(0)
 if MODE == "test":
     sc.render.engine = "BLENDER_EEVEE"; sc.eevee.taa_render_samples = 6
