@@ -15,6 +15,7 @@ src = src.replace("from lines1b import SHOTS, LINES, END, FPS, fr, shot_at, BOOM
                   "from lines2 import SHOTS, LINES, END, FPS, fr, shot_at, BOOM")
 src = src.replace("t_go = 6.2 + 0.55 * k", "t_go = -100.0 + 0.55 * k")          # the SUVs are parked
 exec(compile(src, "scene1b_set", "exec"))
+HERE = os.path.dirname(os.path.abspath(__file__))       # (the set code set HERE to ep1)
 import bpy  # noqa: E402
 from mathutils import Vector, Matrix  # noqa: E402
 from lines2 import SHOT_DOWN, RING  # noqa: E402
@@ -97,7 +98,7 @@ def heading(a, b):
 
 ME = (23.65, 2.3)                     # me (ep1 ARIAN_PEEK)
 A1_IN, A1_ME = (26.7, 6.6), (24.29, 3.2)
-A1_SIDE = (25.6, 4.4)
+A1_SIDE = (26.0, 6.3)                 # guards by the door (clear of the teacher)
 A2_BACK = (25.4, 5.3)
 TE_IN, A2_PUSH = (26.1, 4.9), (26.6, 5.5)
 TE2 = (25.0, 2.35)                    # the teacher steps up to the leader
