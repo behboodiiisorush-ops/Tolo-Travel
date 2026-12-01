@@ -48,8 +48,12 @@ holes = [(AW["x0"], AW["x1"] + 0.5, AW["y0"], AW["y1"], -1, AW["z_edge"] + 0.3),
          (S.STOP["x0"] - 0.3, S.STOP["x1"] + 0.3, S.STOP["y0"] - 0.25, S.STOP["y1"] + 0.25, -1, S.STOP["h"]),
          (2.5, 4.3, -1.55, 2.95, -1, 1.3)]                        # under the parked car [0]
 rain_k = [(T(9.4), 0.0), (T(10.0), 0.02), (T(11.2), 0.35), (T(13.0), 1.0), (T(33.0), 1.0), (T(36.0), 0.55), (T(66.0), 0.6)]
-fx.rain((-4.5, 9.0, -18, 14), holes, rain_k)
-fx.sizzle((-4.5, 9.0, -12, 10), holes, rain_k)
+RAIN = fx.rain((-4.5, 9.0, -18, 14), holes, rain_k, n=60000)
+SIZZ = fx.sizzle((-4.5, 9.0, -12, 10), holes, rain_k)
+HEAVY = []
+for o in (RAIN, SIZZ):
+    for m in o.modifiers:
+        m.show_viewport = False; HEAVY.append(m)
 
 
 def path_fn(pts, speed):
@@ -67,11 +71,11 @@ def path_fn(pts, speed):
     return at, total
 
 
-def along(ch, c, f0, pts, speed, blend=6, spd=1.0):
+def along(ch, c, f0, pts, speed, blend=6, spd=1.0, turn=0.0):
     fn, L = path_fn([Vector(p) for p in pts], speed)
     n = int(math.ceil(L / speed * FPS))
     mocap.apply(ch, clip[c], start=f0, length=n, in_place=True, loop=True, speed=spd, blend=blend,
-                place=lambda j: (lambda p, h, d: ((p.x, p.y, 0.0), h))(*fn(j)))
+                place=lambda j: (lambda p, h, d: ((p.x, p.y, 0.0), h + turn))(*fn(j)))
     return f0 + n
 
 
@@ -112,14 +116,14 @@ a_walk_end = along(arin, "walking_3", F0, [AW0, AW1], 1.18)
 stay(arin, "looking_around", a_walk_end, T(10.4) - 1, AW1, 0.0, spd=0.6)
 A_AWN = Vector((7.25, -2.3, 0))                                                           # under the awning (dry)
 a_awn = along(arin, "jog_in_circle", T(10.4), [AW1, A_AWN], 3.0, spd=1.05)
-stay(arin, "nervously_look_around", a_awn, T(16.2) - 1, A_AWN, -70.0, spd=0.5)          # watching the road
+stay(arin, "nervously_look_around", a_awn, T(16.2) - 1, A_AWN, 85.0, spd=0.5)           # watching the road (-X)
 A_DOOR = Vector((10.05, -0.75, 0))
 a_run_end = along(arin, "jog_in_circle", T(16.2), [A_AWN, Vector((8.9, -1.0, 0)), A_DOOR], 2.6, spd=0.95)
-stay(arin, "breathing_idle", a_run_end, T(26.9) - 1, A_DOOR, 90.0)                     # facing -X: out of the door
-A_BACK = Vector((10.55, -1.05, 0))
-stay(arin, "breathing_idle", T(26.9), T(26.9) + 13, A_DOOR, 90.0)
-along(arin, "walking_backwards", T(26.9) + 14, [A_DOOR, A_BACK], 0.9, blend=6)
-A_MESH = Vector((9.72, -1.2, 0))                                                          # at the mesh window / button
+stay(arin, "breathing_idle", a_run_end, T(26.5) - 1, A_DOOR, 90.0)                     # facing -X: out of the door
+A_BACK = Vector((10.6, -0.95, 0))
+stay(arin, "breathing_idle", T(26.5), T(26.9) + 13, A_DOOR, 145.0, blend=8)            # turns to the shopkeeper
+along(arin, "walking_backwards", T(26.9) + 14, [A_DOOR, A_BACK], 0.9, blend=6, turn=180.0)
+A_MESH = Vector((10.02, -1.45, 0))                                                         # mesh window + button in one view
 a_step = along(arin, "walking", T(31.0), [A_BACK, A_MESH], 0.8, blend=8)
 stay(arin, "breathing_idle", a_step, F1, A_MESH, 90.0, spd=0.8)
 
@@ -129,7 +133,7 @@ l_walk_end = along(lena, "pistol_walk", F0, [LW0, LW1], 1.18, spd=1.0)
 stay(lena, "breathing_idle", l_walk_end, T(10.45) - 1, LW1, 0.0)
 L_AWN = Vector((6.55, -1.55, 0))
 l_awn = along(lena, "jog_in_circle", T(10.45), [LW1, L_AWN], 3.0, spd=1.05)
-stay(lena, "breathing_idle", l_awn, T(16.4) - 1, L_AWN, -70.0)
+stay(lena, "breathing_idle", l_awn, T(16.4) - 1, L_AWN, 85.0)
 L_IN = Vector((10.0, 0.45, 0))
 l_run_end = along(lena, "jog_in_circle", T(16.4), [L_AWN, Vector((8.9, 0.2, 0)), L_IN], 2.6, spd=0.95)
 stay(lena, "breathing_idle", l_run_end, T(21.1) - 1, L_IN, 90.0)
@@ -166,6 +170,10 @@ stay(man, "breathing_idle", F0, T(7.6) - 1, M0, -80.0)
 stay(man, "terrified", m_end, T(13.0), M1, -60.0, blend=6, spd=1.2)
 stay(man, "terrified", T(13.0) + 1, F1, M1, -60.0, blend=0, spd=0.0001, src_from=2.0)    # frozen
 man_top, pile = fx.dissolve(man, T(12.0), T(13.2), T(16.0), ground=0.0)
+for o in [man.body] + list(man.parts.get("Clothes", [])):
+    m = o.modifiers.get("dust")
+    if m:
+        m.show_viewport = False; HEAVY.append(m)
 pile.location = (M1.x, M1.y, 0.0); pile.scale = (0.001, 0.001, 0.001); pile.keyframe_insert("scale", frame=T(13.4))
 pile.scale = (1.0, 1.0, 1.0); pile.keyframe_insert("scale", frame=T(16.2))
 
@@ -304,6 +312,8 @@ GAZE = [(F0, "ahead"), (T(2.4), lena_face, 14), (T(3.3), lambda f: rabbit.matrix
         (T(48.3), lambda f: (BTN + MESH) / 2 + Vector((0, 0, -0.05)), 16),                       # button + mesh in one frame
         (T(52.0), _b(lena, "head", 0.06), 18), (T(60.0), lambda f: rabbit.matrix_world.translation + Vector((0, 0, 0.1)), 16),
         (T(62.0), lambda f: (BTN + MESH) / 2 + Vector((0, 0, -0.05)), 20)]
+for m in HEAVY:                                   # effects back on for the render
+    m.show_viewport = True
 OUT = os.path.join(HERE, "out", "film"); os.makedirs(OUT, exist_ok=True)
 os.environ["ZC_POV"] = "1"
 OUT = pov_cam.hook(sc, arin, OUT, f0=F0, f1=F1, gaze=GAZE, max_turn=55, lens=20)
@@ -320,7 +330,8 @@ if MODE == "test":
     sc.render.resolution_x, sc.render.resolution_y = 432, 768
     step = int(os.environ.get("PREV_STEP", 48))
     a = int(os.environ.get("PREV_START", F0)); b = int(os.environ.get("PREV_END", F1))
-    for f in range(a, b + 1, step):
+    frs = [T(float(x)) for x in os.environ["PREV_LIST"].split(",")] if os.environ.get("PREV_LIST") else range(a, b + 1, step)
+    for f in frs:
         sc.frame_set(f); sc.render.filepath = os.path.join(OUT, f"t_{f:04d}.png"); bpy.ops.render.render(write_still=True)
 if MODE == "final":
     sc.render.engine = "CYCLES"; sc.cycles.samples = int(os.environ.get("FINAL_SAMPLES", 48)); sc.cycles.use_denoising = True
