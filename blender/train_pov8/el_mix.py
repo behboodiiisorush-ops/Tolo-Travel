@@ -6,7 +6,7 @@ import os, subprocess, sys, wave
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from captions import LINES, END, KEY_OF  # noqa: E402
+from captions import LINES, END, KEY_OF, CT  # noqa: E402
 EL, OUT, USER = os.path.join(HERE, "el"), os.path.join(HERE, "out"), os.path.join(HERE, "voices", "user")
 SR = 48000
 TOTAL = END + 4.0
@@ -86,9 +86,9 @@ def voices(buf):
     for key, who, _ in LINES:
         p = os.path.join(USER, key + ".wav")
         if os.path.exists(p):
-            x = load(None, "loudnorm=I=-16:TP=-1.5", path=p)
-            put(buf, x, at(key), 1.0, 0.0, fade=0.01)
-            win.append((at(key), at(key) + len(x) / SR))
+            x = load(None, "loudnorm=I=-16:TP=-1.5", trim=False, path=p)
+            put(buf, x, CT[key][0], 1.0, 0.0, fade=0.01)
+            win.append((CT[key][0], CT[key][0] + len(x) / SR))
     return win
 
 

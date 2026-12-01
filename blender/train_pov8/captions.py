@@ -36,12 +36,18 @@ try:
 except ImportError:
     pass
 
-CAPTIONS = [(TIMES.get(k, (0, 0))[0], TIMES.get(k, (0, 0))[1], who, text) for k, who, text in LINES]
-NARRATION = {TIMES[k][0] for k in NARRATION_KEYS if k in TIMES}
+TIMES_USER = {}
+try:
+    from times_user import TIMES_USER  # noqa: F401  (the user's recording: captions + voices follow it)
+except ImportError:
+    pass
+CT = {k: TIMES_USER.get(k, TIMES.get(k, (0, 0))) for k, _, _ in LINES}
+CAPTIONS = [(CT[k][0], CT[k][1], who, text) for k, who, text in LINES]
+NARRATION = {CT[k][0] for k in NARRATION_KEYS if k in CT}
 KEY_OF = {k: TIMES.get(k, (0, 0)) for k, _, _ in LINES}
 
 TITLE = "واگن آخر ۸ — سه ضربه"
 QUESTION = "اگه تو بودی...\nبرمی‌گشتی دنبال رحیم\nیا پیش مامان می‌موندی؟"
-END = max([e for s, e in TIMES.values()], default=60.0) + 2.5
+END = max([e for s, e in TIMES.values()], default=60.0) + 2.5   # the picture length (rendered)
 CARD_SECONDS = 8
 NOTIFS = []

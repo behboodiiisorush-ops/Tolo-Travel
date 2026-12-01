@@ -199,6 +199,7 @@ def main():
     for wav, name in (("sfx.wav", "last_wagon8_sfx.mp4"), ("voiced.wav", "last_wagon8_voiced.mp4")):
         if os.path.exists(os.path.join(OUT, wav)):
             encode("c", os.path.join(OUT, name), os.path.join(OUT, wav))
+    shutil.rmtree(TMP, ignore_errors=True)
     # hook cover first (the user's rule): Lena hanging on the rope over the river + the title, 1 s, real ElevenLabs hit
     from brand import hook_cover, prepend_cover
     cov = os.path.join(OUT, "wagon8_cover.png")
