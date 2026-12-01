@@ -339,8 +339,16 @@ def veins(ch, side, keys, mpfb=None):
             continue
         nt = m.node_tree
         bs = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
-        if bs is None:
-            continue
+        wrap = None
+        if bs is None:                       # MPFB skin = one node group: mix a bruise shader in after it
+            out = next((n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"), None)
+            if out is None or not out.inputs["Surface"].links:
+                continue
+            wrap = out.inputs["Surface"].links[0].from_socket
+            bs = nt.nodes.new("ShaderNodeBsdfPrincipled"); bs.inputs["Roughness"].default_value = 0.55
+            ms = nt.nodes.new("ShaderNodeMixShader")
+            nt.links.new(wrap, ms.inputs[1]); nt.links.new(bs.outputs[0], ms.inputs[2])
+            nt.links.new(ms.outputs[0], out.inputs["Surface"])
         bc = bs.inputs["Base Color"]
         src = bc.links[0].from_socket if bc.links else None
         a = nt.nodes.new("ShaderNodeAttribute"); a.attribute_name = "acid_d"
@@ -357,13 +365,17 @@ def veins(ch, side, keys, mpfb=None):
         nt.links.new(sub.outputs[0], mr.inputs["From Min"]); nt.links.new(e.outputs[0], mr.inputs["From Max"])
         mr.inputs["To Min"].default_value = 1.0; mr.inputs["To Max"].default_value = 0.0
         # veins: voronoi edges, thin dark lines on a purple-blue bruise
-        vo = nt.nodes.new("ShaderNodeTexVoronoi"); vo.feature = "DISTANCE_TO_EDGE"; vo.inputs["Scale"].default_value = 55
-        nt.links.new(tc.outputs["Object"], vo.inputs["Vector"])
-        vr = nt.nodes.new("ShaderNodeMapRange"); vr.inputs["From Min"].default_value = 0.0; vr.inputs["From Max"].default_value = 0.06
+        vo = nt.nodes.new("ShaderNodeTexVoronoi"); vo.feature = "DISTANCE_TO_EDGE"; vo.inputs["Scale"].default_value = 38
+        wob = nt.nodes.new("ShaderNodeTexNoise"); wob.inputs["Scale"].default_value = 18; wob.inputs["Detail"].default_value = 4
+        nt.links.new(tc.outputs["Object"], wob.inputs["Vector"])
+        dv = nt.nodes.new("ShaderNodeMix"); dv.data_type = "VECTOR"; dv.inputs[0].default_value = 0.06   # wavy, vein-like lines
+        nt.links.new(tc.outputs["Object"], dv.inputs[4]); nt.links.new(wob.outputs["Color"], dv.inputs[5])
+        nt.links.new(dv.outputs[1], vo.inputs["Vector"])
+        vr = nt.nodes.new("ShaderNodeMapRange"); vr.inputs["From Min"].default_value = 0.0; vr.inputs["From Max"].default_value = 0.05
         vr.inputs["To Min"].default_value = 1.0; vr.inputs["To Max"].default_value = 0.0
         nt.links.new(vo.outputs["Distance"], vr.inputs["Value"])
         bruise = nt.nodes.new("ShaderNodeMix"); bruise.data_type = "RGBA"
-        bruise.inputs[6].default_value = (0.2, 0.17, 0.42, 1); bruise.inputs[7].default_value = (0.02, 0.03, 0.12, 1)
+        bruise.inputs[6].default_value = (0.055, 0.06, 0.2, 1); bruise.inputs[7].default_value = (0.01, 0.012, 0.06, 1)
         nt.links.new(vr.outputs["Result"], bruise.inputs[0])
         skin = nt.nodes.new("ShaderNodeMix"); skin.data_type = "RGBA"
         if src:
@@ -372,8 +384,11 @@ def veins(ch, side, keys, mpfb=None):
             skin.inputs[6].default_value = bc.default_value
         nt.links.new(bruise.outputs[2], skin.inputs[7])
         k = nt.nodes.new("ShaderNodeMath"); k.operation = "MULTIPLY"; k.inputs[1].default_value = 0.85
-        nt.links.new(mr.outputs["Result"], k.inputs[0]); nt.links.new(k.outputs[0], skin.inputs[0])
-        nt.links.new(skin.outputs[2], bc)
+        nt.links.new(mr.outputs["Result"], k.inputs[0])
+        if wrap is not None:                 # the bruise shader takes the bruise colour; the mix uses the mask
+            nt.links.new(bruise.outputs[2], bc); nt.links.new(k.outputs[0], ms.inputs[0])
+        else:
+            nt.links.new(k.outputs[0], skin.inputs[0]); nt.links.new(skin.outputs[2], bc)
         for f, v in keys:
             fv.outputs[0].default_value = v; fv.outputs[0].keyframe_insert("default_value", frame=f)
     return at

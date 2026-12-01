@@ -22,7 +22,7 @@ R = random.Random(11)
 FL = 0.15                                                  # sidewalk / shop floor height
 SHOP = dict(x=9.0, y0=-1.6, y1=1.6, h=2.8, depth=5.2)
 WIN = dict(y=-1.15, z=FL + 1.45, w=0.42, h=0.3)                 # mesh window in the shutter (centre, size)
-BUTTON = (9.32, -1.78, FL + 1.25)                               # red button box (inside face of the left guide rail)
+BUTTON = (9.36, -1.78, FL + 1.25)                               # front face of the red button box (on the inner face of the left post, facing into the shop)
 STOP = dict(x0=4.75, x1=6.05, y0=7.0, y1=9.8, h=2.45)
 
 
@@ -145,10 +145,10 @@ def build_shop():
     red = P.mat("MAT_RedButton", (0.75, 0.03, 0.02), rough=0.25, emit=(1.0, 0.05, 0.02), strength=0.6)
     grn = P.mat("MAT_GreenButton", (0.05, 0.4, 0.08), rough=0.25)
     bx, by, bz = BUTTON
-    ctrl = P.box((bx + 0.03, by, bz), (0.06, 0.14, 0.22), box_m, "SHOP_CtrlBox", bevel=0.01); _own(ctrl)
-    btn = P.cyl((bx, by, bz + 0.04), (bx - 0.03, by, bz + 0.04), 0.032, red, "SHOP_RedButton", 24); _own(btn)
-    bg_ = P.cyl((bx, by, bz - 0.05), (bx - 0.02, by, bz - 0.05), 0.022, grn, "SHOP_GreenButton", 20); _own(bg_)
-    cable = P.cyl((bx + 0.03, by, bz + 0.11), (bx + 0.03, by, FL + h + 0.05), 0.012, rail_m, "SHOP_Cable"); _own(cable)
+    ctrl = P.box((bx - 0.03, by, bz), (0.06, 0.14, 0.22), box_m, "SHOP_CtrlBox", bevel=0.01); _own(ctrl)
+    btn = P.cyl((bx, by, bz + 0.04), (bx + 0.03, by, bz + 0.04), 0.032, red, "SHOP_RedButton", 24); _own(btn)
+    bg_ = P.cyl((bx, by, bz - 0.05), (bx + 0.02, by, bz - 0.05), 0.022, grn, "SHOP_GreenButton", 20); _own(bg_)
+    cable = P.cyl((bx - 0.03, by, bz + 0.11), (bx - 0.03, by, FL + h + 0.05), 0.012, rail_m, "SHOP_Cable"); _own(cable)
     return dict(shutter=sh, button=btn)
 
 

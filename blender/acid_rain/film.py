@@ -71,17 +71,58 @@ def path_fn(pts, speed):
     return at, total
 
 
+def _prev_facing(ch, f0):
+    """Facing (deg) the rig had on the frame before f0 (None at the start)."""
+    if f0 <= F0 or not ch.rig.animation_data:
+        return None
+    sc.frame_set(f0 - 1)
+    return math.degrees(ch.rig.rotation_euler.z) - 180.0
+
+
+def _unwrap(a, ref):
+    if ref is None:
+        return a
+    while a - ref > 180: a -= 360
+    while a - ref < -180: a += 360
+    return a
+
+
+def _turn_frames(d):
+    return int(min(22, max(6, abs(d) / 7.0)))        # ≈ 170°/s: a real person turning on the spot
+
+
 def along(ch, c, f0, pts, speed, blend=6, spd=1.0, turn=0.0):
     fn, L = path_fn([Vector(p) for p in pts], speed)
     n = int(math.ceil(L / speed * FPS))
-    mocap.apply(ch, clip[c], start=f0, length=n, in_place=True, loop=True, speed=spd, blend=blend,
-                place=lambda j: (lambda p, h, d: ((p.x, p.y, 0.0), h + turn))(*fn(j)))
+    prev = _prev_facing(ch, f0)
+    h0 = _unwrap(fn(0)[1] + turn, prev)
+    tf = _turn_frames(h0 - prev) if prev is not None else 0
+
+    def place(j):
+        p, h, d = fn(j)
+        h = _unwrap(h + turn, h0)
+        if prev is not None and j < tf:               # turn into the path instead of snapping
+            u = (j + 1) / (tf + 1); u = u * u * (3 - 2 * u)
+            h = prev + (h - prev) * u
+        return (p.x, p.y, 0.0), h
+    mocap.apply(ch, clip[c], start=f0, length=n, in_place=True, loop=True, speed=spd, blend=blend, place=place)
     return f0 + n
 
 
 def stay(ch, c, f0, f1, pos, facing, blend=8, spd=1.0, src_from=0.0):
+    prev = _prev_facing(ch, f0)
+    facing = _unwrap(facing, prev)
     mocap.apply(ch, clip[c], start=f0, length=f1 - f0 + 1, offset=(pos[0], pos[1], 0.0), facing=facing,
                 in_place=True, loop=True, blend=blend, speed=spd, src_from=src_from)
+    rig = ch.rig
+    if prev is not None and abs(facing - prev) > 1.0:  # turn on the spot over a few frames, not in one
+        tf = min(_turn_frames(facing - prev), max(1, f1 - f0))
+        rig.rotation_euler.z = math.radians(prev + 180.0); rig.keyframe_insert("rotation_euler", index=2, frame=f0)
+        rig.rotation_euler.z = math.radians(facing + 180.0); rig.keyframe_insert("rotation_euler", index=2, frame=f0 + tf)
+    rig.rotation_euler.z = math.radians(facing + 180.0); rig.keyframe_insert("rotation_euler", index=2, frame=f1)
+    rig.location = (pos[0], pos[1], 0.0)
+    for i in range(3):                                # hold the place to the end (no drift into the next segment)
+        rig.keyframe_insert("location", index=i, frame=f1)
 
 
 def bone(ch, name, f=None):
@@ -120,12 +161,16 @@ stay(arin, "nervously_look_around", a_awn, T(16.2) - 1, A_AWN, 85.0, spd=0.5)   
 A_DOOR = Vector((10.05, -0.75, 0))
 a_run_end = along(arin, "jog_in_circle", T(16.2), [A_AWN, Vector((8.9, -1.0, 0)), A_DOOR], 2.6, spd=0.95)
 stay(arin, "breathing_idle", a_run_end, T(26.5) - 1, A_DOOR, 90.0)                     # facing -X: out of the door
-A_BACK = Vector((10.6, -0.95, 0))
-stay(arin, "breathing_idle", T(26.5), T(26.9) + 13, A_DOOR, 145.0, blend=8)            # turns to the shopkeeper
-along(arin, "walking_backwards", T(26.9) + 14, [A_DOOR, A_BACK], 0.9, blend=6, turn=180.0)
-A_MESH = Vector((10.02, -1.45, 0))                                                         # mesh window + button in one view
+A_BACK = Vector((10.12, -0.2, 0))
+stay(arin, "breathing_idle", T(26.5), T(27.45), A_DOOR, 178.0, blend=8)                # turns to the shopkeeper (-Y)
+a_back = along(arin, "walking_backwards", T(27.45) + 1, [A_DOOR, A_BACK], 0.5, blend=6, turn=180.0)   # pushed back, facing him
+stay(arin, "breathing_idle", a_back, T(31.0) - 1, A_BACK, 95.0, blend=8)                # turns to the shutter coming down
+A_MESH = Vector((9.9, -1.62, 0))                                                          # mesh window + button in one view, button in reach
 a_step = along(arin, "walking", T(31.0), [A_BACK, A_MESH], 0.8, blend=8)
-stay(arin, "breathing_idle", a_step, F1, A_MESH, 90.0, spd=0.8)
+stay(arin, "breathing_idle", a_step, T(43.6) - 1, A_MESH, 90.0, spd=0.8)
+stay(arin, "breathing_idle", T(43.6), T(46.1) - 1, A_MESH, -29.0, spd=0.8)              # turns to the woman («واگیر داره!»)
+stay(arin, "breathing_idle", T(46.1), T(48.1) - 1, A_MESH, -131.0, spd=0.8)             # to the shopkeeper
+stay(arin, "breathing_idle", T(48.1), F1, A_MESH, 90.0, spd=0.8)                        # back to the window and the button
 
 # ---- Lena: walks with the rabbit, stops, runs in, runs after the rabbit, kneels at the awning edge, comes to the shutter
 LW0 = Vector((5.75, -15.4, 0)); LW1 = Vector((5.75, -4.8, 0))
@@ -140,7 +185,7 @@ stay(lena, "breathing_idle", l_run_end, T(21.1) - 1, L_IN, 90.0)
 L_EDGE = Vector((5.62, 0.75, 0))                                                          # kneels at the awning's edge
 l_out_end = along(lena, "jog_in_circle", T(21.1), [L_IN, Vector((7.6, 0.7, 0)), L_EDGE], 3.6, spd=1.15)
 stay(lena, "kneeling_idle", l_out_end, T(31.4) + 17, L_EDGE, 90.0, blend=10)
-L_SHUT = Vector((8.72, -1.12, 0))                                                         # outside, at the mesh window
+L_SHUT = Vector((8.84, -1.1, 0))                                                         # outside, at the mesh window
 l_back_end = along(lena, "walking", T(31.4) + 18, [L_EDGE, Vector((7.4, -0.6, 0)), L_SHUT], 1.25, blend=10)
 stay(lena, "punching_bag", l_back_end, T(38.4), L_SHUT, -90.0, blend=6, spd=0.7)          # bangs on the shutter
 stay(lena, "breathing_idle", T(38.4) + 1, F1, L_SHUT, -90.0, blend=10, spd=0.7)
@@ -149,9 +194,14 @@ stay(lena, "breathing_idle", T(38.4) + 1, F1, L_SHUT, -90.0, blend=10, spd=0.7)
 K_POS = Vector((9.85, -2.05, 0))
 stay(keeper, "nervously_look_around", F0, T(25.4), Vector((11.3, -1.6, 0)), 135.0)
 k_end = along(keeper, "walking", T(25.4) + 1, [Vector((11.3, -1.6, 0)), K_POS], 1.6, blend=8)
-stay(keeper, "breathing_idle", k_end, T(27.6), K_POS, 70.0)
-stay(keeper, "hands_forward_gesture", T(27.6) + 1, T(29.2), K_POS + Vector((0.2, 0.25, 0)), 60.0, spd=1.3)
-stay(keeper, "breathing_idle", T(29.2) + 1, F1, K_POS + Vector((0.25, 0.15, 0)), 70.0, spd=0.8)
+stay(keeper, "breathing_idle", k_end, T(26.9) - 1, K_POS, 70.0)                       # presses the button (26.25 s)
+K_PUSH = Vector((10.1, -1.15, 0)); K_WAIT = Vector((10.45, -2.1, 0)); K_GRIP = Vector((9.85, -2.2, 0))
+k1 = along(keeper, "walking", T(26.9), [K_POS, K_PUSH], 1.4, blend=6)
+stay(keeper, "hands_forward_gesture", k1, T(29.2), K_PUSH, 0.0, spd=1.3)                 # pushes Arin back
+k2 = along(keeper, "walking", T(29.2) + 1, [K_PUSH, K_WAIT], 1.0, blend=8)
+stay(keeper, "breathing_idle", k2, T(49.6) - 1, K_WAIT, 45.0, spd=0.8)
+k3 = along(keeper, "walking", T(49.6), [K_WAIT, K_GRIP], 0.8, blend=8)                  # steps in to stop his hand
+stay(keeper, "breathing_idle", k3, F1, K_GRIP, 90.0, spd=0.8)
 
 # ---- the woman and a man run in from the north and stay inside; another man runs past
 # (both were standing under the awning when it started: dry) — they run in first
@@ -248,30 +298,30 @@ A.hand(lena, "l", [(T(25.8), None)] + [(f, p + lena_fwd(f).cross(Vector((0, 0, 1
                                        for f, p in hold2.items()], ease=8)
 # at the shutter: her bruised right hand pressed flat on the mesh window (from 38.6 s)
 MESH = Vector((S.SHOP["x"] + 0.12, S.WIN["y"] - 0.02, S.WIN["z"]))
-A.hand(lena, "r", [(T(38.4), None), (T(38.9), MESH + Vector((-0.12, 0.02, 0.0))), (T(56.0), MESH + Vector((-0.12, 0.0, -0.02))),
-                   (T(66.0), MESH + Vector((-0.12, 0.01, -0.01)))], ease=8)
+A.hand(lena, "r", [(T(38.4), None), (T(38.9), MESH + Vector((-0.06, -0.12, -0.07))), (T(56.0), MESH + Vector((-0.06, -0.13, -0.08))),
+                   (T(66.0), MESH + Vector((-0.06, -0.125, -0.075)))], ease=8)
 A.look(lena, T(37.0), F1, lambda f: eyes(arin, f) if False else Vector((S.SHOP["x"] + 0.8, S.WIN["y"], S.WIN["z"] + 0.15)), weight=0.6)
 A.look(lena, T(23.2), T(25.6), lambda f: REACH, weight=0.7)
 
 # ---------------------------------------------------------------- the shutter, the button, the hands on it
 sh = R["shutter"]
 S.shutter_keys(sh, [(F0, 1.0), (T(26.3), 1.0), (T(30.4), 0.0)])
-BTN = Vector(S.BUTTON) + Vector((-0.04, 0.0, 0.04))
-A.hand(keeper, "r", [(T(25.8), None), (T(26.25), BTN + Vector((-0.02, 0, 0))), (T(26.6), BTN + Vector((-0.06, 0, 0))), (T(27.0), None)], ease=6)
+BTN = Vector(S.BUTTON) + Vector((0.03, 0.0, 0.04))                # face of the red button
+A.hand(keeper, "r", [(T(25.8), None), (T(26.25), BTN + Vector((0.02, 0, 0))), (T(26.6), BTN + Vector((0.06, 0, 0))), (T(27.0), None)], ease=6)
 # Arin: reaches after Lena (misses her sleeve), later his right hand to the red button, the keeper grips his wrist
 sc.frame_set(T(21.3))
 A.hand(arin, "l", [(T(21.05), None), (T(21.45), bone(lena, "upperarm_r", T(21.45)) + Vector((0, 0, -0.05))),
                    (T(21.9), Vector((8.9, -0.3, 1.25))), (T(22.4), None)], ease=4)
-A.hand(arin, "r", [(T(48.4), None), (T(49.6), BTN + Vector((-0.09, 0.0, 0.0))), (T(56.0), BTN + Vector((-0.08, 0.0, 0.01))),
-                   (T(62.0), BTN + Vector((-0.075, 0.0, 0.0))), (T(65.4), BTN + Vector((-0.035, 0.0, 0.0))),
-                   (F1, BTN + Vector((-0.033, 0.0, 0.0)))], ease=10)
+A.hand(arin, "l", [(T(48.4), None), (T(49.6), BTN + Vector((0.09, 0.0, 0.0))), (T(56.0), BTN + Vector((0.08, 0.0, 0.01))),
+                   (T(62.0), BTN + Vector((0.075, 0.0, 0.0))), (T(65.4), BTN + Vector((0.035, 0.0, 0.0))),
+                   (F1, BTN + Vector((0.033, 0.0, 0.0)))], ease=10)
 # the keeper's hand on Arin's wrist (follows it)
 grip_keys = [(T(50.4), None)]
 for f in range(T(50.9), F1 + 1, 3):
-    grip_keys.append((f, bone(arin, "hand_r", f) + Vector((0.08, -0.06, -0.03))))
-A.hand(keeper, "l", grip_keys, ease=8)
+    grip_keys.append((f, bone(arin, "hand_l", f) + Vector((0.07, -0.05, -0.03))))
+A.hand(keeper, "r", grip_keys, ease=8)
 # the keeper pushes Arin back (27.6–28.6 s): his right hand to Arin's chest
-A.hand(keeper, "r", [(T(27.4), None), (T(28.0), bone(arin, "spine_03", T(28.0)) + Vector((-0.15, 0.1, 0.05))), (T(28.6), None)], ease=4)
+A.hand(keeper, "r", [(T(27.4), None), (T(28.0), bone(arin, "spine_03", T(28.0)) + Vector((0.0, -0.13, 0.05))), (T(28.6), None)], ease=4)
 
 grab = [(T(10.2), None)] + [(f, bone(lena, "upperarm_r", f) + Vector((0.04, 0, -0.08))) for f in range(T(10.45), T(11.3), 2)] + [(T(11.6), None)]
 A.hand(arin, "l", grab, ease=5)
@@ -316,7 +366,7 @@ for m in HEAVY:                                   # effects back on for the rend
     m.show_viewport = True
 OUT = os.path.join(HERE, "out", "film"); os.makedirs(OUT, exist_ok=True)
 os.environ["ZC_POV"] = "1"
-OUT = pov_cam.hook(sc, arin, OUT, f0=F0, f1=F1, gaze=GAZE, max_turn=55, lens=20)
+OUT = pov_cam.hook(sc, arin, OUT, f0=F0, f1=F1, gaze=GAZE, max_turn=55, lens=18)
 sc.camera.data.sensor_fit = "VERTICAL"; sc.camera.data.sensor_height = 30
 
 # ---------------------------------------------------------------- render
