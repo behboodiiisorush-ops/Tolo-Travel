@@ -328,10 +328,15 @@ def make_mask(ch):
     o.name = ch.name + " mask"
     sc.collection.objects.link(o)
     for md in list(o.modifiers):
-        if md.type not in ("ARMATURE",):
+        if md.type not in ("ARMATURE", "MASK"):      # MASK hides the MPFB helper geometry (hair/skirt helpers)
             o.modifiers.remove(md)
     if o.data.shape_keys:
+        # bake the character's proportions (MPFB macro keys) first: clearing them dropped the mask 20 cm onto the neck
+        kb = o.shape_key_add(name="rest", from_mix=True)
+        co = [d.co.copy() for d in kb.data]
         o.shape_key_clear()
+        for v, c_ in zip(o.data.vertices, co):
+            v.co = c_
     inv_ = ch.rig.matrix_world.inverted()
     nz = (inv_ @ ch.bone("neck_01")).z
     eyes = [inv_ @ ch.rig.matrix_world @ b.head_local for b in ch.rig.data.bones if "eye" in b.name.lower()]
@@ -341,14 +346,18 @@ def make_mask(ch):
         p_ = inv_ @ (o.matrix_world @ v.co)
         if p_.z < nz - 0.02:
             continue
-        if eyes and min((p_ - e).length for e in eyes) < 0.022:
+        if eyes and min((p_ - e).length for e in eyes) < 0.03:
             continue
         keep.append(v.index)
     vg.add(keep, 1.0, "REPLACE")
     mk = o.modifiers.new("Mask", "MASK")
     mk.vertex_group = "mask"
+    sub = o.modifiers.new("Smooth", "SUBSURF")
+    sub.levels, sub.render_levels = 1, 2
     sol = o.modifiers.new("Thick", "SOLIDIFY")
     sol.thickness, sol.offset = 0.007, 1.0
+    for p in o.data.polygons:
+        p.use_smooth = True
     o.data.materials.clear()
     knit = P.mat("Black knit", (0.03, 0.03, 0.035), rough=0.95)
     P.grime(knit, scale=220.0, dark=0.6, bump=0.15)
@@ -358,6 +367,8 @@ def make_mask(ch):
     return o
 
 
+FACE_POLE = bpy.data.objects["Car3 face pole"]
+P.parent_keep(FACE_POLE, bpy.data.objects["TRAIN"])
 mask_obj = make_mask(masked)
 masked_hair = [o for o in masked.objects if o.type == "MESH" and ("hair" in o.name.lower() or "short" in o.name.lower())
                and o != masked.body]
@@ -583,6 +594,8 @@ for f in frames:
     fd, fs = B.focus(t)
     put(cam_d, "dof.focus_distance", 0, f, fd)
     put(cam_d, "dof.aperture_fstop", 0, f, fs)
+    show(me.objects + [watch_band, watch_face], f, not B.my_body_hidden(t))
+    show([FACE_POLE], f, t < B.DROP - 0.05)
     # ---------------- my hands
     look = fwd(yaw, pitch)
     rt = right_of(yaw)

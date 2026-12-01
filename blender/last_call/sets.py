@@ -150,6 +150,10 @@ def seats(y0, name, skip=()):
             parts.append(P.cyl((sx * 0.4, y - 0.33, 1.1), (sx * 0.4, y - 0.33, 1.22), 0.018, m("steel"), "handle"))
         if i % 3 == 1:
             for sx in (-1, 1):
+                if name == "Car3" and i == 4 and sx == -1:
+                    # it stands exactly where I stand face to face with him: a separate object, hidden from the drop on
+                    P.cyl((sx * 0.38, y + 0.45, 0), (sx * 0.38, y + 0.45, H), 0.02, m("steel"), "Car3 face pole")
+                    continue
                 parts.append(P.cyl((sx * 0.38, y + 0.45, 0), (sx * 0.38, y + 0.45, H), 0.02, m("steel"), "pole"))
     return join(parts, name + " seats")
 

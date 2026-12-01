@@ -363,6 +363,8 @@ def focus(t):
         return 0.47, 2.2
     if WATCH0 - 0.2 <= t < WATCH1 + 0.2 or WATCH_GLINT[0] <= t < WATCH_GLINT[1]:
         return 0.42, 2.0
+    if APPROACH[1] <= t < LIGHTS_OFF:
+        return 1.15, 4.0                     # face to face: he is sharp
     if t < WALK0 - 0.4 and (t < LOOK_UP or at("m1") - 0.2 <= t):
         return 0.4, 2.2
     if PHONE_UP <= t < ANSWER + 0.4:
@@ -508,7 +510,7 @@ def his_aim(t, eye):
         if t < STOOD:
             return w, Vector((-0.35, 7.05, 1.0))
         return w * (1 - 0.6 * seg(t, PHONE0 - 0.3, PHONE0 + 0.3) * (1 - seg(t, PHONE1, PHONE1 + 0.6))), \
-            Vector((-0.3, 7.08, 1.52))
+            Vector((-0.28, 7.3, 1.36))      # gun at my chest, not in the lens: his face stays visible
     if MASK_HAND[0] - 0.3 <= t < MASK_HAND[1] + 0.4 and t >= DOUBLE_IN:
         u = seg(t, MASK_HAND[0], MASK_T) * (1 - seg(t, MASK_T + 0.1, MASK_HAND[1] + 0.4))
         top = Vector((DOUBLE_AT.x - 0.05, DOUBLE_AT.y - 0.05, 1.86 + 0.12 * seg(t, MASK_T - 0.25, MASK_T + 0.2)))
@@ -680,3 +682,8 @@ def torch_target(name, t, eye):
     if t < at("o2", 1) + 0.5:
         return Vector((0.2 + 0.4 * math.sin(t * 1.3), 1.8, 0.0))
     return eye + Vector((0, 0, -0.4))
+
+
+def my_body_hidden(t):
+    """On the floor and crouching the camera sits inside my own body: hide it there."""
+    return DROP - 0.05 <= t < STOOD - 0.8 or CROUCH[0] - 0.5 <= t < CROUCH[1] + 0.1
