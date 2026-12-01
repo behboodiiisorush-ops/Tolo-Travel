@@ -165,7 +165,7 @@ A_BACK = Vector((10.12, -0.2, 0))
 stay(arin, "breathing_idle", T(26.5), T(27.45), A_DOOR, 178.0, blend=8)                # turns to the shopkeeper (-Y)
 a_back = along(arin, "walking_backwards", T(27.45) + 1, [A_DOOR, A_BACK], 0.5, blend=6, turn=180.0)   # pushed back, facing him
 stay(arin, "breathing_idle", a_back, T(31.0) - 1, A_BACK, 95.0, blend=8)                # turns to the shutter coming down
-A_MESH = Vector((9.9, -1.62, 0))                                                          # mesh window + button in one view, button in reach
+A_MESH = Vector((10.02, -1.62, 0))                                                          # mesh window + button in one view, button in reach
 a_step = along(arin, "walking", T(31.0), [A_BACK, A_MESH], 0.8, blend=8)
 stay(arin, "breathing_idle", a_step, T(43.6) - 1, A_MESH, 90.0, spd=0.8)
 stay(arin, "breathing_idle", T(43.6), T(46.1) - 1, A_MESH, -29.0, spd=0.8)              # turns to the woman («واگیر داره!»)
@@ -195,8 +195,8 @@ K_POS = Vector((9.85, -2.05, 0))
 stay(keeper, "nervously_look_around", F0, T(25.4), Vector((11.3, -1.6, 0)), 135.0)
 k_end = along(keeper, "walking", T(25.4) + 1, [Vector((11.3, -1.6, 0)), K_POS], 1.6, blend=8)
 stay(keeper, "breathing_idle", k_end, T(26.9) - 1, K_POS, 70.0)                       # presses the button (26.25 s)
-K_PUSH = Vector((10.1, -1.05, 0)); K_WAIT = Vector((10.45, -2.1, 0)); K_GRIP = Vector((9.85, -2.2, 0))
-k1 = along(keeper, "walking", T(26.9), [K_POS, Vector((10.1, -1.45, 0)), K_PUSH], 1.1, blend=6)   # keeps ~0.6 m from Arin as he backs off
+K_PUSH = Vector((10.1, -1.1, 0)); K_WAIT = Vector((10.45, -2.1, 0)); K_GRIP = Vector((9.85, -2.2, 0))
+k1 = along(keeper, "walking", T(26.9), [K_POS, Vector((10.1, -1.45, 0)), K_PUSH], 0.8, blend=6)   # keeps ~0.6 m from Arin as he backs off
 stay(keeper, "hands_forward_gesture", k1, T(29.2), K_PUSH, 0.0, spd=1.3)                 # pushes Arin back
 k2 = along(keeper, "walking", T(29.2) + 1, [K_PUSH, K_WAIT], 1.0, blend=8)
 stay(keeper, "breathing_idle", k2, T(49.6) - 1, K_WAIT, 45.0, spd=0.8)
@@ -359,9 +359,9 @@ GAZE = [(F0, "ahead"), (T(2.4), lena_face, 14), (T(3.3), lambda f: rabbit.matrix
         (T(31.2), lambda f: Vector((S.SHOP["x"] - 2.0, S.WIN["y"] + 0.3, S.WIN["z"] - 0.2)), 16),  # through the mesh: Lena outside
         (T(37.6), _b(lena, "head", 0.06), 14), (T(41.4), lambda f: MESH + Vector((-0.1, 0.0, -0.02)), 14),
         (T(43.8), _b(woman, "head", 0.05), 10), (T(46.3), _b(keeper, "head", 0.05), 10),
-        (T(48.3), lambda f: (BTN + MESH) / 2 + Vector((0, 0, -0.05)), 16),                       # button + mesh in one frame
+        (T(48.3), BTN + Vector((0.02, 0.12, 0.08)), 16),                                       # his hand going to the red button
         (T(52.0), _b(lena, "head", 0.06), 18), (T(60.0), lambda f: rabbit.matrix_world.translation + Vector((0, 0, 0.1)), 16),
-        (T(62.0), lambda f: (BTN + MESH) / 2 + Vector((0, 0, -0.05)), 20)]
+        (T(62.0), BTN + Vector((0.02, 0.12, 0.08)), 20)]                                        # back to the button
 for m in HEAVY:                                   # effects back on for the render
     m.show_viewport = True
 OUT = os.path.join(HERE, "out", "film"); os.makedirs(OUT, exist_ok=True)

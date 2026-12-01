@@ -91,12 +91,17 @@ def build(sc, ch, f0, f1, step=2, ahead=0.09, smooth=3, lens=22, look=None, look
     cd = bpy.data.cameras.new(name); cd.lens = lens; cd.sensor_width = 36; cd.clip_start = 0.08   # his own cheek/arm closer than 8 cm never shows
     cam = bpy.data.objects.new(name, cd); sc.collection.objects.link(cam)
     cam.rotation_mode = "QUATERNION"
+    q_prev = None
     for f, p, d, u, fd in zip(frames, pos, fwd, up, face):
         d = d.normalized(); u = (u - d * u.dot(d)).normalized()
         x = d.cross(u).normalized()
         m = Matrix((x, u, -d)).transposed()                  # camera looks down −Z with +Y up
         cam.location = p + fd.normalized() * ahead + d * 0.02     # in front of the FACE (eyes turn, skull stays)
-        cam.rotation_quaternion = m.to_quaternion()
+        q = m.to_quaternion()
+        if q_prev is not None and q.dot(q_prev) < 0:         # keep the sign continuous, or the in-between frames spin round
+            q.negate()
+        q_prev = q.copy()
+        cam.rotation_quaternion = q
         cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_quaternion", frame=f)
     for fc in (cam.animation_data.action.fcurves if hasattr(cam.animation_data.action, "fcurves") else []):
         for k in fc.keyframe_points:
