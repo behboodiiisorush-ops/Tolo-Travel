@@ -4,3 +4,4 @@ test/
 post_tmp/
 out/*.wav
 __pycache__/
+out/
