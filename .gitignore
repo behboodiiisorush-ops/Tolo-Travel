@@ -61,3 +61,7 @@ blender/radio/*.blend
 blender/radio/*.blend1
 blender/radio/out/*.wav
 wallet/*.json
+wallet/*.p12
+wallet/*.pem
+wallet/*.cer
+wallet/*.pkpass
