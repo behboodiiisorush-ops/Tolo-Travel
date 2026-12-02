@@ -185,7 +185,7 @@ stay(lena, "breathing_idle", l_run_end, T(21.1) - 1, L_IN, 90.0)
 L_EDGE = Vector((5.62, 0.75, 0))                                                          # kneels at the awning's edge
 l_out_end = along(lena, "jog_in_circle", T(21.1), [L_IN, Vector((7.6, 0.7, 0)), L_EDGE], 3.6, spd=1.15)
 stay(lena, "kneeling_idle", l_out_end, T(31.4) + 17, L_EDGE, 90.0, blend=10)
-L_SHUT = Vector((8.84, -1.1, 0))                                                         # outside, at the mesh window
+L_SHUT = Vector((8.72, -1.1, 0))                                                         # outside, at the mesh window
 l_back_end = along(lena, "walking", T(31.4) + 18, [L_EDGE, Vector((7.4, -0.6, 0)), L_SHUT], 1.25, blend=10)
 stay(lena, "punching_bag", l_back_end, T(38.4), L_SHUT, -90.0, blend=6, spd=0.7)          # bangs on the shutter
 stay(lena, "breathing_idle", T(38.4) + 1, F1, L_SHUT, -90.0, blend=10, spd=0.7)
@@ -292,6 +292,7 @@ for f, p in hold2.items():
     peek = 0.0
     if f >= T(60.0):
         peek = min(1.0, (f - T(60.0)) / 30.0) * 0.07             # the rabbit lifts its head to the mesh
+    p = p.copy(); p.x = min(p.x, S.SHOP["x"] - 0.16)                 # never through the closed shutter
     rabbit.location = p + Vector((0, 0, peek)); rabbit.rotation_euler = (math.radians(-60 + 25 * peek / 0.07), 0, math.atan2(-fw.x, fw.y))
     rabbit.keyframe_insert("location", frame=f); rabbit.keyframe_insert("rotation_euler", frame=f)
 A.hand(lena, "l", [(T(25.8), None)] + [(f, p + lena_fwd(f).cross(Vector((0, 0, 1))).normalized() * -0.06 + Vector((0, 0, -0.03)))
@@ -410,7 +411,7 @@ if MODE == "final":
     sc.render.filepath = os.path.join(OUT, "f_")
     bpy.ops.render.render(animation=True)
 if MODE == "build":                                # save once; render.py renders frame ranges from it (chain.sh)
-    sc.render.engine = "CYCLES"; sc.cycles.samples = int(os.environ.get("FINAL_SAMPLES", 48)); sc.cycles.use_denoising = True
+    sc.render.engine = "CYCLES"; sc.cycles.samples = int(os.environ.get("FINAL_SAMPLES", 32)); sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 6; sc.render.use_motion_blur = False
     sc.frame_start, sc.frame_end = F0, F1
     sc.render.image_settings.file_format = "PNG"
