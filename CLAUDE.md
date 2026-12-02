@@ -68,6 +68,9 @@
   as plain text, and never put Persian words in brackets.
 - Persian captions: Vazirmatn font in `blender/fonts/`, Pillow with raqm.
 - Always give times to the user in Berlin time (Europe/Berlin), not UTC.
+- **Always a vertical Short too** (the user, 2026-12-02: «همیشه وقتی حتی تا دو دقیقه هم هست شرت بساز»): every film up to
+  2 min also gets a 1080x1920 Short without being asked (see `blender/hostage_school/ep2/post_short2.py`:
+  centred crop, blurred background, heading above, captions below, branding), delivered with the other versions.
 - When a film is finished (final mp4s made), tell the user with a push notification (PushNotification tool,
   status "proactive", one short Persian line with the film's name) and send the videos with SendUserFile
   (status "proactive") so they reach the phone with a sound.
