@@ -256,11 +256,11 @@ def camera_keys():
     k(BOY_RUN0 + 0.4, MY_SEAT.x + 0.05, MY_SEAT.y, EYE_SIT, -30, -3)            # he runs past me
     k(SHOT1 - 0.1, MY_SEAT.x + 0.08, MY_SEAT.y, EYE_SIT, -150, -6, "stop")
     k(SHOT1 + 0.25, MY_SEAT.x + 0.08, MY_SEAT.y, EYE_SIT, -165, -12, "stop")
-    k(DROP + 0.9, -0.6, 6.75, 0.55, -25, -4, "stop")                           # down at the end of my row
-    k(APPROACH[0], -0.6, 6.75, 0.53, -15, 0, "stop")
-    k(APPROACH[1], -0.6, 6.75, 0.53, -8, 8, "stop")                            # his boots coming
-    k(at("x3", 1), -0.6, 6.75, 0.55, -6, 34, "stop")                           # up the gun to the mask
-    k(RISE + 1.0, -0.6, 6.68, 1.1, -10, 14)
+    k(DROP + 0.9, -0.34, 6.6, 0.55, -8, -4, "stop")                           # down at the end of my row
+    k(APPROACH[0], -0.34, 6.6, 0.53, -4, 0, "stop")
+    k(APPROACH[1], -0.34, 6.6, 0.53, -2, 8, "stop")                            # his boots coming
+    k(at("x3", 1), -0.34, 6.6, 0.55, -2, 34, "stop")                           # up the gun to the mask
+    k(RISE + 1.0, -0.36, 6.6, 1.1, -2, 14)
     k(STOOD, -0.38, 6.6, EYE_STAND, 4, 0, "stop")
     # 4. face to face
     k(at("m3"), -0.38, 6.6, EYE_STAND, 6, -1, "stop")
