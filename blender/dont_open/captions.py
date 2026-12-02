@@ -22,17 +22,20 @@ LINES = [
 ]
 NARRATION_KEYS = {k for k, who, _ in LINES if who == "Me"}
 
-TIMES, TAIL, TITLE = {}, 2.5, 0.0
+TIMES, TAIL, TITLE, END_AT = {}, 2.5, 0.0, None
 try:
     from times import TIMES  # noqa: F401
+    from times import END_AT  # noqa: F401  (set when the voices were fitted to already-rendered frames)
 except ImportError:
     pass
 
-CAPTIONS = [(TIMES.get(k, (0, 0))[0], TIMES.get(k, (0, 0))[1], who, text) for k, who, text in LINES]
+_st = [TIMES.get(k, (0, 0))[0] for k, _, _ in LINES] + [1e9]
+CAPTIONS = [(TIMES.get(k, (0, 0))[0], min(TIMES.get(k, (0, 0))[1] + 0.8, _st[n + 1] - 0.25), who, text)
+            for n, (k, who, text) in enumerate(LINES)]          # hold each caption a moment for reading
 NARRATION = {TIMES[k][0] for k in NARRATION_KEYS if k in TIMES}
 KEY_OF = {k: TIMES.get(k, (0, 0)) for k, _, _ in LINES}
 QUESTION = "اگه تو بودی\nچی کار می‌کردی؟"
 OPTIONS = ("در رو باز می‌کردم", "ساکت می‌موندم تا قسمت بعد")
-END = max([e for s, e in TIMES.values()], default=70.0) + TAIL
+END = END_AT or (max([e for s, e in TIMES.values()], default=70.0) + TAIL)
 CARD_SECONDS = 8
 NOTIFS = []

@@ -9,3 +9,8 @@ ksA68G1sNf2Ns0VK0fqE drone
 vjHQOFTTRQqnxXHbKYw6 steps_outside
 ENyO8cD3pjL0DkUeynQU dan_handle
 2S1zAqmaOW1jpaAxSn9I sting
+8kFe2vSpOm4FYgh8tVGq grab
+fVznEDEqB0P76cfKIxjY dan_steps
+9NzNTf25WRb0k7qjXLPa door_rattle
+ptWV6D0Fefk3JDLK50ZS light_buzz
+qGkVRcg4YuQNHCqkX8Hv breath

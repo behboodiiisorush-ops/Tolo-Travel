@@ -1,6 +1,6 @@
-"""Sound of «در رو باز نکن»: the ElevenLabs voice lines + ElevenLabs effects (el/fx_*.mp3).
+"""Sound of «در رو باز نکن»: the user's own recorded lines + ElevenLabs effects (el/fx_*.mp3).
     python3 mix.py  ->  out/sfx.wav (effects only), out/voice.wav (voices + effects)
-Event times come from shots.json, written by scene.py (every muzzle flash + story times)."""
+Event times come from events.json, written by scene.py."""
 import json, os, subprocess, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -74,7 +74,17 @@ def effects():
     bed(b, hb, at("kid1") - 1.0, S["knock"] - 0.2, 0.32)
     s2 = S["scratch2"]
     put(b, fx("scratch_fast"), s2[0], 1.0, 0.0, length=s2[1] - s2[0] + 0.3, fade=0.3)
+    put(b, fx("light_buzz", "lowpass=f=2500"), S["kid_light"][0], 0.3, 0.0,
+        length=S["kid_light"][1] - S["kid_light"][0] + 0.2, fade=0.3)          # the light flickers under the door
+    put(b, fx("grab"), S["grab"] - 0.1, 0.6, 0.2)                               # Daniel grabs my hand
+    rt = fx("door_rattle")
+    put(b, rt, s2[0] + 3.0, 0.6, 0.0, fade=0.2)                                 # the steel door shakes in its frame
+    put(b, rt, s2[0] + 10.0, 0.5, 0.0, fade=0.2)
+    put(b, fx("dan_steps"), S["dan_up"], 0.6, 0.2)                              # Daniel gets up and backs off
     put(b, fx("dan_handle"), S["dan_up"] + 1.0, 0.7, -0.1)
+    br = fx("breath")
+    put(b, br, at("n9", 1) + 0.2, 0.35, -0.05, length=3.0, fade=0.4)            # my breathing in the silences
+    put(b, br, at("n12", 1) + 0.3, 0.4, -0.05, length=S["knock"] - at("n12", 1) - 1.4, fade=0.6)
     put(b, fx("sting"), S["new_text"] - 0.1, 0.8)
     put(b, fx("knock"), S["knock"] - 0.03, 1.0, fade=0.01)
     put(b, fx("candle_out"), S["out"] - 0.1, 0.7, 0.15)

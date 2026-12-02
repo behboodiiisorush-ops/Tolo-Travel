@@ -1,0 +1,9 @@
+«در رو باز نکن» — QC (voiced version, 2 Dec 2026)
+- Voices: the user's own take (user_voice/take1.mp3, 58.4 s), cut into 16 lines (user_voice/segments.py).
+- Frames were already rendered; every recorded line was shorter than its rendered slot, so each line starts on
+  its rendered beat (layout.py --locked, times_rendered.py) - no re-render. Captions held +0.8 s for reading.
+- Whisper (small, fa) on the final mix: every line >= 0.74 (out/qc_whisper.txt). dan2 «نه» first read as «ها":
+  the silence trim had cut its soft «n"; recut by hand -> 1.00.
+- Speech over effects: worst 18.7 dB (target >= 12), effects ducked -13 dB under every line.
+- ElevenLabs effects added for the voiced cut: grab, dan_steps, door_rattle (x2), light_buzz, breath (x2).
+- End card: long answer B no longer runs under the B circle (auto-fit font).
