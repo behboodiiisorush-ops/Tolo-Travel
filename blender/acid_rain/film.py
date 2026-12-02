@@ -404,7 +404,7 @@ if MODE == "test":
     for f in frs:
         sc.frame_set(f); sc.render.filepath = os.path.join(OUT, f"t_{f:04d}.png"); bpy.ops.render.render(write_still=True)
 if MODE == "final":
-    sc.render.engine = "CYCLES"; sc.cycles.samples = int(os.environ.get("FINAL_SAMPLES", 48)); sc.cycles.use_denoising = True
+    sc.render.engine = "CYCLES"; sc.cycles.samples = int(os.environ.get("FINAL_SAMPLES", 32)); sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 6; sc.render.use_motion_blur = False
     sc.frame_start = int(os.environ.get("PREV_START", F0)); sc.frame_end = int(os.environ.get("PREV_END", F1))
     sc.render.image_settings.file_format = "PNG"
