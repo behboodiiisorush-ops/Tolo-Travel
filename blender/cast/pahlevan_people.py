@@ -177,7 +177,7 @@ class PahlevanCharacter(T.ToonCharacter):
                 cuff = blob(f"{nm} cuff {sd}", J[f"hand_{sd}"] + (J[f"lowerarm_{sd}"] - J[f"hand_{sd}"]) * 0.32,
                             (0.07 * k * A + 0.012, 0.07 * k * A + 0.012, 0.04 * k), m_trim)
                 rigid.append((cuff, f"hand_{sd}"))
-            else:                          # leather wristband
+            elif look.get("wristband", True):  # leather wristband
                 cuff = blob(f"{nm} band {sd}", J[f"hand_{sd}"] + (J[f"lowerarm_{sd}"] - J[f"hand_{sd}"]) * 0.3,
                             (0.058 * k * 1.3, 0.058 * k * 1.3, 0.035 * k), m_trim)
                 rigid.append((cuff, f"hand_{sd}"))
@@ -196,6 +196,13 @@ class PahlevanCharacter(T.ToonCharacter):
                 up = _tube(f"{nm} leg {sd}", [th, (th + ca) / 2, ca + Vector((0, 0, -0.04 * k))],
                            [(0.11 * k * L, 0.11 * k * L), (0.12 * k * L, 0.12 * k * L), (0.1 * k * L, 0.1 * k * L)], m_pants)
                 low = _tube(f"{nm} calf {sd}", [ca, fo], [(0.065 * k * L, 0.065 * k * L), (0.05 * k * L, 0.05 * k * L)], m_skin)
+                self.leg_tubes += [up, low]
+            elif look["pants"] == "shorts":   # football shorts to mid-thigh, bare knees
+                mid = th + (ca - th) * 0.55
+                up = _tube(f"{nm} leg {sd}", [th, mid], [(0.105 * k * L + 0.012, 0.105 * k * L + 0.012),
+                                                         (0.1 * k * L + 0.014, 0.1 * k * L + 0.014)], m_pants)
+                low = _tube(f"{nm} calf {sd}", [mid + Vector((0, 0, 0.03 * k)), ca, fo],
+                            [(0.085 * k * L, 0.085 * k * L), (0.068 * k * L, 0.068 * k * L), (0.05 * k * L, 0.05 * k * L)], m_skin)
                 self.leg_tubes += [up, low]
             elif look["pants"] == "shalvar":
                 up = _tube(f"{nm} leg {sd}", [th, ca, (ca + fo) / 2, fo + Vector((0, 0, 0.03 * k))],
