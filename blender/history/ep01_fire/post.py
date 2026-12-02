@@ -9,6 +9,10 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from captions import LINES, END, CARD, QUESTION, TITLE, SUBTITLE, SERIES  # noqa: E402
+import json  # noqa: E402
+_tj = os.path.join(HERE, "voices", "timing.json")
+if os.path.exists(_tj):      # subtitles follow the recorded narrator (voice.py)
+    LINES = [(t[0], t[1], text) for t, (_, _, text) in zip(json.load(open(_tj)), LINES)]
 FONTS = os.path.join(HERE, "..", "..", "fonts")
 SERIF = os.path.join(FONTS, "DejaVuSerif-Bold.ttf")
 SANS = os.path.join(FONTS, "Vazirmatn-FD-ExtraBold.ttf")
