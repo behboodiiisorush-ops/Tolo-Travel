@@ -47,7 +47,7 @@ def mats():
     M["leaf"] = [P.mat("Leaves", (0.25, 0.55, 0.18), 0.8), P.mat("Leaves light", (0.45, 0.68, 0.2), 0.8),
                  P.mat("Poplar", (0.55, 0.7, 0.2), 0.8)]
     M["fruit"] = P.mat("Apricots", (0.98, 0.58, 0.12), 0.5)
-    M["mountain"] = [P.mat("Mountain", (0.55, 0.47, 0.42), 0.95), P.mat("Mountain far", (0.6, 0.6, 0.68), 0.95)]
+    M["mountain"] = [P.mat("Mountain", (0.62, 0.56, 0.46), 0.95), P.mat("Mountain far", (0.62, 0.66, 0.78), 0.95)]
     M["snow"] = P.mat("Snow", (0.97, 0.97, 1.0), 0.6)
     M["takht"] = P.mat("Takht wood", (0.5, 0.32, 0.18), 0.6)
     M["clay"] = P.mat("Clay pot", (0.72, 0.38, 0.2), 0.8)
@@ -61,14 +61,19 @@ def mats():
     M["wood"] = P.mat("Firewood", (0.55, 0.4, 0.25), 0.9)
 
 
+def hz(x, y):
+    """ground height: the village shelf is flat, the land rises gently towards the hills"""
+    rise = max(0.0, math.hypot(x, y * 0.9) - 24.0)
+    return min(9.0, 0.006 * rise * rise)
+
+
 def ground():
     bpy.ops.mesh.primitive_grid_add(x_subdivisions=90, y_subdivisions=90, size=200, location=(0, 0, 0))
     g = bpy.context.object; g.name = "Ground"
     for v in g.data.vertices:          # gentle valley: the village shelf is flat, the land rises north / east / west
         x, y = v.co.x, v.co.y
         r = math.hypot(x, y * 0.9)
-        rise = max(0.0, r - 24.0)
-        v.co.z = 0.012 * rise * rise + (0.6 * math.sin(x * 0.15) * math.cos(y * 0.11) if r > 24 else 0.0)
+        v.co.z = hz(x, y) + (0.6 * math.sin(x * 0.15) * math.cos(y * 0.11) if r > 24 else 0.0)
         if y < -20 and abs(x) < 26:     # the valley falls away to the south (the path comes up from there)
             v.co.z -= 0.08 * (-(y + 20)) ** 1.4 * max(0.0, 1 - abs(x) / 26)
     g.data.materials.append(M["ground"])
@@ -151,12 +156,19 @@ def house(x, y, w, d, h, rot, k, name, door_side=0.0, two=False, rug=None, shutt
         b = P.box((dw / 2 - 0.02, 0.045, zz), (dw - 0.12, 0.025, 0.08), M["beam"], name + " door brace"); b.parent = hinge
     ring = P.sphere((dw - 0.18, 0.07, 1.0), 0.035, P.mat("Iron", (0.15, 0.15, 0.16), 0.4, metal=0.8), name + " door ring")
     ring.parent = hinge
-    if rug is not None:                       # a carpet hung over the roof edge
+    if rug is not None:                       # a carpet hung over the roof edge: border, field, medallion (no stripes)
         cols = M["rug"][rug % len(M["rug"])]
         rx = rnd.uniform(-w / 4, w / 4)
-        for j, zz in enumerate((h - 0.15, h - 0.55, h - 0.95)):
-            objs.append(P.box((rx, fy + 0.2, zz), (1.2, 0.03, 0.42), cols[j % 3], name + " rug"))
-        objs.append(P.box((rx, fy + 0.22, h - 0.55), (0.9, 0.035, 0.16), cols[(1) % 3], name + " rug band"))
+        objs.append(P.box((rx, fy + 0.2, h - 0.62), (1.1, 0.03, 1.3), cols[0], name + " rug border"))
+        objs.append(P.box((rx, fy + 0.215, h - 0.62), (0.86, 0.03, 1.06), cols[1], name + " rug field"))
+        md = P.box((rx, fy + 0.23, h - 0.62), (0.34, 0.03, 0.34), cols[2], name + " rug medallion",
+                   rot=(0, math.radians(45), 0))
+        objs.append(md)
+        for zz in (h - 0.95, h - 0.29):
+            objs.append(P.box((rx, fy + 0.23, zz), (0.16, 0.03, 0.16), cols[0], name + " rug corner",
+                              rot=(0, math.radians(45), 0)))
+        for j in range(9):                    # fringe at the bottom
+            objs.append(P.box((rx - 0.48 + j * 0.12, fy + 0.2, h - 1.32), (0.03, 0.02, 0.1), M["frame"], name + " rug fringe"))
     for o in objs:
         o.parent = root
     if two:                                   # a second, smaller storey set back on the roof
@@ -190,9 +202,9 @@ def poplar(x, y, s=1.0):
 
 
 def mountains():
-    for k, (x, y, r, h, far) in enumerate([(-60, 70, 38, 42, 1), (10, 95, 50, 58, 1), (75, 60, 40, 46, 1), (-95, 15, 34, 36, 1),
-                                           (95, -10, 36, 34, 1), (-35, 45, 22, 20, 0), (38, 40, 24, 22, 0), (-55, -35, 26, 18, 0),
-                                           (60, -40, 28, 20, 0)]):
+    for k, (x, y, r, h, far) in enumerate([(-75, 120, 45, 55, 1), (15, 150, 60, 75, 1), (95, 110, 48, 60, 1), (-130, 30, 40, 45, 1),
+                                           (130, 0, 42, 44, 1), (-45, 75, 22, 16, 0), (48, 72, 24, 17, 0), (-80, -60, 30, 20, 0),
+                                           (85, -65, 30, 22, 0)]):
         bpy.ops.mesh.primitive_cone_add(vertices=14, radius1=r, radius2=0, depth=h, location=(x, y, h / 2 - 2))
         m = bpy.context.object; m.name = "Mountain"
         tx = bpy.data.textures.new(f"mt{k}", "CLOUDS"); tx.noise_scale = 6
@@ -213,7 +225,7 @@ def fields():
         for row in range(6):
             for col in range(4):
                 x = side * (16 + col * 6.5); y = 14 + row * 4.2
-                z = 0.012 * max(0, math.hypot(x, y * 0.9) - 24) ** 2
+                z = hz(x, y)
                 put(P.box((x, y, z + 0.25), (6.0, 3.9, 0.5), M["field"][(row + col) % 3], "Terrace"))
                 put(P.box((x, y - 1.95, z + 0.2), (6.0, 0.25, 0.6), M["stone"], "Terrace wall"))
 
@@ -323,7 +335,7 @@ def build():
     ground()
     doors = {}
     for (x, y, w, d, h, rot, k, name, dx, two, rug) in HOUSES:
-        z = 0.012 * max(0, math.hypot(x, y * 0.9) - 24) ** 2
+        z = hz(x, y)
         doors[name] = house(x, y, w, d, h, rot, k, name, dx, two, rug)
         bpy.data.objects[name].location.z = z
     takht()
