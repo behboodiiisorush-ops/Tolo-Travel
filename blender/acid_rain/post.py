@@ -127,6 +127,9 @@ def main():
     wav = os.path.join(OUT, "baran_sfx.wav")
     if os.path.exists(wav):
         encode(os.path.join(TMP, "c_%05d.jpg"), os.path.join(OUT, "baran_sfx.mp4"), wav)
+    vwav = os.path.join(OUT, "baran_voice.wav")
+    if os.path.exists(vwav):
+        encode(os.path.join(TMP, "c_%05d.jpg"), os.path.join(OUT, "baran.mp4"), vwav)
     shutil.rmtree(TMP, ignore_errors=True)
 
 

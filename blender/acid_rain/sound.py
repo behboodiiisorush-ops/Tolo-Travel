@@ -100,7 +100,35 @@ if __name__ == "__main__":
     head = np.zeros((int(1.0 * SR), 2), np.float32)
     put(head, load("hit_2"), 0.0, 1.6, fade=0.2)
     hook = s[int(HOOK[0] * SR):int(HOOK[1] * SR)].copy()
-    n = int(0.08 * SR); hook[-n:] *= np.linspace(1, 0, n)[:, None]
+    n0 = int(0.08 * SR); hook[-n0:] *= np.linspace(1, 0, n0)[:, None]
     whole = np.concatenate([head, hook, s])
     put(whole, load("hit_1"), HEAD - 0.05, 0.9, fade=0.3)                        # hit into the flashback
-    write(os.path.join(OUT, "baran_sfx.wav"), whole)
+    write(os.path.join(OUT, "baran_sfx.wav"), whole.copy())
+    # with the user's voices (voice.py), untouched except for one overall gain
+    import json
+    pl = os.path.join(HERE, "voice", "placed.json")
+    if os.path.exists(pl):
+        placed = json.load(open(pl))
+        v = np.zeros_like(s)
+        for n, (st, en) in placed.items():
+            x = np.fromfile(os.path.join(HERE, "voice", "lines", f"l{int(n):02d}.f32"), np.float32)
+            j = min(len(v), int(st * SR) + len(x)); v[int(st * SR):j] += x[:j - int(st * SR), None]
+        # one gain for all lines: speech peaks sit ~12 dB over the ducked effects
+        fx_rms = np.sqrt(np.mean(s[np.abs(v[:, 0]) > 1e-3] ** 2)) + 1e-9
+        sp_rms = np.sqrt(np.mean(v[np.abs(v[:, 0]) > 1e-3] ** 2)) + 1e-9
+        v = v * (fx_rms * 4.0 / sp_rms)
+        # extra ducking where an effect is still loud: effects stay >= 13 dB under each line
+        env = np.ones(len(s), np.float32)
+        for st, en in placed.values():
+            i, j = int(st * SR), int(en * SR)
+            g0 = np.sqrt(np.mean(v[i:j] ** 2))
+            for c in range(i - int(0.2 * SR), j + int(0.2 * SR), int(0.25 * SR)):
+                c = max(0, c); d = c + int(0.25 * SR)
+                g = min(1.0, g0 / (np.sqrt(np.mean(s[c:d] ** 2)) * 4.5 + 1e-9))
+                env[c:d] = np.minimum(env[c:d], g)
+        env = np.convolve(env, np.ones(4800) / 4800, mode="same")
+        sv = s * env[:, None] + v
+        hook = sv[int(HOOK[0] * SR):int(HOOK[1] * SR)].copy(); hook[-n0:] *= np.linspace(1, 0, n0)[:, None]
+        allv = np.concatenate([head, hook, sv])
+        put(allv, load("hit_1"), HEAD - 0.05, 0.9, fade=0.3)
+        write(os.path.join(OUT, "baran_voice.wav"), allv)
