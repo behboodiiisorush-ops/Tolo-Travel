@@ -96,3 +96,9 @@ blender/shelter5/*.blend
 blender/shelter5/*.blend1
 blender/shelter5/test/
 blender/shelter5/out/*.wav
+blender/pahlevan/ep1/frames/
+blender/pahlevan/ep1/post_tmp/
+blender/pahlevan/ep1/test/
+blender/pahlevan/ep1/*.blend
+blender/pahlevan/ep1/*.blend1
+blender/pahlevan/ep1/out/*.wav
