@@ -363,7 +363,7 @@ GAZE = [(F0, "ahead"), (T(2.4), lena_face, 14), (T(3.3), lambda f: rabbit.matrix
         (T(43.8), _b(woman, "head", 0.05), 10), (T(46.3), _b(keeper, "head", 0.05), 10),
         (T(48.3), BTN + Vector((0.02, 0.12, 0.08)), 16),                                       # his hand going to the red button
         (T(52.0), _b(lena, "head", 0.06), 18), (T(60.0), lambda f: rabbit.matrix_world.translation + Vector((0, 0, 0.1)), 16),
-        (T(62.0), BTN + Vector((0.02, 0.12, 0.08)), 20)]                                        # back to the button
+        (T(62.0), BTN + Vector((0.07, 0.07, 0.0)), 20)]                                        # back to the button
 for m in HEAVY:                                   # effects back on for the render
     m.show_viewport = True
 OUT = os.path.join(HERE, "out", "film"); os.makedirs(OUT, exist_ok=True)
@@ -409,3 +409,10 @@ if MODE == "final":
     sc.render.image_settings.file_format = "PNG"
     sc.render.filepath = os.path.join(OUT, "f_")
     bpy.ops.render.render(animation=True)
+if MODE == "build":                                # save once; render.py renders frame ranges from it (chain.sh)
+    sc.render.engine = "CYCLES"; sc.cycles.samples = int(os.environ.get("FINAL_SAMPLES", 48)); sc.cycles.use_denoising = True
+    sc.cycles.max_bounces = 6; sc.render.use_motion_blur = False
+    sc.frame_start, sc.frame_end = F0, F1
+    sc.render.image_settings.file_format = "PNG"
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "acid.blend"))
+    print("BUILD_SAVED")
