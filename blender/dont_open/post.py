@@ -28,10 +28,9 @@ sys.path.insert(0, os.path.join(HERE, "..", "brand"))
 from captions import CAPTIONS, CARD_SECONDS, END, NARRATION, NOTIFS, OPTIONS, QUESTION, TITLE  # noqa: E402
 from brand import overlay as brand, CHANNEL  # noqa: E402
 
-FILM = "شهر در آتش ۲"
+FILM = "در رو باز نکن"
 LAST = int(END * FPS)
-SPEAKERS = {"Me": ("من", (60, 160, 80)), "Arian": ("آرین", (30, 120, 150)), "Rezaei": ("آقای رضایی", (150, 95, 50)),
-            "Radio": ("رادیو", (90, 90, 90)), "Father": ("پدر", (120, 100, 160)), "Soldier": ("سرباز", (95, 110, 60))}
+SPEAKERS = {"Me": ("من", (60, 160, 80)), "Daniel": ("دانیال", (60, 90, 150)), "Child": ("صدای بچه", (120, 120, 130))}
 
 
 def font(size):
@@ -145,12 +144,12 @@ def main():
         card.save(os.path.join(TMP, f"c_{LAST + j:05d}.jpg"), quality=94)
         card.save(os.path.join(TMP, f"k_{LAST + j:05d}.jpg"), quality=94)
     enc = ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart"]
-    cap, clean = os.path.join(OUT, "city_war2_captions.mp4"), os.path.join(OUT, "city_war2_clean.mp4")
+    cap, clean = os.path.join(OUT, "dont_open_captions.mp4"), os.path.join(OUT, "dont_open_clean.mp4")
     for pre, out in (("c", cap), ("k", clean)):
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i",
                         os.path.join(TMP, pre + "_%05d.jpg")] + enc + [out], check=True)
         print(out)
-    for wav, name in (("sfx.wav", "city_war2_sfx.mp4"), ("voice.wav", "city_war2_voice.mp4")):
+    for wav, name in (("sfx.wav", "dont_open_sfx.mp4"), ("voice.wav", "dont_open_voice.mp4")):
         a = os.path.join(OUT, wav)
         if os.path.exists(a):
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", cap, "-i", a, "-map", "0:v", "-map", "1:a",
