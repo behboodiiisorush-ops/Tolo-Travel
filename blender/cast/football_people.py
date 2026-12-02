@@ -110,9 +110,13 @@ class FootballCharacter(PP.PahlevanCharacter):
         # keeper gloves
         if look.get("gloves"):
             m_g = _mat(f"{nm} gloves", look["gloves"], 0.5)
+            for o in self.objects:                 # the fingers stay visible, in glove colour
+                if any(t in o.name for t in (" hand ", " finger ", " thumb ")) and o.type == "MESH":
+                    o.data.materials.clear()
+                    o.data.materials.append(m_g)
             for sd in ("l", "r"):
-                hp = J[f"hand_{sd}"] + (J[f"hand_tip_{sd}"] - J[f"hand_{sd}"]) * 0.5
-                extra.append((blob(f"{nm} glove {sd}", hp, (0.058, 0.07, 0.085), m_g), f"hand_{sd}"))
+                extra.append((blob(f"{nm} glove cuff {sd}", J[f"hand_{sd}"] + (J[f"lowerarm_{sd}"] - J[f"hand_{sd}"]) * 0.08,
+                                   (0.055, 0.055, 0.035), m_g), f"hand_{sd}"))
         # whistle on a cord
         if look.get("whistle"):
             m_w = P.mat(f"{nm} whistle", (0.85, 0.85, 0.88), 0.2, 0.8)

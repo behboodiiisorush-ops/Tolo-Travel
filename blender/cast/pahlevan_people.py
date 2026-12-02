@@ -184,9 +184,7 @@ class PahlevanCharacter(T.ToonCharacter):
             sx = 1 if sd == "l" else -1
             hs = min(1.35, max(0.9, A * 0.75))
             hp = J[f"hand_{sd}"] + (J[f"hand_tip_{sd}"] - J[f"hand_{sd}"]) * 0.5
-            rigid.append((blob(f"{nm} hand {sd}", hp, (0.04 * hs, 0.052 * hs, 0.064 * hs), m_skin), f"hand_{sd}"))
-            rigid.append((blob(f"{nm} thumb {sd}", hp + Vector((-0.012 * sx, -0.045 * hs, 0.025)),
-                               (0.018 * hs, 0.018 * hs, 0.037 * hs), m_skin), f"hand_{sd}"))
+            rigid += self._hand(sd, sx, hs, m_skin)
 
         # ---- legs: tonban (knee shorts, bare calves), shalvar (baggy), or robe (cone to the ankles)
         self.leg_tubes = []
@@ -339,6 +337,35 @@ class PahlevanCharacter(T.ToonCharacter):
         self.calf_len = (pb["calf_l"].bone.head_local - pb["foot_l"].bone.head_local).length
         self.base = {o.name: (o.location.copy(), o.scale.copy(), o.rotation_euler.copy()) for o in
                      self.eyes + self.pupils + self.brows + [self.mouth]}
+
+    # ---- hands: palm, four slightly curled fingers and a thumb (cartoon proportions)
+    def _hand(self, sd, sx, hs, m_skin):
+        J, nm = self.J, self.name
+        h0, tip = J[f"hand_{sd}"], J[f"hand_tip_{sd}"]
+        d = (tip - h0).normalized()                      # along the hand
+        across = Vector((0, 1, 0))                       # fingers line up front-to-back (palm faces the thigh)
+        across = (across - d * across.dot(d)).normalized()
+        inward = d.cross(across).normalized() * (-sx)    # towards the palm side (the body)
+        if inward.x * sx > 0:
+            inward = -inward
+        L = (tip - h0).length
+        out = []
+        palm_c = h0 + d * (L * 0.42)
+        out.append((blob(f"{nm} hand {sd}", palm_c, (0.028 * hs, 0.046 * hs, 0.048 * hs), m_skin), f"hand_{sd}"))
+        for j, (off, ln, fan) in enumerate(((-0.031, 0.95, -0.35), (-0.0105, 1.05, -0.12), (0.0105, 1.0, 0.1), (0.03, 0.82, 0.32))):
+            base = palm_c + d * (0.034 * hs) + across * (off * hs)
+            dd = (d + across * fan * 0.5).normalized()
+            mid = base + dd * (0.03 * hs * ln) + inward * (0.005 * hs)
+            end = mid + dd * (0.024 * hs * ln) + inward * (0.014 * hs)
+            r = 0.0098 * hs * (0.85 if j == 3 else 1.0)
+            out.append((_tube(f"{nm} finger {sd}{j}", [base, mid, end], [(r, r), (r * 0.95, r * 0.95), (r * 0.8, r * 0.8)], m_skin),
+                        f"hand_{sd}"))
+        tb = palm_c - d * (0.01 * hs) + across * (-0.036 * hs) + inward * (0.01 * hs)
+        tm = tb + d * (0.018 * hs) + across * (-0.02 * hs) + inward * (0.008 * hs)
+        te = tm + d * (0.018 * hs) + across * (-0.006 * hs) + inward * (0.004 * hs)
+        r = 0.013 * hs
+        out.append((_tube(f"{nm} thumb {sd}", [tb, tm, te], [(r, r), (r * 0.95, r * 0.95), (r * 0.8, r * 0.8)], m_skin), f"hand_{sd}"))
+        return out
 
     # ---- face pieces
     def _moustache(self, hc, R, m):
