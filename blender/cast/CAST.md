@@ -56,3 +56,16 @@ Faces: `worry` (0–2, fear brows + wide eyes), `talking` (lip flap for dubbing)
 - `vendor/` — MPFB + assets (git-ignored; `setup.sh` recreates it)
 
 Assets: MakeHuman community assets (CC0 and CC-BY) — see `CREDITS.md`.
+
+## «پهلوان‌ها» — 3D cartoon cast (own designs, approved by the user 2026-12-01)
+Built in `pahlevan_people.py` (`PP.spawn("bahram")`), same rig and `animate()` interface as `toon_people`
+(Mixamo clips, blinking and the talking mouth work). Look: soft 3D (Cycles, subsurface skin, no outlines);
+reference: `sheets_pahlevan/sheet_v1.jpg`, re-render with `bpy.sh pahlevan_sheet.py`.
+
+| key | name | role |
+|---|---|---|
+| `bahram` | پهلوان بهرام | strong, warm-hearted hero: barrel chest, short legs, shaved head + topknot, big moustache, green vest, red tonban |
+| `jafar` | جعفر | skinny, quick-tongued sidekick: long neck and nose, felt cap, tunic, baggy shalvar, curled shoes |
+| `sadegh` | بابا صادق | old wise man: short, long white beard, brown robe, staff |
+| `shahrokh` | شاهرخ | scheming villain: pear-shaped, thin curled moustache, goatee, tall black hat, purple robe |
+Episodes live in `blender/pahlevan/ep<N>/`.
