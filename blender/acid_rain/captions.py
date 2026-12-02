@@ -8,7 +8,7 @@ QUESTION = ["اگه جای آرین بودی،", "دکمه رو می‌زدی؟"
 FLASH = "۵۰ ثانیه قبل…"       # shown over the first seconds of the story, after the hook
 
 # (start, end, who, text, delivery tags for ElevenLabs/the user)
-LINES = [
+LINES_RAW = [
     (2.4, 4.4, "lena", "آرین، ببین برفی چقدر آرومه!", "[cheerful]"),
     (7.7, 9.3, "arin", "آسمون چرا این رنگی شده؟", "[uneasy]"),
     (11.6, 13.0, "man", "آآآه!", "[screams in pain]"),
@@ -26,6 +26,18 @@ LINES = [
     (52.4, 56.4, "lena", "آرین… تو قول داده بودی همیشه مواظبم باشی…", "[crying softly]"),
     (60.4, 62.2, "lena", "برفی هم می‌ترسه…", "[whispers]"),
 ]
+
+# real voice timings (voice.py → voice/placed.json): captions follow the actual lines
+import json as _json, os as _os
+_P = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "voice", "placed.json")
+LINES = LINES_RAW
+if _os.path.exists(_P):
+    _pl = _json.load(open(_P))
+    _n = len(LINES_RAW)
+    LINES = [(_pl[str(i + 1)][0],
+              min(_pl[str(i + 1)][1] + 0.25, _pl[str(i + 2)][0] - 0.05 if i + 1 < _n else 1e9), *ln[2:])
+             for i, ln in enumerate(LINES_RAW)]
+
 NAMES = {"arin": "آرین", "lena": "لنا", "keeper": "مغازه‌دار", "woman": "زن", "man": "مرد رهگذر"}
 COL = {"arin": (120, 200, 255), "lena": (255, 160, 190), "keeper": (255, 210, 110), "woman": (200, 255, 170),
        "man": (220, 220, 220)}
