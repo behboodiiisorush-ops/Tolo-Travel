@@ -1,5 +1,5 @@
-"""Post for «FIRE — The First Spark»: upscale, title, English subtitles, fade, question card, series line.
-    out/fire_subs.mp4    English subtitles, no sound (for the narrator)
+"""Post for «آتش: اولین جرقه»: upscale, title, Persian subtitles (RTL, Vazirmatn + raqm), fade, question card, series line.
+    out/fire_subs.mp4    Persian subtitles, no sound (for the narrator)
     out/fire_clean.mp4   no subtitles, no sound
     out/fire_sfx.mp4     subtitles + sound effects (if out/fire_sfx.wav exists)
     out/fire.mp4         subtitles + narrator + effects (if out/fire_mix.wav exists)
@@ -29,7 +29,7 @@ def wrap(d, text, f, maxw):
     words, lines, cur = text.split(), [], ""
     for w in words:
         test = (cur + " " + w).strip()
-        if d.textlength(test, font=f) > maxw and cur:
+        if d.textlength(test, font=f, direction="rtl", language="fa") > maxw and cur:
             lines.append(cur)
             cur = w
         else:
@@ -67,8 +67,8 @@ def subtitle(img, t):
                 if c0 <= t <= c1:
                     y = 1500
                     for k, ln in enumerate(g):
-                        d.text((W // 2, y + k * 78), ln, font=f, fill=(255, 250, 240), anchor="mm",
-                               stroke_width=7, stroke_fill=(0, 0, 0))
+                        d.text((W // 2, y + k * 86), ln, font=f, fill=(255, 250, 240), anchor="mm",
+                               stroke_width=7, stroke_fill=(0, 0, 0), direction="rtl", language="fa")
 
 
 def title(img, t):
@@ -78,12 +78,13 @@ def title(img, t):
     ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
     A = int(255 * a)
-    d.text((W // 2, 560), TITLE, font=font(SERIF, 200), fill=(255, 196, 120, A), anchor="mm",
-           stroke_width=8, stroke_fill=(20, 12, 6, A))
-    d.text((W // 2, 720), SUBTITLE, font=font(SERIF, 72), fill=(250, 240, 225, A), anchor="mm",
-           stroke_width=6, stroke_fill=(20, 12, 6, A))
-    d.text((W // 2, 820), SERIES.upper(), font=font(SERIF, 34), fill=(220, 210, 195, A), anchor="mm",
-           stroke_width=4, stroke_fill=(20, 12, 6, A))
+    kw = dict(anchor="mm", direction="rtl", language="fa")
+    d.text((W // 2, 540), TITLE, font=font(SANS, 210), fill=(255, 196, 120, A),
+           stroke_width=8, stroke_fill=(20, 12, 6, A), **kw)
+    d.text((W // 2, 730), SUBTITLE, font=font(SANS, 80), fill=(250, 240, 225, A),
+           stroke_width=6, stroke_fill=(20, 12, 6, A), **kw)
+    d.text((W // 2, 840), SERIES, font=font(SANS, 40), fill=(220, 210, 195, A),
+           stroke_width=4, stroke_fill=(20, 12, 6, A), **kw)
     return Image.alpha_composite(img.convert("RGBA"), ov).convert("RGB")
 
 
@@ -91,14 +92,14 @@ def card(t):
     img = Image.new("RGB", (W, H), (0, 0, 0))
     d = ImageDraw.Draw(img)
     a = min(1.0, t / 0.8)
-    f = font(SERIF, 76)
+    f = font(SANS, 80)
     lines = wrap(d, QUESTION, f, W - 180)
     y0 = H // 2 - 50 * (len(lines) - 1)
     c = int(255 * a)
     for k, ln in enumerate(lines):
-        d.text((W // 2, y0 + k * 105), ln, font=f, fill=(c, c, c), anchor="mm")
-    d.text((W // 2, y0 - 200), "?", font=font(SERIF, 150), fill=(int(255 * a), int(150 * a), int(60 * a)), anchor="mm")
-    d.text((W // 2, H - 220), SERIES.upper(), font=font(SERIF, 32), fill=(int(160 * a),) * 3, anchor="mm")
+        d.text((W // 2, y0 + k * 120), ln, font=f, fill=(c, c, c), anchor="mm", direction="rtl", language="fa")
+    d.text((W // 2, y0 - 200), "؟", font=font(SANS, 150), fill=(int(255 * a), int(150 * a), int(60 * a)), anchor="mm")
+    d.text((W // 2, H - 220), SERIES, font=font(SANS, 38), fill=(int(160 * a),) * 3, anchor="mm", direction="rtl", language="fa")
     return img
 
 

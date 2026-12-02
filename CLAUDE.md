@@ -33,11 +33,13 @@
   as plain text, and never put Persian words in brackets.
 - Persian captions: Vazirmatn font in `blender/fonts/`, Pillow with raqm.
 
-## Channel: human history (English, one narrator) — `blender/history/`
-- 3D animated episodes about the history of humankind, **English**, **one narrator only** (no character dialogue).
+## Channel: human history (Persian, one narrator) — `blender/history/`
+- 3D animated episodes about the history of humankind, **one narrator only** (no character dialogue).
+  **All text is Persian** (narration, subtitles, title, question card — the user changed this from English);
+  Vazirmatn + raqm, RTL.
 - Exceptions the user approved for this channel only: **documentary camera** (free cinematic camera, not «من» POV),
   and **ancient real places may be shown** (pyramids, ancient cities, maps of that time). Still no modern flags,
   emblems or logos, no hijab.
-- The user records the narrator (ElevenLabs). Deliver silent + the English script, one copyable block per line with
+- The user records the narrator (ElevenLabs). Deliver silent + the Persian script, one copyable block per line with
   English v3 tags in [ ]. Keep facts careful ("about a million years ago", "many scientists think").
 - Episode 1: `ep01_fire` («آتش: اولین جرقه»).
