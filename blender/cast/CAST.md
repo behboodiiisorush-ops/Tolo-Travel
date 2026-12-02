@@ -68,4 +68,5 @@ reference: `sheets_pahlevan/sheet_v1.jpg`, re-render with `bpy.sh pahlevan_sheet
 | `jafar` | جعفر | skinny, quick-tongued sidekick: long neck and nose, felt cap, tunic, baggy shalvar, curled shoes |
 | `sadegh` | بابا صادق | old wise man: short, long white beard, brown robe, staff |
 | `shahrokh` | شاهرخ | scheming villain: pear-shaped, thin curled moustache, goatee, tall black hat, purple robe |
-Episodes live in `blender/pahlevan/ep<N>/`.
+Episodes live in `blender/pahlevan/ep<N>/`. Fixed cartoon voices (ElevenLabs, user's pick): `blender/pahlevan/voices.py` —
+the user records the lines, Claude converts them with Voice Changer into these voices.
