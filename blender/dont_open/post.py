@@ -98,8 +98,11 @@ def final_card(img, k):
         for i, (label, col) in enumerate(((OPTIONS[0], (30, 110, 200)), (OPTIONS[1], (200, 40, 45)))):
             y = 970 + i * 220
             d.rounded_rectangle((140, y - 80, W - 140, y + 80), radius=60, fill=col, outline=(255, 255, 255), width=8)
-            d.text((W // 2 + 30, y), label, font=font(54), fill=(255, 255, 255), anchor="mm", direction="rtl",
-                   language="fa")
+            fs = 54                           # shrink long answers so they never run under the A/B circle
+            while fs > 34 and d.textlength(label, font=font(fs), direction="rtl", language="fa") > W - 300 - 190:
+                fs -= 2
+            d.text(((300 + W - 190) // 2, y), label, font=font(fs), fill=(255, 255, 255), anchor="mm",
+                   direction="rtl", language="fa")
             d.ellipse((170, y - 45, 260, y + 45), fill=(255, 255, 255))
             d.text((215, y), "AB"[i], font=font(56), fill=col, anchor="mm")
         draw_text(d, (W // 2, 1480), "جوابت رو کامنت کن", 64, fill=(255, 230, 120), stroke=9)
