@@ -1,0 +1,6 @@
+test/
+frames/
+out/
+*.blend
+post_tmp/
+__pycache__/
