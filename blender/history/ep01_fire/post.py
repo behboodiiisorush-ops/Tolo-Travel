@@ -82,7 +82,7 @@ def title(img, t):
            stroke_width=8, stroke_fill=(20, 12, 6, A))
     d.text((W // 2, 720), SUBTITLE, font=font(SERIF, 72), fill=(250, 240, 225, A), anchor="mm",
            stroke_width=6, stroke_fill=(20, 12, 6, A))
-    d.text((W // 2, 820), SERIES.upper(), font=font(SANS, 36), fill=(220, 210, 195, A), anchor="mm",
+    d.text((W // 2, 820), SERIES.upper(), font=font(SERIF, 34), fill=(220, 210, 195, A), anchor="mm",
            stroke_width=4, stroke_fill=(20, 12, 6, A))
     return Image.alpha_composite(img.convert("RGBA"), ov).convert("RGB")
 
@@ -98,7 +98,7 @@ def card(t):
     for k, ln in enumerate(lines):
         d.text((W // 2, y0 + k * 105), ln, font=f, fill=(c, c, c), anchor="mm")
     d.text((W // 2, y0 - 200), "?", font=font(SERIF, 150), fill=(int(255 * a), int(150 * a), int(60 * a)), anchor="mm")
-    d.text((W // 2, H - 220), SERIES.upper(), font=font(SANS, 34), fill=(int(160 * a),) * 3, anchor="mm")
+    d.text((W // 2, H - 220), SERIES.upper(), font=font(SERIF, 32), fill=(int(160 * a),) * 3, anchor="mm")
     return img
 
 
