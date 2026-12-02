@@ -159,3 +159,26 @@ def aim_hand(ch, side, f0, f1, point, ease=8, palm_to=None):
         r.track_axis = ("TRACK_" if ax[2] > 0 else "TRACK_NEGATIVE_") + ax[1]
         for f, v in ((f0 - ease, 0.0), (f0, 1.0), (f1, 1.0), (f1 + ease, 0.0)):
             r.influence = v; r.keyframe_insert("influence", frame=f)
+
+
+def curl(ch, side, f0, f1, amt=0.45, thumb=0.25, ease=8, axis=0):
+    """Bend the fingers of one hand (radians per joint, added on top of the mocap) between f0 and f1,
+    e.g. a relaxed hand pressing a button instead of the clip's splayed fingers."""
+    rig = ch.rig
+    for fing in ("index", "middle", "ring", "pinky", "thumb"):
+        for j in ("01", "02", "03"):
+            bn = f"{fing}_{j}_{side}"
+            pb = rig.pose.bones.get(bn)
+            if pb is None:
+                continue
+            a = (thumb if fing == "thumb" else amt) * (1.0 + 0.15 * ("index", "middle", "ring", "pinky").index(fing) if fing != "thumb" else 1.0)
+            name = f"ZC_CURL_{rig.name}_{bn}"
+            e = bpy.data.objects.get(name) or bpy.data.objects.new(name, None)
+            if e.name not in bpy.context.scene.collection.objects:
+                bpy.context.scene.collection.objects.link(e)
+            r = [0.0, 0.0, 0.0]; r[axis] = a; e.rotation_euler = r
+            c = pb.constraints.get("ZC_Curl") or pb.constraints.new("COPY_ROTATION")
+            c.name = "ZC_Curl"; c.target = e; c.mix_mode = "ADD"
+            c.owner_space = "LOCAL"; c.target_space = "WORLD"
+            for f, v in ((f0 - ease, 0.0), (f0, 1.0), (f1, 1.0), (f1 + ease, 0.0)):
+                c.influence = v; c.keyframe_insert("influence", frame=f)

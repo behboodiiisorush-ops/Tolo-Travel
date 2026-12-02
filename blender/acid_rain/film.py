@@ -195,8 +195,8 @@ K_POS = Vector((9.85, -2.05, 0))
 stay(keeper, "nervously_look_around", F0, T(25.4), Vector((11.3, -1.6, 0)), 135.0)
 k_end = along(keeper, "walking", T(25.4) + 1, [Vector((11.3, -1.6, 0)), K_POS], 1.6, blend=8)
 stay(keeper, "breathing_idle", k_end, T(26.9) - 1, K_POS, 70.0)                       # presses the button (26.25 s)
-K_PUSH = Vector((10.1, -1.1, 0)); K_WAIT = Vector((10.45, -2.1, 0)); K_GRIP = Vector((9.85, -2.2, 0))
-k1 = along(keeper, "walking", T(26.9), [K_POS, Vector((10.1, -1.45, 0)), K_PUSH], 0.8, blend=6)   # keeps ~0.6 m from Arin as he backs off
+K_PUSH = Vector((10.1, -1.32, 0)); K_WAIT = Vector((10.45, -2.1, 0)); K_GRIP = Vector((9.85, -2.2, 0))
+k1 = along(keeper, "walking", T(26.9), [K_POS, Vector((10.1, -1.55, 0)), K_PUSH], 0.8, blend=6)   # keeps ~0.6 m from Arin as he backs off
 stay(keeper, "hands_forward_gesture", k1, T(29.2), K_PUSH, 0.0, spd=1.3)                 # pushes Arin back
 k2 = along(keeper, "walking", T(29.2) + 1, [K_PUSH, K_WAIT], 1.0, blend=8)
 stay(keeper, "breathing_idle", k2, T(49.6) - 1, K_WAIT, 45.0, spd=0.8)
@@ -318,8 +318,10 @@ A.hand(arin, "l", [(T(48.4), None), (T(49.6), BTN + Vector((0.09, 0.0, 0.0))), (
 # the keeper's hand on Arin's wrist (follows it)
 grip_keys = [(T(50.4), None)]
 for f in range(T(50.9), F1 + 1, 3):
-    grip_keys.append((f, bone(arin, "hand_l", f) + Vector((0.07, -0.05, -0.03))))
+    grip_keys.append((f, bone(arin, "hand_l", f) + Vector((0.11, -0.03, 0.035))))   # on top of his forearm, in view
 A.hand(keeper, "r", grip_keys, ease=8)
+A.curl(keeper, "r", T(50.9), F1, amt=0.6, thumb=0.35, ease=10)        # his fingers close round Arin's forearm
+A.curl(arin, "l", T(49.4), F1, amt=0.35, thumb=0.2, ease=10)           # a relaxed hand on the button, not the clip's splayed fingers
 # the keeper pushes Arin back (27.6–28.6 s): his right hand to Arin's chest
 A.hand(keeper, "r", [(T(27.4), None), (T(28.0), bone(arin, "spine_03", T(28.0)) + Vector((0.0, -0.13, 0.05))), (T(28.6), None)], ease=4)
 
