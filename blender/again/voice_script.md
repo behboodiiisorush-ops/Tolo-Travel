@@ -1,0 +1,20 @@
+# متن صداها — «دوباره»
+
+صداها (فقط صداهای فارسی لیست خودت): من = Mard، نینا = Rashnow، مامان = Wagon - Mom.
+حالت گفتن داخل [ ] به انگلیسیه؛ ElevenLabs اجراش می‌کنه و نمی‌خونه. بین جمله‌ها [long pause] هست.
+جمله‌های «مامان پشت تلفن» رو من صدای تلفنی می‌کنم.
+
+## من (Mard)
+```
+[tired] [quietly] این سومین باره که این دو دقیقه رو زندگی می‌کنم. [long pause] [calm] نینا... [short pause] الان گوشیت زنگ می‌خوره. مامانه. [long pause] [serious] چون هر دفعه همین می‌شه. [short pause] [whispers] حالا... برق می‌ره. [long pause] [calm] الان میری آشپزخونه که شمع روشن کنی. [long pause] [scared] [whispers] دفعه‌ی قبل... همین‌جا همه‌چی سفید شد. [long pause] [shouting] [panicked] نینا! روشنش نکن! [long pause] [relieved] [breathless] ساعت از نُه و چهل و نه رد شد... [short pause] تموم شد. [long pause] [softly] سه بار. [long pause] [calm] مامانه.
+```
+
+## نینا (Rashnow)
+```
+[confused] [scared] تو... از کجا می‌دونستی؟ [long pause] [gasps] وای! چی شد؟ [long pause] [annoyed] خب آره دیگه، تاریکه! [long pause] [shocked] گاز باز بود؟! [long pause] [quietly] [trembling] تو واقعاً... اینا رو دیده بودی؟
+```
+
+## مامان (Wagon - Mom)
+```
+[cheerful] نینا جان، کلیدمو جا گذاشتم. بیام درو باز کن. [long pause] [warm] [cheerful] سلام! کلیدمو جا گذاشته بودم.
+```
