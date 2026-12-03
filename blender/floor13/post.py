@@ -1,10 +1,10 @@
 """
-Post-processing for «واگن آخر ۸ — سه ضربه»: frames rendered on twos -> 24 fps, fisheye look, upscale to
+Post-processing for «طبقه‌ی ۱۳»: frames rendered on twos -> 24 fps, fisheye look, upscale to
 1080x1920, captions, searchlight flash, question card, channel branding on every frame (brand.overlay).
 
-    python3 post.py     # frames/ -> out/last_wagon8_captions.mp4 (captions, silent), out/last_wagon8_clean.mp4
-                        #   (no captions, silent), out/last_wagon8_sfx.mp4 (captions + effects),
-                        #   out/last_wagon8_voiced.mp4 (captions + voices + effects)  [wav files from el_mix.py]
+    python3 post.py     # frames/ -> out/floor13_captions.mp4 (captions, silent), out/floor13_clean.mp4
+                        #   (no captions, silent), out/floor13_sfx.mp4 (captions + effects),
+                        #   out/floor13_voiced.mp4 (captions + voices + effects)  [wav files from el_mix.py]
 Needs ffmpeg and Pillow with raqm (right-to-left Persian shaping).
 """
 
@@ -29,12 +29,13 @@ sys.path.insert(0, os.path.join(HERE, "..", "brand"))
 from brand import overlay as brand_overlay  # noqa: E402
 
 TITLE_END = 0.0   # (no opening title)
-HOOK_FRAME, HOOK_SUB = 831, "پل داره می‌ریزه…"   # Lena hanging on the rope over the river
+HOOK_FRAME, HOOK_SUB = 1103, "ساختمون ما ده طبقه‌ست…"   # the shadow in the doorway of floor 13
 LAST = int(END * FPS)
 
 SPEAKERS = {  # caption key -> (name shown, colour), the same as episode 1
     "Me": ("من", (60, 160, 80)),
     "Mom": ("مامان", (150, 40, 80)),
+    "Voice": ("صدای مامان؟", (120, 120, 130)),
     "Lena": ("لنا", (210, 50, 45)),
     "Guard": ("نگهبان", (235, 130, 20)),
     "Radio": ("رادیو", (70, 80, 70)),
@@ -144,8 +145,8 @@ def final_card(img, k):
         return img
     d = ImageDraw.Draw(img)
     draw_text(d, (W // 2, 520), QUESTION, int(80 * (0.8 + 0.2 * k)), stroke=12)
-    for i, (label, col) in enumerate((("برمی‌گشتم دنبال رحیم", (180, 90, 20)),
-                                      ("پیش مامان می‌موندم", (150, 40, 80)))):
+    for i, (label, col) in enumerate((("آره، برمی‌گشتم", (150, 30, 40)),
+                                      ("نه، هیچ‌وقت", (40, 90, 150)))):
         y = 950 + i * 220
         d.rounded_rectangle((140, y - 80, W - 140, y + 80), radius=60, fill=col, outline=(255, 255, 255), width=8)
         d.text((W // 2 + 30, y), label, font=font(54), fill=(255, 255, 255), anchor="mm", direction="rtl", language="fa")
@@ -194,18 +195,18 @@ def main():
         subprocess.run(cmd, check=True)
         print(out)
 
-    encode("c", os.path.join(OUT, "last_wagon8_captions.mp4"))
-    encode("n", os.path.join(OUT, "last_wagon8_clean.mp4"))
-    for wav, name in (("sfx.wav", "last_wagon8_sfx.mp4"), ("voiced.wav", "last_wagon8_voiced.mp4")):
+    encode("c", os.path.join(OUT, "floor13_captions.mp4"))
+    encode("n", os.path.join(OUT, "floor13_clean.mp4"))
+    for wav, name in (("sfx.wav", "floor13_sfx.mp4"), ("voiced.wav", "floor13_voiced.mp4")):
         if os.path.exists(os.path.join(OUT, wav)):
             encode("c", os.path.join(OUT, name), os.path.join(OUT, wav))
     shutil.rmtree(TMP, ignore_errors=True)
-    # hook cover first (the user's rule): Lena hanging on the rope over the river + the title, 1 s, real ElevenLabs hit
+    # hook cover first (the user's rule): the shadow coming at the lift on floor 13 + the title, 1 s, real ElevenLabs hit
     from brand import hook_cover, prepend_cover
-    cov = os.path.join(OUT, "wagon8_cover.png")
+    cov = os.path.join(OUT, "floor13_cover.png")
     src = Image.open(os.path.join(FRAMES, f"f_{HOOK_FRAME:04d}.png")).convert("RGB").resize((W, H), Image.LANCZOS)
     hook_cover(src, TITLE, HOOK_SUB).save(cov)
-    for v in ("last_wagon8_voiced", "last_wagon8_sfx", "last_wagon8_captions", "last_wagon8_clean"):
+    for v in ("floor13_voiced", "floor13_sfx", "floor13_captions", "floor13_clean"):
         mp4 = os.path.join(OUT, v + ".mp4")
         if os.path.exists(mp4):
             raw = os.path.join(OUT, v + "_nocover.mp4")
