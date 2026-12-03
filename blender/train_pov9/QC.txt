@@ -1,0 +1,9 @@
+«واگن آخر ۹ — قایق» — QC (voiced version, 3 Dec 2026)
+- Voices: the user's own take (user_voice/take1.mp3, 54.8 s), each character already in its own voice; cut into
+  17 lines (user_voice/segments.py), used as they are (no pitch/colour).  Three pairs ran into each other
+  (lena4/lena5, lena5/gran1, rahim1/rahim2): cut at the quietest 60 ms (RMS minimum).
+- Every recorded line fits its rendered slot: layout.py --locked (times_rendered.py) — no re-render.
+- Whisper (small, fa) on the final mix: 16 lines 0.73–0.96; rahim1 0.41 — the raw take reads the same
+  («لینو؟ اما دیت؟…»): the line is delivered very weak/pained, not a cut or mix problem.
+- Speech over effects: worst 22.3 dB (target >= 12); effects ducked -13 dB under every line.
+- Hook cover (frame 1609: Rahim and Lena in the boat, the shadows at the water) as the first second of every version.
