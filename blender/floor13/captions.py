@@ -16,7 +16,7 @@ LINES = [
     ("lena6", "Lena", "خرگوشم...\nخرگوشم کو؟"),
     ("voice3", "Voice", "لنا جان...\nعروسکت اینجا جا موند..."),
 ]
-RECORDED = ["n1", "me1", "me2", "n2", "me3",
+RECORDED = ["me1", "n1", "me2", "n2", "me3",
             "lena1", "lena2", "lena3", "lena4", "lena5", "lena6",
             "voice1", "voice2", "voice3"]
 NARRATION_KEYS = {"n1", "n2"}
