@@ -49,19 +49,7 @@ def win(t, a, b, ramp=0.4):
 
 
 # ================================================================== story times
-T_GLITCH = 0.3                                   # the cartoon tears into static...
-T_ALERT1 = at("tv1") - 0.08                      # ...and the red alert (the beep)
-T_ALERT2 = at("tv2") - 0.25
-T_LAMP = at("n2") + 0.5                          # I switch the lamp off
-T_ALERT3 = at("tv3") - 0.25
-T_KNOCKS = [at("st1") - 2.0, at("st1") - 1.55, at("st1") - 1.1]
-T_FEET = (at("st1") - 2.2, at("n4") + 1.4)       # two shadows in the light under the front door
-T_HANDLE = (at("st2") + 0.7, at("st2", 1) + 0.6)  # the handle goes down, slowly, and up again
-T_REMOTE = at("n4") + 0.45                       # click: the TV goes black...
-T_TV_ON = at("tv4") - 0.7                        # ...and switches itself back on (static, then the alert)
-T_CURTAIN = (at("n4") + 1.6, at("tv4") + 1.0)    # behind our back the curtains open
-T_TURN = at("n5") + 0.2                          # we turn to the window
-T_EYE = at("n6") - 1.4                           # the moon opens its eye
+from beats import *  # noqa: F401,F403,E402  (T_* story times, tv_state)
 
 ROOM_X, ROOM_Y0, ROOM_Y1, ROOM_H = 2.2, -2.6, 2.4, 2.6
 CAM = Vector((0.0, -1.85, 1.08))
@@ -95,6 +83,11 @@ def screen_plane(name, img=None, y=0.0, noise=False):
     else:
         tex = nt.nodes.new("ShaderNodeTexImage")
         tex.image = bpy.data.images.load(img)
+        tex.image.source = "SEQUENCE"                   # tv_NNNN.jpg: one picture per frame
+        tex.image_user.frame_duration = N
+        tex.image_user.frame_start = 1
+        tex.image_user.frame_offset = 0
+        tex.image_user.use_auto_refresh = True
         nt.links.new(tex.outputs["Color"], e.inputs["Color"])
     nt.links.new(e.outputs[0], out.inputs["Surface"])
     bpy.ops.mesh.primitive_plane_add(size=1, location=(TV.x, TV.y - 0.045 - y, TV.z), rotation=(D(90), 0, 0))
@@ -152,11 +145,7 @@ def build_room(here):
     box((0, TV.y + 0.1, 0.28), (1.9, 0.45, 0.56), wood, "TV cabinet", bevel=0.02)
     box((0, TV.y + 0.03, TV.z), (1.64, 0.08, 0.98), toon("TV body", (0.06, 0.06, 0.07), 0.05), "TV body", bevel=0.02)
     box((0, TV.y + 0.05, 0.6), (0.3, 0.15, 0.06), toon("TV body", (0.06, 0.06, 0.07), 0.05), "TV foot")
-    tex = os.path.join(here, "textures")
-    screens = {k: screen_plane(f"Screen {k}", os.path.join(tex, f"tv_{k}.png"), y=0.001 * n)[0]
-               for n, k in enumerate(("cartoon", "alert1", "alert2", "alert3", "alert4"))}
-    static, static_m = screen_plane("Screen static", noise=True, y=0.007)
-    screens["static"] = static
+    tv_screen, _ = screen_plane("TV screen", os.path.join(here, "textures", "tv", "tv_0001.jpg"))   # make_tv.py
     # wall clock at midnight, a shelf, a plant, a picture
     clock_c = Vector((1.25, ROOM_Y1 - 0.02, 1.95))
     face = rod(clock_c, clock_c + Vector((0, -0.03, 0)), 0.2, toon("Clock face", (0.93, 0.92, 0.86), 0.2), "Clock",
@@ -213,8 +202,7 @@ def build_room(here):
     moonl.rotation_mode = "QUATERNION"
     moonl.rotation_quaternion = Vector((0, 0, -1)).rotation_difference(d)
     return dict(door_base=door.location.copy(), curtain_base={-1: curtains[0].location.copy(), 1: curtains[1].location.copy()},
-                door=door, handle=handle, gap_m=gap_m, feet=feet, screens=screens, static_m=static_m,
-                shade_m=shade_m, lamp=lamp, curtains=curtains, tvl=tvl, moonl=moonl)
+                door=door, handle=handle, gap_m=gap_m, feet=feet, shade_m=shade_m, lamp=lamp, curtains=curtains, tvl=tvl, moonl=moonl, tv_screen=tv_screen)
 
 
 def build_moon():
@@ -261,29 +249,6 @@ def darken(k):
                     n.inputs["Strength"].default_value *= k
 
 
-def tv_state(t):
-    """which picture is on the screen at time t"""
-    if t < T_GLITCH:
-        return "cartoon"
-    if t < T_ALERT1:
-        return "static"
-    if t < T_ALERT2 - 0.12:
-        return "alert1"
-    if t < T_ALERT2:
-        return "static"
-    if t < T_ALERT3 - 0.12:
-        return "alert2"
-    if t < T_ALERT3:
-        return "static"
-    if t < T_REMOTE:
-        return "alert3"
-    if t < T_TV_ON:
-        return "off"
-    if t < T_TV_ON + 0.6:
-        return "static"
-    return "alert4"
-
-
 # ================================================================== build
 def build():
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -318,11 +283,6 @@ def build():
         if st != prev and st == "static":
             events["statics"].append(round(t, 3))
         prev = st
-        for k, o in R["screens"].items():
-            show([o], f, k == st)
-        sm = R["static_m"].node_tree.nodes
-        sm["Noise Texture"].inputs["W"].default_value = t * 37.0
-        sm["Noise Texture"].inputs["W"].keyframe_insert("default_value", frame=f)
         # ---------------- TV light: follows the picture
         pulse = 0.75 + 0.25 * math.sin(2 * math.pi * t * 1.1)
         col, en = {"cartoon": ((0.6, 0.8, 1.0), 16), "static": ((0.85, 0.88, 1.0), 14 + 8 * math.sin(t * 61)),
