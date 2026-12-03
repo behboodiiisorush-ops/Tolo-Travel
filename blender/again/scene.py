@@ -188,6 +188,16 @@ moon = bpy.data.objects.new("Moon", bpy.data.lights.new("Moon", "SUN"))
 sc.collection.objects.link(moon)
 moon.data.energy, moon.data.color = 0.5, (0.55, 0.65, 1.0)
 moon.rotation_euler = (math.radians(60), 0, math.radians(100))
+key = bpy.data.objects.new("Key", bpy.data.lights.new("Key", "SUN"))   # clean light bands on the bodies
+sc.collection.objects.link(key)
+key.data.energy, key.data.color = 1.6, (1.0, 0.9, 0.78)
+key.rotation_euler = (math.radians(55), 0, math.radians(-35))
+for li in ROOM_LIGHTS:                                # soft ceiling lights: no grainy shadows, no bright blotches
+    li.data.use_shadow = False
+    if li.data.animation_data and li.data.animation_data.action:
+        for fc in getattr(li.data.animation_data.action, "fcurves", []):
+            for k in fc.keyframe_points:
+                k.co.y *= 0.45
 
 # ------------------------------------------------------------------ cast: big round heads, big white eyes, blush
 LIGHT_CLOTHES = {"nina": {"sweater": (0.55, 0.72, 0.9), "pants": (0.86, 0.5, 0.58)},
@@ -316,10 +326,10 @@ def act(who, clip, t0, t1, path, blend=12, **kw):
 
 
 # facing: 0 = +Y, 90 = -X, 180 = -Y, -90 = +X
-ME = Path([(0, (1.55, 2.6, 0), -90), (B["vision"] + 0.6, (1.55, 2.6, 0), -90),
-           (42.2, (0.95, 2.05, 0), -225), (43.2, (0.0, 1.85, 0), -225), (44.6, (0.0, 1.85, 0), -225),
-           (45.6, (-0.6, 1.8, 0), -200), (65.8, (-0.6, 1.8, 0), -200), (66.6, (-0.35, 2.0, 0), -40),
-           (67.6, (0.2, 2.75, 0), -180), (END, (0.2, 2.75, 0), -180)])
+ME = Path([(0, (2.4, 1.3, 0), -65), (B["vision"] + 0.2, (2.4, 1.3, 0), -65), (42.4, (1.1, 1.85, 0), 67),
+           (43.6, (-0.25, 1.95, 0), 94), (44.6, (-0.25, 1.95, 0), 142), (45.6, (-0.75, 1.6, 0), 137),
+           (65.8, (-0.75, 1.6, 0), 140), (66.6, (-0.35, 2.0, 0), 315), (67.6, (0.2, 2.75, 0), 180),
+           (END, (0.2, 2.75, 0), 180)])
 NI = Path([(0, (5.05, 2.5, 0), 90), (B["to_kitchen"] - 0.3, (5.05, 2.5, 0), 90), (B["to_kitchen"] + 0.3, (4.75, 2.4, 0), 95),
            (B["to_kitchen"] + 3.0, (1.25, 2.0, 0), 95), (B["to_kitchen"] + 4.0, (0.0, 1.8, 0), 100),
            (B["to_kitchen"] + 4.8, (-1.0, 1.6, 0), 140), (B["to_kitchen"] + 5.4, (-1.3, 0.98, 0), 180),
@@ -330,10 +340,10 @@ NI = Path([(0, (5.05, 2.5, 0), 90), (B["to_kitchen"] - 0.3, (5.05, 2.5, 0), 90),
 MOM = Path([(0, (0.0, -0.7, 0), 0), (END, (0.0, -0.7, 0), 0)])
 
 # me (the camera): stand, follow Nina into the hall, run into the kitchen, later to the front door
-act("me", "breathing_idle", 0.0, B["vision"] + 0.6, ME)
-act("me", "walking", B["vision"] + 0.6, 43.4, ME, in_place=True, loop=True, speed=walk_speed(ME, B["vision"] + 0.5, 43.2), blend=12)
-act("me", "breathing_idle", 43.4, 44.6, ME, blend=12)
-act("me", "walking", 44.6, 45.8, ME, in_place=True, loop=True, speed=1.15, blend=8)
+act("me", "breathing_idle", 0.0, B["vision"] + 0.2, ME)
+act("me", "walking", B["vision"] + 0.2, 43.6, ME, in_place=True, loop=True, speed=walk_speed(ME, B["vision"] + 0.2, 43.6), blend=12)
+act("me", "breathing_idle", 43.6, 44.6, ME, blend=12)
+act("me", "walking", 44.6, 45.8, ME, in_place=True, loop=True, speed=0.7, blend=8)
 act("me", "breathing_idle", 45.8, 65.8, ME, blend=14)
 act("me", "walking", 65.8, 67.8, ME, in_place=True, loop=True, speed=walk_speed(ME, 65.8, 67.6), blend=12)
 act("me", "breathing_idle", 67.8, END, ME, blend=14)
@@ -372,7 +382,7 @@ if "--probe" in sys.argv:
         print("PROBE", f, round(math.degrees(CH["nina"].rig.rotation_euler.z) - 180, 1), tuple(round(v, 2) for v in CH["nina"].rig.location),
               NI.at((f - 1) / FPS))
     sys.exit(0)
-STAND = {"me": [(0.4, B["vision"] + 0.4), (46.4, 65.4), (68.6, END)],
+STAND = {"me": [(0.4, B["vision"] - 0.2), (46.4, 65.4), (68.6, END)],
          "nina": [(0.4, 29.9), (30.9, B["dark"] - 0.1), (52.6, 58.6), (71.2, B["ring2"] + 0.2), (75.4, END)],
          "mom": [(0.4, END)]}
 LOCKS = {}
@@ -653,7 +663,7 @@ def gaze(t):
     if t < 3.0:
         return head("nina", t) + Vector((0, 0, -0.1))
     if 3.0 <= t < 8.6:
-        return Vector((5.7, 2.6, 1.5))                                    # the window, the lit flats across
+        return Vector((5.7, 2.7, 1.45))                                    # the window, the lit flats across
     if 23.0 <= t < 30.4:
         return Vector((3.2, 0.35, 1.05))                                  # the TV
     if B["flicker"] <= t < B["dark"] + 0.6:
@@ -680,7 +690,7 @@ def gaze(t):
 cam = bpy.data.objects.new("POV", bpy.data.cameras.new("POV"))
 sc.collection.objects.link(cam)
 sc.camera = cam
-cam.data.lens = 22
+cam.data.lens = 26
 cam.data.clip_start = 0.06
 yaw = pitch = None
 prev_h = None
