@@ -303,16 +303,17 @@ def act(who, clip, t0, t1, path, blend=12, **kw):
 
 
 # facing: 0 = +Y, 90 = -X, 180 = -Y, -90 = +X
-ME = Path([(0, (1.55, 2.6, 0), -90), (B["vision"], (1.55, 2.6, 0), -90), (B["vision"] + 0.5, (1.55, 2.6, 0), -120),
+ME = Path([(0, (1.55, 2.6, 0), -90), (B["vision"] + 0.6, (1.55, 2.6, 0), -90),
            (42.2, (0.95, 2.05, 0), -225), (43.2, (0.0, 1.85, 0), -225), (44.6, (0.0, 1.85, 0), -225),
-           (45.6, (-0.6, 1.8, 0), -200), (65.8, (-0.6, 1.8, 0), -200), (66.6, (-0.4, 1.8, 0), -60),
-           (67.6, (0.05, 2.0, 0), -180), (73.6, (0.05, 2.0, 0), -180), (74.6, (0.1, 1.55, 0), -180), (END, (0.1, 1.55, 0), -180)])
+           (45.6, (-0.6, 1.8, 0), -200), (65.8, (-0.6, 1.8, 0), -200), (66.6, (-0.4, 1.85, 0), -60),
+           (67.6, (-0.15, 2.0, 0), -180), (END, (-0.15, 2.0, 0), -180)])
 NI = Path([(0, (5.05, 2.5, 0), 90), (B["to_kitchen"] - 0.3, (5.05, 2.5, 0), 90), (B["to_kitchen"] + 0.3, (4.75, 2.4, 0), 95),
            (B["to_kitchen"] + 3.0, (1.25, 2.0, 0), 95), (B["to_kitchen"] + 4.0, (0.0, 1.8, 0), 100),
            (B["to_kitchen"] + 4.8, (-1.0, 1.6, 0), 140), (B["to_kitchen"] + 5.4, (-1.3, 0.98, 0), 180),
            (B["grab"] + 2.2, (-1.3, 0.98, 0), 180), (B["grab"] + 3.0, (-1.3, 1.0, 0), 315), (65.8, (-1.3, 1.0, 0), 315),
            (66.4, (-1.15, 1.35, 0), 337), (67.2, (-0.3, 1.3, 0), 267), (67.9, (0.0, 0.75, 0), 180),
-           (B["ring2"] + 0.4, (0.0, 0.75, 0), 180), (B["ring2"] + 1.2, (0.0, 0.8, 0), 352), (END, (0.0, 0.8, 0), 352)])
+           (69.6, (0.0, 0.75, 0), 180), (70.4, (0.3, 0.85, 0), 200), (B["ring2"] + 0.4, (0.3, 0.85, 0), 200),
+           (B["ring2"] + 1.2, (0.3, 0.9, 0), 340), (END, (0.3, 0.9, 0), 340)])
 MOM = Path([(0, (0.0, -0.7, 0), 0), (END, (0.0, -0.7, 0), 0)])
 
 # me (the camera): stand, follow Nina into the hall, run into the kitchen, later to the front door
@@ -322,9 +323,7 @@ act("me", "breathing_idle", 43.4, 44.6, ME, blend=12)
 act("me", "walking", 44.6, 45.8, ME, in_place=True, loop=True, speed=1.15, blend=8)
 act("me", "breathing_idle", 45.8, 65.8, ME, blend=14)
 act("me", "walking", 65.8, 67.8, ME, in_place=True, loop=True, speed=walk_speed(ME, 65.8, 67.6), blend=12)
-act("me", "breathing_idle", 67.8, 73.6, ME, blend=14)
-act("me", "walking", 73.6, 74.8, ME, in_place=True, loop=True, speed=0.6, blend=12)
-act("me", "breathing_idle", 74.8, END, ME, blend=14, src_from=3.0)
+act("me", "breathing_idle", 67.8, END, ME, blend=14)
 # Nina: at the window on her phone, the TV, the dark, to the stove, the grab, the talk, the door, the phone
 tk = B["to_kitchen"]
 act("nina", "breathing_idle", 0.0, 18.4, NI)
@@ -343,12 +342,13 @@ act("nina", "thinking", 58.8, 62.4, NI, blend=20, speed=0.85)
 act("nina", "breathing_idle", 62.4, 65.8, NI, blend=20)
 act("nina", "walking", 65.8, 67.9, NI, in_place=True, loop=True, speed=walk_speed(NI, 65.8, 67.9), blend=12)
 act("nina", "opening_door_inwards", 67.9, 69.6, NI, blend=12, speed=0.9)
-act("nina", "breathing_idle", 69.6, B["ring2"] + 0.4, NI, blend=16)
+act("nina", "walking", 69.6, 70.4, NI, in_place=True, loop=True, speed=0.45, blend=12)
+act("nina", "breathing_idle", 70.4, B["ring2"] + 0.4, NI, blend=16)
 act("nina", "walking", B["ring2"] + 0.4, B["ring2"] + 1.2, NI, in_place=True, loop=True, speed=0.45, blend=10)
 act("nina", "breathing_idle", B["ring2"] + 1.2, END, NI, blend=16, src_from=4.0)
 # Mom on the landing
 act("mom", "breathing_idle", 0.0, 69.4, MOM)
-act("mom", "head_nod_yes", 69.4, 72.2, MOM, blend=16, speed=0.8)
+act("mom", "head_nod_yes", 69.4, 72.2, MOM, blend=26, speed=0.75)
 act("mom", "breathing_idle", 72.2, END, MOM, blend=18, src_from=2.0)
 
 for k, tl in TL.items():
@@ -359,8 +359,8 @@ if "--probe" in sys.argv:
         print("PROBE", f, round(math.degrees(CH["nina"].rig.rotation_euler.z) - 180, 1), tuple(round(v, 2) for v in CH["nina"].rig.location),
               NI.at((f - 1) / FPS))
     sys.exit(0)
-STAND = {"me": [(0.4, B["vision"] + 0.4), (46.4, 65.6), (68.6, 73.4), (75.6, END)],
-         "nina": [(0.4, 29.9), (30.9, tk - 0.5), (tk + 6.0, B["grab"] - 0.5), (52.2, 65.6), (70.4, B["ring2"] + 0.2), (75.4, END)],
+STAND = {"me": [(0.4, B["vision"] + 0.4), (46.4, 65.4), (68.6, END)],
+         "nina": [(0.4, 29.9), (30.9, tk - 0.9), (52.6, 65.0), (71.2, B["ring2"] + 0.2), (75.4, END)],
          "mom": [(0.4, END)]}
 LOCKS = {}
 for k, spans in STAND.items():
@@ -541,6 +541,7 @@ HEAD = {}
 for f in range(1, N + 1):
     sc.frame_set(f)
     HEAD[f] = {w_: (c.rig.matrix_world @ c.rig.pose.bones["head"].head).copy() for w_, c in CH.items()}
+    HEAD[f]["nina_hand"] = (CH["nina"].rig.matrix_world @ CH["nina"].rig.pose.bones["hand_l"].tail).copy()
 _ls = CH["me"].rig.pose.bones["head"].constraints.new("LIMIT_SCALE")     # my head never fills the lens
 _ls.use_max_x = _ls.use_max_y = _ls.use_max_z = True
 _ls.max_x = _ls.max_y = _ls.max_z = 0.001
@@ -632,8 +633,7 @@ def gaze(t):
     if 68.2 <= t < 72.6:
         return head("mom", t)
     if r2 <= t < B["loop"]:
-        return CH["nina"].rig.matrix_world @ CH["nina"].rig.pose.bones["hand_l"].head if False else \
-            head("nina", t) + Vector((0, 0.25, -0.35))                    # the phone she holds out to me
+        return head("nina_hand", t) if t > r2 + 0.8 else head("nina", t)   # the phone she holds out to me
     if t >= B["loop"]:
         return head("mom", t)
     return head("nina", t)
