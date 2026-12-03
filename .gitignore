@@ -137,3 +137,7 @@ blender/five_sec/.chain.lock
 blender/five_sec/render.log
 blender/live/out/
 blender/live/src/
+blender/round_look/test/
+blender/round_look/frames/
+blender/round_look/out/
+blender/round_look/*.log
