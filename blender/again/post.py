@@ -47,8 +47,8 @@ def grade(img, t):
         flash = max(0.0, 1 - u / 0.3)
         wash = min(1.0, u / 0.3) * max(0.0, 1 - (u - 2.4) / 0.6) if u > 0 else 0.0
         lum = x.mean(2, keepdims=True)
-        mem = lum * 0.6 + 0.45                                            # pale, washed-out memory
-        x = x * (1 - 0.7 * wash) + mem * 0.7 * wash
+        mem = lum * 0.75 + 0.22                                            # pale, washed-out memory
+        x = x * (1 - 0.55 * wash) + mem * 0.55 * wash
         x = x + flash * 0.95
     for k in (B_SOFT := [3.6, 9.0, 23.0, 32.8]):                          # every prediction: a short soft flash
         w = (t - k) / 0.35
