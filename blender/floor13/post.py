@@ -190,7 +190,7 @@ def main():
     def encode(prefix, out, wav=None):
         cmd = ["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(TMP, prefix + "_%04d.jpg")]
         if wav:
-            cmd += ["-i", wav, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "192k", "-shortest"]
+            cmd += ["-i", wav, "-map", "0:v", "-map", "1:a", "-af", "apad", "-c:a", "aac", "-b:a", "192k", "-shortest"]
         cmd += ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart", out]
         subprocess.run(cmd, check=True)
         print(out)
