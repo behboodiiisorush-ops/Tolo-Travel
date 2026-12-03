@@ -318,8 +318,8 @@ def act(who, clip, t0, t1, path, blend=12, **kw):
 # facing: 0 = +Y, 90 = -X, 180 = -Y, -90 = +X
 ME = Path([(0, (1.55, 2.6, 0), -90), (B["vision"] + 0.6, (1.55, 2.6, 0), -90),
            (42.2, (0.95, 2.05, 0), -225), (43.2, (0.0, 1.85, 0), -225), (44.6, (0.0, 1.85, 0), -225),
-           (45.6, (-0.6, 1.8, 0), -200), (65.8, (-0.6, 1.8, 0), -200), (66.6, (-0.4, 1.85, 0), -60),
-           (67.6, (0.25, 2.3, 0), -180), (END, (0.25, 2.3, 0), -180)])
+           (45.6, (-0.6, 1.8, 0), -200), (65.8, (-0.6, 1.8, 0), -200), (66.6, (-0.35, 2.0, 0), -40),
+           (67.6, (0.2, 2.75, 0), -180), (END, (0.2, 2.75, 0), -180)])
 NI = Path([(0, (5.05, 2.5, 0), 90), (B["to_kitchen"] - 0.3, (5.05, 2.5, 0), 90), (B["to_kitchen"] + 0.3, (4.75, 2.4, 0), 95),
            (B["to_kitchen"] + 3.0, (1.25, 2.0, 0), 95), (B["to_kitchen"] + 4.0, (0.0, 1.8, 0), 100),
            (B["to_kitchen"] + 4.8, (-1.0, 1.6, 0), 140), (B["to_kitchen"] + 5.4, (-1.3, 0.98, 0), 180),
@@ -373,7 +373,7 @@ if "--probe" in sys.argv:
               NI.at((f - 1) / FPS))
     sys.exit(0)
 STAND = {"me": [(0.4, B["vision"] + 0.4), (46.4, 65.4), (68.6, END)],
-         "nina": [(0.4, 29.9), (30.9, B["dark"] - 0.1), (52.6, 62.2), (71.2, B["ring2"] + 0.2), (75.4, END)],
+         "nina": [(0.4, 29.9), (30.9, B["dark"] - 0.1), (52.6, 58.6), (71.2, B["ring2"] + 0.2), (75.4, END)],
          "mom": [(0.4, END)]}
 LOCKS = {}
 for k, spans in STAND.items():
@@ -492,24 +492,49 @@ def head_w(who):
     return rig.matrix_world @ rig.pose.bones["head"].head
 
 
-# Nina's phone: at her ear for the call, held out towards me at the end
+# Nina's phone: at her ear for the call; at the end she holds it up in front of her chest, screen towards me
 r1, r2 = B["ring1"], B["ring2"]
-arm_ik("nina", "l", [(0, 0), (r1 + 0.6, 0), (r1 + 1.3, 1), (18.2, 1), (19.0, 0), (r2 + 0.2, 0), (r2 + 1.0, 1), (END, 1)],
-       lambda t: (head_w("nina") + CH["nina"].rig.matrix_world.to_3x3() @ (
-           Vector((0.11, 0.02, -0.02)) if t < 30 else Vector((0.04, -0.36, -0.2)))),
-       (0.25, 0.1, -0.8), "Nina phone arm")
+screen_call = screen_mat("Phone call mom", "call_mom.png", 1.6)
+
+
+def phone_obj(name):
+    o = P.box((0, 0, 0), (0.08, 0.16, 0.012), PH, name)
+    sc_ = P.plane((0, 0, 0), (0.072, 0.15), screen_call, name=name + " screen")
+    sc_.parent = o
+    sc_.location = (0, 0, 0.0065)            # screen on the phone's +Z face
+    SET += [o, sc_]
+    return o, sc_
+
+
+# 1) the call (at her ear): rides on the hand
 nina_phone = in_hand("Nina phone", "nina", 16.0, (0.075, 0.15, 0.012))
-show(nina_phone, [(0, 19.2), (r2, END)])
+show(nina_phone, [(0, 19.2)])
+# 2) the end: rides on her chest bone, 26 cm in front, upright, screen facing forward (towards me)
+sc.frame_set(fr(76.0))
+rg = CH["nina"].rig
+fwd = (rg.matrix_world.to_3x3() @ Vector((0, -1, 0))).normalized()
+chest = rg.matrix_world @ rg.pose.bones["spine_03"].head
+pos = chest + fwd * 0.26 + Vector((0, 0, 0.06))
+z_ = fwd
+y_ = Vector((0, 0, 1))
+x_ = y_.cross(z_).normalized()
+y_ = z_.cross(x_).normalized()
+M_ = Matrix((x_, y_, z_)).transposed().to_4x4()
+M_.translation = pos
+phone2, scr2 = phone_obj("Nina phone held")
+phone2.matrix_world = M_
+c = phone2.constraints.new("CHILD_OF")
+c.target, c.subtarget = rg, "spine_03"
+c.inverse_matrix = (rg.matrix_world @ rg.pose.bones["spine_03"].matrix).inverted()
+for o_ in (phone2, scr2):
+    show(o_, [(r2 + 0.9, END)])
+arm_ik("nina", "l", [(0, 0), (r1 + 0.6, 0), (r1 + 1.3, 1), (18.2, 1), (19.0, 0), (r2 + 0.2, 0), (r2 + 1.0, 1), (END, 1)],
+       lambda t: (head_w("nina") + CH["nina"].rig.matrix_world.to_3x3() @ Vector((0.11, 0.02, -0.02))) if t < 30 else
+       (phone2.matrix_world @ Vector((0.0, -0.07, -0.02))),
+       (0.25, 0.1, -0.8), "Nina phone arm")
 lighter = in_hand("Lighter", "nina", B["lighter"] + 0.5, (0.03, 0.07, 0.02), hand="hand_r",
                   m=P.mat("Lighter red", (0.85, 0.15, 0.12), 0.4))
 show(lighter, [(tk + 4.6, B["grab"] + 1.0)])
-screen_call = screen_mat("Phone call mom", "call_mom.png", 1.4)
-scr = P.plane((0, 0, 0), (0.068, 0.145), screen_call, name="Nina phone screen")
-scr.parent = nina_phone
-scr.location = (0, 0, -0.0065)
-scr.rotation_euler = (math.pi, 0, 0)
-SET.append(scr)
-show(scr, [(r1, 18.6), (r2, END)])
 
 # ------------------------------------------------------------------ faces, heads, eyes
 PRESENT = {"me": [(0, END)], "nina": [(0, END)], "mom": [(B["door"] - 0.5, END)]}
