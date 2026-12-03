@@ -1,0 +1,6 @@
+src/
+mask/
+comp/
+edit_tmp/
+seg_test/
+bg_gen/urls.txt
