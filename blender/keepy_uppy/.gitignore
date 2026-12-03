@@ -1,0 +1,7 @@
+frames/
+post_tmp/
+out/
+test/
+scene.blend
+scene.blend1
+__pycache__/
