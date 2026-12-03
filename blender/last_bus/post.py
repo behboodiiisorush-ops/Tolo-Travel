@@ -1,5 +1,5 @@
 """Post for «ایستگاه آخر»: fisheye + upscale to 1080x1920, then
-1 s hook cover + 3 s hook (story 46.0-49.0 s) + «چند دقیقه قبل…» + story (52 s) + question card that fades to black.
+1 s hook cover + 4 s hook (story 45.3-49.3 s) + «چند دقیقه قبل…» + story (52 s) + question card that fades to black.
 Logo top-left, the name top-right on every frame (brand.overlay).  Captions on story and hook frames.
 
     out/lastbus_silent.mp4   captions, no sound
@@ -24,7 +24,7 @@ FRAMES = os.path.join(HERE, "frames")
 TMP, OUT = os.path.join(HERE, "post_tmp"), os.path.join(HERE, "out")
 FONT = os.path.join(HERE, "..", "fonts", "Vazirmatn-FD-ExtraBold.ttf")
 FPS, W, H = 24, 1080, 1920
-HOOK = (46.0, 49.0)
+HOOK = (45.3, 49.3)
 COVER_T, COVER_SUB = 47.6, "همه خوابن… جز ما دو تا"
 CARD, BLACK = 4.0, 1.2
 FLASH = "چند دقیقه قبل…"
