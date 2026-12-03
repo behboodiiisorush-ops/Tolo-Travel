@@ -141,3 +141,12 @@ blender/round_look/test/
 blender/round_look/frames/
 blender/round_look/out/
 blender/round_look/*.log
+blender/again/test/
+blender/again/preview/
+blender/again/frames/
+blender/again/out/
+blender/again/*.blend
+blender/again/*.log
+blender/again/.chain.lock
+blender/again/post_tmp/
+blender/again/audio/
