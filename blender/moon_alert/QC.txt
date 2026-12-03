@@ -1,0 +1,8 @@
+«به ماه نگاه نکن» — QC (voiced version, 3 Dec 2026)
+- Voices: the user's own take (user_voice/take1.mp3, 50.5 s) cut into 12 lines (user_voice/segments.py);
+  TV lines with a light TV-speaker colour, the voice behind the door lightly muffled (cut_voice.py).
+- Every recorded line was shorter than its rendered slot, so each starts on its rendered beat
+  (layout.py --locked, times_rendered.py) — no re-render.
+- Whisper (small, fa) on the final mix: every line >= 0.77, none below 0.60 (out/qc_whisper.txt).
+- Speech over effects: worst 15.2 dB (target >= 12); effects ducked -13 dB under every line.
+- TV picture: animated image sequence (make_tv.py) — cartoon, static, analog emergency alerts, sick final alert.

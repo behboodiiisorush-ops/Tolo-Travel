@@ -29,6 +29,17 @@ for k, who, text in LINES:
     s = t + (GAP if times else 0) + EXTRA.get(k, 0)
     times[k] = (round(s, 2), round(s + dur(k, text), 2))
     t = times[k][1]
+end_at = ""
+if "--locked" in sys.argv:     # the frames are rendered: each recorded line starts on its rendered beat
+    from times_rendered import TIMES as R, END_AT
+    keys = [k for k, _, _ in LINES]
+    for n, k in enumerate(keys):
+        d = dur(k, "")
+        nxt = R[keys[n + 1]][0] if n + 1 < len(keys) else END_AT
+        assert R[k][0] + d <= nxt - 0.3, f"{k} does not fit its rendered slot"
+        times[k] = (R[k][0], round(R[k][0] + d, 2))
+    t, end_at = END_AT, f"END_AT = {END_AT}\n"
 with open(os.path.join(HERE, "times.py"), "w") as f:
-    f.write("# written by layout.py\nTIMES = {\n" + "".join(f"    {k!r}: {v},\n" for k, v in times.items()) + "}\n")
+    f.write("# written by layout.py\n" + end_at + "TIMES = {\n" +
+            "".join(f"    {k!r}: {v},\n" for k, v in times.items()) + "}\n")
 print("end", round(t, 2))
