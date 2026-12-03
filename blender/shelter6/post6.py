@@ -1,13 +1,13 @@
 """
-Post-processing for «پناهگاه ۵» (vertical POV, the series' form): frames rendered on twos -> 24 fps, the
+Post-processing for «پناهگاه ۶» (vertical POV, the series' form): frames rendered on twos -> 24 fps, the
 fisheye look of episodes 1-2, upscale to 1080x1920, the opening title, captions in the series style, the
 channel branding on every frame (brand.overlay), the final question card with the credit.
 
     python3 post_pov.py   # frames/ + out/voice.wav, out/sfx.wav ->
-                          #   out/shelter5_voice.mp4 (voices + effects, captions)
-                          #   out/shelter5_sfx.mp4   (effects only, captions)
-                          #   out/shelter5_captions.mp4 (captions, no sound)
-                          #   out/shelter5_clean.mp4 (no captions, no sound)
+                          #   out/shelter6_voice.mp4 (voices + effects, captions)
+                          #   out/shelter6_sfx.mp4   (effects only, captions)
+                          #   out/shelter6_captions.mp4 (captions, no sound)
+                          #   out/shelter6_clean.mp4 (no captions, no sound)
 """
 import os
 import shutil
@@ -28,7 +28,9 @@ sys.path.insert(0, os.path.join(HERE, "..", "brand"))
 from captions import CAPTIONS, CARD_SECONDS, DIPS, DIP_HALF, END, NARRATION, OPTIONS, QUESTION, TITLE  # noqa: E402
 from brand import overlay as brand, CHANNEL  # noqa: E402
 
-FILM = "پناهگاه ۵"
+FILM = "پناهگاه ۶"
+HOOK_FRAME = 1141
+HOOK_SUB = "چشم‌های مامان..."
 LAST = int(END * FPS)
 SPEAKERS = {"Me": ("من", (60, 160, 80)), "Mom": ("مامان", (150, 40, 80)), "Lena": ("لنا", (210, 50, 45)),
             "Guard": ("نگهبان", (235, 130, 20)), "Rescuer": ("امدادگر", (200, 70, 20)),
@@ -142,18 +144,35 @@ def main():
         card.save(os.path.join(TMP, f"c_{LAST + j:05d}.png"))
         card.save(os.path.join(TMP, f"k_{LAST + j:05d}.png"))
     enc = ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart"]
-    cap, clean = os.path.join(OUT, "shelter5_captions.mp4"), os.path.join(OUT, "shelter5_clean.mp4")
+    cap, clean = os.path.join(OUT, "shelter6_captions.mp4"), os.path.join(OUT, "shelter6_clean.mp4")
     for pre, out in (("c", cap), ("k", clean)):
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i",
                         os.path.join(TMP, pre + "_%05d.png")] + enc + [out], check=True)
         print(out)
-    for wav, name in (("sfx.wav", "shelter5_sfx.mp4"), ("voice.wav", "shelter5_voice.mp4")):
+    for wav, name in (("sfx.wav", "shelter6_sfx.mp4"), ("voice.wav", "shelter6_voice.mp4")):
         a = os.path.join(OUT, wav)
         if os.path.exists(a):
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", cap, "-i", a, "-map", "0:v", "-map", "1:a",
-                            "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", os.path.join(OUT, name)],
-                           check=True)
+                            "-c:v", "copy", "-af", "apad", "-c:a", "aac", "-b:a", "192k", "-shortest",
+                            os.path.join(OUT, name)], check=True)
             print(os.path.join(OUT, name))
+    # hook cover first (the user's rule): Mom's pale eyes + the title, 1 s, real ElevenLabs hit under it
+    from brand import hook_cover, prepend_cover
+    cov = os.path.join(OUT, "shelter6_cover.png")
+    src = Image.open(os.path.join(FRAMES, f"f_{HOOK_FRAME:04d}.png")).convert("RGB").resize((W, H), Image.LANCZOS)
+    hook_cover(src, FILM, HOOK_SUB).save(cov)
+    hit = os.path.join(HERE, "el", "hit.mp3")
+    for v in ("shelter6_voice", "shelter6_sfx", "shelter6_captions", "shelter6_clean"):
+        mp4 = os.path.join(OUT, v + ".mp4")
+        if os.path.exists(mp4):
+            raw = os.path.join(OUT, v + "_nocover.mp4")
+            os.replace(mp4, raw)
+            prepend_cover(raw, cov, mp4, 1.0, hit if v.endswith(("voice", "sfx")) else None)
+            phone = os.path.join(OUT, v + "_phone.mp4")
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", mp4, "-c:v", "libx264", "-crf", "25",
+                            "-maxrate", "4M", "-bufsize", "8M", "-pix_fmt", "yuv420p", "-c:a", "copy",
+                            "-movflags", "+faststart", phone], check=True)
+            print(phone)
 
 
 if __name__ == "__main__":

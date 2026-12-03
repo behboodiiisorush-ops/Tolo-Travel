@@ -1,6 +1,6 @@
-"""Sound of «پناهگاه ۵»: the user's own voice lines + ElevenLabs effects (el/fx_*.mp3).
-    python3 mix5.py  ->  out/sfx.wav (effects only), out/voice.wav (voices + effects)
-Event times are the same formulas as scene5.py (from captions/times)."""
+"""Sound of «پناهگاه ۶»: the user's own voice lines + ElevenLabs effects (el/fx_*.mp3).
+    python3 mix6.py  ->  out/sfx.wav (effects only), out/voice.wav (voices + effects)
+Event times are the same formulas as scene6.py (from captions/times)."""
 import os, subprocess, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -16,15 +16,19 @@ def at(k, i=0):
 
 
 from captions import DIPS  # noqa: E402
-C1, C2, C3 = DIPS
-T_CAR_GO = 0.4
-T_LAMP = at("n2") - 0.9
-T_BUS_GO = at("mom1", 1) - 0.3
-T_GATE0 = at("n4") + 0.2
-T_WALK0, T_WALK1 = at("n4") + 0.9, at("me1", 1) + 0.6
-T_MOM_GO = at("n5") - 0.4
-T_CALL = at("str2b") - 0.8
-T_COME = T_CALL + 1.6
+C1, C2, C3, C4, C5 = DIPS          # same story times as scene6.py
+T_TURN = at("n1") + 2.4
+T_GO = at("n1") + 3.6
+T_BLUE = at("n2", 1) - 0.6
+T_RUN = at("lena2") - 0.1
+T_SIREN = at("spk1") - 0.6
+T_BAND = at("mom4") + 0.3
+T_UP = at("me3") + 0.2
+T_SUITS = at("n6") - 0.3
+T_TURNS = at("n7") + 0.2
+T_FLEE = at("n7") + 1.6
+T_OUT = C4 + 0.3
+T_FIST = at("n9") + 0.6
 
 
 def load(path, af=None, norm=True):
@@ -74,41 +78,39 @@ def bed(buf, x, t0, t1, gain, pan=0.0):
 def effects():
     b = np.zeros((N, 2), np.float32)
     total = END + CARD_SECONDS
-    # A: night forest
-    bed(b, fx("amb_forest"), 0, C1, 0.25)
-    bed(b, fx("heartbeat"), 0, T_LAMP + 1.0, 0.28)
-    put(b, fx("eyes_close"), 0.2, 0.55, 0.0, length=T_LAMP - 0.2, fade=0.8)
-    put(b, fx("car_away"), T_CAR_GO, 0.7, -0.15, fade=0.8)
-    put(b, fx("bus_start"), T_LAMP - 1.6, 0.8, 0.0, fade=0.3)
-    put(b, fx("beast_scream"), T_LAMP + 0.15, 0.85, -0.1, length=5, fade=0.6)
-    put(b, fx("dogs_flee"), T_LAMP + 1.6, 0.5, 0.3, length=5, fade=0.8)
-    put(b, fx("bus_drive"), T_BUS_GO, 0.45, 0.0, length=C1 + 0.3 - T_BUS_GO, fade=0.5)
-    # B: dawn, the bus rolls up to the wall and stops (the brake hiss at the end of the clip)
-    drv = fx("bus_drive")
-    put(b, drv, at("old1") - 0.9 - len(drv) / SR, 0.5, 0.0, fade=0.4)
-    bed(b, fx("wind_wall"), C1, C3, 0.3)
-    # C: at the wall, the gate, the city
-    put(b, fx("pa_on"), at("str2a") - 1.1, 0.6, 0.0, fade=0.05)
-    put(b, fx("gate_open"), T_GATE0 - 0.3, 0.95, 0.0, fade=0.3)
-    bed(b, fx("city_amb"), T_GATE0 + 1.0, C3, 0.4)
-    put(b, fx("steps_street"), T_WALK0, 0.4, 0.0, length=T_WALK1 - T_WALK0, fade=0.4)
-    put(b, fx("suit_steps"), at("me1") - 0.5, 0.35, -0.1, length=at("str1a") - at("me1") + 0.3, fade=0.4)
-    put(b, fx("suit_steps"), T_MOM_GO, 0.3, -0.3, length=4.5, fade=0.6)
-    put(b, fx("steps_street"), T_MOM_GO, 0.25, -0.3, length=4.5, fade=0.6)
-    put(b, fx("band_snap"), at("n5") - 0.1, 0.5, -0.3, fade=0.02)
-    put(b, fx("band_snap"), at("n5") + 1.3, 0.7, -0.1, fade=0.02)
-    # D: night, the children's hall
-    bed(b, fx("hall_amb"), C3, total, 0.45)
-    put(b, fx("hall_door"), C3 + 0.05, 0.45, 0.0, fade=0.1)
-    put(b, fx("steps_hall"), C3 + 0.3, 0.5, 0.0, length=at("me2") + 0.4 - C3, fade=0.4)
-    put(b, fx("steps_hall"), at("n7") + 0.2, 0.5, 0.0, length=at("n7", 1) - at("n7"), fade=0.4)
-    put(b, fx("cages"), at("n7") + 1.0, 0.45, 0.0, length=at("str2b") - at("n7"), fade=1.0)
-    put(b, fx("pa_chime"), T_CALL - 0.1, 0.7, 0.0, fade=0.02)
-    put(b, fx("red_lamp"), T_CALL + 0.1, 0.4, 0.0, length=total - T_CALL, fade=0.6)
-    put(b, fx("hall_door"), T_COME - 0.4, 0.6, 0.0, fade=0.1)
-    put(b, fx("suit_steps"), T_COME, 0.4, 0.0, length=total - T_COME, fade=0.8)
-    bed(b, fx("heartbeat"), at("n8"), total, 0.3)
-    bed(b, fx("drone"), at("n6"), total, 0.15)
+    # D: the children's hall, the red lamp, the white suits walking in; the back door
+    bed(b, fx("hall_amb"), 0, C1, 0.4)
+    put(b, fx("red_lamp"), 0.0, 0.4, 0.0, length=C1, fade=0.6)
+    put(b, fx("suit_steps"), 0.3, 0.35, -0.1, length=C1 - 0.3, fade=0.8)
+    put(b, fx("heartbeat"), 0.0, 0.3, 0.0, length=C1, fade=1.0)
+    put(b, fx("steps_hall"), T_GO, 0.45, 0.0, length=C1 - T_GO, fade=0.4)
+    put(b, fx("back_door"), T_GO + 0.6, 0.8, 0.1, fade=0.05)
+    # E: the corridor, the blue door
+    bed(b, fx("corridor_amb"), C1, C2, 0.45)
+    put(b, fx("steps_hall"), C1 + 0.2, 0.4, 0.0, length=T_BLUE - C1, fade=0.4)
+    put(b, fx("blue_door"), T_BLUE - 0.4, 0.85, 0.0, fade=0.05)
+    # F: the adults' hall
+    bed(b, fx("adults_amb"), C2, C3, 0.45)
+    bed(b, fx("drone"), C2, C3, 0.14)
+    put(b, fx("kids_run"), T_RUN, 0.55, 0.0, length=1.8, fade=0.3)
+    put(b, fx("pa_on"), at("spk1") - 1.4, 0.55, 0.0, fade=0.05)
+    bed(b, fx("siren"), T_SIREN, C3, 0.4)
+    put(b, fx("suit_steps"), at("n5"), 0.3, 0.2, length=T_SUITS - at("n5") + 2.5, fade=1.0)
+    put(b, fx("band_snap"), T_BAND - 0.2, 0.6, -0.1, fade=0.02)
+    put(b, fx("heartbeat"), T_UP, 0.35, 0.0, length=C3 - T_UP, fade=0.6)
+    put(b, fx("mom_growl"), T_TURNS - 0.3, 0.95, 0.0, fade=0.1)
+    put(b, fx("kids_run"), T_FLEE, 0.6, 0.0, length=2.6, fade=0.3)
+    put(b, fx("grille"), T_FLEE + 1.5, 0.85, -0.1, fade=0.02)
+    # G: the vent
+    put(b, fx("vent_crawl"), C3 - 0.2, 0.8, 0.0, length=C4 - C3 + 0.4, fade=0.2)
+    put(b, fx("siren"), C3, 0.15, 0.0, length=C4 - C3 + 0.6, fade=0.4)
+    # H: outside the wall, the bus waiting
+    bed(b, fx("wind_wall"), C4, C5, 0.35)
+    bed(b, fx("bus_idle"), C4, C5 + 0.4, 0.45)
+    put(b, fx("hatch"), C4 + 0.05, 0.8, 0.0, fade=0.05)
+    # I: inside the bus, driving away
+    put(b, fx("bus_door_go"), C5 - 0.1, 0.7, 0.0, fade=0.1)
+    bed(b, fx("bus_inside"), C5 + 3.0, total, 0.4)
     fade = np.ones(N, np.float32)
     nf = int(0.8 * SR)
     fade[-nf:] = np.linspace(1, 0, nf)
