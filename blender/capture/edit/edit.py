@@ -20,8 +20,12 @@ TL = [
 ]
 
 
+SRC = os.environ.get("SRC", "comp")
+NAME = os.environ.get("NAME", "city_reel")
+
+
 def frames(shot):
-    return sorted(glob.glob(f"comp/{shot}/f_*.jpg"))
+    return sorted(glob.glob(f"{SRC}/{shot}/f_*.jpg"))
 
 
 def grade(img):
@@ -113,10 +117,10 @@ def main():
     print(k, "frames =", k / FPS, "s; music bars:", total_beats / 4)
     base = ["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", f"{tmp}/e_%05d.jpg"]
     enc = ["-c:v", "libx264", "-crf", "17", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
-    subprocess.run(base + enc + ["out/city_reel_nomusic.mp4"], check=True)
+    subprocess.run(base + enc + [f"out/{NAME}_nomusic.mp4"], check=True)
     subprocess.run(base + ["-i", "out/music.wav", "-c:a", "aac", "-b:a", "192k", "-shortest"] + enc
-                   + ["out/city_reel.mp4"], check=True)
-    print("out/city_reel.mp4")
+                   + [f"out/{NAME}.mp4"], check=True)
+    print(f"out/{NAME}.mp4")
 
 
 if __name__ == "__main__":
