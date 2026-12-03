@@ -729,6 +729,9 @@ arm_ik("me", "r", [(0, 0), (B["grab"] - 0.5, 0), (B["grab"], 1), (B["knob"] + 0.
 
 # ------------------------------------------------------------------ look
 sc.frame_set(1)
+for m in bpy.data.materials:                     # toon_look gives anything named "*sweat*" a wet shine: not the jumpers
+    if "sweater" in m.name:
+        m.name = m.name.replace("sweater", "jumper")
 T.toonify(sc, samples=int(os.environ.get("SAMPLES", "8")))
 for m in bpy.data.materials:                     # eye whites and blush stay flat
     if " eye white" in m.name or m.name.startswith("Blush"):
