@@ -84,3 +84,4 @@ blender/last_bus/*.blend*
 blender/last_bus/render.log
 blender/last_bus/post_tmp/
 blender/last_bus/out/
+blender/last_bus/old/

@@ -40,9 +40,9 @@ def fog_names():
     # names wiped by a finger: dark, sharp strokes where the fog is gone, a few drips running down
     mask = Image.new("L", (W, H), 0)
     md = ImageDraw.Draw(mask)
-    for text, (x, y) in (("آرین", (W * 0.34, H * 0.42)), ("نینا", (W * 0.68, H * 0.6))):
-        md.text((x, y), text, font=f(165), fill=255, anchor="mm", direction="rtl", language="fa")
-        bbox = md.textbbox((x, y), text, font=f(165), anchor="mm", direction="rtl", language="fa")
+    for text, (x, y) in (("آرین", (W * 0.4, H * 0.42)), ("نینا", (W * 0.62, H * 0.62))):
+        md.text((x, y), text, font=f(140), fill=255, anchor="mm", direction="rtl", language="fa")
+        bbox = md.textbbox((x, y), text, font=f(140), anchor="mm", direction="rtl", language="fa")
         for _ in range(5):
             dx = rnd.uniform(bbox[0] + 20, bbox[2] - 20)
             y0 = bbox[3] - 30
