@@ -161,8 +161,8 @@ def show(o, spans):
         o.keyframe_insert("hide_render", frame=fr(b))
 
 
-tv_news = P.plane((3.2, 0.35, 1.05), (1.22, 0.68), screen_mat("TV news", "tv_news.png"), (math.pi / 2, 0, 0), "TV screen news")
-tv_rain = P.plane((3.2, 0.351, 1.05), (1.22, 0.68), screen_mat("TV rain", "tv_rain.png"), (math.pi / 2, 0, 0), "TV screen rain")
+tv_news = P.plane((3.2, 0.35, 1.05), (1.22, 0.68), screen_mat("TV news", "tv_news.png"), (math.pi / 2, 0, math.pi), "TV screen news")
+tv_rain = P.plane((3.2, 0.351, 1.05), (1.22, 0.68), screen_mat("TV rain", "tv_rain.png"), (math.pi / 2, 0, math.pi), "TV screen rain")
 SET += [tv_news, tv_rain]
 show(tv_news, [(0, B["tv"] - 0.4)])
 show(tv_rain, [(B["tv"] - 0.4, B["dark"])])
@@ -246,6 +246,12 @@ for ch in CH.values():
                         b.inputs["Roughness"].default_value = 1.0
                         for l_ in list(b.inputs["Roughness"].links):
                             m.node_tree.links.remove(l_)
+                        # cloth shaders end in a mix (alpha cut-out): wire the BSDF straight out so the cel look
+                        # applies (otherwise the knit stays glossy)
+                        outn = next((x for x in m.node_tree.nodes if x.type == "OUTPUT_MATERIAL"), None)
+                        if outn and outn.inputs["Surface"].is_linked and \
+                                outn.inputs["Surface"].links[0].from_node.type == "MIX_SHADER" and "hair" not in m.name.lower():
+                            m.node_tree.links.new(b.outputs[0], outn.inputs["Surface"])
 # pink cheeks
 sc.frame_set(1)
 BLUSH = mat("Blush", (1.0, 0.55, 0.6))
