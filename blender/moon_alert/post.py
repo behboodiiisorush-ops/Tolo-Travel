@@ -1,13 +1,13 @@
 """
-Post-processing for «شهر در آتش» (vertical POV, the series' form): frames rendered on twos -> 24 fps, the
+Post-processing for «به ماه نگاه نکن» (vertical POV, the series' form): frames rendered on twos -> 24 fps, the
 fisheye look of episodes 1-2, upscale to 1080x1920, the opening title, captions in the series style, the
 channel branding on every frame (brand.overlay), the final question card with the credit.
 
     python3 post_pov.py   # frames/ + out/voice.wav, out/sfx.wav ->
-                          #   out/shelter3_voice.mp4 (voices + effects, captions)
-                          #   out/shelter3_sfx.mp4   (effects only, captions)
-                          #   out/shelter3_captions.mp4 (captions, no sound)
-                          #   out/shelter3_clean.mp4 (no captions, no sound)
+                          #   out/moon_alert_voice.mp4 (voices + effects, captions)
+                          #   out/moon_alert_sfx.mp4   (effects only, captions)
+                          #   out/moon_alert_captions.mp4 (captions, no sound)
+                          #   out/moon_alert_clean.mp4 (no captions, no sound)
 """
 import os
 import shutil
@@ -28,9 +28,9 @@ sys.path.insert(0, os.path.join(HERE, "..", "brand"))
 from captions import CAPTIONS, CARD_SECONDS, END, NARRATION, NOTIFS, OPTIONS, QUESTION, TITLE  # noqa: E402
 from brand import overlay as brand, CHANNEL  # noqa: E402
 
-FILM = "در رو باز نکن"
+FILM = "به ماه نگاه نکن"
 LAST = int(END * FPS)
-SPEAKERS = {"Me": ("من", (60, 160, 80)), "Daniel": ("دانیال", (60, 90, 150)), "Child": ("صدای بچه", (120, 120, 130))}
+SPEAKERS = {"Me": ("من", (60, 160, 80)), "TV": ("تلویزیون", (190, 30, 30)), "Stranger": ("صدای پشت در", (110, 110, 120))}
 
 
 def font(size):
@@ -147,12 +147,12 @@ def main():
         card.save(os.path.join(TMP, f"c_{LAST + j:05d}.jpg"), quality=94)
         card.save(os.path.join(TMP, f"k_{LAST + j:05d}.jpg"), quality=94)
     enc = ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart"]
-    cap, clean = os.path.join(OUT, "dont_open_captions.mp4"), os.path.join(OUT, "dont_open_clean.mp4")
+    cap, clean = os.path.join(OUT, "moon_alert_captions.mp4"), os.path.join(OUT, "moon_alert_clean.mp4")
     for pre, out in (("c", cap), ("k", clean)):
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i",
                         os.path.join(TMP, pre + "_%05d.jpg")] + enc + [out], check=True)
         print(out)
-    for wav, name in (("sfx.wav", "dont_open_sfx.mp4"), ("voice.wav", "dont_open_voice.mp4")):
+    for wav, name in (("sfx.wav", "moon_alert_sfx.mp4"), ("voice.wav", "moon_alert_voice.mp4")):
         a = os.path.join(OUT, wav)
         if os.path.exists(a):
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", cap, "-i", a, "-map", "0:v", "-map", "1:a",
