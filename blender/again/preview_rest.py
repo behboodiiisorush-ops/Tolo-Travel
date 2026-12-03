@@ -5,6 +5,7 @@ bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, "again.blend"))
 sc = bpy.context.scene
 a, b, st = [int(v) for v in sys.argv[-3:]]
 sc.render.resolution_percentage = 50
+sc.eevee.taa_render_samples = 2
 for f in range(a, b + 1, st):
     out = os.path.join(HERE, "preview", f"p_{f:04d}.png")
     if os.path.exists(out):
