@@ -223,6 +223,19 @@ for key in ("nina", "mom"):
     hair = bpy.data.objects.get(f"{CH[key].name} hair")
     if hair:
         hair.location.z += 0.025
+# no glossy knit: drop the normal maps of the clothes (they give white specks in the flat look)
+for ch in CH.values():
+    for o in ch.objects:
+        for sl in getattr(o, "material_slots", []):
+            m = sl.material
+            if m and m.use_nodes:
+                for b in m.node_tree.nodes:
+                    if b.type == "BSDF_PRINCIPLED":
+                        for l_ in list(b.inputs["Normal"].links):
+                            m.node_tree.links.remove(l_)
+                        b.inputs["Roughness"].default_value = 1.0
+                        for l_ in list(b.inputs["Roughness"].links):
+                            m.node_tree.links.remove(l_)
 # pink cheeks
 sc.frame_set(1)
 BLUSH = mat("Blush", (1.0, 0.55, 0.6))
@@ -360,7 +373,7 @@ if "--probe" in sys.argv:
               NI.at((f - 1) / FPS))
     sys.exit(0)
 STAND = {"me": [(0.4, B["vision"] + 0.4), (46.4, 65.4), (68.6, END)],
-         "nina": [(0.4, 29.9), (30.9, B["dark"] - 0.1), (52.6, 63.5), (71.2, B["ring2"] + 0.2), (75.4, END)],
+         "nina": [(0.4, 29.9), (30.9, B["dark"] - 0.1), (52.6, 62.2), (71.2, B["ring2"] + 0.2), (75.4, END)],
          "mom": [(0.4, END)]}
 LOCKS = {}
 for k, spans in STAND.items():
@@ -483,7 +496,7 @@ def head_w(who):
 r1, r2 = B["ring1"], B["ring2"]
 arm_ik("nina", "l", [(0, 0), (r1 + 0.6, 0), (r1 + 1.3, 1), (18.2, 1), (19.0, 0), (r2 + 0.2, 0), (r2 + 1.0, 1), (END, 1)],
        lambda t: (head_w("nina") + CH["nina"].rig.matrix_world.to_3x3() @ (
-           Vector((0.11, 0.02, -0.02)) if t < 30 else Vector((0.03, -0.26, -0.36)))),
+           Vector((0.11, 0.02, -0.02)) if t < 30 else Vector((0.04, -0.36, -0.2)))),
        (0.25, 0.1, -0.8), "Nina phone arm")
 nina_phone = in_hand("Nina phone", "nina", 16.0, (0.075, 0.15, 0.012))
 show(nina_phone, [(0, 19.2), (r2, END)])

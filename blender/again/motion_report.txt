@@ -1,8 +1,9 @@
 == me: 0 findings
-== nina: 5 findings
-(1534, 'SLIDE', 'foot l', '7 cm/s while planted')
-(1535, 'SLIDE', 'foot l', '7 cm/s while planted')
-(1536, 'SLIDE', 'foot l', '8 cm/s while planted')
-(1537, 'SLIDE', 'foot l', '7 cm/s while planted')
-(1538, 'SLIDE', 'foot l', '7 cm/s while planted')
+== nina: 6 findings
+(1515, 'SLIDE', 'foot l', '7 cm/s while planted')
+(1516, 'SLIDE', 'foot l', '8 cm/s while planted')
+(1517, 'SLIDE', 'foot l', '9 cm/s while planted')
+(1518, 'SLIDE', 'foot l', '8 cm/s while planted')
+(1519, 'SLIDE', 'foot l', '7 cm/s while planted')
+(1520, 'SLIDE', 'foot l', '6 cm/s while planted')
 == mom: 0 findings
