@@ -53,8 +53,22 @@ def mat(name, rgb, emit=0.0):
 h = H.build()
 SET = []
 for o in list(bpy.data.objects):
-    if o.name.startswith("Window sky"):            # replaced by the street at night
+    if o.name.startswith(("Window sky", "Window glass")):   # the street at night shows through open panes
         bpy.data.objects.remove(o)
+WARM = {"wall": (0.95, 0.87, 0.66), "wall_k": (0.78, 0.86, 0.68), "ceiling": (0.97, 0.94, 0.84), "wood": (0.78, 0.47, 0.24),
+        "tiles": (0.86, 0.84, 0.76), "fabric": (0.2, 0.5, 0.55), "fabric2": (0.85, 0.55, 0.3), "furn": (0.72, 0.46, 0.26),
+        "rug": (0.85, 0.45, 0.4), "cabinet": (0.93, 0.92, 0.86), "counter": (0.55, 0.62, 0.68), "trim": (0.98, 0.97, 0.94),
+        "runner": (0.7, 0.3, 0.3), "fridge": (0.93, 0.93, 0.95), "door": (0.95, 0.94, 0.9)}
+for k_, col in WARM.items():
+    m_ = h.M.get(k_)
+    if m_ is None or not m_.use_nodes:
+        continue
+    b_ = next((x for x in m_.node_tree.nodes if x.type == "BSDF_PRINCIPLED"), None)
+    if b_:
+        for l_ in list(b_.inputs["Base Color"].links):
+            m_.node_tree.links.remove(l_)
+        b_.inputs["Base Color"].default_value = (*col, 1)
+h.doors["living"].swing(1, 2, 95, 95)                 # the living-room door stays open
 # the block across the street (seen through the living-room window, east) and the kitchen window (south)
 LIT, DARKW = mat("Lit window", (1.0, 0.8, 0.35), emit=2.2), mat("Dark window", (0.05, 0.06, 0.13))
 FAC = [mat("Facade plum", (0.36, 0.2, 0.24)), mat("Facade navy", (0.2, 0.23, 0.38)), mat("Facade rust", (0.5, 0.28, 0.2))]
@@ -166,6 +180,9 @@ for li in ROOM_LIGHTS:
         for fc in getattr(li.data.animation_data.action, "fcurves", []):
             for k in fc.keyframe_points:
                 k.interpolation = "CONSTANT"
+for o in bpy.data.objects:
+    if "ceiling lamp" in o.name:
+        show(o, [(0, B["dark"]), (B["power_back"] + 0.2, END)])
 # moonlight / street light through the windows: enough to see in the dark (cool), plus the warm room key
 moon = bpy.data.objects.new("Moon", bpy.data.lights.new("Moon", "SUN"))
 sc.collection.objects.link(moon)
@@ -176,7 +193,7 @@ moon.rotation_euler = (math.radians(60), 0, math.radians(100))
 LIGHT_CLOTHES = {"nina": {"sweater": (0.55, 0.72, 0.9), "pants": (0.86, 0.5, 0.58)},
                  "mom": {"sweater": (0.85, 0.55, 0.35), "pants": (0.25, 0.28, 0.4)},
                  "me": {"jacket": (0.45, 0.62, 0.45), "jeans": (0.3, 0.36, 0.55)}}
-SKIN = (0.98, 0.8, 0.66)
+SKIN = (1.0, 0.86, 0.74)
 CH = {}
 for key in ("me", "nina", "mom"):
     ch = C.spawn(key)
@@ -202,6 +219,10 @@ for key in ("me", "nina", "mom"):
                 for l_ in list(b.inputs["Base Color"].links):
                     m.node_tree.links.remove(l_)
                 b.inputs["Base Color"].default_value = (*col, 1)
+for key in ("nina", "mom"):
+    hair = bpy.data.objects.get(f"{CH[key].name} hair")
+    if hair:
+        hair.location.z += 0.025
 # pink cheeks
 sc.frame_set(1)
 BLUSH = mat("Blush", (1.0, 0.55, 0.6))
@@ -284,7 +305,7 @@ def act(who, clip, t0, t1, path, blend=12, **kw):
 # facing: 0 = +Y, 90 = -X, 180 = -Y, -90 = +X
 ME = Path([(0, (1.55, 2.6, 0), -90), (B["vision"], (1.55, 2.6, 0), -90), (B["vision"] + 0.5, (1.55, 2.6, 0), -120),
            (42.2, (0.95, 2.05, 0), -225), (43.2, (0.0, 1.85, 0), -225), (44.6, (0.0, 1.85, 0), -225),
-           (45.6, (-0.75, 1.55, 0), -202), (65.8, (-0.75, 1.55, 0), -202), (66.6, (-0.4, 1.8, 0), -60),
+           (45.6, (-0.6, 1.8, 0), -200), (65.8, (-0.6, 1.8, 0), -200), (66.6, (-0.4, 1.8, 0), -60),
            (67.6, (0.05, 2.0, 0), -180), (73.6, (0.05, 2.0, 0), -180), (74.6, (0.1, 1.55, 0), -180), (END, (0.1, 1.55, 0), -180)])
 NI = Path([(0, (5.05, 2.5, 0), 90), (B["to_kitchen"] - 0.3, (5.05, 2.5, 0), 90), (B["to_kitchen"] + 0.3, (4.75, 2.4, 0), 95),
            (B["to_kitchen"] + 3.0, (1.25, 2.0, 0), 95), (B["to_kitchen"] + 4.0, (0.0, 1.8, 0), 100),
@@ -332,6 +353,12 @@ act("mom", "breathing_idle", 72.2, END, MOM, blend=18, src_from=2.0)
 
 for k, tl in TL.items():
     tl.build()
+if "--probe" in sys.argv:
+    for f in (1700, 1745, 1760, 1780, 1800):
+        sc.frame_set(f)
+        print("PROBE", f, round(math.degrees(CH["nina"].rig.rotation_euler.z) - 180, 1), tuple(round(v, 2) for v in CH["nina"].rig.location),
+              NI.at((f - 1) / FPS))
+    sys.exit(0)
 STAND = {"me": [(0.4, B["vision"] + 0.4), (46.4, 65.6), (68.6, 73.4), (75.6, END)],
          "nina": [(0.4, 29.9), (30.9, tk - 0.5), (tk + 6.0, B["grab"] - 0.5), (52.2, 65.6), (70.4, B["ring2"] + 0.2), (75.4, END)],
          "mom": [(0.4, END)]}

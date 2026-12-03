@@ -110,6 +110,14 @@ for o in nina.objects:
 for o in nina.objects:
     if o.name.startswith(("Nina pupil", "Nina glint")):
         o.scale = tuple(float(v) for v in os.environ.get("PS", "0.7,1,0.7").split(","))
+for o in nina.objects:
+    if o.name.startswith("Nina lid"):
+        o.rotation_euler.x += math.radians(float(os.environ.get("LIDOFF", "0")))
+        o.scale = tuple(float(v) for v in os.environ.get("LIDS", "1,1,1").split(","))
+for o in nina.objects:
+    if o.name == "Nina hair":
+        o.location.z += float(os.environ.get("HAIRUP", "0"))
+        o.location.y += float(os.environ.get("HAIRY", "0"))
 sc.frame_set(1)
 BLUSH = mat("blush", (1.0, 0.55, 0.6))
 eyes = [bpy.data.objects[f"Nina eye {s_}"] for s_ in "lr"]
