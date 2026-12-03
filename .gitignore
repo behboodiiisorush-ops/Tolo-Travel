@@ -78,3 +78,9 @@ blender/acid_rain/out/
 blender/acid_rain/frames/
 blender/acid_rain/voice/lines/
 blender/acid_rain/post_tmp/
+blender/last_bus/frames/
+blender/last_bus/test/
+blender/last_bus/*.blend*
+blender/last_bus/render.log
+blender/last_bus/post_tmp/
+blender/last_bus/out/
