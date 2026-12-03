@@ -50,7 +50,6 @@ def caption(img, st):
             k = min(1.0, (st - a) / 0.15)
             y = int(H * 0.72)
             name, col = SPEAKERS[who]
-            pill(d, W // 2, y - 105, name, col)
             words, rows, cur = text.split(), [], ""
             fz = font(int(80 * (0.85 + 0.15 * k)))
             for w_ in words:
@@ -61,6 +60,7 @@ def caption(img, st):
                     cur = tst
             rows.append(cur)
             text = "\n".join(rows)
+            pill(d, W // 2, y - 105 - 50 * (len(rows) - 1), name, col)
             d.multiline_text((W // 2, y), text, font=font(int(80 * (0.85 + 0.15 * k))), fill=(255, 255, 255),
                              anchor="mm", align="center", direction="rtl", language="fa", stroke_width=9,
                              stroke_fill=(15, 15, 15))
