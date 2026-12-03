@@ -33,7 +33,7 @@ sc = bpy.context.scene
 sc.render.fps = FPS
 sc.frame_start, sc.frame_end = 1, N
 sc.frame_step = 2
-B = BEATS
+B = dict(BEATS, to_kitchen=37.8)            # she sets off while she still talks
 
 
 def fr(t):
@@ -333,7 +333,7 @@ act("mom", "breathing_idle", 72.2, END, MOM, blend=18, src_from=2.0)
 for k, tl in TL.items():
     tl.build()
 STAND = {"me": [(0.4, B["vision"] + 0.4), (46.4, 65.6), (68.6, 73.4), (75.6, END)],
-         "nina": [(0.4, 29.9), (30.9, tk - 0.5), (tk + 6.3, B["grab"] - 0.6), (52.2, 65.6), (70.4, B["ring2"] + 0.2), (75.4, END)],
+         "nina": [(0.4, 29.9), (30.9, tk - 0.5), (tk + 6.0, B["grab"] - 0.5), (52.2, 65.6), (70.4, B["ring2"] + 0.2), (75.4, END)],
          "mom": [(0.4, END)]}
 LOCKS = {}
 for k, spans in STAND.items():
