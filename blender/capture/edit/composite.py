@@ -19,6 +19,7 @@ PLATES = {   # file, horizontal centre of the 9:16 crop (0..1 of the image width
     "river": ("bg_gen/1Z8U5f8MZdVgIwo4Lgn7.png", 0.5, 1.05, 1.0),
 }
 FULL_BODY = {"s1_tree", "s3_toward"}
+DAMP = {"s4_close": 0.3}     # shots whose near background (trees, walls) has strong parallax: use less of the motion
 
 
 def plate_canvas(kind):
@@ -26,7 +27,7 @@ def plate_canvas(kind):
     path, cx, zoom, vy = PLATES[kind]
     img = cv2.imread(path)
     h, w = img.shape[:2]
-    M = 1.3                                    # canvas = 1.3 x frame, so the camera can move/zoom inside it
+    M = 1.7 if kind == "street" else 1.3       # canvas larger than the frame, so the camera can move/zoom inside it
     ch, cw = int(H * M), int(W * M)
     s = ch / h * zoom
     big = cv2.resize(img, (int(w * s), int(h * s)), interpolation=cv2.INTER_CUBIC)
@@ -73,8 +74,13 @@ def track(frames, masks):
     P = np.array([[t[0, 2], t[1, 2], np.hypot(t[0, 0], t[1, 0]), np.arctan2(t[1, 0], t[0, 0])] for t in T])
     k = np.array([1, 2, 3, 2, 1], float); k /= k.sum()
     Ps = np.stack([np.convolve(np.pad(P[:, j], 2, mode="edge"), k, "valid") for j in range(4)], 1)
+    return Ps
+
+
+def damped(Ps, d):
     out = []
     for tx, ty, s, a in Ps:
+        tx, ty, s, a = tx * d, ty * d, 1 + (s - 1) * d, a * d
         out.append(np.array([[s * np.cos(a), -s * np.sin(a), tx], [s * np.sin(a), s * np.cos(a), ty], [0, 0, 1]]))
     return out
 
@@ -108,7 +114,7 @@ def run(name, kind):
     fs = sorted(glob.glob(f"src/{name}/f_*.jpg"))
     frames = [cv2.imread(f) for f in fs]
     masks = [cv2.imread(f"mask/{name}/" + os.path.basename(f).replace(".jpg", ".png"), 0) for f in fs]
-    T = track(frames, masks)
+    T = damped(track(frames, masks), DAMP.get(name, 1.0))
     can = plate_canvas(kind)
     chh, cww = can.shape[:2]
     # frame 0 shows the canvas centre; T moves the plate like the original background moved
@@ -119,7 +125,7 @@ def run(name, kind):
         m = guided(fr, cv2.resize(mk, (W, H), interpolation=cv2.INTER_LINEAR).astype(np.float32) / 255)
         m = np.clip((m - 0.08) / 0.84, 0, 1)
         A = (T[i] @ C)[:2]
-        pl = cv2.warpAffine(can, A, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        pl = cv2.warpAffine(can, A, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         if cm is None:
             cm = match_colour(pl, fr.astype(np.float32), m)
             gain = (cm.reshape(-1, 3).mean(0) + 1) / (pl.reshape(-1, 3).mean(0) + 1)

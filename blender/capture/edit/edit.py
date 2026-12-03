@@ -37,7 +37,7 @@ def grade(img):
 
 
 Y, X = np.mgrid[0:H, 0:W]
-VIG = 1 - 0.32 * (((X - W / 2) / (W / 2)) ** 2 + ((Y - H / 2) / (H / 2)) ** 2) ** 1.4
+VIG = 1 - 0.16 * (((X - W / 2) / (W / 2)) ** 2 + ((Y - H / 2) / (H / 2)) ** 2) ** 1.4
 VIG = np.clip(VIG, 0, 1)[..., None].astype(np.float32)
 rng = np.random.default_rng(1)
 
