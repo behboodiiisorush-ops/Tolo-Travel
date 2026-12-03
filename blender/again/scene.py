@@ -502,7 +502,7 @@ def phone_obj(name):
     sc_ = P.plane((0, 0, 0), (0.072, 0.15), screen_call, name=name + " screen")
     sc_.parent = o
     sc_.location = (0, 0, 0.0065)            # screen on the phone's +Z face
-    SET += [o, sc_]
+    SET.extend([o, sc_])
     return o, sc_
 
 
