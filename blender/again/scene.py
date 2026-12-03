@@ -332,17 +332,18 @@ def act(who, clip, t0, t1, path, blend=12, **kw):
 
 
 # facing: 0 = +Y, 90 = -X, 180 = -Y, -90 = +X
-ME = Path([(0, (2.4, 1.3, 0), -65), (B["vision"] + 0.2, (2.4, 1.3, 0), -65), (42.4, (1.1, 1.85, 0), 67),
-           (43.6, (-0.25, 1.95, 0), 94), (44.6, (-0.25, 1.95, 0), 142), (45.6, (-0.75, 1.6, 0), 137),
-           (65.8, (-0.75, 1.6, 0), 140), (66.6, (-0.35, 2.0, 0), 315), (67.6, (0.2, 2.75, 0), 180),
+ME = Path([(0, (2.5, 1.45, 0), -68), (B["vision"] + 0.2, (2.5, 1.45, 0), -68), (42.4, (1.1, 1.85, 0), 67),
+           (43.6, (-0.25, 1.95, 0), 94), (44.6, (-0.25, 1.95, 0), 142), (45.6, (-0.55, 1.75, 0), 136),
+           (65.8, (-0.55, 1.75, 0), 136), (66.6, (-0.3, 2.05, 0), 315), (67.6, (0.2, 2.75, 0), 180),
            (END, (0.2, 2.75, 0), 180)])
 NI = Path([(0, (5.05, 2.5, 0), 90), (B["to_kitchen"] - 0.3, (5.05, 2.5, 0), 90), (B["to_kitchen"] + 0.3, (4.75, 2.4, 0), 95),
-           (B["to_kitchen"] + 3.0, (1.25, 2.0, 0), 95), (B["to_kitchen"] + 4.0, (0.0, 1.8, 0), 100),
-           (B["to_kitchen"] + 4.8, (-1.0, 1.6, 0), 140), (B["to_kitchen"] + 5.4, (-1.3, 0.98, 0), 180),
+           (B["to_kitchen"] + 2.3, (2.0, 2.7, 0), 84), (B["to_kitchen"] + 3.2, (1.0, 2.15, 0), 115),
+           (B["to_kitchen"] + 4.0, (0.0, 1.8, 0), 108), (B["to_kitchen"] + 4.8, (-1.0, 1.6, 0), 130),
+           (B["to_kitchen"] + 5.4, (-1.3, 0.98, 0), 180),
            (B["grab"] + 2.2, (-1.3, 0.98, 0), 180), (B["grab"] + 3.0, (-1.3, 1.0, 0), 315), (65.8, (-1.3, 1.0, 0), 315),
            (66.4, (-1.15, 1.35, 0), 337), (67.2, (-0.3, 1.3, 0), 267), (67.9, (0.0, 0.75, 0), 180),
            (69.6, (0.0, 0.75, 0), 180), (70.4, (-0.3, 1.15, 0), 160), (B["ring2"] + 0.4, (-0.3, 1.15, 0), 160),
-           (B["ring2"] + 1.2, (-0.3, 1.2, 0), 333), (END, (-0.3, 1.2, 0), 333)])
+           (B["ring2"] + 1.6, (-0.28, 1.3, 0), 333), (END, (-0.28, 1.3, 0), 333)])
 MOM = Path([(0, (0.0, -0.7, 0), 0), (END, (0.0, -0.7, 0), 0)])
 
 # me (the camera): stand, follow Nina into the hall, run into the kitchen, later to the front door
@@ -373,8 +374,8 @@ act("nina", "walking", 65.8, 67.9, NI, in_place=True, loop=True, speed=walk_spee
 act("nina", "opening_door_inwards", 67.9, 69.6, NI, blend=12, speed=0.9)
 act("nina", "walking", 69.6, 70.4, NI, in_place=True, loop=True, speed=0.45, blend=12)
 act("nina", "breathing_idle", 70.4, B["ring2"] + 0.4, NI, blend=16)
-act("nina", "walking", B["ring2"] + 0.4, B["ring2"] + 1.2, NI, in_place=True, loop=True, speed=0.45, blend=10)
-act("nina", "breathing_idle", B["ring2"] + 1.2, END, NI, blend=16, src_from=4.0)
+act("nina", "walking", B["ring2"] + 0.4, B["ring2"] + 1.6, NI, in_place=True, loop=True, speed=0.35, blend=14)
+act("nina", "breathing_idle", B["ring2"] + 1.6, END, NI, blend=18, src_from=4.0)
 # Mom on the landing
 act("mom", "breathing_idle", 0.0, 69.4, MOM)
 act("mom", "head_nod_yes", 69.4, 72.2, MOM, blend=26, speed=0.75)
@@ -389,7 +390,7 @@ if "--probe" in sys.argv:
               NI.at((f - 1) / FPS))
     sys.exit(0)
 STAND = {"me": [(0.4, B["vision"] - 0.2), (46.4, 65.4), (68.6, END)],
-         "nina": [(0.4, 29.9), (30.9, B["dark"] - 0.1), (52.6, 58.6), (71.2, B["ring2"] + 0.2), (75.4, END)],
+         "nina": [(0.4, 29.9), (30.9, B["dark"] - 0.1), (52.6, 58.6), (71.2, B["ring2"] + 0.2), (75.8, END)],
          "mom": [(0.4, END)]}
 LOCKS = {}
 for k, spans in STAND.items():
