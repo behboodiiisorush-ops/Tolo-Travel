@@ -22,6 +22,11 @@ for k, name in enumerate(PICK):
         print("OK", name, len(objs))
     except Exception as e:
         print("FAIL", name, e)
+import pahlevan_people as PP   # noqa: E402  («پهلوان‌ها»: built by code, exactly as in their episode)
+for k, key in enumerate(("bahram", "jafar", "sadegh", "shahrokh")):
+    ch = PP.spawn(key)
+    ch.rig.location = (-3.3 + k * 2.2, -1.6, 0)
+    print("OK pahlevan", key)
 # keep memory down for a crowd: no render subdivision
 for o in bpy.data.objects:
     for md in getattr(o, "modifiers", []):
@@ -41,7 +46,7 @@ next(n for n in w.node_tree.nodes if n.type == "BACKGROUND").inputs["Color"].def
 cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))
 sc.collection.objects.link(cam)
 sc.camera = cam
-cam.location = (0, -7.5, 2.2)
+cam.location = (0, -9.0, 2.3)
 cam.rotation_euler = (math.radians(83), 0, 0)
 cam.data.lens = 30
 sc.render.engine = "BLENDER_EEVEE"
