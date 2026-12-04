@@ -110,6 +110,9 @@ for x in (-1.1, 1.1):
     SET.append(P.box((x, -1.1, 1.35), (0.1, 2.0, 2.7), mat("Landing wall", (0.7, 0.78, 0.66)), "Landing wall"))
 SET.append(P.box((0, -2.1, 1.35), (2.2, 0.1, 2.7), mat("Landing wall", (0.7, 0.78, 0.66)), "Landing wall"))
 land_light = P.area_light((0, -1.1, 2.6), (0, -1.1, 0), 40, 0.6, (1.0, 0.95, 0.8), name="Landing light")
+for t_, v in ((0, 40), (64.6, 40), (64.65, 0), (84, 0)):        # the stairwell is dark too
+    land_light.data.energy = v
+    land_light.data.keyframe_insert("energy", frame=int(round(t_ * 24)) + 1)
 # the stove on the kitchen counter (right of the sink), knobs on the front
 STOVE = (-1.3, 0.32)
 SET.append(P.box((STOVE[0], STOVE[1], 0.955), (0.6, 0.52, 0.03), mat("Hob", (0.12, 0.12, 0.14)), "Hob"))
@@ -173,7 +176,9 @@ for li in ROOM_LIGHTS:
     e = li.data.energy
     for t_, v in ((0, 1), (B["flicker"], 1), (B["flicker"] + 0.08, 0.2), (B["flicker"] + 0.2, 1), (B["flicker"] + 0.45, 0.1),
                   (B["flicker"] + 0.55, 0.9), (B["dark"], 0.9), (B["dark"] + 0.04, 0.0), (B["power_back"], 0.0),
-                  (B["power_back"] + 0.08, 0.6), (B["power_back"] + 0.2, 0.1), (B["power_back"] + 0.35, 1.0), (END, 1.0)):
+                  (B["power_back"] + 0.08, 0.6), (B["power_back"] + 0.2, 0.1), (B["power_back"] + 0.35, 1.0),
+                  (B["dark2"] - 0.5, 1.0), (B["dark2"] - 0.4, 0.3), (B["dark2"] - 0.25, 1.0), (B["dark2"], 0.8),
+                  (B["dark2"] + 0.04, 0.0), (END, 0.0)):
         li.data.energy = e * v
         li.data.keyframe_insert("energy", frame=fr(t_))
     if li.data.animation_data and li.data.animation_data.action:
@@ -182,7 +187,7 @@ for li in ROOM_LIGHTS:
                 k.interpolation = "CONSTANT"
 for o in bpy.data.objects:
     if "ceiling lamp" in o.name:
-        show(o, [(0, B["dark"]), (B["power_back"] + 0.2, END)])
+        show(o, [(0, B["dark"]), (B["power_back"] + 0.2, B["dark2"])])
 # moonlight / street light through the windows: enough to see in the dark (cool), plus the warm room key
 moon = bpy.data.objects.new("Moon", bpy.data.lights.new("Moon", "SUN"))
 sc.collection.objects.link(moon)
@@ -334,16 +339,15 @@ def act(who, clip, t0, t1, path, blend=12, **kw):
 # facing: 0 = +Y, 90 = -X, 180 = -Y, -90 = +X
 ME = Path([(0, (2.5, 1.45, 0), -68), (B["vision"] + 0.2, (2.5, 1.45, 0), -68), (42.4, (1.1, 1.85, 0), 67),
            (43.6, (-0.25, 1.95, 0), 94), (44.6, (-0.25, 1.95, 0), 142), (45.6, (-0.55, 1.75, 0), 136),
-           (65.8, (-0.55, 1.75, 0), 136), (66.6, (-0.3, 2.05, 0), 315), (67.6, (0.2, 2.75, 0), 180),
-           (END, (0.2, 2.75, 0), 180)])
+           (B["to_door"], (-0.55, 1.75, 0), 136), (B["to_door"] + 0.8, (-0.45, 1.4, 0), 195),
+           (B["to_door"] + 2.0, (-0.2, 0.75, 0), 180), (END, (-0.2, 0.75, 0), 180)])
 NI = Path([(0, (5.05, 2.5, 0), 90), (B["to_kitchen"] - 0.3, (5.05, 2.5, 0), 90), (B["to_kitchen"] + 0.3, (4.75, 2.4, 0), 95),
            (B["to_kitchen"] + 2.3, (2.0, 2.7, 0), 84), (B["to_kitchen"] + 3.2, (1.0, 2.15, 0), 115),
            (B["to_kitchen"] + 4.0, (0.0, 1.8, 0), 108), (B["to_kitchen"] + 4.8, (-1.0, 1.6, 0), 130),
            (B["to_kitchen"] + 5.4, (-1.3, 0.98, 0), 180),
-           (B["grab"] + 2.2, (-1.3, 0.98, 0), 180), (B["grab"] + 3.0, (-1.3, 1.0, 0), 315), (65.8, (-1.3, 1.0, 0), 315),
-           (66.4, (-1.15, 1.35, 0), 337), (67.2, (-0.3, 1.3, 0), 267), (67.9, (0.0, 0.75, 0), 180),
-           (69.6, (0.0, 0.75, 0), 180), (70.4, (-0.3, 1.15, 0), 160), (B["ring2"] + 0.4, (-0.3, 1.15, 0), 160),
-           (B["ring2"] + 1.6, (-0.28, 1.3, 0), 333), (END, (-0.28, 1.3, 0), 333)])
+           (B["grab"] + 2.2, (-1.3, 0.98, 0), 180), (B["grab"] + 3.0, (-1.3, 1.0, 0), 315), (68.6, (-1.3, 1.0, 0), 315),
+           (69.4, (-1.2, 1.3, 0), 335), (70.2, (-0.95, 1.72, 0), 300), (71.0, (-0.92, 1.75, 0), 208),
+           (END, (-0.92, 1.75, 0), 208)])
 MOM = Path([(0, (0.0, -0.7, 0), 0), (END, (0.0, -0.7, 0), 0)])
 
 # me (the camera): stand, follow Nina into the hall, run into the kitchen, later to the front door
@@ -351,9 +355,10 @@ act("me", "breathing_idle", 0.0, B["vision"] + 0.2, ME)
 act("me", "walking", B["vision"] + 0.2, 43.6, ME, in_place=True, loop=True, speed=walk_speed(ME, B["vision"] + 0.2, 43.6), blend=12)
 act("me", "breathing_idle", 43.6, 44.6, ME, blend=12)
 act("me", "walking", 44.6, 45.8, ME, in_place=True, loop=True, speed=0.7, blend=8)
-act("me", "breathing_idle", 45.8, 65.8, ME, blend=14)
-act("me", "walking", 65.8, 67.8, ME, in_place=True, loop=True, speed=walk_speed(ME, 65.8, 67.6), blend=12)
-act("me", "breathing_idle", 67.8, END, ME, blend=14)
+act("me", "breathing_idle", 45.8, B["to_door"], ME, blend=14)
+act("me", "walking", B["to_door"], B["to_door"] + 2.0, ME, in_place=True, loop=True, speed=walk_speed(ME, B["to_door"], B["to_door"] + 2.0), blend=12)
+act("me", "opening_door_inwards", B["to_door"] + 2.0, B["close"] - 0.2, ME, in_place=True, blend=12, speed=0.9)
+act("me", "breathing_idle", B["close"] - 0.2, END, ME, blend=16)
 # Nina: at the window on her phone, the TV, the dark, to the stove, the grab, the talk, the door, the phone
 tk = B["to_kitchen"]
 act("nina", "breathing_idle", 0.0, 18.4, NI)
@@ -369,13 +374,11 @@ act("nina", "walking", B["grab"] + 2.2, B["grab"] + 3.0, NI, in_place=True, loop
 act("nina", "hands_forward_gesture", B["grab"] + 3.0, 51.6, NI, blend=14, speed=0.8)
 act("nina", "breathing_idle", 51.6, 58.8, NI, blend=20)
 act("nina", "thinking", 58.8, 62.4, NI, blend=20, speed=0.85)
-act("nina", "breathing_idle", 62.4, 65.8, NI, blend=20)
-act("nina", "walking", 65.8, 67.9, NI, in_place=True, loop=True, speed=walk_speed(NI, 65.8, 67.9), blend=12)
-act("nina", "opening_door_inwards", 67.9, 69.6, NI, blend=12, speed=0.9)
-act("nina", "walking", 69.6, 70.4, NI, in_place=True, loop=True, speed=0.45, blend=12)
-act("nina", "breathing_idle", 70.4, B["ring2"] + 0.4, NI, blend=16)
-act("nina", "walking", B["ring2"] + 0.4, B["ring2"] + 1.6, NI, in_place=True, loop=True, speed=0.35, blend=14)
-act("nina", "breathing_idle", B["ring2"] + 1.6, END, NI, blend=18, src_from=4.0)
+act("nina", "breathing_idle", 62.4, B["dark2"], NI, blend=20)
+act("nina", "nervously_look_around", B["dark2"], 68.6, NI, blend=12)
+act("nina", "walking", 68.6, 71.0, NI, in_place=True, loop=True, speed=walk_speed(NI, 68.6, 70.2), blend=12)
+act("nina", "nervously_look_around", 71.0, B["knock2"], NI, blend=14, speed=0.8)
+act("nina", "terrified", B["knock2"], END, NI, blend=8, src_from=0.2)
 # Mom on the landing
 act("mom", "breathing_idle", 0.0, 69.4, MOM)
 act("mom", "head_nod_yes", 69.4, 72.2, MOM, blend=26, speed=0.75)
@@ -389,8 +392,8 @@ if "--probe" in sys.argv:
         print("PROBE", f, round(math.degrees(CH["nina"].rig.rotation_euler.z) - 180, 1), tuple(round(v, 2) for v in CH["nina"].rig.location),
               NI.at((f - 1) / FPS))
     sys.exit(0)
-STAND = {"me": [(0.4, B["vision"] - 0.2), (46.4, 65.4), (68.6, END)],
-         "nina": [(0.4, 29.9), (30.9, B["dark"] - 0.1), (52.6, 58.6), (71.2, B["ring2"] + 0.2), (75.8, END)],
+STAND = {"me": [(0.4, B["vision"] - 0.2), (46.4, B["to_door"] - 0.4), (B["close"] + 0.6, END)],
+         "nina": [(0.4, 29.9), (30.9, B["dark"] - 0.1), (52.6, 58.6), (71.8, B["knock2"] - 0.4)],
          "mom": [(0.4, END)]}
 LOCKS = {}
 for k, spans in STAND.items():
@@ -510,7 +513,7 @@ def head_w(who):
 
 
 # Nina's phone: at her ear for the call; at the end she holds it up in front of her chest, screen towards me
-r1, r2 = B["ring1"], B["ring2"]
+r1, r2 = B["ring1"], B["knock2"]
 screen_call = screen_mat("Phone call mom", "call_mom.png", 1.6)
 
 
@@ -526,41 +529,21 @@ def phone_obj(name):
 # 1) the call (at her ear): rides on the hand
 nina_phone = in_hand("Nina phone", "nina", 16.0, (0.075, 0.15, 0.012))
 show(nina_phone, [(0, 19.2)])
-# 2) the end: rides on her chest bone, 26 cm in front, upright, screen facing forward (towards me)
-sc.frame_set(fr(76.0))
-rg = CH["nina"].rig
-fwd = (rg.matrix_world.to_3x3() @ Vector((0, -1, 0))).normalized()
-chest = rg.matrix_world @ rg.pose.bones["spine_03"].head
-pos = chest + fwd * 0.26 + Vector((0, 0, 0.06))
-z_ = fwd
-y_ = Vector((0, 0, 1))
-x_ = y_.cross(z_).normalized()
-y_ = z_.cross(x_).normalized()
-M_ = Matrix((x_, y_, z_)).transposed().to_4x4()
-M_.translation = pos
-phone2, scr2 = phone_obj("Nina phone held")
-phone2.matrix_world = M_
-c = phone2.constraints.new("CHILD_OF")
-c.target, c.subtarget = rg, "spine_03"
-c.inverse_matrix = (rg.matrix_world @ rg.pose.bones["spine_03"].matrix).inverted()
-for o_ in (phone2, scr2):
-    show(o_, [(r2 + 0.9, END)])
-arm_ik("nina", "l", [(0, 0), (r1 + 0.6, 0), (r1 + 1.3, 1), (18.2, 1), (19.0, 0), (r2 + 0.2, 0), (r2 + 1.0, 1), (END, 1)],
-       lambda t: (head_w("nina") + CH["nina"].rig.matrix_world.to_3x3() @ Vector((0.11, 0.02, -0.02))) if t < 30 else
-       (phone2.matrix_world @ Vector((0.0, -0.07, -0.02))),
+arm_ik("nina", "l", [(0, 0), (r1 + 0.6, 0), (r1 + 1.3, 1), (18.2, 1), (19.0, 0), (END, 0)],
+       lambda t: head_w("nina") + CH["nina"].rig.matrix_world.to_3x3() @ Vector((0.11, 0.02, -0.02)),
        (0.25, 0.1, -0.8), "Nina phone arm")
 lighter = in_hand("Lighter", "nina", B["lighter"] + 0.5, (0.03, 0.07, 0.02), hand="hand_r",
                   m=P.mat("Lighter red", (0.85, 0.15, 0.12), 0.4))
 show(lighter, [(tk + 4.6, B["grab"] + 1.0)])
 
 # ------------------------------------------------------------------ faces, heads, eyes
-PRESENT = {"me": [(0, END)], "nina": [(0, END)], "mom": [(B["door"] - 0.5, END)]}
+PRESENT = {"me": [(0, END)], "nina": [(0, END)], "mom": []}          # nobody is behind the door
 WORRY = {"me": [(0, 0.2)], "nina": [(0, 0.0), (18.4, 0.8), (26.8, 1.2), (33.0, 1.0), (B["dark"], 1.8), (tk + 0.5, 0.8),
-                                    (B["grab"], 2.0), (52, 1.0), (57.8, 0.4), (63.4, 0.3), (r2, 1.6)],
+                                    (B["grab"], 2.0), (52, 1.0), (57.8, 0.4), (63.4, 0.3), (B["dark2"], 1.8), (r2, 2.2)],
          "mom": [(0, 0.0)]}
-SMILE = {"nina": [(0, 0.5), (12.0, 0.4), (18.4, 0.0), (62.6, 0.4), (r2, 0.0)], "mom": [(0, 0.8)]}
+SMILE = {"nina": [(0, 0.5), (12.0, 0.4), (18.4, 0.0), (62.6, 0.4), (B["dark2"], 0.0)], "mom": [(0, 0.8)]}
 BROWS = {"nina": [(0, "neutral"), (18.4, "worried"), (25.6, "surprised"), (29.2, "worried"), (B["dark"], "surprised"),
-                  (tk, "worried"), (B["grab"], "surprised"), (51.0, "worried"), (62.6, "neutral"), (r2 + 0.3, "surprised")],
+                  (tk, "worried"), (B["grab"], "surprised"), (51.0, "worried"), (62.6, "neutral"), (B["dark2"], "surprised"), (67.0, "worried"), (r2, "surprised")],
          "mom": [(0, "neutral")]}
 
 
@@ -621,12 +604,8 @@ def nina_look(t):
         return p + Vector((0, 0, 1.2))                               # where she walks
     if tk + 5.4 <= t < B["grab"]:
         return Vector((STOVE[0], STOVE[1], 0.95))
-    if 65.8 <= t < 69.4:
-        return Vector((0.0, -0.6, 1.5))
-    if 69.4 <= t < r2:
-        return head("mom", t)
-    if r2 <= t < r2 + 1.2:
-        return head("nina", t) + Vector((0, -0.3, -0.5))
+    if B["knock1"] <= t < 71.4 or 72.8 <= t < B["close"] + 0.6 or t >= r2:
+        return Vector((0.0, -0.3, 1.45))                             # the front door
     return head("me", t)
 
 
@@ -660,10 +639,11 @@ for who, ch in CH.items():
         if f == 1 or any(a <= t < b for a, b in PRESENT[who]) != any(a <= t - 1 / FPS < b for a, b in PRESENT[who]):
             ch.hide(f, not any(a <= t < b for a, b in PRESENT[who]))
     ch.flush()
-# the front door opens (Nina pulls it) at B["door"]
+# I open the front door (nobody), and close it again
 door = h.doors["front"]
-door.press_handle(fr(B["door"] - 0.2), hold=8)
-door.swing(fr(B["door"]), fr(B["door"] + 1.1), 0, 100)
+door.press_handle(fr(B["open"] - 0.25), hold=8)
+door.swing(fr(B["open"]), fr(B["open"] + 0.9), 0, 95)
+door.swing(fr(B["close"]), fr(B["close"] + 0.5), 95, 0)
 
 # ------------------------------------------------------------------ POV camera on my head
 def gaze(t):
@@ -683,14 +663,12 @@ def gaze(t):
         return Vector((STOVE[0] - 0.1, 0.62, 0.9))                       # her hand, the lighter, the knob
     if 52.8 <= t < 55.0:
         return Vector((0.78, 3.6, 2.0)) if False else head("nina", t)
-    if 65.8 <= t < 68.2:
-        return Vector((0.0, 0.0, 1.5))                                    # the front door
-    if 68.2 <= t < 72.6:
-        return head("mom", t)
-    if r2 <= t < B["loop"]:
-        return head("nina_hand", t) if t > r2 + 0.8 else head("nina", t)   # the phone she holds out to me
-    if t >= B["loop"]:
-        return head("mom", t)
+    if B["dark2"] <= t < B["dark2"] + 0.8:
+        return Vector((-2.45, 1.8, 2.6))                                  # the lamp goes out again
+    if B["knock1"] <= t < 71.4 or B["to_door"] <= t < B["open"] or B["close"] <= t < B["close"] + 0.8 or t >= r2:
+        return Vector((0.0, 0.0, 1.35))                                   # the front door
+    if B["open"] <= t < B["close"]:
+        return Vector((0.0, -1.5, 1.25))                                  # the empty, dark landing
     return head("nina", t)
 
 
@@ -723,9 +701,13 @@ for f in range(1, N + 1):
 
 # my right hand: grabs Nina's wrist (lighter), then turns the gas knob off
 sc.frame_set(1)
-arm_ik("me", "r", [(0, 0), (B["grab"] - 0.5, 0), (B["grab"], 1), (B["knob"] + 0.6, 1), (B["knob"] + 1.2, 0), (END, 0)],
-       lambda t: (CH["nina"].rig.matrix_world @ CH["nina"].rig.pose.bones["hand_r"].head).lerp(
-           Vector((STOVE[0] - 0.2, 0.7, 0.84)), ease((t - (B["knob"] - 1.0)) / 0.8)),
+op, cl = B["open"], B["close"]
+arm_ik("me", "r", [(0, 0), (B["grab"] - 0.5, 0), (B["grab"], 1), (B["knob"] + 0.6, 1), (B["knob"] + 1.2, 0),
+                   (op - 0.9, 0), (op - 0.3, 1), (op + 0.6, 1), (op + 1.1, 0), (cl - 0.5, 0), (cl - 0.1, 1), (cl + 0.4, 1),
+                   (cl + 0.9, 0), (END, 0)],
+       lambda t: ((CH["nina"].rig.matrix_world @ CH["nina"].rig.pose.bones["hand_r"].head).lerp(
+           Vector((STOVE[0] - 0.2, 0.7, 0.84)), ease((t - (B["knob"] - 1.0)) / 0.8)) if t < 60 else
+           door.handle.matrix_world.translation.copy()),          # one IK for all reaches (stacked IKs fight)
        (-0.5, 0.2, -0.5), "My grab arm")
 
 # ------------------------------------------------------------------ look

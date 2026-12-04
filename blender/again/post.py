@@ -36,6 +36,7 @@ def grade(img, t):
     x = np.asarray(img).astype(np.float32) / 255
     d0, d1 = BEATS["dark"], BEATS["power_back"]
     dark = min(1.0, max(0.0, (t - d0) / 0.08)) * (1 - min(1.0, max(0.0, (t - d1) / 0.35)))
+    dark = max(dark, min(1.0, max(0.0, (t - BEATS["dark2"]) / 0.08)))                 # the second cut stays
     if dark > 0:
         night = x * np.array([0.32, 0.38, 0.62]) + np.array([0.0, 0.0, 0.03])
         bright = (x.max(2, keepdims=True) > 0.92).astype(np.float32)     # lit windows / screens stay lit
@@ -54,9 +55,6 @@ def grade(img, t):
         w = (t - k) / 0.35
         if 0 <= w < 1:
             x = x + (1 - w) ** 2 * 0.22
-    lp = BEATS["loop"]
-    if lp - 0.3 <= t < BEATS["black"]:
-        x = x + min(1.0, (t - lp + 0.3) / 0.3) * 1.2                      # everything turns white again
     if t >= BEATS["black"]:
         x = x * 0.0
     return Image.fromarray((np.clip(x, 0, 1) * 255).astype(np.uint8))

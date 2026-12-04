@@ -1,6 +1,6 @@
 """Synthesised sound effects for «دوباره» (no voices) -> out/again_sfx.wav (film + question card).
 Night flat: room tone, the TV, Nina's phone, the flicker and the power cut, the gas hiss, the lighter, the vision,
-the knob, the power coming back, the doorbell, the door, the second call, the loop."""
+the knob, the power coming back, the second power cut, the knocks, the empty landing, the knocks again."""
 import os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -82,7 +82,7 @@ def build():
     n = S.N
     # room tone + the fridge hum (stops with the power, comes back)
     on = S.curve([(0, 1), (B["dark"], 1), (B["dark"] + 0.05, 0), (B["power_back"], 0), (B["power_back"] + 0.3, 1),
-                  (B["black"], 1), (TOTAL, 0)], n)
+                  (B["dark2"], 1), (B["dark2"] + 0.05, 0), (TOTAL, 0)], n)
     t = S.tt(n)
     hum = (np.sin(2 * np.pi * 50 * t) + 0.5 * np.sin(2 * np.pi * 100 * t)) * 0.012 * on
     room = S.band(S.noise(n), 60, 500) * 0.02
@@ -118,14 +118,22 @@ def build():
     S.put(thunk(), B["power_back"], 0.4, 0.0)
     for k in np.arange(B["clock"] - 1.0, B["clock"] + 3.0, 1.0):
         S.put(click(0.6), k, 0.25, 0.6)
-    # the doorbell, the door
-    S.put(doorbell(), B["bell"], 0.45, 0.2)
-    S.put(click(), B["door"] - 0.2, 0.4, 0.0)
-    S.put(creak(1.1), B["door"], 0.25, 0.0)
-    # the second call... and the loop
-    S.put(ring(B["loop"] - B["ring2"]), B["ring2"], 0.45, 0.1)
-    S.put(whoosh(0.7), B["loop"] - 0.5, 0.7)
-    S.put(S.tone(55, 2.4, 0.5) * S.env(int(2.4 * SR), 0.01, 1.8), B["loop"] + 0.1, 0.6)
+    # the power goes again, someone knocks: I never saw this part
+    S.put(S.band(S.noise(int(0.5 * SR)), 100, 800) * 0.5, B["dark2"] - 0.5, 0.25, 0.0)
+    S.put(thunk(), B["dark2"], 0.6, 0.0)
+    for k in range(3):
+        S.put(S.knock(1.0), B["knock1"] + k * 0.32, 0.7, 0.0)
+    S.heartbeat(B["knock1"] + 0.6, B["black"], 92, 0.3)
+    S.footsteps(B["to_door"], B["to_door"] + 2.0, 1.5, 0.2, 0.0)
+    # I open: nobody. I close it.
+    S.put(click(), B["open"] - 0.2, 0.45, 0.0)
+    S.put(creak(1.0), B["open"], 0.3, 0.0)
+    S.put(S.band(S.noise(int(1.5 * SR)), 200, 1200) * 0.05, B["open"] + 0.3, 1.0, 0.0)   # the empty stairwell
+    S.put(thunk(), B["close"] + 0.45, 0.5, 0.0)
+    # ... and it knocks again
+    for k in range(3):
+        S.put(S.knock(1.0), B["knock2"] + k * 0.3, 0.85, 0.0)
+    S.put(S.tone(55, 2.6, 0.5) * S.env(int(2.6 * SR), 0.01, 2.0), B["black"], 0.6)
     S.put(S.tone(55, 4.0, 0.25) * S.env(int(4.0 * SR), 0.8, 1.5), END, 1.0)
     out = np.stack([S.L, S.R], axis=1)
     out /= max(1e-9, np.max(np.abs(out))) / 0.89
