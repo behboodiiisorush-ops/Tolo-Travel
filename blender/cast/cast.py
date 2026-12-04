@@ -81,6 +81,43 @@ CAST = {
         hair=None, brow="eyebrow006", balaclava=(0.05, 0.05, 0.055),
         clothes={"elvs_hooded_sweat_jacket1": (0.07, 0.07, 0.08), "punkduck_male_classic_jeans": (0.08, 0.08, 0.09),
                  "shoes03": (0.05, 0.05, 0.05)}),
+    # --- «اتوبوس شب» (blender/night_bus/)
+    "felix": dict(
+        fa="فلیکس", role="POV hero of «اتوبوس شب», ~19, white tank top, camo cargo pants. Mostly unseen (camera = his eyes).",
+        gender=1.0, age=0.47, height=0.55, weight=0.45, muscle=0.55, skin="young_caucasian_male", skin_tint=WARM,
+        hair="short02", hair_col=(0.2, 0.13, 0.07), brow="eyebrow002",
+        clothes={"elvs_male_tankshirt1": (0.93, 0.93, 0.9), "cortu_cargo_pants": (0.32, 0.36, 0.22),
+                 "shoes01": (0.2, 0.2, 0.22)}),
+    "jason": dict(
+        fa="جیسون", role="Felix's friend, ~19, dark hoodie, jeans, short black hair. Impatient, trusts the police.",
+        gender=1.0, age=0.47, height=0.6, weight=0.5, muscle=0.5, skin="young_caucasian_male", skin_tint=WARM,
+        hair="short04", hair_col=(0.05, 0.04, 0.035), brow="eyebrow006",
+        clothes={"elvs_hooded_sweat_jacket1": (0.1, 0.1, 0.13), "punkduck_male_classic_jeans": (0.16, 0.2, 0.3),
+                 "shoes03": (0.08, 0.08, 0.08)}),
+    "emma": dict(
+        fa="اما", role="~19, light blue sweater, red beanie (prop), long brown hair. Gets the same messages.",
+        gender=0.0, age=0.46, height=0.45, weight=0.42, muscle=0.45, skin="young_caucasian_female", skin_tint=WARM,
+        hair="ponytail01", hair_col=(0.18, 0.1, 0.05), brow="eyebrow010",
+        clothes={"mindfront_knitted_sweater_02": (0.55, 0.72, 0.88), "toigo_wool_pants": (0.15, 0.16, 0.2),
+                 "culturalibre_sneakers": (0.92, 0.92, 0.9)}),
+    "hartmann": dict(
+        fa="خانم هارتمان", role="Teacher on the bus trip, ~45, short ash-blond hair, dark green cardigan.",
+        gender=0.0, age=0.68, height=0.45, weight=0.5, muscle=0.4, skin="middleage_caucasian_female", skin_tint=WARM,
+        hair="bob02", hair_col=(0.55, 0.45, 0.3), brow="eyebrow011",
+        clothes={"janexx_old_female_sweater": (0.16, 0.3, 0.22), "mindfront_female_trousers_1": (0.15, 0.15, 0.17),
+                 "toigo_ankle_boots_female": (0.1, 0.08, 0.07)}),
+    "driver": dict(
+        fa="راننده", role="Bus driver, ~55, grey stubble, light grey shirt.",
+        gender=1.0, age=0.75, height=0.5, weight=0.65, muscle=0.45, skin="middleage_caucasian_male", skin_tint=WARM,
+        hair="short04", hair_set=(0.5, 0.49, 0.47), brow="eyebrow005",
+        clothes={"elvs_male_shirt_untucked_bd1": (0.62, 0.64, 0.66), "mindfront_male_trousers_1": (0.15, 0.16, 0.2),
+                 "shoes03": None}),
+    "cop": dict(
+        fa="پلیس قلابی", role="Fake police (five), plain dark navy uniform with no badge or emblem, cap (prop), boots.",
+        gender=1.0, age=0.6, height=0.62, weight=0.6, muscle=0.6, skin="middleage_caucasian_male", skin_tint=WARM,
+        hair="short04", hair_col=(0.08, 0.06, 0.05), brow="eyebrow006",
+        clothes={"elvs_male_shirt_untucked_bd1": (0.07, 0.09, 0.16), "mindfront_male_trousers_1": (0.06, 0.07, 0.12),
+                 "shoes03": (0.03, 0.03, 0.03)}),
     # --- early humans (history channel, blender/history/): hide clothes, barefoot, no modern items
     "firekeeper": dict(
         fa="آتش‌دار", role="Early human woman, ~25, the first to pick up fire. Hide wrap, long messy dark hair, barefoot.",
