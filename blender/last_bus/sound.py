@@ -125,7 +125,17 @@ def main():
             v[int(st * SR):j] += x[:j - int(st * SR), None]
         on = np.abs(v[:, 0]) > 1e-3
         v *= np.sqrt(np.mean(s[on] ** 2)) * 4.0 / (np.sqrt(np.mean(v[on] ** 2)) + 1e-9)
-        write(os.path.join(OUT, "lastbus_voice.wav"), deliver(s + v))
+        # extra ducking where an effect is still loud: effects stay >= 13 dB under each line (0.25 s chunks)
+        env = np.ones(len(s), np.float32)
+        c = int(0.25 * SR)
+        for st, en in json.load(open(pl)).values():
+            i, j = int(st * SR), int(en * SR)
+            g0 = np.sqrt(np.mean(v[i:j] ** 2))
+            for a in range(max(0, i - int(0.2 * SR)), j + int(0.2 * SR), c):
+                g = min(1.0, g0 / (np.sqrt(np.mean(s[a:a + c] ** 2)) * 4.5 + 1e-9))
+                env[a:a + c] = np.minimum(env[a:a + c], g)
+        env = np.convolve(env, np.ones(4800) / 4800, mode="same")
+        write(os.path.join(OUT, "lastbus_voice.wav"), deliver(s * env[:, None] + v))
 
 
 if __name__ == "__main__":

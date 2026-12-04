@@ -6,7 +6,7 @@ END = 52.0
 QUESTION = "باید چیکار کنیم؟"
 
 # (start, end, speaker, text, delivery tag for the voice script)
-LINES = [
+LINES_RAW = [
     (1.5, 3.4, "Nina", "آرین، فقط یه ایستگاه دیگه مونده.", "[tired]"),
     (4.0, 5.6, "Me", "آره... امشب همه چقدر خسته‌ان.", "[calm]"),
     (9.2, 10.8, "Nina", "آرین... اون آقاهه خوابش برد.", "[whispers]"),
@@ -23,5 +23,14 @@ LINES = [
     (45.4, 47.0, "Nina", "اون اتوبوس داره میاد سمت ما!", "[screams]"),
     (47.6, 49.2, "Me", "جلومون هم چاله‌ست!", "[panicked]"),
 ]
+# real voice timings (voice.py -> voice/placed.json): captions and ducking follow the actual lines
+import json as _json, os as _os
+_P = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "voice", "placed.json")
+LINES = LINES_RAW
+if _os.path.exists(_P):
+    _pl = _json.load(open(_P))
+    _n = len(LINES_RAW)
+    LINES = [(_pl[str(i + 1)][0], min(_pl[str(i + 1)][1] + 0.25, _pl[str(i + 2)][0] - 0.05 if i + 1 < _n else 1e9),
+              *ln[2:]) for i, ln in enumerate(LINES_RAW)]
 # common.py expects CAPTIONS = (start, end, speaker, text) for mouths
 CAPTIONS = [(a, b, w, t) for a, b, w, t, _ in LINES]
