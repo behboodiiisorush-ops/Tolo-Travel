@@ -1,3 +1,26 @@
 == me: 0 findings
-== nina: 0 findings
+== nina: 23 findings
+(1737, 'SLIDE', 'foot l', '7 cm/s while planted')
+(1737, 'SLIDE', 'foot r', '7 cm/s while planted')
+(1738, 'SLIDE', 'foot r', '6 cm/s while planted')
+(1877, 'SLIDE', 'foot l', '7 cm/s while planted')
+(1878, 'SLIDE', 'foot l', '9 cm/s while planted')
+(1879, 'SLIDE', 'foot l', '11 cm/s while planted')
+(1879, 'SLIDE', 'foot r', '8 cm/s while planted')
+(1880, 'SLIDE', 'foot l', '13 cm/s while planted')
+(1880, 'SLIDE', 'foot r', '9 cm/s while planted')
+(1881, 'SLIDE', 'foot l', '13 cm/s while planted')
+(1881, 'SLIDE', 'foot r', '9 cm/s while planted')
+(1882, 'SLIDE', 'foot l', '13 cm/s while planted')
+(1882, 'SLIDE', 'foot r', '9 cm/s while planted')
+(1883, 'SLIDE', 'foot l', '12 cm/s while planted')
+(1883, 'SLIDE', 'foot r', '9 cm/s while planted')
+(1884, 'SLIDE', 'foot l', '11 cm/s while planted')
+(1884, 'SLIDE', 'foot r', '9 cm/s while planted')
+(1885, 'SLIDE', 'foot l', '11 cm/s while planted')
+(1885, 'SLIDE', 'foot r', '9 cm/s while planted')
+(1886, 'SLIDE', 'foot l', '11 cm/s while planted')
+(1886, 'SLIDE', 'foot r', '9 cm/s while planted')
+(1887, 'SLIDE', 'foot l', '11 cm/s while planted')
+(1887, 'SLIDE', 'foot r', '7 cm/s while planted')
 == mom: 0 findings

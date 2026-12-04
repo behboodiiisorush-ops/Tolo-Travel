@@ -403,7 +403,7 @@ if "--probe" in sys.argv:
               NI.at((f - 1) / FPS))
     sys.exit(0)
 STAND = {"me": [(0.4, B["vision"] - 0.2), (46.4, B["knock1"] - 0.4), (B["knock1"] + 2.4, B["to_door"] - 0.4), (B["close"] + 2.9, END)],
-         "nina": [(0.4, 29.9), (30.9, B["dark"] - 0.1), (52.6, 58.6), (72.3, B["knock2"] - 1.8)],
+         "nina": [(0.4, 29.9), (30.9, B["dark"] - 0.1), (52.6, 58.6), (72.6, 77.6)],
          "mom": [(0.4, END)]}
 LOCKS = {}
 for k, spans in STAND.items():
