@@ -23,9 +23,9 @@ bpy.context.view_layer.update()
 head = (ch.rig.matrix_world @ ch.rig.pose.bones["head"].matrix).translation
 c = head + Vector((0, 0, 0.11))
 sc.render.resolution_x = sc.render.resolution_y = 500
-for name, d in (("front", (0, -1, 0)), ("34", (0.7, -0.7, 0.05)), ("side", (1, 0, 0)), ("back", (-0.4, 0.9, 0.1))):
+for name, d in (("front", (0, -1, 0)), ("34", (0.7, -0.7, 0.05)), ("side", (1, 0, 0)), ("back", (-0.4, 0.9, 0.1)), ("face", (0.15, -1, 0.02))):
     d = Vector(d).normalized()
-    cam.location = c + d * 1.05
+    cam.location = c + d * (0.45 if name == "face" else 1.05)
     cam.rotation_euler = (c - cam.location).to_track_quat("-Z", "Y").to_euler()
     cam.data.lens = 60
     sc.render.filepath = os.path.join(HERE, "out", "dbg_" + name + ".png")

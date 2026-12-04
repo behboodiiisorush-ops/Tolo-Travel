@@ -44,7 +44,7 @@ Built by: blender/charsys/character.py
 
 | file | name | size |
 |---|---|---|
-| `characters/charsys/hero.blend` | من (پسر پلیور آبی) | 4.5 MB |
+| `characters/charsys/hero.blend` | من (پسر پلیور آبی) | 4.6 MB |
 
 ## nila — «نیلا» stylized character study (with its studio scene and motion)
 Built by: branch claude/nila-stylized-character, blender/nila/scene.py

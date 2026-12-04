@@ -317,21 +317,24 @@ def eyebrows(ch, F, mat):
     import bmesh
     bm = bmesh.new()
     for s in (-1, 1):
-        N = 16
+        N = 28
         path, nrms, wid, th = [], [], [], []
-        x0, x1 = F.eye_x - F.eye_r * 0.85, F.eye_x + F.eye_r * 1.25
+        x0, x1 = F.eye_x - F.eye_r * 1.05, F.eye_x + F.eye_r * 1.65
         zb = F.eye_top + 0.006
         for i in range(N):
             t = i / (N - 1)
             x = x0 + (x1 - x0) * t
-            z = zb + 0.0045 * math.sin(math.pi * min(1.0, t * 1.15)) - 0.004 * t * t - 0.0015 * (1 - t)
+            z = zb + 0.0035 * math.sin(math.pi * t) - 0.003 * t * t
             q, n = F.surf(Vector((s * x, F.eye_y - 0.05, z)))
             q, n = F.surf(q + n * 0.002)
             path.append(q + n * 0.0012)
             nrms.append(n)
-            wid.append(0.0075 * (1.0 - 0.5 * t) * (0.75 + 0.25 * M.smooth(0.0, 0.15, t)))
-            th.append(0.0022)
-        _tube(bm, path, wid, th, nrms, nseg=8)
+            wid.append(0.0068 * (0.45 + 0.55 * M.smooth(0.0, 0.22, t)) * (1.0 - 0.72 * M.smooth(0.35, 1.0, t)))
+            th.append(0.0018 * (0.6 + 0.4 * M.smooth(0.0, 0.2, t)) * (1.0 - 0.5 * t))
+        for _ in range(3):                                   # smooth the projected line (no kinks from the skin faces)
+            path = [path[0]] + [(path[i - 1] + path[i] * 2 + path[i + 1]) / 4 for i in range(1, N - 1)] + [path[-1]]
+            nrms = [nrms[0]] + [(nrms[i - 1] + nrms[i] * 2 + nrms[i + 1]).normalized() for i in range(1, N - 1)] + [nrms[-1]]
+        _tube(bm, path, wid, th, nrms, nseg=12)
     me = bpy.data.meshes.new(ch.name + " brows")
     bm.to_mesh(me)
     bm.free()
@@ -353,6 +356,8 @@ def eyebrows(ch, F, mat):
     if not ok:
         ob.modifiers.remove(md)
         M.attach(ob, ch.rig, "head")
+    sd = ob.modifiers.new("smooth", "SUBSURF")
+    sd.levels, sd.render_levels = 1, 2
     return ob
 
 
@@ -379,19 +384,92 @@ def stylized_skin(ch, rgb):
                         n.inputs["Subsurface Scale"].default_value = 0.02
 
 
-def _eye_build(nt, bsdf, c):
-    """Cartoon eyes: dark-brown iris, black pupil, clean white (from the texture's brightness)."""
-    g = nt.nodes.new("ShaderNodeRGBToBW")
-    nt.links.new(c, g.inputs[0])
-    r = nt.nodes.new("ShaderNodeValToRGB")
-    e = r.color_ramp.elements
-    e[0].position, e[0].color = 0.12, (0.005, 0.004, 0.004, 1)
-    e[1].position, e[1].color = 0.62, (0.93, 0.91, 0.88, 1)
-    for pos, col in ((0.2, (0.02, 0.008, 0.004)), (0.38, (0.05, 0.02, 0.008)), (0.52, (0.12, 0.05, 0.018))):
+IRIS = dict(pupil=0.36, iris=0.86, ring=0.06)          # angular radii (rad) on the eyeball, cartoon proportions
+IRIS_COL = ((0.008, 0.004, 0.003), (0.035, 0.015, 0.006), (0.11, 0.045, 0.016))   # pupil, inner iris, outer iris
+
+
+def cartoon_eyes(ch, eyes_obj):
+    """Big cartoon eyes on MPFB's high-poly eyes: drop the cornea shells, then draw pupil / iris / limbal ring /
+    sclera on the eyeballs procedurally (angle from each eyeball's front pole, per pixel), glossy coat for the
+    catch-lights."""
+    import bmesh
+    me = eyes_obj.data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    seen, parts = set(), []
+    for v in bm.verts:
+        if v.index in seen:
+            continue
+        st, comp = [v], []
+        seen.add(v.index)
+        while st:
+            x = st.pop()
+            comp.append(x)
+            for e in x.link_edges:
+                y = e.other_vert(x)
+                if y.index not in seen:
+                    seen.add(y.index)
+                    st.append(y)
+        cen = sum((w.co for w in comp), Vector()) / len(comp)
+        parts.append((sum((w.co - cen).length for w in comp) / len(comp), cen, comp))
+    ball_r = min(p[0] for p in parts)
+    shells = [v for r, c, comp in parts if r > ball_r * 1.05 for v in comp]
+    centre = next(c for r, c, comp in parts if r <= ball_r * 1.05)
+    bmesh.ops.delete(bm, geom=shells, context="VERTS")
+    bm.to_mesh(me)
+    bm.free()
+    cx, cy, cz = abs(centre.x), centre.y, centre.z               # local (rest) space; both eyes mirror in x
+    at = me.attributes.new("eye_rest", "FLOAT_VECTOR", "POINT")    # rest position: the iris stays put when the eye turns
+    for v in me.vertices:
+        at.data[v.index].vector = v.co
+
+    m = bpy.data.materials.new(ch.name + " eyes")
+    nt = m.node_tree
+    N, Lk = nt.nodes, nt.links
+    bsdf = N["Principled BSDF"]
+    tc = N.new("ShaderNodeAttribute")
+    tc.attribute_name = "eye_rest"
+    sep = N.new("ShaderNodeSeparateXYZ")
+    Lk.new(tc.outputs["Vector"], sep.inputs[0])
+
+    def op(kind, a, b=None):
+        n = N.new("ShaderNodeMath")
+        n.operation = kind
+        for i, v in enumerate((a, b)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            else:
+                Lk.new(v, n.inputs[i])
+        return n.outputs[0]
+    dx = op("SUBTRACT", op("ABSOLUTE", sep.outputs[0]), cx)
+    dy = op("SUBTRACT", sep.outputs[1], cy)
+    dz = op("SUBTRACT", sep.outputs[2], cz)
+    ln = op("SQRT", op("ADD", op("ADD", op("MULTIPLY", dx, dx), op("MULTIPLY", dy, dy)), op("MULTIPLY", dz, dz)))
+    ang = op("ARCCOSINE", op("DIVIDE", op("MULTIPLY", dy, -1.0), op("MAXIMUM", ln, 1e-5)))   # 0 at the front pole
+    ramp = N.new("ShaderNodeValToRGB")
+    e = ramp.color_ramp.elements
+    p, ir, rg = IRIS["pupil"], IRIS["iris"], IRIS["ring"]
+    e[0].position, e[0].color = p - 0.01, IRIS_COL[0] + (1,)
+    e[1].position, e[1].color = min(1.0, ir + rg + 0.015), (0.93, 0.91, 0.89, 1)
+    for pos, col in ((p + 0.01, IRIS_COL[1]), (ir - 0.12, IRIS_COL[2]), (ir - 0.02, IRIS_COL[1]),
+                     (ir + rg * 0.5, (0.02, 0.01, 0.006))):
         el = e.new(pos)
         el.color = col + (1,)
-    nt.links.new(g.outputs[0], r.inputs[0])
-    return r.outputs[0]
+    Lk.new(ang, ramp.inputs[0])
+    Lk.new(ramp.outputs[0], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.08
+    if "Coat Weight" in bsdf.inputs:
+        bsdf.inputs["Coat Weight"].default_value = 1.0
+        bsdf.inputs["Coat Roughness"].default_value = 0.02
+    if "Subsurface Weight" in bsdf.inputs:
+        bsdf.inputs["Subsurface Weight"].default_value = 0.0
+    me.materials.clear()
+    me.materials.append(m)
+    for poly in me.polygons:
+        poly.material_index = 0
+    return m
 
 
 def _big_targets():
@@ -423,13 +501,9 @@ def build(key, name=None):
     ch = cast.Character(key, d, body, rig, parts, "hero")
     stylized_skin(ch, d["skin"])
     for o in parts.get("Eyes", []):
-        for m in o.data.materials:
-            b = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
-            if b:
-                b.inputs["Roughness"].default_value = 0.05
-                if "Coat Weight" in b.inputs:
-                    b.inputs["Coat Weight"].default_value = 0.5
-                    b.inputs["Coat Roughness"].default_value = 0.03
+        cartoon_eyes(ch, o)
+    for o in parts.get("Eyelashes", []):              # cartoon look: no realistic lash cards
+        o.hide_render = o.hide_viewport = True
     for asset, col in d["clothes"].items():
         for o in parts.get("by_asset", {}).get(asset, []):
             M.set_color(o, col, keep=0.22)
