@@ -480,9 +480,9 @@ def in_hand(name, who, t_ref, size, local=(0, 0.09, -0.02), hand="hand_l", m=PH)
     hm = rig.matrix_world @ rig.pose.bones[hand].matrix
     o = P.box(tuple(hm.translation + hm.to_3x3() @ Vector(local)), size, m, name)
     o.rotation_euler = hm.to_euler()
-    c = o.constraints.new("CHILD_OF")
-    c.target, c.subtarget = rig, hand
-    c.inverse_matrix = hm.inverted()
+    mw = o.matrix_world.copy()                  # bone parenting (CHILD_OF on a pose bone put the phone metres away)
+    o.parent, o.parent_type, o.parent_bone = rig, "BONE", hand
+    o.matrix_world = mw
     SET.append(o)
     return o
 
