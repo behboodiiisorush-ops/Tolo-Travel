@@ -1,3 +1,4 @@
 == me: 0 findings
-== nina: 0 findings
+== nina: 1 findings
+(1726, 'SLIDE', 'foot l', '7 cm/s while planted')
 == mom: 0 findings

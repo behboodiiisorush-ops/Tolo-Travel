@@ -110,6 +110,10 @@ for x in (-1.1, 1.1):
     SET.append(P.box((x, -1.1, 1.35), (0.1, 2.0, 2.7), mat("Landing wall", (0.7, 0.78, 0.66)), "Landing wall"))
 SET.append(P.box((0, -2.1, 1.35), (2.2, 0.1, 2.7), mat("Landing wall", (0.7, 0.78, 0.66)), "Landing wall"))
 land_light = P.area_light((0, -1.1, 2.6), (0, -1.1, 0), 40, 0.6, (1.0, 0.95, 0.8), name="Landing light")
+SET.append(P.box((0, -1.1, 2.75), (2.3, 2.1, 0.1), mat("Landing ceiling", (0.6, 0.62, 0.58)), "Landing ceiling"))
+for k in range(5):                                               # the banister of the stairs going down
+    SET.append(P.box((0.8, -0.4 - k * 0.3, 0.5), (0.04, 0.04, 1.0), mat("Banister", (0.35, 0.25, 0.18)), "Banister bar"))
+SET.append(P.box((0.8, -1.0, 1.0), (0.07, 1.4, 0.06), mat("Banister", (0.35, 0.25, 0.18)), "Banister rail"))
 for t_, v in ((0, 40), (64.6, 40), (64.65, 0), (84, 0)):        # the stairwell is dark too
     land_light.data.energy = v
     land_light.data.keyframe_insert("energy", frame=int(round(t_ * 24)) + 1)
@@ -340,7 +344,8 @@ def act(who, clip, t0, t1, path, blend=12, **kw):
 ME = Path([(0, (2.5, 1.45, 0), -68), (B["vision"] + 0.2, (2.5, 1.45, 0), -68), (42.4, (1.1, 1.85, 0), 67),
            (43.6, (-0.25, 1.95, 0), 94), (44.6, (-0.25, 1.95, 0), 142), (45.6, (-0.55, 1.75, 0), 136),
            (B["to_door"], (-0.55, 1.75, 0), 136), (B["to_door"] + 0.8, (-0.45, 1.4, 0), 195),
-           (B["to_door"] + 2.0, (-0.2, 0.75, 0), 180), (END, (-0.2, 0.75, 0), 180)])
+           (B["to_door"] + 2.0, (-0.15, 0.92, 0), 180), (B["close"] + 0.6, (-0.15, 0.92, 0), 180),
+           (B["close"] + 1.8, (-0.35, 1.45, 0), 68), (END, (-0.35, 1.45, 0), 68)])
 NI = Path([(0, (5.05, 2.5, 0), 90), (B["to_kitchen"] - 0.3, (5.05, 2.5, 0), 90), (B["to_kitchen"] + 0.3, (4.75, 2.4, 0), 95),
            (B["to_kitchen"] + 2.3, (2.0, 2.7, 0), 84), (B["to_kitchen"] + 3.2, (1.0, 2.15, 0), 115),
            (B["to_kitchen"] + 4.0, (0.0, 1.8, 0), 108), (B["to_kitchen"] + 4.8, (-1.0, 1.6, 0), 130),
@@ -358,7 +363,9 @@ act("me", "walking", 44.6, 45.8, ME, in_place=True, loop=True, speed=0.7, blend=
 act("me", "breathing_idle", 45.8, B["to_door"], ME, blend=14)
 act("me", "walking", B["to_door"], B["to_door"] + 2.0, ME, in_place=True, loop=True, speed=walk_speed(ME, B["to_door"], B["to_door"] + 2.0), blend=12)
 act("me", "opening_door_inwards", B["to_door"] + 2.0, B["close"] - 0.2, ME, in_place=True, blend=12, speed=0.9)
-act("me", "breathing_idle", B["close"] - 0.2, END, ME, blend=16)
+act("me", "breathing_idle", B["close"] - 0.2, B["close"] + 0.6, ME, blend=16)
+act("me", "walking", B["close"] + 0.6, B["close"] + 1.9, ME, in_place=True, loop=True, speed=0.5, blend=12)
+act("me", "breathing_idle", B["close"] + 1.9, END, ME, blend=16)
 # Nina: at the window on her phone, the TV, the dark, to the stove, the grab, the talk, the door, the phone
 tk = B["to_kitchen"]
 act("nina", "breathing_idle", 0.0, 18.4, NI)
@@ -392,8 +399,8 @@ if "--probe" in sys.argv:
         print("PROBE", f, round(math.degrees(CH["nina"].rig.rotation_euler.z) - 180, 1), tuple(round(v, 2) for v in CH["nina"].rig.location),
               NI.at((f - 1) / FPS))
     sys.exit(0)
-STAND = {"me": [(0.4, B["vision"] - 0.2), (46.4, B["to_door"] - 0.4), (B["close"] + 0.6, END)],
-         "nina": [(0.4, 29.9), (30.9, B["dark"] - 0.1), (52.6, 58.6), (71.8, B["knock2"] - 0.4)],
+STAND = {"me": [(0.4, B["vision"] - 0.2), (46.4, B["to_door"] - 0.4), (B["close"] + 2.5, END)],
+         "nina": [(0.4, 29.9), (30.9, B["dark"] - 0.1), (52.6, 58.6), (72.3, B["knock2"] - 0.4)],
          "mom": [(0.4, END)]}
 LOCKS = {}
 for k, spans in STAND.items():
@@ -689,7 +696,7 @@ for f in range(1, N + 1):
     tp = math.atan2(g.z, Vector((g.x, g.y)).length)
     if yaw is None:
         yaw, pitch = ty, tp
-    k = 0.3 if 44.4 <= t < 46.5 else 0.14
+    k = 0.3 if (44.4 <= t < 46.5 or B["knock2"] <= t < B["knock2"] + 0.8) else 0.14
     dyaw = (ty - yaw + math.pi) % (2 * math.pi) - math.pi
     yaw += dyaw * k
     pitch += (tp - pitch) * k
