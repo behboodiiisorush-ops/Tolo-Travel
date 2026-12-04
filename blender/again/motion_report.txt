@@ -1,16 +1,4 @@
 == me: 0 findings
-== nina: 13 findings
-(334, 'SPIN', 'hand_l', '21° in one frame')
-(334, 'SPIN', 'lowerarm_l', '20° in one frame')
-(335, 'SPIN', 'hand_l', '21° in one frame')
-(335, 'SPIN', 'lowerarm_l', '21° in one frame')
-(336, 'SPIN', 'hand_l', '22° in one frame')
-(336, 'SPIN', 'lowerarm_l', '22° in one frame')
-(337, 'SPIN', 'hand_l', '21° in one frame')
-(337, 'SPIN', 'lowerarm_l', '21° in one frame')
-(338, 'SPIN', 'hand_l', '20° in one frame')
-(338, 'SPIN', 'lowerarm_l', '20° in one frame')
-(447, 'SPIN', 'lowerarm_l', '20° in one frame')
-(448, 'SPIN', 'lowerarm_l', '20° in one frame')
-(449, 'SPIN', 'lowerarm_l', '20° in one frame')
+== nina: 1 findings
+(460, 'POP', 'hand_l', '45.5 m/s² (spike)')
 == mom: 0 findings

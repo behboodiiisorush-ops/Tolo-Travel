@@ -551,8 +551,8 @@ Mp.translation = ear
 nina_phone.matrix_world = Mp
 nina_phone.parent, nina_phone.parent_type, nina_phone.parent_bone = rgN, "BONE", "head"
 nina_phone.matrix_world = Mp
-show(nina_phone, [(B["ring1"] + 0.9, 19.0)])
-arm_ik("nina", "l", [(0, 0), (r1 + 0.4, 0), (r1 + 1.5, 1), (18.2, 1), (19.2, 0), (END, 0)],
+show(nina_phone, [(B["ring1"] + 0.9, 19.3)])
+arm_ik("nina", "l", [(0, 0), (r1 + 0.4, 0), (r1 + 1.5, 1), (18.3, 1), (19.9, 0), (END, 0)],
        lambda t: nina_phone.matrix_world @ Vector((0.0, -0.1, 0.03)),       # wrist just below the phone
        (0.25, 0.1, -0.8), "Nina phone arm")
 lighter = in_hand("Lighter", "nina", B["lighter"] + 0.5, (0.03, 0.07, 0.02), hand="hand_r",
