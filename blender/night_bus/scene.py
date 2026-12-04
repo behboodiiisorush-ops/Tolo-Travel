@@ -1,31 +1,34 @@
-"""«قانون‌ها — اتوبوس شب» — 10 s first-person clip. 2D-cartoon look (flat cel shading, bold ink outlines,
-deep blue / purple / grey night palette, warm orange highlights), fisheye added in post.
-Calm, exact motion: everybody stays seated; Arian turns towards me and talks with his hands; I lift my phone.
+"""«قانون‌ها — اتوبوس شب» — 10 s first-person clip in a VIP night coach (2+1 black leather seats with magenta piping,
+seat-back screens, burgundy tied curtains, overhead bins — after the user's photo). The user's sheet characters
+(people.py), soft stylized 3D look. Everybody stays seated; necks turn (Locked-Track on neck + head);
+the POV camera snaps to a new target and holds.
 
-    ../cast/bpy.sh scene.py --still 12,40,150     -> test/s_XXXX.png
-    ../cast/bpy.sh scene.py --save                -> night_bus.blend (render.py renders from it)
+    QUICK=1 ../cast/bpy.sh scene.py --still 12,45,100,170,225   (QUICK: no passengers, fast camera tests)
+    ../cast/bpy.sh scene.py --save                               -> night_bus.blend (render.py renders from it)
 Beats (seconds):
-  0.0-1.0  the bus rolls through the night; I look down the aisle
-  1.0-1.4  hard brake (the camera jolts forward)
-  1.4-2.8  Arian turns to me: "why did it stop?"
-  2.8-5.0  red / blue lights through the windscreen, a megaphone outside
-  5.2-8.4  my phone comes up: an unknown number, rule 8
-  8.4-10   Arian leans in to look: "the same number again?"
+  0.0-1.0  the coach rolls through the night; I look down the aisle
+  1.0-1.4  hard brake (I'm thrown forward a little)
+  1.4-2.8  snap right: Arian turns his head to me, "why did it stop?"
+  2.9-5.1  snap front: red / blue lights in the windscreen, heads turn, a megaphone outside
+  5.2-8.4  snap down: my phone, an unknown number, rule 8
+  8.4-10   snap right: Arian looks at my phone, "the same number again?"
 """
 import bpy, sys, os, math, random
-from mathutils import Vector, Matrix
+from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "cast"))
 sys.path.insert(0, os.path.join(HERE, "..", "studio"))
 bpy.ops.wm.read_factory_settings(use_empty=True)
-import cast, mocap, anim  # noqa: E402
+import mocap              # noqa: E402
 import props as P         # noqa: E402
 import toon_look as T     # noqa: E402
-import extras             # noqa: E402
+import stylized_look as S  # noqa: E402
+import characters as C    # noqa: E402
+import people             # noqa: E402
 from captions import END, speaking  # noqa: E402
 
-cast.STYLE = cast.CARTOON
+QUICK = os.environ.get("QUICK") == "1"
 FPS = 24
 N = int(END * FPS)
 sc = bpy.context.scene
@@ -72,136 +75,138 @@ def clip(name):
     return CLIP[name]
 
 
-# ------------------------------------------------------------------ bus (front at y=0, aisle along +Y)
-BW, BH, BL = 2.5, 2.25, 12.0
+# ------------------------------------------------------------------ the coach (front at y=0, aisle along +Y)
+BW, BH, BL = 2.5, 2.2, 13.0
 M_ = dict(
-    floor=P.mat("Bus floor", (0.2, 0.2, 0.24), 0.8), wall=P.mat("Bus wall", (0.55, 0.56, 0.62), 0.7),
-    ceil=P.mat("Bus ceiling", (0.82, 0.83, 0.88), 0.6), panel=P.mat("Bus panel", (0.26, 0.27, 0.33), 0.6),
-    seat=P.mat("Seat fabric", (0.12, 0.2, 0.52), 0.95), frame=P.mat("Seat frame", (0.62, 0.63, 0.67), 0.4),
-    rack=P.mat("Luggage rack", (0.32, 0.33, 0.4), 0.5), curtain=P.mat("Curtain", (0.12, 0.13, 0.32), 0.95),
-    road=P.mat("Road", (0.06, 0.06, 0.08), 0.9), hills=P.mat("Hills", (0.07, 0.07, 0.15), 0.9),
-    hills2=P.mat("Far hills", (0.11, 0.11, 0.22), 0.9), grass=P.mat("Verge", (0.05, 0.09, 0.07), 0.9),
+    carpet=P.mat("Carpet", (0.16, 0.19, 0.22), 0.9), wood=P.mat("Wood floor", (0.4, 0.24, 0.14), 0.5),
+    wall=P.mat("Side wall", (0.78, 0.74, 0.68), 0.7), ceil=P.mat("Ceiling", (0.8, 0.68, 0.6), 0.8),
+    bin=P.mat("Overhead bin", (0.82, 0.78, 0.72), 0.5), rail=P.mat("Bin rail", (0.6, 0.6, 0.62), 0.3, metal=0.6),
+    leather=P.mat("Leather", (0.05, 0.05, 0.06), 0.45), pipe=P.mat("Piping", (0.75, 0.08, 0.35), 0.5),
+    plastic=P.mat("Seat shell", (0.1, 0.1, 0.11), 0.5), curtain=P.mat("Curtain", (0.5, 0.06, 0.16), 0.9),
+    tie=P.mat("Curtain tie", (0.75, 0.7, 0.6), 0.6), hatch=P.mat("Hatch", (0.25, 0.26, 0.28), 0.4),
+    road=P.mat("Road", (0.06, 0.06, 0.08), 0.9), hills=P.mat("Hills", (0.06, 0.07, 0.14), 0.9),
+    hills2=P.mat("Far hills", (0.1, 0.11, 0.22), 0.9), grass=P.mat("Verge", (0.05, 0.09, 0.07), 0.9),
     car=P.mat("Car", (0.85, 0.86, 0.9), 0.4), carw=P.mat("Car window", (0.05, 0.05, 0.08), 0.2),
     dash=P.mat("Dashboard", (0.1, 0.1, 0.12), 0.6),
 )
+SCREEN = P.emit("Seat screen", (0.25, 0.4, 0.6), 0.9)
 
 
-def box(loc, size, m, name="Set"):
-    return P.box(loc, size, M_[m] if isinstance(m, str) else m, name)
+def box(loc, size, m, name="Set", bevel=0.0):
+    return P.box(loc, size, M_[m] if isinstance(m, str) else m, name, bevel=bevel)
 
 
-box((0, BL / 2, -0.05), (BW, BL, 0.1), "floor", "Bus floor")
+AISLE_X = -0.28
+box((0, BL / 2, -0.05), (BW, BL, 0.1), "wood", "Bus floor")
+box((AISLE_X, BL / 2, 0.003), (0.62, BL, 0.01), "carpet", "Aisle carpet")
 box((0, BL / 2, BH + 0.05), (BW, BL, 0.1), "ceil", "Bus ceiling")
+box((0, 3.0, BH - 0.02), (0.7, 0.9, 0.05), "hatch", "Roof hatch", bevel=0.02)
 for s in (-1, 1):
     x = s * (BW / 2 + 0.04)
-    box((x, BL / 2, 0.45), (0.08, BL, 0.9), "wall", "Bus side low")
-    box((x, BL / 2, 2.05), (0.08, BL, 0.4), "wall", "Bus side high")
-    for k in range(9):                                   # window pillars
-        box((x, 0.6 + k * 1.35, 1.35), (0.09, 0.12, 0.9), "wall", "Window pillar")
-    box((s * (BW / 2 - 0.25), BL / 2, 1.88), (0.42, BL, 0.05), "rack", "Luggage rack")
-    box((s * (BW / 2 - 0.05), BL / 2, 1.98), (0.06, BL, 0.25), "rack", "Rack wall")
-    for k in range(9):
-        c = box((s * (BW / 2 - 0.02), 0.6 + k * 1.35 + 0.12, 1.33), (0.03, 0.14, 0.85), "curtain", "Curtain")
-# ceiling: light strip + air vents panel (no text)
-LIGHT = P.emit("Ceiling light", (0.85, 0.9, 1.0), 3.0)
-box((0, BL / 2, BH - 0.01), (0.22, BL - 1.0, 0.02), LIGHT, "Ceiling light strip")
-for y in [1.3 + i * 1.8 for i in range(6)]:
-    for s in (-1, 1):
-        box((s * 0.75, y, 1.84), (0.32, 0.22, 0.04), "panel", "Vent panel")
+    box((x, BL / 2, 0.42), (0.08, BL, 0.84), "wall", "Side wall low")
+    box((x, BL / 2, 1.98), (0.08, BL, 0.44), "wall", "Side wall high")
+    for k in range(8):
+        y = 0.7 + k * 1.7
+        box((x, y, 1.3), (0.09, 0.16, 0.92), "wall", "Window pillar")
+        # burgundy curtain, tied in the middle
+        box((s * (BW / 2 - 0.03), y, 1.62), (0.05, 0.34, 0.3), "curtain", "Curtain top", bevel=0.02)
+        box((s * (BW / 2 - 0.03), y, 1.32), (0.05, 0.14, 0.34), "curtain", "Curtain waist", bevel=0.02)
+        box((s * (BW / 2 - 0.03), y, 1.0), (0.05, 0.3, 0.34), "curtain", "Curtain skirt", bevel=0.02)
+        box((s * (BW / 2 - 0.035), y, 1.3), (0.06, 0.16, 0.04), "tie", "Curtain tie")
+    # overhead bins with a rail and supports
+    box((s * (BW / 2 - 0.3), BL / 2, 1.9), (0.6, BL, 0.2), "bin", "Overhead bin", bevel=0.05)
+    P.cyl((s * (BW / 2 - 0.6), 0.3, 1.8), (s * (BW / 2 - 0.6), BL - 0.3, 1.8), 0.02, M_["rail"], "Bin rail")
+    for k in range(7):
+        y = 1.2 + k * 1.8
+        P.cyl((s * (BW / 2 - 0.6), y, 1.8), (s * (BW / 2 - 0.45), y, 2.15), 0.03, M_["bin"], "Bin support")
+LIGHT = P.emit("Ceiling light", (0.6, 0.7, 1.0), 2.0)
+for s in (-1, 1):
+    box((s * 0.55, BL / 2, BH - 0.005), (0.06, BL - 1.0, 0.012), LIGHT, "Ceiling light strip")
 box((0, BL + 0.04, BH / 2), (BW, 0.08, BH), "wall", "Bus back")
-# front: dashboard, windscreen frame (open glass), driver area
 box((0, -0.15, 0.55), (BW, 0.5, 0.25), "dash", "Dashboard")
 for s in (-1, 1):
     box((s * (BW / 2 - 0.06), 0.0, 1.35), (0.12, 0.12, 1.9), "wall", "A pillar")
-box((0, 0.0, 2.15), (BW, 0.12, 0.2), "wall", "Windscreen top")
-box((0, 0.6, 1.95), (0.5, 0.06, 0.28), "panel", "Front screen box")
+box((0, 0.0, 2.1), (BW, 0.12, 0.2), "wall", "Windscreen top")
+box((AISLE_X + 0.2, 0.5, 1.92), (0.42, 0.06, 0.26), "plastic", "Front screen box", bevel=0.02)
+
+SEAT_TOP = 1.12
 
 
 def seat(x, y):
-    box((x, y, 0.38), (0.44, 0.46, 0.12), "seat", "Seat cushion")
-    box((x, y + 0.26, 0.72), (0.44, 0.1, 0.6), "seat", "Seat back")
-    box((x, y + 0.27, 1.07), (0.36, 0.11, 0.1), "frame", "Head rest")
-    box((x, y + 0.31, 0.72), (0.44, 0.02, 0.56), "frame", "Seat back shell")
-    box((x, y, 0.16), (0.06, 0.06, 0.32), "frame", "Seat leg")
+    """VIP seat: black leather, magenta piping, a screen in the back shell (faces +Y, towards the row behind)."""
+    box((x, y, 0.36), (0.5, 0.5, 0.16), "leather", "Seat cushion", bevel=0.04)
+    box((x, y + 0.27, 0.74), (0.5, 0.12, 0.76), "leather", "Seat back", bevel=0.05)
+    box((x, y + 0.27, SEAT_TOP - 0.01), (0.34, 0.14, 0.06), "pipe", "Seat piping", bevel=0.02)
+    box((x, y + 0.335, 0.72), (0.5, 0.03, 0.72), "plastic", "Seat shell", bevel=0.02)
+    box((x, y + 0.355, 0.86), (0.3, 0.012, 0.19), SCREEN, "Seat screen")
+    for s in (-1, 1):
+        box((x + s * 0.27, y - 0.02, 0.55), (0.05, 0.4, 0.06), "plastic", "Arm rest", bevel=0.02)
+        box((x + s * 0.27, y + 0.22, 0.9), (0.03, 0.03, 0.36), "pipe", "Seat side piping")
+    box((x, y, 0.14), (0.3, 0.3, 0.28), "plastic", "Seat base")
 
 
-ROWS = [1.6 + i * 0.86 for i in range(12)]
-SEATX = (-0.86, -0.42, 0.42, 0.86)
+ROWS = [1.5 + i * 0.98 for i in range(11)]
+LEFT_X, R1_X, R2_X = -0.92, 0.36, 0.92          # one seat left of the aisle, two on the right
 for y in ROWS:
-    for x in SEATX:
+    for x in (LEFT_X, R1_X, R2_X):
         seat(x, y)
 # outside: road, verges, two layers of hills, a police car stopped ahead
-box((0, -30, -0.6), (8, 80, 0.1), "road", "Road")
+OUT = []
+OUT.append(box((0, -30, -0.6), (8, 80, 0.1), "road", "Road"))
 for s in (-1, 1):
-    box((s * 30, -30, -0.62), (52, 80, 0.1), "grass", "Verge")
+    OUT.append(box((s * 30, -30, -0.62), (52, 80, 0.1), "grass", "Verge"))
 for i in range(14):
-    x = -60 + i * 9.5
-    h = R.uniform(5, 11)
-    P.sphere((x, -55 + R.uniform(-4, 4), -3), h, M_["hills2"], "Far hill", scale=(1.4, 0.5, 0.6))
+    OUT.append(P.sphere((-60 + i * 9.5, -55 + R.uniform(-4, 4), -3), R.uniform(5, 11), M_["hills2"], "Far hill",
+                        scale=(1.4, 0.5, 0.6)))
 for side in (-1, 1):
     for i in range(10):
-        y = 12 - i * 9
-        P.sphere((side * R.uniform(9, 14), y, -2.5), R.uniform(3, 5), M_["hills"], "Near hill", scale=(1.0, 1.6, 0.7))
-CAR = Vector((1.2, -7.5, -0.55))
-box(tuple(CAR + Vector((0, 0, 0.45))), (1.8, 4.2, 0.6), "car", "Police car body")
-box(tuple(CAR + Vector((0, 0.3, 0.98))), (1.6, 2.0, 0.5), "carw", "Police car cabin")
+        OUT.append(P.sphere((side * R.uniform(9, 14), 12 - i * 9, -2.5), R.uniform(3, 5), M_["hills"], "Near hill",
+                            scale=(1.0, 1.6, 0.7)))
+CAR = Vector((0.9, -7.0, -0.55))
+OUT.append(box(tuple(CAR + Vector((0, 0, 0.45))), (1.8, 4.2, 0.6), "car", "Police car body", bevel=0.08))
+OUT.append(box(tuple(CAR + Vector((0, 0.3, 0.98))), (1.6, 2.0, 0.5), "carw", "Police car cabin", bevel=0.08))
 REDM = P.emit("Bar red", (1.0, 0.1, 0.1), 0.0)
 BLUEM = P.emit("Bar blue", (0.1, 0.3, 1.0), 0.0)
-bar_r = box(tuple(CAR + Vector((-0.35, 0.3, 1.3))), (0.6, 0.25, 0.12), REDM, "Light bar red")
-bar_b = box(tuple(CAR + Vector((0.35, 0.3, 1.3))), (0.6, 0.25, 0.12), BLUEM, "Light bar blue")
+OUT.append(box(tuple(CAR + Vector((-0.35, 0.3, 1.3))), (0.6, 0.25, 0.12), REDM, "Light bar red"))
+OUT.append(box(tuple(CAR + Vector((0.35, 0.3, 1.3))), (0.6, 0.25, 0.12), BLUEM, "Light bar blue"))
+mover = P.empty("Outside")
+for o in OUT:
+    o.parent = mover
+for t, y in ((0.0, -14.0), (1.0, -1.6), (1.4, 0.0), (END, 0.0)):      # the world slides past until the brake
+    mover.location = (0, -y, 0)
+    mover.keyframe_insert("location", frame=fr(t))
 
-# ------------------------------------------------------------------ people: studio cartoon characters
-# (MakeHuman body + hand-built round cartoon head, big eyes) like the reference look
-import characters as C  # noqa: E402
-ME_SEAT = Vector((-0.86, ROWS[5], 0))
-AR_SEAT = Vector((-0.42, ROWS[5], 0))
-CH = {}
-for key, name in (("me_bus", "me"), ("arian_bus", "arian")):
-    ch = C.spawn(key, name=name.capitalize())
-    T.register(ch, key)
-    CH[name] = ch
-TOPS = ["elvs_crude_t-shirt_male", "elvs_hooded_sweat_jacket1", "mindfront_knitted_sweater_02", "namuhekam_male_polo_shirt"]
-TOPCOL = [(0.85, 0.3, 0.12), (0.15, 0.55, 0.25), (0.9, 0.75, 0.15), (0.55, 0.2, 0.55), (0.2, 0.45, 0.75),
-          (0.75, 0.15, 0.15), (0.95, 0.95, 0.95), (0.3, 0.3, 0.35), (0.95, 0.55, 0.15)]
-HAIRS = ["short", "messy", "bob", "wavy", "bun"]
-HAIRCOL = [(0.06, 0.05, 0.05), (0.75, 0.3, 0.1), (0.3, 0.18, 0.1), (0.55, 0.42, 0.25), (0.08, 0.06, 0.05)]
-EXTRA = []
-spots = [(-0.86, 0), (0.42, 1), (0.86, 1), (-0.42, 2), (0.86, 3), (-0.86, 3), (0.42, 4), (0.86, 6), (0.42, 7)]
-for i, (x, row) in enumerate(spots):
-    g = 1.0 if i % 3 else 0.0
-    key = f"pax{i}"
-    C.SHEET[key] = dict(fa=f"مسافر {i}", desc="passenger", gender=g, age=R.uniform(0.4, 0.6), height=R.uniform(0.4, 0.6),
-                        weight=R.uniform(0.4, 0.6), skin=R.choice([(0.86, 0.68, 0.55), (0.8, 0.6, 0.45), (0.6, 0.42, 0.3),
-                                                                   (0.88, 0.72, 0.6)]),
-                        hair=(R.choice(HAIRS if g < 0.5 else ["short", "messy", "wavy"]), R.choice(HAIRCOL)),
-                        clothes={R.choice(TOPS): TOPCOL[i % len(TOPCOL)], "punkduck_male_classic_jeans": (0.15, 0.17, 0.25),
-                                 "culturalibre_sneakers": (0.9, 0.9, 0.9)})
-    ch = C.spawn(key, name=f"Pax{i}")
-    T.register(ch, key)
-    EXTRA.append((ch, Vector((x, ROWS[row], 0))))
-
-
-def sit(ch, t0, t1, pos, facing=180.0, src_from=0.0, name="sitting_idle", **kw):
-    mocap.apply(ch, clip(name), start=fr(t0), length=fr(t1) - fr(t0) + 1, offset=tuple(pos), facing=facing,
-                loop=True, src_from=src_from, **kw)
+# ------------------------------------------------------------------ people (all seated)
+MY_ROW = 5
+ME_SEAT = Vector((R1_X, ROWS[MY_ROW], 0))            # aisle seat of the pair: a clear view down the aisle
+AR_SEAT = Vector((R2_X, ROWS[MY_ROW], 0))            # Arian by the window, on my right
+CH = {"me": people.spawn("hero", name="Me"), "arian": people.spawn("glasses", name="Arian")}
+PAX = []
+if not QUICK:
+    TOPCOL = [(0.85, 0.3, 0.12), (0.15, 0.55, 0.25), (0.9, 0.75, 0.15), (0.55, 0.2, 0.55), (0.75, 0.15, 0.15),
+              (0.95, 0.95, 0.95)]
+    HAIRS = [("short", (0.06, 0.05, 0.05)), ("bob", (0.75, 0.3, 0.1)), ("messy", (0.3, 0.18, 0.1)),
+             ("bun", (0.08, 0.06, 0.05)), ("wavy", (0.55, 0.42, 0.25)), ("short", (0.3, 0.2, 0.12))]
+    spots = [(LEFT_X, 4), (LEFT_X, 3), (R1_X, 4), (R2_X, 3), (R1_X, 2), (LEFT_X, 1)]
+    for i, (x, row) in enumerate(spots):
+        girl = HAIRS[i][0] in ("bob", "bun")
+        key = f"pax{i}"
+        C.SHEET[key] = dict(fa=f"مسافر {i}", desc="passenger", gender=0.0 if girl else 1.0, age=0.45,
+                            height=0.45 if girl else 0.55, weight=0.45, skin=people.SKIN, hair=HAIRS[i],
+                            clothes={people.SW: TOPCOL[i], "mindfront_male_trousers_1": (0.12, 0.13, 0.2),
+                                     "culturalibre_sneakers": (0.9, 0.9, 0.9)})
+        PAX.append((people.spawn(key, name=f"Pax{i}"), Vector((x, ROWS[row], 0))))
+    PAX.append((people.spawn("red", name="Kian"), Vector((LEFT_X, ROWS[MY_ROW], 0))))     # across the aisle
+ALL = list(CH.items()) + [(f"pax{i}", c) for i, (c, _) in enumerate(PAX)]
 
 
-# seat height: the clip's hips sit at a chair height; measure once and lift/lower the rig onto the cushion
-for ch, pos in EXTRA:
-    sit(ch, 0.0, END, pos, src_from=R.uniform(0, 3))
-sit(CH["me"], 0.0, END, ME_SEAT, src_from=1.0)
-# Arian: still, then turns to me and talks with his hands (sitting_talking), then back to idle leaning in
-sit(CH["arian"], 0.0, 1.25, AR_SEAT, src_from=2.0)
-sit(CH["arian"], 1.25, 5.2, AR_SEAT, facing=180 - 68, name="sitting_talking", src_from=6.0, blend=8)
-sit(CH["arian"], 5.2, END, AR_SEAT, facing=180 - 60, name="sitting_talking", src_from=14.0, blend=8)
-
-
-def pelvis_z_fix(ch, cushion=0.44):
-    """Put the bottom on the cushion: shift the rig so the lowest hip/thigh point sits on the cushion top."""
+def sit(ch, pos, facing=180.0, src_from=0.0):
+    mocap.apply(ch, clip("sitting_idle"), start=1, length=N + 1, offset=tuple(pos), facing=facing, loop=True,
+                src_from=src_from)
     rig = ch.rig
-    sc.frame_set(fr(0.5))
+    sc.frame_set(12)
     th = min((rig.matrix_world @ rig.pose.bones[b].head).z for b in ("thigh_l", "thigh_r"))
-    dz = cushion + 0.07 - th
+    dz = 0.44 + 0.07 - th                       # bottom on the cushion
     for fc in fcurves_of(rig):
         if fc.data_path == "location" and fc.array_index == 2:
             for kp in fc.keyframe_points:
@@ -211,44 +216,102 @@ def pelvis_z_fix(ch, cushion=0.44):
     rig.location.z += dz
 
 
-for ch in [c for c, _ in EXTRA] + [CH["me"], CH["arian"]]:
-    pelvis_z_fix(ch)
+sit(CH["me"], ME_SEAT, src_from=1.0)
+sit(CH["arian"], AR_SEAT, facing=180 - 14, src_from=2.0)        # sits a touch towards me
+for ch, pos in PAX:
+    sit(ch, pos, src_from=R.uniform(0, 3))
 
-# ------------------------------------------------------------------ my phone: comes up into the right hand at 5.2 s
-glow = P.emit("Phone glow", (0.75, 0.85, 1.0), 5.0)
-phone = box((0, 0, 0), (0.07, 0.008, 0.145), P.mat("Phone body", (0.06, 0.06, 0.07), 0.3), "My phone")
-scr = P.plane((0, -0.0045, 0), (0.062, 0.13), glow, rot=(math.radians(90), 0, 0), name="My phone screen")
+
+# ------------------------------------------------------------------ necks: the head turns to what the person looks at
+def neck_rig(ch):
+    """Locked-Track (turn about the bone's own length) on neck and head towards an empty -> natural head turns."""
+    rig = ch.rig
+    tgt = P.empty(f"{ch.name} neck target")
+    for bone, infl in (("neck_01", 0.45), ("head", 1.0)):
+        pb = rig.pose.bones[bone]
+        fwd = pb.bone.matrix_local.to_3x3().inverted() @ Vector((0, -1, 0))      # the face direction in bone space
+        ax = max((("TRACK_X", fwd.x), ("TRACK_NEGATIVE_X", -fwd.x), ("TRACK_Z", fwd.z), ("TRACK_NEGATIVE_Z", -fwd.z)),
+                 key=lambda a: a[1])[0]
+        c = pb.constraints.new("LOCKED_TRACK")
+        c.target, c.lock_axis, c.track_axis, c.influence = tgt, "LOCK_Y", ax, infl
+    return tgt
+
+
+def head_pos(ch):
+    r = ch.rig
+    return (r.matrix_world @ r.pose.bones["head"].matrix).translation + Vector((0, 0, 0.1))
+
+
+def key_looks(ch, tgt, sched, body_fwd=Vector((0, -1, 0)), limit=75.0, speed=0.3):
+    """sched: [(t, fn -> world point or None)] ; None = straight ahead. The target eases to each new point
+    (a quick head turn, then it holds), clamped to +-limit degrees from the body's front."""
+    d_prev = None
+    looks = {}
+    for f in range(1, N + 1):
+        t = (f - 1) / FPS
+        cur = None
+        for a, fn in sched:
+            if t >= a:
+                cur = fn
+        sc.frame_set(f)
+        hp = head_pos(ch)
+        p = cur() if cur else None
+        want = (Vector(p) - hp) if p is not None else body_fwd.copy()
+        flat = Vector((want.x, want.y, 0))
+        if flat.length < 1e-4:
+            flat = body_fwd.copy()
+        ang = body_fwd.xy.angle_signed(flat.xy)
+        ang = max(-math.radians(limit), min(math.radians(limit), ang))
+        c, s_ = math.cos(-ang), math.sin(-ang)
+        d = Vector((body_fwd.x * c - body_fwd.y * s_, body_fwd.x * s_ + body_fwd.y * c, 0)).normalized()
+        d.z = max(-0.5, min(0.4, want.normalized().z))
+        d = d if d_prev is None else d_prev.lerp(d, speed).normalized()
+        d_prev = d
+        tgt.location = hp + d * 2.0
+        tgt.keyframe_insert("location", frame=f)
+        looks[f] = (hp + d * 2.0) if p is None else Vector(p)
+    return looks
+
+
+NECK = {who: neck_rig(ch) for who, ch in ALL if who != "me"}
+
+# ------------------------------------------------------------------ my phone in my right hand (IK), from 5.2 s
+glow = P.emit("Phone glow", (0.75, 0.85, 1.0), 4.0)
+phone = P.box((0, 0, 0), (0.075, 0.009, 0.15), P.mat("Phone body", (0.05, 0.05, 0.06), 0.3), "My phone", bevel=0.004)
+scr = P.plane((0, -0.0052, 0), (0.066, 0.138), glow, rot=(math.radians(90), 0, 0), name="My phone screen")
 scr.parent = phone
 phone.rotation_mode = "QUATERNION"
-PH0, PH1 = 5.2, END
+PH0 = 5.2
 rig_me = CH["me"].rig
-tgt = P.empty("Phone hand target")
+MY_FWD = Vector((0, -1, 0))
+
+
+def my_eye():
+    hm = rig_me.matrix_world @ rig_me.pose.bones["head"].matrix
+    return hm.translation + Vector((0, 0, 0.12)) + MY_FWD * 0.1
+
+
+tgt_h = P.empty("Phone hand target")
 ik = rig_me.pose.bones["lowerarm_r"].constraints.new("IK")
-ik.target, ik.chain_count = tgt, 2
-for t, v in ((0, 0.0), (PH0, 0.0), (PH0 + 0.6, 1.0), (END, 1.0)):
+ik.target, ik.chain_count = tgt_h, 2
+for t, v in ((0, 0.0), (PH0 - 0.3, 0.0), (PH0 + 0.35, 1.0), (END, 1.0)):
     ik.influence = v
     ik.keyframe_insert("influence", frame=fr(t))
-for f in range(fr(PH0), N + 1):
+for f in range(fr(PH0 - 0.3), N + 1):
     sc.frame_set(f)
-    mw = rig_me.matrix_world
-    head = (mw @ rig_me.pose.bones["head"].matrix).translation
-    fwd = Vector((0, -1, 0))
-    p = head + fwd * 0.36 + Vector((-0.06, 0, -0.34))
-    tgt.location = p
-    tgt.keyframe_insert("location", frame=f)
-for f in range(fr(PH0), N + 1):
+    tgt_h.location = my_eye() + MY_FWD * 0.36 + Vector((-0.03, 0, -0.3))
+    tgt_h.keyframe_insert("location", frame=f)
+for f in range(fr(PH0 - 0.3), N + 1):
     sc.frame_set(f)
-    mw = rig_me.matrix_world
     hb = rig_me.pose.bones["hand_r"]
-    h0, h1 = mw @ hb.head, mw @ hb.tail
-    head = (mw @ rig_me.pose.bones["head"].matrix).translation + Vector((0, 0, 0.1))
-    p = h1 + (h1 - h0).normalized() * 0.05
+    h0, h1 = rig_me.matrix_world @ hb.head, rig_me.matrix_world @ hb.tail
+    p = h1 + (h1 - h0).normalized() * 0.05 + Vector((0, 0, 0.03))
     phone.location = p
-    phone.rotation_quaternion = (head - p).normalized().to_track_quat("-Y", "Z")
+    phone.rotation_quaternion = (my_eye() - p).normalized().to_track_quat("-Y", "Z")
     phone.keyframe_insert("location", frame=f)
     phone.keyframe_insert("rotation_quaternion", frame=f)
-for o, vis in ((phone, [(0, False), (PH0 + 0.15, True)]), (scr, [(0, False), (PH0 + 0.15, True)])):
-    for t, v in vis:
+for o in (phone, scr):
+    for t, v in ((0, False), (PH0 - 0.25, True)):
         o.hide_render = not v
         o.keyframe_insert("hide_render", frame=fr(t))
 ph_light = bpy.data.objects.new("Phone light", bpy.data.lights.new("Phone light", "POINT"))
@@ -256,123 +319,109 @@ sc.collection.objects.link(ph_light)
 ph_light.data.color = (0.7, 0.8, 1.0)
 ph_light.parent = phone
 ph_light.location = (0, -0.12, 0)
-for t, e in ((0, 0), (PH0, 0), (PH0 + 0.4, 5), (END, 5)):
+for t, e in ((0, 0), (PH0, 0), (PH0 + 0.4, 4), (END, 4)):
     ph_light.data.energy = e
     ph_light.data.keyframe_insert("energy", frame=fr(t))
 
-# ------------------------------------------------------------------ faces (studio face rig: lids, brows, mouth, eyes look)
-WORRY = {"me": [(0, 0.3), (1.2, 1.2)], "arian": [(0, 0.3), (1.2, 1.4), (3.0, 1.8), (8.4, 1.6)]}
-ME_EYES = lambda: (CH["me"].rig.matrix_world @ CH["me"].rig.pose.bones["head"].matrix).translation + Vector((0, 0, 0.12))
-LOOKS_AT = {"arian": [(0.0, lambda: Vector((-0.4, -3.0, 1.2))), (1.3, ME_EYES), (3.0, lambda: Vector((0.4, -2.0, 1.4))),
-                      (5.0, ME_EYES), (8.3, lambda: phone.matrix_world.translation)]}
-for who, ch in list(CH.items()) + [(f"pax{i}", c) for i, (c, _) in enumerate(EXTRA)]:
-    for f in range(1, N + 1, 1):
+
+def phone_pt():
+    return phone.matrix_world.translation.copy()
+
+
+# ------------------------------------------------------------------ who looks where (necks + eyes) and faces
+FRONT = Vector((0.5, -4.0, 1.3))
+me_eyes = lambda: my_eye()                                       # noqa: E731
+SCHED = {"arian": [(0.0, None), (1.3, me_eyes), (3.0, lambda: FRONT), (5.3, me_eyes), (6.2, phone_pt)]}
+for i, (ch, pos) in enumerate(PAX):
+    who = f"pax{i}"
+    side = Vector((-6.0 if pos.x < 0 else 6.0, pos.y - 2.0, 1.2))                 # out of their own window
+    other = Vector((-pos.x * 0.6, pos.y + 0.2, 1.2))                              # the neighbour across the aisle
+    back = Vector((AISLE_X, pos.y + 4.0, 1.2))                                    # over the shoulder, down the aisle
+    t1, t2, t3 = 1.2 + R.uniform(0, 0.5), 3.0 + R.uniform(0, 0.6), 5.4 + R.uniform(0, 1.2)
+    opts = [side, other, back]
+    SCHED[who] = [(0.0, None), (t1, (lambda p=R.choice(opts): p)), (t2, lambda: FRONT),
+                  (t3, (lambda p=R.choice(opts): p)), (t3 + 1.6, lambda: FRONT)]
+LOOKS = {}
+for who, ch in ALL:
+    if who == "me":
+        continue
+    fwd = Vector((math.sin(math.radians(14)), -math.cos(math.radians(14)), 0)) if who == "arian" else Vector((0, -1, 0))
+    LOOKS[who] = key_looks(ch, NECK[who], SCHED[who], body_fwd=fwd, limit=80 if who == "arian" else 70)
+WORRY = {"arian": [(0, 0.2), (1.2, 1.3), (3.0, 1.8), (8.4, 1.5)]}
+for who, ch in ALL:
+    if who == "me":
+        continue
+    for f in range(1, N + 1):
         t = (f - 1) / FPS
         w = 0.0
-        for a, v in WORRY.get(who, [(0, 0.2)]):
+        for a, v in WORRY.get(who, [(0, 0.1), (1.2, 0.9), (3.0, 1.4)]):
             if t >= a:
                 w = v
-        st = dict(t=t, seed=getattr(ch, "seed", 0), worry=w, talking=speaking(who, t))
-        la = None
-        for a, fn in LOOKS_AT.get(who, []):
-            if t >= a:
-                la = fn
-        if la is not None:
-            sc.frame_set(f)
-            st["look_at"] = la()
-        elif who.startswith("pax") and t > 3.0:        # everybody looks ahead at the police lights
-            st["look_at"] = Vector((0.6, -3.0, 1.4))
-        ch.face_pose(f, t, st)
+        ch.face_pose(f, t, dict(t=t, seed=getattr(ch, "seed", 0), worry=w, talking=speaking(who, t),
+                                look_at=LOOKS[who][f]))
     ch.flush()
 
-# ------------------------------------------------------------------ lights: dim cool cabin, red / blue from ahead from 2.8 s
+# ------------------------------------------------------------------ lights: night coach, red / blue from 2.8 s
 w = bpy.data.worlds.new("Night")
 sc.world = w
-w.color = (0.03, 0.03, 0.08)
-cabin = P.area_light((0, 5.5, 2.15), (0, 5.5, 0), 120, 1.0, (0.75, 0.8, 1.0), size_y=10.0, name="Cabin light")
+w.color = (0.02, 0.025, 0.06)
+P.area_light((0, 6.5, 2.1), (0, 6.5, 0), 260, 1.2, (0.6, 0.7, 1.0), size_y=11.0, name="Cabin light")
+P.area_light((0.9, ROWS[MY_ROW] - 0.3, 1.75), (0.7, ROWS[MY_ROW], 0.9), 40, 0.25, (1.0, 0.62, 0.3), name="Reading lamp")
+P.area_light((AISLE_X, ROWS[MY_ROW] - 2.5, 1.9), (0.6, ROWS[MY_ROW], 1.0), 60, 1.0, (0.7, 0.75, 1.0), name="Face fill")
 moon = bpy.data.objects.new("Moon", bpy.data.lights.new("Moon", "SUN"))
 sc.collection.objects.link(moon)
-moon.data.energy = 0.6
-moon.data.color = (0.55, 0.55, 1.0)
+moon.data.energy = 0.5
+moon.data.color = (0.55, 0.6, 1.0)
 moon.rotation_euler = (math.radians(60), 0, math.radians(200))
-red = P.area_light((0.6, -2.5, 1.6), (0, 5, 1.2), 0, 1.5, (1.0, 0.12, 0.1), name="Police red")
-blue = P.area_light((1.6, -2.5, 1.6), (0, 5, 1.2), 0, 1.5, (0.15, 0.3, 1.0), name="Police blue")
-warm = P.area_light((-1.0, 3.0, 1.7), (-0.6, 6.0, 1.0), 25, 0.6, (1.0, 0.6, 0.3), name="Reading lamp (warm)")
+red = P.area_light((0.3, -2.5, 1.6), (0, 5, 1.2), 0, 1.5, (1.0, 0.12, 0.1), name="Police red")
+blue = P.area_light((1.4, -2.5, 1.6), (0, 5, 1.2), 0, 1.5, (0.15, 0.3, 1.0), name="Police blue")
 for f in range(1, N + 1, 2):
     t = (f - 1) / FPS
     on = int(t / 0.28) % 2
-    k = seg(t, 2.8, 3.2)
-    red.data.energy = (700 if on else 40) * k
-    blue.data.energy = (40 if on else 700) * k
+    k = seg(t, 2.8, 3.1)
+    red.data.energy = (900 if on else 60) * k
+    blue.data.energy = (60 if on else 900) * k
     red.data.keyframe_insert("energy", frame=f)
     blue.data.keyframe_insert("energy", frame=f)
-    REDM.node_tree.nodes["Emission"].inputs["Strength"].default_value = (12 if on else 0.5) * k
-    BLUEM.node_tree.nodes["Emission"].inputs["Strength"].default_value = (0.5 if on else 12) * k
-    REDM.node_tree.nodes["Emission"].inputs["Strength"].keyframe_insert("default_value", frame=f)
-    BLUEM.node_tree.nodes["Emission"].inputs["Strength"].keyframe_insert("default_value", frame=f)
+    for m_, a in ((REDM, on), (BLUEM, 1 - on)):
+        st_ = m_.node_tree.nodes["Emission"].inputs["Strength"]
+        st_.default_value = (14 if a else 0.5) * k
+        st_.keyframe_insert("default_value", frame=f)
 
-# the world outside slides past until the brake (the bus moves, not the camera)
-OUTSIDE = [o for o in bpy.data.objects if o.name.startswith(("Road", "Verge", "Far hill", "Near hill", "Police car",
-                                                              "Light bar"))]
-mover = P.empty("Outside")
-for o in OUTSIDE:
-    o.parent = mover
-for t, y in ((0.0, -14.0), (1.0, -1.6), (1.4, 0.0), (END, 0.0)):
-    mover.location = (0, -y, 0)
-    mover.keyframe_insert("location", frame=fr(t))
-
-# ------------------------------------------------------------------ POV camera = my eyes
+# ------------------------------------------------------------------ POV camera: snaps to a target, then holds
 me = CH["me"]
-POV_HIDDEN = []
-for o in me.objects:
-    if o.type == "MESH" and o is not me.body and not any(k in o.name.lower() for k in ("tank", "cargo", "sneaker")):
+for o in me.objects:                           # my own head / hair / face are never seen
+    if o.type == "MESH" and o is not me.body and not any(k in o.name.lower() for k in ("sweater", "trousers", "sneaker")):
         if o.animation_data:
             o.animation_data_clear()
         o.hide_render = True
-        POV_HIDDEN.append(o)
-
-
-def head_of(who):
-    r = CH[who].rig
-    return (r.matrix_world @ r.pose.bones["head"].matrix).translation + Vector((0, 0, 0.08))
-
-
-def phone_pt():
-    return phone.matrix_world.translation + Vector((0, 0, 0.1))
-
-
-AISLE = Vector((0.0, -1.0, 1.25))
-WINDSCREEN = Vector((0.4, -1.5, 1.35))
-LOOK = [(0.0, lambda: AISLE), (1.35, lambda: head_of("arian")), (2.9, lambda: WINDSCREEN),
-        (5.25, phone_pt), (8.45, lambda: head_of("arian"))]
+AISLE_PT = Vector((AISLE_X - 0.1, 0.0, 1.2))
+CAMLOOK = [(0.0, lambda: AISLE_PT, 0.2),
+           (1.35, lambda: head_pos(CH["arian"]) + Vector((0, 0, -0.05)), 0.5),
+           (2.95, lambda: Vector((0.2, -1.0, 1.3)), 0.5),
+           (5.25, lambda: phone_pt() + Vector((0, 0, 0.1)), 0.5),
+           (8.45, lambda: head_pos(CH["arian"]) + Vector((0, 0, -0.1)), 0.5)]
 cam = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera"))
 sc.collection.objects.link(cam)
 sc.camera = cam
 cam.rotation_mode = "QUATERNION"
-cam.data.lens = 15                    # wide: the post adds the fisheye bulge
+cam.data.lens = 14
 cam.data.sensor_width = 36
-cam.data.clip_start = 0.03
-rig = me.rig
+cam.data.clip_start = 0.04
 d_prev, q_prev = None, None
 for f in range(1, N + 1):
     t = (f - 1) / FPS
     sc.frame_set(f)
-    cur = LOOK[0][1]
-    for a, fn in LOOK:
+    cur, sp = CAMLOOK[0][1], CAMLOOK[0][2]
+    for a, fn, s_ in CAMLOOK:
         if t >= a:
-            cur = fn
-    hm = rig.matrix_world @ rig.pose.bones["head"].matrix
-    eye0 = hm.translation + Vector((0, 0.04, 0.13))
-    want = (cur() - eye0).normalized()
-    d = want if d_prev is None else d_prev.lerp(want, 0.14).normalized()
+            cur, sp = fn, s_
+    eye = my_eye()
+    jolt = math.sin(math.pi * seg(t, 1.0, 1.4)) * 0.1          # the brake throws me forward
+    eye += Vector((0, -jolt, -jolt * 0.25))
+    want = (cur() - eye).normalized()
+    d = want if d_prev is None else d_prev.lerp(want, sp).normalized()     # fast move, then it settles and holds
     d_prev = d
-    flat = Vector((d.x, d.y, 0)).normalized()
-    eye = eye0 + flat * 0.03
-    # the brake throws me forward a little, then back
-    jolt = math.sin(math.pi * seg(t, 1.0, 1.45)) * 0.09
-    eye += Vector((0, -jolt, -jolt * 0.3))
-    # a calm handheld breath (no shaking)
-    eye += Vector((0.004 * math.sin(t * 1.3), 0, 0.005 * math.sin(t * 0.9)))
     cam.location = eye
     q = d.to_track_quat("-Z", "Y")
     if q_prev is not None and q_prev.dot(q) < 0:
@@ -385,33 +434,19 @@ for f in range(1, N + 1):
 if "--dbg" in sys.argv:
     for f in (12, 45, 170):
         sc.frame_set(f)
-        for who in ("me", "arian"):
-            r = CH[who].rig
-            hd = (r.matrix_world @ r.pose.bones["head"].matrix).translation
-            pv = (r.matrix_world @ r.pose.bones["pelvis"].matrix).translation
-            print("DBG", f, who, "head", tuple(round(v, 2) for v in hd), "pelvis", tuple(round(v, 2) for v in pv),
-                  "rig", tuple(round(v, 2) for v in r.location), "rz", round(r.rotation_euler[2], 2))
-        print("DBG cam", f, tuple(round(v, 2) for v in cam.matrix_world.translation))
-    print("DBG rows", ROWS[4], ROWS[5])
+        print("DBG", f, "eye", tuple(round(v, 2) for v in my_eye()), "arian head",
+              tuple(round(v, 2) for v in head_pos(CH["arian"])), "phone", tuple(round(v, 2) for v in phone_pt()))
     sys.exit(0)
 
-# ------------------------------------------------------------------ look: flat 2D cartoon, bold ink
+# ------------------------------------------------------------------ look: soft stylized 3D (like the sheet)
 sc.frame_set(1)
-T.SAT = 0.75
-T.toonify(sc, samples=int(os.environ.get("SAMPLES", "8")))
-glow2 = P.emit("Phone glow 2", (0.75, 0.85, 1.0), 4.0)
-scr.data.materials.clear()
-scr.data.materials.append(glow2)
-for m_, col, s_ in ((LIGHT, (0.85, 0.9, 1.0), 3.0),):
-    pass
-inked = [o for o in bpy.data.objects if o.type == "MESH" and not any(
-    k in o.name.lower() for k in ("high-poly", "lash", "teeth", "tongue", "screen", "light", "road", "verge",
-                                  "hill", "floor", "ceiling", "bar ", "pupil", "glint", "lid", "mouth"))]
-mine = set(me.objects)
-T.ink([o for o in inked if o not in mine], 0.009)
-T.ink([o for o in inked if o in mine], 0.0015)
+S.ROUGH = 0.8
+S.SAT = 1.1
+S.stylize(sc, samples=int(os.environ.get("SAMPLES", "12")))
+for o_, m2 in ((scr, P.emit("Phone glow 2", (0.75, 0.85, 1.0), 3.0)),):
+    o_.data.materials.clear()
+    o_.data.materials.append(m2)
 sc.render.resolution_x, sc.render.resolution_y = 540, 960
-sc.view_settings.view_transform = "Standard"
 
 args = sys.argv
 if "--still" in args:
