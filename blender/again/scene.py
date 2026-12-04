@@ -132,7 +132,7 @@ for k, dx in enumerate((-0.2, -0.07, 0.07, 0.2)):
 SET.append(P.cyl((STOVE[0] - 0.14, STOVE[1] - 0.12, 0.99), (STOVE[0] - 0.14, STOVE[1] - 0.12, 1.12), 0.09,
                  mat("Kettle", (0.85, 0.3, 0.25)), "Kettle"))
 # the gas knob (front left) is on: it turns off at B["knob"]
-gas = knobs[0]
+gas = knobs[3]                     # front right: the side I come from
 gas.rotation_mode = "XYZ"
 for t_, a in ((0, 90), (B["knob"], 90), (B["knob"] + 0.4, 0), (END, 0)):
     gas.rotation_euler = (0, math.radians(a), 0)
@@ -342,16 +342,16 @@ def act(who, clip, t0, t1, path, blend=12, **kw):
 
 # facing: 0 = +Y, 90 = -X, 180 = -Y, -90 = +X
 ME = Path([(0, (2.5, 1.45, 0), -68), (B["vision"] + 0.2, (2.5, 1.45, 0), -68), (42.4, (1.1, 1.85, 0), 67),
-           (43.6, (-0.25, 1.95, 0), 94), (44.6, (-0.25, 1.95, 0), 142), (45.6, (-0.55, 1.75, 0), 136),
-           (B["to_door"], (-0.55, 1.75, 0), 136), (B["to_door"] + 0.8, (-0.45, 1.4, 0), 195),
+           (43.6, (-0.25, 1.95, 0), 94), (44.6, (-0.25, 1.95, 0), 142), (45.6, (-0.7, 1.35, 0), 150),
+           (B["to_door"], (-0.7, 1.35, 0), 150), (B["to_door"] + 0.8, (-0.45, 1.15, 0), 207),
            (B["to_door"] + 2.0, (-0.15, 0.92, 0), 180), (B["close"] + 0.6, (-0.15, 0.92, 0), 180),
            (B["close"] + 1.8, (-0.15, 1.4, 0), 64), (END, (-0.15, 1.4, 0), 64)])
 NI = Path([(0, (5.05, 2.5, 0), 90), (B["to_kitchen"] - 0.3, (5.05, 2.5, 0), 90), (B["to_kitchen"] + 0.3, (4.75, 2.4, 0), 95),
            (B["to_kitchen"] + 2.3, (2.0, 2.7, 0), 84), (B["to_kitchen"] + 3.2, (1.0, 2.15, 0), 115),
            (B["to_kitchen"] + 4.0, (0.0, 1.8, 0), 108), (B["to_kitchen"] + 4.8, (-1.0, 1.6, 0), 130),
-           (B["to_kitchen"] + 5.4, (-1.3, 0.98, 0), 180),
-           (B["grab"] + 2.2, (-1.3, 0.98, 0), 180), (B["grab"] + 3.0, (-1.3, 1.0, 0), 315), (68.6, (-1.3, 1.0, 0), 315),
-           (69.4, (-1.35, 1.5, 0), 355), (70.2, (-1.45, 2.15, 0), 360), (71.0, (-1.45, 2.2, 0), 213),
+           (B["to_kitchen"] + 5.4, (-1.15, 1.05, 0), 175),
+           (B["grab"] + 2.2, (-1.15, 1.05, 0), 175), (B["grab"] + 3.0, (-1.6, 1.5, 0), 260), (68.6, (-1.6, 1.5, 0), 260),
+           (69.4, (-1.5, 1.85, 0), 348), (70.2, (-1.45, 2.15, 0), 360), (71.0, (-1.45, 2.2, 0), 213),
            (END, (-1.45, 2.2, 0), 213)])
 MOM = Path([(0, (0.0, -0.7, 0), 0), (END, (0.0, -0.7, 0), 0)])
 
@@ -683,7 +683,7 @@ def gaze(t):
     if B["vision"] + 0.6 <= t < 44.6:
         return Vector((STOVE[0], 0.6, 1.0)) if t > 43.0 else head("nina", t) + Vector((0, 0, -0.3))
     if 44.6 <= t < B["knob"] + 0.6:
-        return Vector((STOVE[0] - 0.1, 0.62, 0.9))                       # her hand, the lighter, the knob
+        return Vector((STOVE[0] + 0.05, 0.62, 0.9))                      # her hand, the lighter, the knob
     if 52.8 <= t < 55.0:
         return Vector((0.78, 3.6, 2.0)) if False else head("nina", t)
     if B["dark2"] <= t < B["dark2"] + 0.8:
@@ -729,7 +729,7 @@ arm_ik("me", "r", [(0, 0), (B["grab"] - 0.5, 0), (B["grab"], 1), (B["knob"] + 0.
                    (op - 0.9, 0), (op - 0.3, 1), (op + 0.6, 1), (op + 1.1, 0), (cl - 0.5, 0), (cl - 0.1, 1), (cl + 0.4, 1),
                    (cl + 0.9, 0), (END, 0)],
        lambda t: ((CH["nina"].rig.matrix_world @ CH["nina"].rig.pose.bones["hand_r"].head).lerp(
-           Vector((STOVE[0] - 0.2, 0.7, 0.84)), ease((t - (B["knob"] - 1.0)) / 0.8)) if t < 60 else
+           Vector((STOVE[0] + 0.2, 0.7, 0.84)), ease((t - (B["knob"] - 1.0)) / 0.8)) if t < 60 else
            door.handle.matrix_world.translation.copy()),          # one IK for all reaches (stacked IKs fight)
        (-0.5, 0.2, -0.5), "My grab arm")
 
