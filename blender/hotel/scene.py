@@ -1,0 +1,916 @@
+"""«هتل هزار اتاق» — every character we have made, each in its own style, shut in one huge hotel by a flood.
+Built per part (each part = its own .blend, only the people it needs):
+
+    ../cast/bpy.sh scene.py --part hook --check            -> report/motion_hook.txt (must be CLEAN)
+    ../cast/bpy.sh scene.py --part hook --still 40,90      -> test/hook_XXXX.png
+    ../cast/bpy.sh scene.py --part hook --save             -> blend/hook.blend (render.py renders from it)
+    ../cast/bpy.sh scene.py --part hook --preview a b step -> preview/p_XXXX.png (half size)
+
+Parts: hook (Rezaei opens 199, killed as a shadow), arrive (the guests, the flood, the locked door), room (key 199 gone,
+the empty room, the card), trial (the lobby court, the old judge, my notes), dark (lightning, a second shadow kill),
+lift (the smudge over the button with no number). POV = «من» except the hook.
+Bodies: Mixamo capture through cast/motion.py (Timeline + foot_lock + check); faces per style (guests.py).
+facing: 0 = +Y, 90 = -X, 180 = -Y, -90 = +X.
+"""
+import bpy, sys, os, math
+from mathutils import Vector
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "cast"))
+sys.path.insert(0, HERE)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+import motion as MO               # noqa: E402
+import props as P                 # noqa: E402
+import guests as G                # noqa: E402
+import hotel_set as S             # noqa: E402
+from captions import LINES, END, BEATS, PARTS, speaking  # noqa: E402
+
+args = sys.argv
+PART = args[args.index("--part") + 1]
+FPS = 24
+N = int(END * FPS)
+B = BEATS
+
+
+def fr(t):
+    return int(round(t * FPS)) + 1
+
+
+T0, T1 = PARTS[PART]
+FA, FB = fr(T0), min(N, fr(T1))
+sc = bpy.context.scene
+sc.render.fps = FPS
+sc.frame_start, sc.frame_end = FA, FB
+CLIPS = MO.load(["walking", "breathing_idle", "thinking", "nervously_look_around", "hands_forward_gesture",
+                 "dismissing_gesture", "shaking_head_no", "head_nod_yes", "terrified", "reloading",
+                 "opening_door_inwards", "double_dagger_stab", "zombie_dying", "getting_smashed", "pushing"])
+
+
+def hsh(s_):
+    return sum(map(ord, s_)) * 7919
+
+
+def ease(u):
+    u = max(0.0, min(1.0, u))
+    return u * u * (3 - 2 * u)
+
+
+def face_to(p, q):
+    return math.degrees(math.atan2(-(q[0] - p[0]), q[1] - p[1]))
+
+
+# ------------------------------------------------------------------ sets
+if PART in ("hook", "room"):
+    S.room199()
+if PART != "hook":
+    S.lobby()
+if PART == "lift":
+    S.lift_panel()
+O = S.OBJ
+
+# ------------------------------------------------------------------ who is in each part (library key / pahlevan)
+KEYS = dict(me="realistic/me", mom="realistic/mom", rezaei="realistic/rezaei", killer="realistic/hunter",
+            sadegh="pahlevan/sadegh", bahram="pahlevan/bahram", jafar="pahlevan/jafar", shahrokh="pahlevan/shahrokh",
+            nina="studio/nina", elena="zombie_center/zc_elena", arian="realistic/arian", kazemi="realistic/kazemi",
+            soldier="realistic/soldier", masked="realistic/masked", kian="cartoon/kian", mahsa="realistic/mahsa",
+            # the rest of the guests: every other world we made
+            nila="nila/nila", soroush="soroush/soroush", glasses="sheet/glasses", teacher="sheet/teacher",
+            tmahsa="toon/mahsa", nika="zombie_center/zc_nika", hero="charsys/hero", elder="realistic/elder",
+            child="realistic/child", fire="realistic/firekeeper", parian="puppets/arian")
+CENTER = (0.0, 5.8)
+LOBBY_ALL = ["me", "mom", "sadegh", "bahram", "jafar", "shahrokh", "nina", "elena", "arian", "kazemi", "soldier",
+             "masked", "kian", "mahsa", "nila", "soroush", "glasses", "teacher", "tmahsa", "nika", "hero", "elder",
+             "child", "fire", "parian"]
+WHO = {"hook": ["rezaei", "killer"],
+       "arrive": LOBBY_ALL,
+       "room": ["me", "mom", "jafar", "kazemi", "bahram", "arian"],
+       "trial": LOBBY_ALL,
+       "dark": LOBBY_ALL + ["killer"],
+       "lift": ["me"]}[PART]
+CH = {}
+for k in WHO:
+    CH[k] = G.guest(KEYS[k])
+    print("GUEST", k, CH[k].kind, flush=True)
+
+# ------------------------------------------------------------------ blocking helpers
+WALK_V = 1.73
+
+
+class Path:
+    def __init__(self, pts):
+        self.pts = pts
+
+    def at(self, t):
+        p = self.pts
+        if t <= p[0][0]:
+            return Vector(p[0][1]), p[0][2]
+        for (t0, a, fa), (t1, b, fb) in zip(p, p[1:]):
+            if t0 <= t <= t1:
+                u = (t - t0) / max(1e-6, t1 - t0)
+                d = (fb - fa + 180) % 360 - 180
+                return Vector(a).lerp(Vector(b), u), fa + d * u
+        return Vector(p[-1][1]), p[-1][2]
+
+    def place(self, f0):
+        return lambda j: (tuple(self.at((f0 + j - 1) / FPS)[0]), self.at((f0 + j - 1) / FPS)[1])
+
+
+def still(x, y, facing):
+    return Path([(0, (x, y, 0), facing), (END, (x, y, 0), facing)])
+
+
+def walk_speed(path, t0, t1):
+    pts = [p for p in path.pts if t0 <= p[0] <= t1]
+    a, _ = path.at(t0)
+    b, _ = path.at(t1)
+    d = sum((Vector(q[1]) - Vector(p[1])).length for p, q in zip(pts, pts[1:])) or (b - a).length
+    return max(0.45, min(1.25, d / max(0.1, t1 - t0) / WALK_V))
+
+
+CUTS = {"room": [fr(37.6)]}.get(PART, [])
+TL = {k: MO.Timeline(CH[k], FPS, cuts=CUTS) for k in CH}
+MOVING = {k: [] for k in CH}          # walking spans (no foot lock there)
+
+
+def act(who, clip, t0, t1, path, blend=14, **kw):
+    """one clip from t0 to t1 (seconds) along a path; long spans are cut into overlapping pieces."""
+    t0, t1 = max(t0, T0), min(t1, T1)
+    if t1 - t0 < 0.05:
+        return
+    c = CLIPS[clip]
+    sp = kw.get("speed", 1.0)
+    src0 = kw.pop("src_from", 0.0)
+    walking = (kw.get("in_place") and kw.get("loop")) or kw.pop("nolock", False)
+    if walking:
+        MOVING[who].append((t0, t1))
+    avail = (c.seconds - src0) / sp
+    pieces = [(t0, t1, src0)]
+    if not walking and t1 - t0 > avail - 0.3:
+        kw.pop("loop", None)
+        piece = max(1.5, min(7.0, (c.seconds - 0.6) / sp))
+        pieces, t, k = [], t0, 0
+        while t < t1 - 0.05:
+            s0 = src0 if k == 0 else (0.3 + 0.37 * k) % max(0.31, c.seconds - piece * sp - 0.1)
+            pieces.append((t, min(t1, t + piece), s0))
+            t += piece - 20 / FPS
+            k += 1
+    for k, (a, b, s0) in enumerate(pieces):
+        f0, f1 = fr(a), min(FB, fr(b) + (20 if k < len(pieces) - 1 else 0))
+        kk = dict(kw)
+        kk["place"] = path.place(f0)
+        bl = (blend if k == 0 else 20) if TL[who].segs else 0
+        if f0 in CUTS:
+            bl = 0
+        TL[who].add(c, f0, f1 - f0 + 1, blend=bl, match=0.5 if bl else 0, src_from=s0, **kk)
+
+
+def idle(who, path, t0=None, t1=None, src=0.0):
+    act(who, "breathing_idle", T0 if t0 is None else t0, T1 if t1 is None else t1, path, src_from=src)
+
+
+def walk(who, path, t0, t1, blend=12):
+    act(who, "walking", t0, t1, path, in_place=True, loop=True, speed=walk_speed(path, t0, t1), blend=blend)
+
+
+def gest(who, clip, t0, t1, path, speed=0.85, blend=16, **kw):
+    act(who, clip, t0, t1, path, speed=speed, blend=blend, **kw)
+
+
+LOOK_AT = {}       # who -> list of (t0, t1, target fn(t) -> Vector) for the head (not "me")
+MOOD = {}          # who -> fn(t) -> dict(worry, angry, scream)
+HIDE = {}          # who -> list of (t0, t1) invisible to the camera (shadow still cast)
+PRESENT = {}       # who -> list of (t0, t1) present at all (render)
+
+# ------------------------------------------------------------------ the parts
+if PART == "hook":
+    X0 = 40.0
+    # he stands clear of the door's swing (hinge x 42.5, leaf 1 m) to open it, then steps into the doorway
+    RZ = Path([(0, (43.0, 1.65, 0), 180), (0.3, (43.0, 1.65, 0), 180), (0.85, (43.28, 1.1, 0), 185),
+               (1.9, (43.28, 1.1, 0), 185), (2.45, (43.05, 0.4, 0), 180), (3.9, (43.05, 0.4, 0), 180),
+               (4.35, (43.0, 0.6, 0), 20), (4.95, (43.0, 1.4, 0), 0), (END, (43.0, 1.4, 0), 0)])
+    act("rezaei", "breathing_idle", 0.0, 0.3, RZ)
+    walk("rezaei", RZ, 0.3, 0.85)
+    act("rezaei", "opening_door_inwards", 0.85, 1.9, RZ, blend=8, speed=1.0, in_place=True)
+    walk("rezaei", RZ, 1.9, 2.45, blend=8)
+    act("rezaei", "breathing_idle", 2.45, 3.9, RZ, blend=12, src_from=1.0)
+    walk("rezaei", RZ, 3.9, 4.95, blend=10)
+    act("rezaei", "zombie_dying", 4.95, T1, RZ, blend=4, src_from=0.25, speed=0.7, nolock=True)
+    KL = Path([(0, (39.6, -1.2, 0), -90), (4.0, (39.6, -1.2, 0), -90), (4.35, (41.6, -1.0, 0), -70),
+               (4.6, (42.9, -0.3, 0), -15), (4.75, (43.0, 0.42, 0), 0), (END, (43.0, 0.42, 0), 0)])
+    idle("killer", KL, 0.0, 4.0)
+    walk("killer", KL, 4.0, 4.75, blend=8)
+    act("killer", "double_dagger_stab", 4.75, 6.3, KL, blend=6, speed=0.65, src_from=0.55, nolock=True)
+    act("killer", "breathing_idle", 6.3, T1, KL, blend=16)
+    HIDE["killer"] = [(0, END)]
+    HIDE["rezaei"] = [(4.0, END)]
+    MOOD["rezaei"] = lambda t: dict(worry=0.3 if t < 2.6 else 1.2, scream=1.0 if 4.95 < t < 5.6 else 0.0)
+    LOOK_AT["rezaei"] = [(0, 4.0, lambda t: Vector((43.0 - 1.8 * math.sin(t * 1.3), -2.0, 1.6)))]
+    # the knife (only its shadow is seen), held in the right fist
+    blade = P.box((0, 0, 0), (0.025, 0.26, 0.006), P.mat("Blade", (0.8, 0.8, 0.82), 0.2, metal=1.0), "Knife")
+    hilt = P.box((0, -0.17, 0), (0.035, 0.1, 0.03), P.mat("Hilt", (0.05, 0.04, 0.03), 0.6), "Knife hilt")
+    P.parent_keep(hilt, blade)
+    blade.parent, blade.parent_type, blade.parent_bone = CH["killer"].rig, "BONE", "hand_r"
+    blade.matrix_parent_inverse.identity()
+    blade.location = (0.0, 0.12, 0.03)
+    CH["killer"].objects += [blade, hilt]
+
+elif PART == "arrive":
+    ME = Path([(0, (-1.2, 2.4, 0), 0), (26.3, (-1.2, 2.4, 0), 0), (27.1, (-1.2, 2.4, 0), 55),
+               (29.4, (-1.2, 2.4, 0), 55), (30.2, (-1.2, 2.4, 0), 170), (31.8, (-1.2, 2.4, 0), 170),
+               (32.8, (-1.2, 2.4, 0), 10), (END, (-1.2, 2.4, 0), 10)])
+    idle("me", ME, T0, 26.3)
+    walk("me", ME, 26.3, 27.1, blend=10)
+    idle("me", ME, 27.1, 29.4, src=1.0)
+    walk("me", ME, 29.4, 30.2, blend=10)
+    idle("me", ME, 30.2, 31.8, src=2.0)
+    walk("me", ME, 31.8, 32.8, blend=10)
+    idle("me", ME, 32.8, T1, src=3.0)
+    MOM = still(-1.85, 2.75, -15)
+    idle("mom", MOM, T0, 12.4)
+    gest("mom", "thinking", 12.4, 15.4, MOM)
+    idle("mom", MOM, 15.4, T1, src=1.5)
+    POS = dict(sadegh=(0.9, 8.4), bahram=(2.3, 6.0), jafar=(3.1, 6.6), nina=(-3.2, 5.8), elena=(-0.5, 7.0),
+               kazemi=(5.0, 3.6), shahrokh=(4.5, 9.4), soldier=(-5.3, 8.9), masked=(-6.0, 6.0), kian=(1.7, 3.7),
+               mahsa=(2.6, 3.3), nila=(-2.6, 10.4), soroush=(-7.2, 2.9), glasses=(-4.6, 1.3), teacher=(5.7, 8.1),
+               tmahsa=(3.5, 10.6), nika=(-3.9, 10.1), hero=(6.0, 1.3), elder=(-7.0, 12.3), child=(-6.4, 12.1),
+               fire=(7.2, 11.8), parian=(7.4, 2.2))
+    FACE = dict(kian=face_to(POS["kian"], POS["mahsa"]), mahsa=face_to(POS["mahsa"], POS["kian"]),
+                soroush=90, elder=face_to(POS["elder"], POS["child"]), child=face_to(POS["child"], POS["elder"]))
+    for k, p in POS.items():
+        if k == "arian":
+            continue
+        fa_ = FACE.get(k, face_to(p, (-1.2, 2.4)))
+        pth = still(p[0], p[1], fa_)
+        if k == "sadegh":
+            idle(k, pth, T0, 15.2)
+            gest(k, "hands_forward_gesture", 15.2, 18.2, pth, speed=0.75)
+            idle(k, pth, 18.2, T1, src=2.0)
+        elif k == "bahram":
+            idle(k, pth, T0, 18.0)
+            gest(k, "hands_forward_gesture", 18.0, 21.2, pth, speed=0.9)
+            idle(k, pth, 21.2, T1, src=2.5)
+        elif k == "nina":
+            idle(k, pth, T0, 21.2)
+            gest(k, "thinking", 21.2, 24.0, pth)
+            idle(k, pth, 24.0, T1, src=1.0)
+        elif k == "elena":
+            idle(k, pth, T0, 23.8)
+            gest(k, "nervously_look_around", 23.8, 26.6, pth)
+            idle(k, pth, 26.6, T1, src=3.0)
+        else:
+            idle(k, pth, src=(hsh(k) % 50) / 10.0)
+    AR = Path([(0, (1.0, 1.4, 0), face_to((1.0, 1.4), (-1.2, 2.4))), (26.9, (1.0, 1.4, 0), 170),
+               (28.9, (0.45, -1.35, 0), 180), (30.9, (0.45, -1.35, 0), 180), (31.6, (0.45, -1.2, 0), 20),
+               (END, (0.45, -1.2, 0), 20)])
+    POS["arian"] = (1.0, 1.4)
+    idle("arian", AR, T0, 26.6)
+    walk("arian", AR, 26.6, 28.9)
+    act("arian", "opening_door_inwards", 28.9, 30.9, AR, blend=10, speed=1.1, in_place=True)
+    walk("arian", AR, 30.9, 31.6, blend=10)
+    idle("arian", AR, 31.6, T1, src=2.0)
+    SPEAK_ORDER = [(12.4, "mom"), (15.2, "sadegh"), (18.0, "bahram"), (21.2, "nina"), (23.8, "elena"),
+                   (26.4, "tv"), (29.8, "arian"), (31.6, "me")]
+
+elif PART == "room":
+    cut = 37.6
+    ME = Path([(0, (2.6, 4.4, 0), -90), (cut - 0.01, (2.6, 4.4, 0), -90), (cut, (42.6, -1.4, 0), 0),
+               (END, (42.6, -1.4, 0), 0)])
+    idle("me", ME)
+    MOM = Path([(0, (2.2, 3.8, 0), -70), (cut - 0.01, (2.2, 3.8, 0), -70), (cut, (41.85, -1.5, 0), 10),
+                (END, (41.85, -1.5, 0), 10)])
+    idle("mom", MOM, T0, cut)
+    gest("mom", "nervously_look_around", cut, T1, MOM, blend=0)
+    JF = Path([(0, (8.25, 5.3, 0), 100), (cut - 0.01, (8.25, 5.3, 0), 100), (cut, (43.9, -1.65, 0), 20),
+               (END, (43.9, -1.65, 0), 20)])
+    gest("jafar", "hands_forward_gesture", T0, cut, JF, speed=0.95, blend=0)
+    idle("jafar", JF, cut, T1, src=1.0)
+    KZ = Path([(0, (42.6, 2.4, 0), 170), (END, (42.6, 2.4, 0), 170)])
+    gest("kazemi", "reloading", T0, 39.8, KZ, speed=0.7, blend=0)
+    gest("kazemi", "hands_forward_gesture", 39.8, 42.8, KZ, speed=0.8, blend=18)
+    idle("kazemi", KZ, 42.8, T1, src=1.0)
+    idle("bahram", still(44.6, -1.05, 15))
+    idle("arian", still(41.25, -0.95, -20), src=2.0)
+    HIDE["kazemi"] = [(T0, cut)]
+    HIDE["bahram"] = [(T0, cut)]
+    HIDE["arian"] = [(T0, cut)]
+    SPEAK_ORDER = [(T0, "jafar"), (39.6, "kazemi")]
+
+elif PART in ("trial", "dark"):
+    POS = dict(me=(-0.8, 2.2), mom=(-1.5, 2.45), nina=(1.1, 2.6), kazemi=(2.3, 3.2), bahram=(3.0, 4.4),
+               arian=(3.3, 5.9), shahrokh=(2.8, 7.4), soldier=(1.5, 8.5), sadegh=(0.0, 8.45), elena=(-1.5, 8.5),
+               jafar=(-2.7, 8.0), masked=(-3.4, 6.6), kian=(-3.3, 5.0), mahsa=(-2.6, 3.6),
+               nila=(-5.0, 9.8), soroush=(5.4, 9.2), glasses=(-5.4, 3.3), teacher=(5.5, 2.9), tmahsa=(5.0, 6.1),
+               nika=(-5.0, 6.0), hero=(-5.7, 1.4), parian=(5.8, 1.5), elder=(-5.6, 11.4), child=(-5.0, 11.6),
+               fire=(5.7, 11.2))
+    for k, p in POS.items():
+        fa_ = face_to(p, CENTER) if k != "sadegh" else 180
+        pth = still(p[0], p[1], fa_)
+        POS[k] = (p, pth)
+    if PART == "trial":
+        PLAN = {"bahram": [("hands_forward_gesture", 43.8, 47.0)], "shahrokh": [("dismissing_gesture", 46.9, 49.6),
+                                                                                  ("shaking_head_no", 58.4, 60.4),
+                                                                                  ("dismissing_gesture", 60.4, 62.6)],
+                "soldier": [("hands_forward_gesture", 49.8, 53.2)], "elena": [("dismissing_gesture", 53.2, 55.6)],
+                "sadegh": [("hands_forward_gesture", 55.2, 58.4)], "kian": [("dismissing_gesture", 61.4, 63.8)],
+                "mom": [("thinking", 64.2, 66.6)], "jafar": [("nervously_look_around", 74.6, 78.6)],
+                "masked": [("thinking", 69.2, 72.8)], "arian": [("shaking_head_no", 59.4, 61.4)],
+                "mahsa": [("thinking", 46.0, 49.4)], "nina": [("thinking", 52.0, 55.4)],
+                "kazemi": [("head_nod_yes", 56.4, 58.6)], "glasses": [("shaking_head_no", 59.0, 61.0)],
+                "teacher": [("dismissing_gesture", 62.0, 64.2)]}
+        for k, (p, pth) in POS.items():
+            t = T0
+            for clip, a, b in PLAN.get(k, []):
+                idle(k, pth, t, a, src=(hsh(k + str(a)) % 40) / 10.0)
+                gest(k, clip, a, b, pth)
+                t = b
+            idle(k, pth, t, T1, src=(hsh(k) % 40) / 10.0)
+        SPEAK_ORDER = [(43.5, "bahram"), (46.8, "shahrokh"), (49.8, "soldier"), (53.2, "elena"), (55.2, "sadegh"),
+                       (58.4, "shahrokh"), (61.4, "kian"), (64.2, "mom"), (66.2, "shahrokh"), (69.4, "masked"),
+                       (72.2, "elena"), (75.4, "jafar")]
+    else:
+        # thunder: everyone flinches and looks round in the dark; Nina screams; the masked man is gone at the light
+        for k, (p, pth) in POS.items():
+            if k in ("me",):
+                continue
+            idle(k, pth, T0, 79.3, src=(hsh(k) % 40) / 10.0)
+            if k == "nina":
+                act(k, "terrified", 79.3, 87.5, pth, blend=6, src_from=0.2)
+                idle(k, pth, 87.5, T1, src=1.0)
+            elif k == "masked":
+                gest(k, "nervously_look_around", 79.3, T1, pth, blend=8)
+            elif k == "mahsa":
+                gest(k, "nervously_look_around", 79.3, 87.6, pth, blend=8)
+                gest(k, "hands_forward_gesture", 87.6, 90.6, pth, speed=0.85)
+                idle(k, pth, 90.6, T1, src=1.0)
+            elif k in ("sadegh", "nila", "soroush", "elder", "child", "fire", "hero", "parian"):
+                gest(k, "nervously_look_around", 79.3, T1, pth, blend=10)
+            else:
+                gest(k, "nervously_look_around", 79.3, 88.0, pth, blend=8)
+                idle(k, pth, 88.0, T1, src=2.0)
+        idle("me", POS["me"][1])
+        # the second shadow: on the gallery (z 4.2), the killer and the masked man; only their shadows on the wall
+        MK = Path([(0, (-4.9, 16.35, 4.2), -117), (END, (-4.9, 16.35, 4.2), -117)])
+        KLD = Path([(0, (-4.2, 16.0, 4.2), 63), (END, (-4.2, 16.0, 4.2), 63)])
+        HIDE["killer"] = [(0, END)]
+        idle("killer", KLD, T0, 82.6)
+        act("killer", "double_dagger_stab", 82.6, 85.2, KLD, blend=6, src_from=0.55, speed=0.65, nolock=True)
+        act("killer", "breathing_idle", 85.2, T1, KLD, blend=16)
+        SPEAK_ORDER = [(79.0, "nina"), (87.6, "mahsa")]
+        UP = ("masked", (81.2, 86.8))           # in the dark the masked man is up on the gallery
+        HIDE["masked"] = [(81.2, END)]
+        PRESENT["masked"] = [(0, 86.9)]
+
+elif PART == "lift":
+    ME = Path([(0, (-7.5, 8.45, 0), 110), (T0 + 0.05, (-7.5, 8.45, 0), 110), (95.3, (-8.6, 9.0, 0), 98),
+               (96.0, (-9.7, 9.25, 0), 95), (96.9, (-9.7, 9.25, 0), -90), (END, (-9.7, 9.25, 0), -90)])
+    walk("me", ME, T0, 96.0, blend=0)
+    walk("me", ME, 96.0, 96.9, blend=10)
+    idle("me", ME, 96.9, T1, src=1.0)
+
+for k, tl in TL.items():
+    tl.build()
+print("TIMELINES BUILT", flush=True)
+
+# ------------------------------------------------------------------ the dark part: the masked man goes up to the gallery
+if PART == "dark":
+    # simpler: a second copy of the masked man stands on the gallery (hidden from the camera), the floor one leaves
+    MK2 = G.guest(KEYS["masked"])
+    CH["masked_up"] = MK2
+    tl2 = MO.Timeline(MK2, FPS)
+    TL["masked_up"] = tl2
+    MOVING["masked_up"] = [(83.0, END)]
+    TL["masked_up"].add(CLIPS["breathing_idle"], FA, fr(83.0) - FA + 1, place=MK.place(FA))
+    TL["masked_up"].add(CLIPS["getting_smashed"], fr(83.0), FB - fr(83.0) + 1, blend=4, match=0, src_from=0.2,
+                        speed=0.75,
+                        place=MK.place(fr(83.0)))
+    tl2.build()
+    HIDE["masked_up"] = [(0, END)]
+    PRESENT["masked_up"] = [(81.2, 86.8)]
+
+# ------------------------------------------------------------------ foot lock (standing spans) + merged IK per foot
+STAND = {}
+for k in CH:
+    spans, t = [], T0
+    mv = sorted(MOVING.get(k, []))
+    for a, b in mv:
+        if a - 0.35 - t > 0.95:
+            spans.append((t + (0.0 if t == T0 else 0.75), a - 0.35))
+        t = b
+    if T1 - t > 0.6:
+        spans.append((t + (0.0 if t == T0 else 0.75), T1))
+    cuts_ = [(c - 1) / FPS for c in CUTS]
+    sp2 = []
+    for a, b in spans:
+        cs = [c for c in cuts_ if a < c < b]
+        for c in cs:
+            if c - a > 0.6:
+                sp2.append((a, c - 0.05))
+            a = c
+        if b - a > 0.6:
+            sp2.append((a, b))
+    STAND[k] = sp2
+LOCKS = {}
+for k, spans in STAND.items():
+    for a, b in spans:
+        fa, fb = max(FA, fr(a)), min(FB, fr(b))
+        if fb - fa < 12:
+            continue
+        MO.foot_lock(CH[k], fa, fb, free=[(x, y) for x, y in TL[k].transitions if fa <= x and y <= fb], cuts=CUTS)
+        rg = CH[k].rig
+        LOCKS.setdefault(k, []).append(dict(fa=fa, fb=fb, ra=0 if fa <= FA or fa in CUTS else 16,
+                                            rb=0 if fb >= FB or fb + 1 in CUTS else 16, tg={}, pole={}, angle={}))
+        for s_ in "lr":
+            ikc = rg.pose.bones[f"calf_{s_}"].constraints[-1]
+            LOCKS[k][-1]["tg"][s_], LOCKS[k][-1]["pole"][s_] = ikc.target, ikc.pole_target
+            LOCKS[k][-1]["angle"][s_] = ikc.pole_angle
+            rg.pose.bones[f"calf_{s_}"].constraints.remove(ikc)
+            rg.pose.bones[f"foot_{s_}"].constraints.remove(rg.pose.bones[f"foot_{s_}"].constraints[-1])
+print("FOOT LOCKS", {k: len(v) for k, v in LOCKS.items()}, flush=True)
+
+
+def lock_weight(wn, f):
+    if not (wn["fa"] <= f <= wn["fb"]):
+        return 0.0
+    u = 1.0
+    if wn["ra"]:
+        u = min(u, (f - wn["fa"]) / wn["ra"])
+    if wn["rb"]:
+        u = min(u, (wn["fb"] - f) / wn["rb"])
+    return MO.smooth(u)
+
+
+REC = {(k, s_): {"loc": [], "rot": [], "pole": []} for k in LOCKS for s_ in "lr"}
+for f in range(FA, FB + 1):
+    sc.frame_set(f)
+    for k, wins in LOCKS.items():
+        wn = next((wn for wn in wins if wn["fa"] <= f <= wn["fb"]), None)
+        if wn is None:
+            continue
+        for s_ in "lr":
+            mw = wn["tg"][s_].matrix_world
+            REC[(k, s_)]["loc"].append((f, mw.translation.copy()))
+            REC[(k, s_)]["rot"].append((f, mw.to_quaternion()))
+            REC[(k, s_)]["pole"].append((f, wn["pole"][s_].matrix_world.translation.copy()))
+for k, wins in LOCKS.items():
+    rg = CH[k].rig
+    for s_ in "lr":
+        R_ = REC[(k, s_)]
+        e_ = P.empty(f"{rg.name}_lock_foot_{s_}")
+        e_.rotation_mode = "QUATERNION"
+        pe_ = P.empty(f"{rg.name}_lock_knee_{s_}")
+        for ob, chans in ((e_, (("location", 3, R_["loc"]), ("rotation_quaternion", 4, R_["rot"]))),
+                          (pe_, (("location", 3, R_["pole"]),))):
+            ob.animation_data_create()
+            act_ = bpy.data.actions.new(ob.name + "Action")
+            ob.animation_data.action = act_
+            for path_, nc, pts in chans:
+                for c in range(nc):
+                    MO._fc(ob, act_, path_, c, [(f, v[c]) for f, v in pts])
+        ik = rg.pose.bones[f"calf_{s_}"].constraints.new("IK")
+        ik.target, ik.chain_count, ik.use_tail, ik.use_rotation = e_, 2, True, False
+        ik.pole_target, ik.pole_angle = pe_, wins[0]["angle"][s_]
+        cr = rg.pose.bones[f"foot_{s_}"].constraints.new("COPY_ROTATION")
+        cr.target = e_
+        keys = sorted({f for wn in wins for f in (wn["fa"] - 1, wn["fa"], wn["fa"] + wn["ra"], wn["fb"] - wn["rb"],
+                                                 wn["fb"], wn["fb"] + 1) if FA <= f <= FB} |
+                      {f for wn in wins for f in range(wn["fa"], wn["fa"] + wn["ra"])} |
+                      {f for wn in wins for f in range(wn["fb"] - wn["rb"], wn["fb"] + 1)})
+        for c_ in (ik, cr):
+            for f in keys:
+                c_.influence = max(lock_weight(wn, f) for wn in wins)
+                c_.keyframe_insert("influence", frame=f)
+print("LOCKS MERGED", flush=True)
+
+# ------------------------------------------------------------------ heads look at whoever speaks (not «من», not hidden ones)
+def speaker_at(t):
+    s = None
+    for a, w in (SPEAK_ORDER if "SPEAK_ORDER" in globals() else []):
+        if t >= a:
+            s = w
+    return s
+
+
+ADDRESS = {"bahram": "shahrokh", "shahrokh": "masked", "soldier": "elena", "elena": "soldier", "kian": "sadegh",
+           "mom": "me", "jafar": "me", "kazemi": "me", "sadegh": "me", "nina": "me", "arian": "me", "mahsa": "me"}
+LOOKE = {}
+for k, g in CH.items():
+    if k in ("me", "killer", "masked_up") or PART == "hook":
+        continue
+    e_ = P.empty(f"Look {k}")
+    LOOKE[k] = e_
+    for bn, inf in (("head", 0.55), ("neck_01", 0.25)):
+        c_ = g.rig.pose.bones[bn].constraints.new("DAMPED_TRACK")
+        c_.target, c_.track_axis, c_.influence = e_, "TRACK_Z", inf
+if PART == "hook":
+    e_ = P.empty("Look rezaei")
+    LOOKE["rezaei"] = e_
+    for bn, inf in (("head", 0.5), ("neck_01", 0.2)):
+        c_ = CH["rezaei"].rig.pose.bones[bn].constraints.new("DAMPED_TRACK")
+        c_.target, c_.track_axis = e_, "TRACK_Z"
+        for t_, k_ in ((0, inf), (3.85, inf), (4.0, 0.0)):
+            c_.influence = k_
+            c_.keyframe_insert("influence", frame=fr(t_))
+TV = Vector((-8.9, 3.5, 2.6))
+HEAD = {}
+for f in range(FA, FB + 1):
+    sc.frame_set(f)
+    HEAD[f] = {k: (g.rig.matrix_world @ g.rig.pose.bones["head"].head).copy() for k, g in CH.items()}
+    for k in CH:
+        HEAD[f][k + "_hand_r"] = (CH[k].rig.matrix_world @ CH[k].rig.pose.bones["hand_r"].tail).copy()
+        HEAD[f][k + "_foot"] = (CH[k].rig.matrix_world @ CH[k].rig.pose.bones["foot_l"].head).copy()
+
+
+def H(who, t):
+    if who == "tv":
+        return TV
+    return HEAD[max(FA, min(FB, fr(t)))][who]
+
+
+prev_look = {}
+for f in range(FA, FB + 1):
+    t = (f - 1) / FPS
+    s = speaker_at(t)
+    for k, e_ in LOOKE.items():
+        if k == "rezaei":
+            tgt = LOOK_AT["rezaei"][0][2](t)
+        else:
+            who = s if s and s != k else ADDRESS.get(k, "me")
+            if who not in CH and who != "tv":
+                who = "me" if "me" in CH else next(iter(CH))
+            tgt = H(who, t) if who != k else H("me", t)
+            if who == "tv" and k in ("soroush",):
+                tgt = TV
+        p0 = prev_look.get(k)
+        tgt = tgt if p0 is None else p0.lerp(tgt, 0.12)
+        prev_look[k] = tgt.copy()
+        for i in range(3):
+            e_.location[i] = tgt[i]
+        e_.keyframe_insert("location", frame=f)
+print("LOOKS", flush=True)
+
+# ------------------------------------------------------------------ faces, presence, hidden-from-camera
+for k, g in CH.items():
+    mood = MOOD.get(k, lambda t: {})
+    for f in range(FA, FB + 1):
+        t = (f - 1) / FPS
+        st = dict(worry=0.5 if PART in ("trial", "dark") else 0.25)
+        if PART == "dark" and t > 79.2:
+            st["worry"] = 1.3
+        st.update(mood(t))
+        lk = LOOKE[k].location if k in LOOKE else None
+        g.face(f, t, talking=speaking(k, t) or (k == "masked_up" and False), look=None if lk is None else lk.copy(),
+               worry=st.get("worry", 0), scream=st.get("scream", 0) or (0.8 if (k == "nina" and 80.0 <= t <= 81.0) else 0))
+    pres = PRESENT.get(k)
+    if pres is not None:
+        for f in range(FA, FB + 1):
+            t = (f - 1) / FPS
+            on = any(a <= t < b for a, b in pres)
+            t1 = (f - 2) / FPS
+            on1 = any(a <= t1 < b for a, b in pres)
+            if f == FA or on != on1:
+                g.hide(f, not on)
+    g.flush()
+    for a, b in HIDE.get(k, []):
+        for o in g.objects:
+            if o.type != "MESH":
+                continue
+            o.visible_camera = True
+            if a > T0:
+                o.keyframe_insert("visible_camera", frame=FA)
+            o.visible_camera = False
+            o.keyframe_insert("visible_camera", frame=max(FA, fr(a)))
+            if b < T1:
+                o.visible_camera = True
+                o.keyframe_insert("visible_camera", frame=fr(b))
+            for fc in (o.animation_data.action.fcurves if o.animation_data and o.animation_data.action and
+                       hasattr(o.animation_data.action, "fcurves") else []):
+                for kp in fc.keyframe_points:
+                    kp.interpolation = "CONSTANT"
+print("FACES", flush=True)
+
+# ------------------------------------------------------------------ props in hands
+CARD_M = bpy.data.materials.get("Invitation") or S._img_mat("Invitation", os.path.join(S.TEX, "invitation.png"),
+                                                             emit=0.15, rough=0.4)
+
+
+def in_hand(name, who, local, size, m, hand="hand_l", rot=(0, 0, 0)):
+    """a flat prop parented to a hand bone (bone parenting: no CHILD_OF jumps)."""
+    rig = CH[who].rig
+    o = P.plane((0, 0, 0), size, m, name=name)
+    o.parent, o.parent_type, o.parent_bone = rig, "BONE", hand
+    o.location = local
+    o.rotation_euler = rot
+    CH[who].objects.append(o)
+    return o
+
+
+def arm_ik(who, side, keys, target_fn, pole_off, name):
+    """the forearm reaches a target (IK, chain 2) with eased influence keys [(t, w)]."""
+    rig = CH[who].rig
+    tg = P.empty(f"{name} target")
+    pl = P.empty(f"{name} pole")
+    for f in range(FA, FB + 1):
+        t = (f - 1) / FPS
+        sc.frame_set(f)
+        p = target_fn(t)
+        tg.location = p
+        tg.keyframe_insert("location", frame=f)
+        hm = rig.matrix_world @ rig.pose.bones["head"].head
+        pl.location = hm + rig.matrix_world.to_3x3() @ Vector(pole_off)
+        pl.keyframe_insert("location", frame=f)
+    ik = rig.pose.bones[f"lowerarm_{side}"].constraints.new("IK")
+    ik.target, ik.chain_count, ik.use_tail, ik.pole_target = tg, 2, True, pl
+    ik.pole_angle = math.radians(-90 if side == "r" else 90)
+    for t_, w in keys:
+        ik.influence = w
+        ik.keyframe_insert("influence", frame=max(FA, min(FB, fr(t_))))
+    return ik
+
+
+def fwd_of(who, t, d=0.4, down=0.3, side=0.0):
+    """a point in front of someone's chest, in their facing."""
+    rig = CH[who].rig
+    if sc.frame_current != fr(t):
+        sc.frame_set(fr(t))
+    m = rig.matrix_world.to_3x3()
+    fwd = m @ Vector((0, -1, 0))
+    rgt = m @ Vector((-1, 0, 0))
+    return H(who, t) + Vector((fwd.x, fwd.y, 0)).normalized() * d + Vector((0, 0, -down)) + rgt * side
+
+
+if PART == "arrive":
+    # my invitation in my left hand, held up to read (9.0 - 12.0)
+    card = in_hand("My invitation", "me", (0.0, 0.09, 0.045), (0.12, 0.17), CARD_M, rot=(math.radians(90), 0, 0))
+    arm_ik("me", "l", [(T0, 1.0), (12.1, 1.0), (12.9, 0.0)], lambda t: fwd_of("me", t, 0.34, 0.36, -0.06),
+           (0.4, 0.3, -0.4), "My card arm")
+    card.hide_render = False
+    card.keyframe_insert("hide_render", frame=FA)
+    card.hide_render = True
+    card.keyframe_insert("hide_render", frame=fr(12.8))
+if PART == "room":
+    card = in_hand("Kazemi card", "kazemi", (0.0, 0.08, -0.04), (0.12, 0.17), CARD_M, hand="hand_r",
+                   rot=(math.radians(90), 0, 0))
+    O["card_bed"].hide_render = True
+    arm_ik("kazemi", "r", [(T0, 0.0), (39.9, 0.0), (40.4, 1.0), (42.7, 1.0), (43.2, 0.0)],
+           lambda t: fwd_of("kazemi", t, 0.42, -0.05, -0.12), (-0.4, 0.3, -0.4), "Kazemi card arm")
+
+# ------------------------------------------------------------------ doors, lights, flood, lightning
+if PART == "hook":
+    d = O["door199"]
+    for t_, a_ in ((0.0, 0), (1.15, 0), (1.9, 82), (6.4, 82), (8.7, 4), (END, 4)):
+        d.rotation_euler.z = math.radians(a_)
+        d.keyframe_insert("rotation_euler", index=2, frame=fr(t_))
+    O["room_lamp"].data.energy = 18
+    sp = O["corridor_spot"]
+    for t_, e in ((0, 900), (5.9, 900), (6.0, 0)):
+        sp.data.energy = e
+        sp.data.keyframe_insert("energy", frame=fr(t_))
+if PART == "room":
+    d = O["door199"]
+    d.rotation_euler.z = math.radians(88)
+    d.keyframe_insert("rotation_euler", index=2, frame=FA)
+    O["corridor_spot"].data.energy = 250
+if PART in ("arrive", "trial", "dark", "lift"):
+    tv = O["tv"]
+    if PART == "arrive":
+        tv.data.materials[0] = S._img_mat("TV flood", os.path.join(S.TEX, "tv_flood.png"), emit=1.6)
+    # rising water outside (the box's top starts at 1.1 m)
+    fl = bpy.data.objects["Flood"]
+    za, zb = {"arrive": (0.6, 0.8), "trial": (0.9, 1.05), "dark": (1.1, 1.2), "lift": (1.25, 1.3)}[PART]
+    for f_, z_ in ((FA, za), (FB, zb)):
+        fl.location.z = 0.55 + z_ - 1.1
+        fl.keyframe_insert("location", index=2, frame=f_)
+    lt = O["lightning"]
+    flashes = {"arrive": [10.5, 22.0, 26.4], "trial": [50.4, 63.9], "dark": [79.0, 81.0, 83.0, 84.6, 91.0],
+               "lift": []}[PART]
+    lt.data.energy = 0
+    lt.data.keyframe_insert("energy", frame=FA)
+    for t_ in flashes:
+        for dt, e in ((-0.05, 0), (0.0, 9000), (0.06, 1500), (0.12, 7000), (0.35, 0)):
+            if T0 <= t_ + dt <= T1:
+                lt.data.energy = e
+                lt.data.keyframe_insert("energy", frame=fr(t_ + dt))
+if PART == "dark":
+    # the power: flicker at the thunder, out until 87, flicker back
+    lights = [O["chandelier"]] + O["fills"] + O["under"]
+    base = {l.name: l.data.energy for l in lights}
+    emit_mats = [m for m in bpy.data.materials if m.name.startswith(("Crystal", "Sconce", "Wall sconce", "Sconce bulb"))]
+    keys = [(T0, 1), (79.1, 1), (79.2, 0.2), (79.3, 1), (79.45, 0.05), (79.55, 0.7), (79.7, 0), (86.9, 0),
+            (87.0, 0.6), (87.1, 0), (87.25, 1), (END, 1)]
+    for l in lights:
+        for t_, k_ in keys:
+            if T0 <= t_ <= T1 + 0.01:
+                l.data.energy = base[l.name] * k_
+                l.data.keyframe_insert("energy", frame=fr(min(t_, T1)))
+    for m in emit_mats:
+        p_ = m.node_tree.nodes["Principled BSDF"]
+        s0 = p_.inputs["Emission Strength"].default_value
+        for t_, k_ in keys:
+            if T0 <= t_ <= T1 + 0.01:
+                p_.inputs["Emission Strength"].default_value = s0 * k_
+                p_.inputs["Emission Strength"].keyframe_insert("default_value", frame=fr(min(t_, T1)))
+    # the flash that throws the gallery shadows (only at the lightning)
+    bpy.ops.object.light_add(type="SPOT", location=(-3.0, -2.6, 6.6))
+    fs = bpy.context.object
+    fs.name = "Flash spot"
+    fs.data.spot_size, fs.data.shadow_soft_size, fs.data.color = math.radians(22), 0.03, (0.8, 0.86, 1.0)
+    fs.rotation_euler = (Vector((-4.6, 18.0, 5.4)) - fs.location).to_track_quat("-Z", "Y").to_euler()
+    fs.data.energy = 0
+    fs.data.keyframe_insert("energy", frame=FA)
+    for t_ in (83.0, 84.6):
+        for dt, e in ((-0.05, 0), (0.0, 60000), (0.08, 12000), (0.16, 50000), (0.5, 0)):
+            fs.data.energy = e
+            fs.data.keyframe_insert("energy", frame=fr(t_ + dt))
+if PART == "lift":
+    a_, b_ = O["liftdoor_a"], O["liftdoor_b"]
+    for o, s in ((a_, -1), (b_, 1)):
+        y0 = o.location.y
+        for t_, u in ((T0, 1.0), (96.15, 1.0), (97.0, 0.0), (END, 0.0)):
+            o.location.y = y0 + s * 0.58 * u
+            o.keyframe_insert("location", index=1, frame=fr(min(t_, T1)))
+    sm = O["smudge"]
+    for t_, s_ in ((T0, 1.0), (104.3, 1.0), (104.7, 0.75), (105.0, 0.45), (105.3, 0.15), (105.5, 0.0), (END, 0.0)):
+        sm.scale = (1.35 * max(0.001, s_), 0.1, max(0.001, s_))
+        sm.keyframe_insert("scale", frame=fr(min(t_, T1)))
+    hb = bpy.data.materials["Hidden button"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
+    for t_, e in ((T0, 0.0), (B["glow"], 0.0), (B["glow"] + 0.15, 6.0), (B["glow"] + 0.3, 1.0), (B["glow"] + 0.5, 9.0),
+                  (END, 9.0)):
+        hb.default_value = e
+        hb.keyframe_insert("default_value", frame=fr(min(t_, T1)))
+    # my right hand wipes the smudge (104.2 - 105.5)
+    SMP = Vector((-9.6, 8.27, 1.74))
+    arm_ik("me", "r", [(T0, 0.0), (103.6, 0.0), (104.2, 1.0), (105.5, 1.0), (106.2, 0.0), (END, 0.0)],
+           lambda t: SMP + Vector((0.05 * math.sin((t - 104.2) * 15.0) if 104.2 < t < 105.5 else 0.0, 0.02, 0.0)),
+           (0.4, -0.3, -0.5), "My wipe arm")
+
+# ------------------------------------------------------------------ my head never fills the lens (POV parts)
+if "me" in CH:
+    ls = CH["me"].rig.pose.bones["head"].constraints.new("LIMIT_SCALE")
+    ls.use_max_x = ls.use_max_y = ls.use_max_z = True
+    ls.max_x = ls.max_y = ls.max_z = 0.001
+    ls.owner_space = "LOCAL"
+
+# ------------------------------------------------------------------ cameras
+cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))
+sc.collection.objects.link(cam)
+sc.camera = cam
+cam.data.clip_start = 0.05
+
+
+def aim(f, loc, tgt, lens):
+    cam.location = loc
+    cam.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+    cam.keyframe_insert("location", frame=f)
+    cam.keyframe_insert("rotation_euler", frame=f)
+    cam.data.lens = lens
+    cam.data.keyframe_insert("lens", frame=f)
+
+
+if PART == "hook":
+    for f in range(FA, FB + 1):
+        t = (f - 1) / FPS
+        if t < B["shadow"]:
+            u = ease(t / 4.0)
+            aim(f, (44.15, 3.9 - 0.25 * u, 1.62), (43.0, 0.0, 1.35 - 0.1 * u), 24 + 4 * u)       # slow push in
+        elif t < B["title"]:
+            u = ease((t - 4.0) / 2.0)
+            aim(f, (42.0, 2.0, 1.55), (43.3, 5.0, 1.95 + 0.1 * u), 38 + 4 * u)                    # the back wall
+        else:
+            u = ease((t - 6.0) / 3.0)
+            aim(f, (44.9 - 0.5 * u, -1.75, 1.55), (43.0, 0.0, 1.5), 30 + 8 * u)                   # door 199 shuts
+else:
+    def target(t):
+        if PART == "arrive":
+            if t < 12.2:
+                return H("me", t) + (fwd_of("me", t, 0.34, 0.4, -0.06) - H("me", t))   # the card
+            if t < 26.4:
+                s = speaker_at(t)
+                return H(s or "mom", t) + Vector((0, 0, -0.05))
+            if t < 29.8:
+                return TV
+            if t < 31.6:
+                return H("arian", t)
+            # thinking: my eyes go over everyone (left to right)
+            u = (t - 31.6) / (T1 - 31.6)
+            seq = ["nina", "masked", "soldier", "elena", "sadegh", "shahrokh", "jafar", "bahram", "kazemi"]
+            return H(seq[min(len(seq) - 1, int(u * len(seq)))], t)
+        if PART == "room":
+            if t < 37.6:
+                return Vector((8.95, 4.88, 2.1)) if t < 36.1 or t > 37.0 else H("jafar", t)
+            if t < 39.6:
+                return Vector((42.6, 2.6, 1.2))
+            return H("kazemi", t) + Vector((0, 0, -0.2 if 40.3 < t < 41.6 else 0.0))
+        if PART == "trial":
+            if 66.2 <= t < 69.4:
+                return H("shahrokh_foot", t) + Vector((0, 0, 0.05))                  # wet shoes
+            if 69.4 <= t < 72.2:
+                return H("masked", t)
+            if 72.2 <= t < 75.4:
+                return H("elena_hand_r", t)                                          # gloves
+            if 75.4 <= t < 79.0:
+                return H("jafar", t)
+            s = speaker_at(t)
+            if s == "mom":
+                return H("mom", t)
+            return H(s, t) if s else H("sadegh", t)
+        if PART == "dark":
+            if t < 80.0:
+                return Vector((0.0, 7.5, 9.6))                                       # the chandelier dies
+            if t < 81.6:
+                return H("nina", t)
+            if t < 82.6:
+                return Vector((3.0, 6.0, 1.6))
+            if t < 85.6:
+                return Vector((-4.6, 18.0, 5.4))                                     # the gallery wall: the shadows
+            if t < 87.6:
+                return Vector((-2.0, 6.0, 1.6))
+            if t < 90.6:
+                return H("mahsa", t) if t < 89.0 else H("masked", min(t, 86.8)) if False else Vector((-3.4, 6.6, 1.2))
+            return Vector((-4.6, 17.6, 4.9))
+        if PART == "lift":
+            if t < 96.0:
+                return Vector((-9.7, 9.2, 1.5))
+            if t < 97.2:
+                return Vector((-8.9, 9.0, 1.5))
+            if t < 102.6:
+                return Vector((-8.9, 9.0 - 0.3 * math.sin((t - 97.2) * 0.4), 1.45))   # the closed doors, thinking
+            if t < 103.0:
+                return Vector((-9.6, 8.22, 1.4))
+            return Vector((-9.6, 8.22, 1.72 if t > 103.4 else 1.55))
+        return H("sadegh", t)
+
+    LENS = {"lift": lambda t: 26 + 14 * ease((t - 102.8) / 1.0) + 6 * ease((t - 107.0) / 3.0),
+            "room": lambda t: 24 if t >= 37.6 else 30}.get(PART, lambda t: 24)
+    yaw = pitch = None
+    prev_h = None
+    for f in range(FA, FB + 1):
+        t = (f - 1) / FPS
+        hh = H("me", t)
+        if f in CUTS:
+            prev_h = yaw = None
+        hh = hh if prev_h is None else prev_h.lerp(hh, 0.45)
+        prev_h = hh.copy()
+        g = target(t) - hh
+        ty = math.atan2(-g.x, g.y)
+        tp = math.atan2(g.z, Vector((g.x, g.y)).length)
+        if yaw is None:
+            yaw, pitch = ty, tp
+        k = 0.16
+        dyaw = (ty - yaw + math.pi) % (2 * math.pi) - math.pi
+        yaw += dyaw * k
+        pitch += (tp - pitch) * k
+        fwd = Vector((-math.sin(yaw) * math.cos(pitch), math.cos(yaw) * math.cos(pitch), math.sin(pitch)))
+        cam.location = hh + Vector((0, 0, 0.04)) + Vector((fwd.x, fwd.y, 0)).normalized() * 0.1
+        cam.rotation_euler = (math.pi / 2 + pitch, 0, yaw)
+        cam.keyframe_insert("location", frame=f)
+        cam.keyframe_insert("rotation_euler", frame=f)
+        cam.data.lens = LENS(t)
+        cam.data.keyframe_insert("lens", frame=f)
+
+# ------------------------------------------------------------------ look
+G.finish_looks()
+w = bpy.data.worlds.new("W")
+sc.world = w
+w.use_nodes = True
+next(n for n in w.node_tree.nodes if n.type == "BACKGROUND").inputs["Color"].default_value = (0.008, 0.01, 0.016, 1)
+sc.render.engine = "BLENDER_EEVEE"
+sc.eevee.taa_render_samples = int(os.environ.get("SAMPLES", "8"))
+for attr, v in (("use_raytracing", False), ("shadow_ray_count", 1), ("shadow_step_count", 4)):
+    if hasattr(sc.eevee, attr):
+        setattr(sc.eevee, attr, v)
+sc.view_settings.view_transform = "AgX"
+sc.view_settings.look = "AgX - Medium High Contrast" if PART in ("hook", "dark") else "None"
+sc.render.resolution_x, sc.render.resolution_y = 540, 960
+sc.render.film_transparent = False
+
+# ------------------------------------------------------------------ outputs
+os.makedirs(os.path.join(HERE, "report"), exist_ok=True)
+if "--check" in args:
+    rep = []
+    for k, spans in STAND.items():
+        r_ = []
+        for a, b in spans:
+            fa, fb = max(FA, fr(a)), min(FB, fr(b))
+            if fb - fa >= 12:
+                r_ += MO.check(CH[k], fa, fb, cuts=CUTS)
+        rep.append(f"== {k}: {len(r_)} findings")
+        rep += [str(x) for x in r_[:30]]
+    open(os.path.join(HERE, "report", f"motion_{PART}.txt"), "w").write("\n".join(rep) + "\n")
+    print("\n".join(rep[:80]))
+if "--still" in args:
+    os.makedirs(os.path.join(HERE, "test"), exist_ok=True)
+    for f in [int(v) for v in args[args.index("--still") + 1].split(",")]:
+        sc.frame_set(f)
+        sc.render.filepath = os.path.join(HERE, "test", f"{PART}_{f:04d}.png")
+        bpy.ops.render.render(write_still=True)
+if "--save" in args:
+    os.makedirs(os.path.join(HERE, "blend"), exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "blend", f"{PART}.blend"))
+if "--preview" in args:
+    i = args.index("--preview")
+    a, b, st_ = int(args[i + 1]), int(args[i + 2]), int(args[i + 3])
+    sc.render.resolution_percentage = 50
+    os.makedirs(os.path.join(HERE, "preview"), exist_ok=True)
+    for f in range(a, b + 1, st_):
+        sc.frame_set(f)
+        sc.render.filepath = os.path.join(HERE, "preview", f"p_{f:04d}.png")
+        bpy.ops.render.render(write_still=True)

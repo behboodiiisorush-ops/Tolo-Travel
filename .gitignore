@@ -152,3 +152,7 @@ blender/again/post_tmp/
 blender/again/audio/
 blender/hotel/test/
 blender/hotel/*.log
+blender/hotel/blend/
+blender/hotel/frames*/
+blender/hotel/preview/
+blender/hotel/out/
