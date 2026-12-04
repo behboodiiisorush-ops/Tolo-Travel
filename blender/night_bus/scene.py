@@ -363,6 +363,19 @@ for f in range(1, N + 1):
     cam.keyframe_insert("location", frame=f)
     cam.keyframe_insert("rotation_quaternion", frame=f)
 
+if "--dbg" in sys.argv:
+    for f in (12, 45, 170):
+        sc.frame_set(f)
+        for who in ("me", "arian"):
+            r = CH[who].rig
+            hd = (r.matrix_world @ r.pose.bones["head"].matrix).translation
+            pv = (r.matrix_world @ r.pose.bones["pelvis"].matrix).translation
+            print("DBG", f, who, "head", tuple(round(v, 2) for v in hd), "pelvis", tuple(round(v, 2) for v in pv),
+                  "rig", tuple(round(v, 2) for v in r.location), "rz", round(r.rotation_euler[2], 2))
+        print("DBG cam", f, tuple(round(v, 2) for v in cam.matrix_world.translation))
+    print("DBG rows", ROWS[4], ROWS[5])
+    sys.exit(0)
+
 # ------------------------------------------------------------------ look: flat 2D cartoon, bold ink
 sc.frame_set(1)
 T.SAT = 0.75
