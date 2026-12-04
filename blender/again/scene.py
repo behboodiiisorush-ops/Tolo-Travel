@@ -343,7 +343,8 @@ def act(who, clip, t0, t1, path, blend=12, **kw):
 # facing: 0 = +Y, 90 = -X, 180 = -Y, -90 = +X
 ME = Path([(0, (2.5, 1.45, 0), -68), (B["vision"] + 0.2, (2.5, 1.45, 0), -68), (42.4, (1.1, 1.85, 0), 67),
            (43.6, (-0.25, 1.95, 0), 94), (44.6, (-0.25, 1.95, 0), 142), (45.6, (-0.7, 1.35, 0), 150),
-           (B["to_door"], (-0.7, 1.35, 0), 150), (B["to_door"] + 0.8, (-0.45, 1.15, 0), 207),
+           (B["knock1"], (-0.7, 1.35, 0), 150), (B["knock1"] + 1.0, (-0.4, 1.55, 0), 300), (B["knock1"] + 1.8, (-0.3, 1.6, 0), 205),
+           (B["to_door"], (-0.3, 1.6, 0), 205), (B["to_door"] + 0.8, (-0.25, 1.25, 0), 190),
            (B["to_door"] + 2.0, (-0.15, 0.92, 0), 180), (B["close"] + 0.6, (-0.15, 0.92, 0), 180),
            (B["close"] + 1.8, (-0.15, 1.4, 0), 64), (END, (-0.15, 1.4, 0), 64)])
 NI = Path([(0, (5.05, 2.5, 0), 90), (B["to_kitchen"] - 0.3, (5.05, 2.5, 0), 90), (B["to_kitchen"] + 0.3, (4.75, 2.4, 0), 95),
@@ -360,7 +361,9 @@ act("me", "breathing_idle", 0.0, B["vision"] + 0.2, ME)
 act("me", "walking", B["vision"] + 0.2, 43.6, ME, in_place=True, loop=True, speed=walk_speed(ME, B["vision"] + 0.2, 43.6), blend=12)
 act("me", "breathing_idle", 43.6, 44.6, ME, blend=12)
 act("me", "walking", 44.6, 45.8, ME, in_place=True, loop=True, speed=0.7, blend=8)
-act("me", "breathing_idle", 45.8, B["to_door"], ME, blend=14)
+act("me", "breathing_idle", 45.8, B["knock1"], ME, blend=14)
+act("me", "walking", B["knock1"], B["knock1"] + 1.8, ME, in_place=True, loop=True, speed=0.45, blend=10)
+act("me", "breathing_idle", B["knock1"] + 1.8, B["to_door"], ME, blend=14)
 act("me", "walking", B["to_door"], B["to_door"] + 2.0, ME, in_place=True, loop=True, speed=walk_speed(ME, B["to_door"], B["to_door"] + 2.0), blend=12)
 act("me", "opening_door_inwards", B["to_door"] + 2.0, B["close"] - 0.2, ME, in_place=True, blend=12, speed=0.9)
 act("me", "breathing_idle", B["close"] - 0.2, B["close"] + 0.6, ME, blend=16)
@@ -382,9 +385,9 @@ act("nina", "hands_forward_gesture", B["grab"] + 3.0, 51.6, NI, blend=14, speed=
 act("nina", "breathing_idle", 51.6, 58.8, NI, blend=20)
 act("nina", "thinking", 58.8, 62.4, NI, blend=20, speed=0.85)
 act("nina", "breathing_idle", 62.4, B["dark2"], NI, blend=20)
-act("nina", "nervously_look_around", B["dark2"], 68.6, NI, blend=12)
+act("nina", "nervously_look_around", B["dark2"], 68.6, NI, blend=12, in_place=True)
 act("nina", "walking", 68.6, 71.0, NI, in_place=True, loop=True, speed=walk_speed(NI, 68.6, 70.2), blend=12)
-act("nina", "nervously_look_around", 71.0, B["knock2"], NI, blend=14, speed=0.8)
+act("nina", "nervously_look_around", 71.0, B["knock2"], NI, blend=14, speed=0.8, in_place=True)
 act("nina", "terrified", B["knock2"], END, NI, blend=8, src_from=0.2)
 # Mom on the landing
 act("mom", "breathing_idle", 0.0, 69.4, MOM)
@@ -399,7 +402,7 @@ if "--probe" in sys.argv:
         print("PROBE", f, round(math.degrees(CH["nina"].rig.rotation_euler.z) - 180, 1), tuple(round(v, 2) for v in CH["nina"].rig.location),
               NI.at((f - 1) / FPS))
     sys.exit(0)
-STAND = {"me": [(0.4, B["vision"] - 0.2), (46.4, B["to_door"] - 0.4), (B["close"] + 2.9, END)],
+STAND = {"me": [(0.4, B["vision"] - 0.2), (46.4, B["knock1"] - 0.4), (B["knock1"] + 2.4, B["to_door"] - 0.4), (B["close"] + 2.9, END)],
          "nina": [(0.4, 29.9), (30.9, B["dark"] - 0.1), (52.6, 58.6), (72.3, B["knock2"] - 1.8)],
          "mom": [(0.4, END)]}
 LOCKS = {}
