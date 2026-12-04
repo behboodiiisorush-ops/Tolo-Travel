@@ -18,6 +18,16 @@
 - Older cartoon (toon) films: `blender/school_pov/`, `blender/train_pov/` — workflow skill `/film-toon`.
 
 ## Rules the user set
+- **Blender is always installed (the user, 2026-12-04: a standing order).** The environment's setup script
+  installs the full Blender 5.3 program (`blender` → `/opt/blender/blender-5.3.0-linux-x64/blender`) and the bpy
+  module + MPFB + assets (`blender/cast/setup.sh`) in every new chat. If `blender` is missing in a session, run the
+  install lines from the setup script (download.blender.org is allowed) before anything else — never work without it.
+- **Every character ever made is saved and reusable (same order).** The library is `blender/library/`
+  (read `blender/library/INDEX.md`): one self-contained .blend per character in `characters/<system>/<key>.blend`
+  with a preview .png, loaded with `blender/library/load.py` (`load("sheet/hero")`). When a new character is made or
+  an existing one changes, rebuild/save it there in the same chat (`build_one.py <system> <key>`) and add it to
+  `INDEX.md` + `build_all.sh`. The ready-made rigs of `blender/ANIMATION_STUDIO/01_CHARACTER_LIBRARY/` and
+  `blender/BLENDER_ANIMATION/CHARACTERS/` are part of the library too.
 - **Every film is first-person POV of «من»** (the camera is my eyes, my own hands/phone in frame) — no
   outside "third-person" camera. The look must be cinematic or a deliberate style the user picked
   (offer a few styles as sample stills when starting something new).

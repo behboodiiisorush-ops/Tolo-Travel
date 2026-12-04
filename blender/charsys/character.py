@@ -20,9 +20,9 @@ import props as P
 
 # face / body shape: MakeHuman target name -> weight
 STYLE = {
-    "l-eye-scale-incr": 1.0, "r-eye-scale-incr": 1.0,
-    "l-eye-height2-incr": 0.8, "r-eye-height2-incr": 0.8, "l-eye-height1-incr": 0.5, "r-eye-height1-incr": 0.5,
-    "l-eye-height3-incr": 0.5, "r-eye-height3-incr": 0.5,
+    "l-eye-scale-incr": 1.2, "r-eye-scale-incr": 1.2,
+    "l-eye-height2-incr": 1.8, "r-eye-height2-incr": 1.8, "l-eye-height1-incr": 1.0, "r-eye-height1-incr": 1.0,
+    "l-eye-height3-incr": 1.0, "r-eye-height3-incr": 1.0, "l-eye-move-out": 0.0,
     "head-round": 0.45, "head-age-decr": 0.7, "head-scale-vert-incr": 0.2, "head-scale-horiz-incr": 0.3,
     "forehead-scale-vert-incr": 0.3,
     "nose-scale-horiz-decr": 0.55, "nose-scale-vert-decr": 0.45, "nose-scale-depth-decr": 0.45, "nose-point-up": 0.3,
@@ -35,7 +35,7 @@ HEAD_SCALE = 1.22          # cartoon proportion: the head (with eyes, hair, brow
 
 SHEET = {
     "hero": dict(fa="من", gender=1.0, age=0.42, height=0.6, weight=0.4, muscle=0.42,
-                 skin=(0.96, 0.76, 0.63), hair=("quiff", (0.035, 0.03, 0.035)), brow="eyebrow006",
+                 skin=(0.96, 0.76, 0.63), hair=("wavy", (0.03, 0.026, 0.03)), brow="eyebrow006",
                  clothes={"mindfront_knitted_sweater_01": (0.23, 0.42, 0.85), "mindfront_male_trousers_1": (0.1, 0.13, 0.27),
                           "culturalibre_sneakers": (0.93, 0.93, 0.93)}),
 }
@@ -67,6 +67,12 @@ def _lerp_table(tab, x):
 HAIRLINE = {
     "quiff": [(0, 0.50), (25, 0.47), (42, 0.36), (55, 0.24), (64, 0.0), (70, -0.1), (76, -0.1), (82, 0.06),
               (100, 0.04), (112, -0.25), (140, -0.55), (180, -0.66)],
+}
+HAIRLINE["wavy"] = HAIRLINE["quiff"]
+# lock shape per style: top volume, fringe lift, wave amplitude / count, locks falling onto the forehead
+HAIRSTYLE = {
+    "quiff": dict(vol=0.008, fringe=0.026, wave=0.0, waves=0.0, fall=0, length=0.06),
+    "wavy": dict(vol=0.017, fringe=0.03, wave=0.0045, waves=1.3, fall=0, length=0.07),   # the sheet's blue-sweater boy
 }
 
 
@@ -221,6 +227,7 @@ def hair_clumps(ch, F, style, mat, seed=3):
     R = random.Random(seed)
     roots = [F.pts[i] for i in F.keep if hair_weight(F, F.pts[i], style) > 0.9 and F.pts[i].z > F.eye_z - 0.2]
     R.shuffle(roots)
+    HS = HAIRSTYLE[style]
     bm = bmesh.new()
     used = []
     for r in roots:
@@ -234,7 +241,7 @@ def hair_clumps(ch, F, style, mat, seed=3):
         used.append(r)
         uh = _lerp_table(HAIRLINE[style], ang)
         fringe = M.smooth(0.16, 0.0, u - uh) * M.smooth(60, 25, ang)   # roots right behind the forehead line
-        L = (0.06 + 0.06 * top + 0.01 * fringe) * R.uniform(0.85, 1.15)
+        L = (HS["length"] + 0.06 * top + 0.01 * fringe) * R.uniform(0.85, 1.15)
         W = (0.011 + 0.004 * top) * R.uniform(0.85, 1.15)
         N = 18
         p, (q, n) = r, F.surf(r)
@@ -253,16 +260,41 @@ def hair_clumps(ch, F, style, mat, seed=3):
         if len(path) < 4:
             continue
         k = len(path)
+        ph = R.uniform(0, 2 * math.pi)
         widths, thick, out = [], [], []
         for i, (q, n) in enumerate(zip(path, nrms)):
             t = i / (k - 1)
             bump = math.sin(math.pi * min(1.0, t * 1.3)) ** 0.7
-            h = 0.0012 + 0.0033 * M.smooth(0.0, 0.3, t) + (0.008 * top + 0.026 * fringe) * bump * (1 - 0.5 * t) - (0.0045 + 0.002 * top) * t ** 2.5
-            out.append(q + n * h)
+            h = 0.0012 + 0.0033 * M.smooth(0.0, 0.3, t) + (HS["vol"] * top + HS["fringe"] * fringe) * bump * (1 - 0.5 * t) - (0.0045 + 0.002 * top) * t ** 2.5
+            tg = (path[min(i + 1, k - 1)] - path[max(i - 1, 0)]).normalized()
+            wv = HS["wave"] * math.sin(2 * math.pi * HS["waves"] * t + ph) * M.smooth(0.0, 0.35, t)
+            out.append(q + n * h + tg.cross(n) * wv)
             widths.append(W * (1.0 - 0.8 * t ** 1.8) * (0.55 + 0.45 * M.smooth(0.0, 0.3, t)))
             thick.append(W * (0.14 + 0.36 * top + 0.2 * fringe) * (1.0 - 0.6 * t) * (0.4 + 0.6 * M.smooth(0.0, 0.3, t)))
         path = out
         _tube(bm, path, widths, thick, nrms)
+    for j in range(HS["fall"]):                                       # loose locks falling onto the forehead
+        x = (-0.025 + 0.022 * j + R.uniform(-0.004, 0.004))
+        uh = _lerp_table(HAIRLINE[style], 0)
+        r0, n0 = F.surf(Vector((x, F.front + 0.02, F.eye_z + (uh + 0.18) * F.H)))
+        N = 12
+        L = 0.05 + 0.01 * R.uniform(-1, 1)
+        p, path, nrms = r0, [], []
+        for i in range(N):
+            q, n = F.surf(p)
+            path.append(q)
+            nrms.append(n)
+            d = Vector((0.25 * (1 if j % 2 else -1), -0.4, -1.0))
+            d -= n * d.dot(n)
+            p = q + d.normalized() * (L / (N - 1))
+        out, widths, thick = [], [], []
+        for i, (q, n) in enumerate(zip(path, nrms)):
+            t = i / (N - 1)
+            h = 0.004 + 0.012 * math.sin(math.pi * min(1.0, t * 1.6)) * (1 - 0.6 * t) + 0.002 * t
+            out.append(q + n * h)
+            widths.append(0.0075 * (1.0 - 0.85 * t ** 1.5))
+            thick.append(0.0035 * (1.0 - 0.6 * t))
+        _tube(bm, out, widths, thick, nrms)
     me = bpy.data.meshes.new(ch.name + " hair")
     bm.to_mesh(me)
     bm.free()
@@ -297,8 +329,8 @@ def eyebrows(ch, F, mat):
             q, n = F.surf(q + n * 0.002)
             path.append(q + n * 0.0012)
             nrms.append(n)
-            wid.append(0.0058 * (1.0 - 0.5 * t) * (0.75 + 0.25 * M.smooth(0.0, 0.15, t)))
-            th.append(0.0016)
+            wid.append(0.0075 * (1.0 - 0.5 * t) * (0.75 + 0.25 * M.smooth(0.0, 0.15, t)))
+            th.append(0.0022)
         _tube(bm, path, wid, th, nrms, nseg=8)
     me = bpy.data.meshes.new(ch.name + " brows")
     bm.to_mesh(me)
@@ -347,17 +379,57 @@ def stylized_skin(ch, rgb):
                         n.inputs["Subsurface Scale"].default_value = 0.02
 
 
+def _eye_build(nt, bsdf, c):
+    """Cartoon eyes: dark-brown iris, black pupil, clean white (from the texture's brightness)."""
+    g = nt.nodes.new("ShaderNodeRGBToBW")
+    nt.links.new(c, g.inputs[0])
+    r = nt.nodes.new("ShaderNodeValToRGB")
+    e = r.color_ramp.elements
+    e[0].position, e[0].color = 0.12, (0.005, 0.004, 0.004, 1)
+    e[1].position, e[1].color = 0.62, (0.93, 0.91, 0.88, 1)
+    for pos, col in ((0.2, (0.02, 0.008, 0.004)), (0.38, (0.05, 0.02, 0.008)), (0.52, (0.12, 0.05, 0.018))):
+        el = e.new(pos)
+        el.color = col + (1,)
+    nt.links.new(g.outputs[0], r.inputs[0])
+    return r.outputs[0]
+
+
+def _big_targets():
+    """MPFB clamps target weights to 1; cartoon eyes need more. Patch while the body + eyes are built/fitted."""
+    orig = M.TargetService.load_target
+
+    def load(obj, path, *, weight=0.0, name=None):
+        r = orig(obj, path, weight=min(weight, 1.0), name=name)
+        if weight > 1.0:
+            kb = obj.data.shape_keys.key_blocks[name]
+            kb.slider_max = max(kb.slider_max, weight)
+            kb.value = weight
+        return r
+    M.TargetService.load_target = staticmethod(load)
+    return orig
+
+
 def build(key, name=None):
     d = SHEET[key]
-    body, rig, parts = M.build_human(
+    orig = _big_targets()
+    try:
+        body, rig, parts = M.build_human(
         name or key.capitalize(), gender=d["gender"], age=d["age"], height=d["height"], weight=d["weight"],
         muscle=d["muscle"], skin="young_caucasian_male" if d["gender"] > 0.5 else "young_caucasian_female",
         skin_type="ENHANCED_SSS", hair=None, brow=None, clothes=list(d["clothes"]),
         subdiv=2, style=STYLE)
+    finally:
+        M.TargetService.load_target = orig
     ch = cast.Character(key, d, body, rig, parts, "hero")
     stylized_skin(ch, d["skin"])
-    for o in parts.get("Eyebrows", []):
-        M.tint(o, d["hair"][1])
+    for o in parts.get("Eyes", []):
+        for m in o.data.materials:
+            b = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+            if b:
+                b.inputs["Roughness"].default_value = 0.05
+                if "Coat Weight" in b.inputs:
+                    b.inputs["Coat Weight"].default_value = 0.5
+                    b.inputs["Coat Roughness"].default_value = 0.03
     for asset, col in d["clothes"].items():
         for o in parts.get("by_asset", {}).get(asset, []):
             M.set_color(o, col, keep=0.22)
