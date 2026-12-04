@@ -150,3 +150,5 @@ blender/again/*.log
 blender/again/.chain.lock
 blender/again/post_tmp/
 blender/again/audio/
+blender/hotel/test/
+blender/hotel/*.log
