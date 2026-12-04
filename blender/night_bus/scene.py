@@ -150,24 +150,34 @@ BLUEM = P.emit("Bar blue", (0.1, 0.3, 1.0), 0.0)
 bar_r = box(tuple(CAR + Vector((-0.35, 0.3, 1.3))), (0.6, 0.25, 0.12), REDM, "Light bar red")
 bar_b = box(tuple(CAR + Vector((0.35, 0.3, 1.3))), (0.6, 0.25, 0.12), BLUEM, "Light bar blue")
 
-# ------------------------------------------------------------------ people
+# ------------------------------------------------------------------ people: studio cartoon characters
+# (MakeHuman body + hand-built round cartoon head, big eyes) like the reference look
+import characters as C  # noqa: E402
 ME_SEAT = Vector((-0.86, ROWS[5], 0))
 AR_SEAT = Vector((-0.42, ROWS[5], 0))
 CH = {}
 for key, name in (("me_bus", "me"), ("arian_bus", "arian")):
-    ch = cast.spawn(key)
-    T.register(ch, key, realistic=True)
-    cast.comic_eyes(ch)
+    ch = C.spawn(key, name=name.capitalize())
+    T.register(ch, key)
     CH[name] = ch
+TOPS = ["elvs_crude_t-shirt_male", "elvs_hooded_sweat_jacket1", "mindfront_knitted_sweater_02", "namuhekam_male_polo_shirt"]
+TOPCOL = [(0.85, 0.3, 0.12), (0.15, 0.55, 0.25), (0.9, 0.75, 0.15), (0.55, 0.2, 0.55), (0.2, 0.45, 0.75),
+          (0.75, 0.15, 0.15), (0.95, 0.95, 0.95), (0.3, 0.3, 0.35), (0.95, 0.55, 0.15)]
+HAIRS = ["short", "messy", "bob", "wavy", "bun"]
+HAIRCOL = [(0.06, 0.05, 0.05), (0.75, 0.3, 0.1), (0.3, 0.18, 0.1), (0.55, 0.42, 0.25), (0.08, 0.06, 0.05)]
 EXTRA = []
 spots = [(-0.86, 0), (0.42, 1), (0.86, 1), (-0.42, 2), (0.86, 3), (-0.86, 3), (0.42, 4), (0.86, 6), (0.42, 7)]
 for i, (x, row) in enumerate(spots):
-    kind = "student" if i % 2 else "passerby"
-    ch = cast.spawn_extra(kind, i + 3)
-    d = cast.extra_def(kind, i + 3)
-    T.SKIN[ch.name] = (tuple(c * 0.78 for c in d.get("skin_tint", cast.WARM)),
-                       {k: v for k, v in d.get("clothes", {}).items() if v})
-    cast.comic_eyes(ch)
+    g = 1.0 if i % 3 else 0.0
+    key = f"pax{i}"
+    C.SHEET[key] = dict(fa=f"مسافر {i}", desc="passenger", gender=g, age=R.uniform(0.4, 0.6), height=R.uniform(0.4, 0.6),
+                        weight=R.uniform(0.4, 0.6), skin=R.choice([(0.86, 0.68, 0.55), (0.8, 0.6, 0.45), (0.6, 0.42, 0.3),
+                                                                   (0.88, 0.72, 0.6)]),
+                        hair=(R.choice(HAIRS if g < 0.5 else ["short", "messy", "wavy"]), R.choice(HAIRCOL)),
+                        clothes={R.choice(TOPS): TOPCOL[i % len(TOPCOL)], "punkduck_male_classic_jeans": (0.15, 0.17, 0.25),
+                                 "culturalibre_sneakers": (0.9, 0.9, 0.9)})
+    ch = C.spawn(key, name=f"Pax{i}")
+    T.register(ch, key)
     EXTRA.append((ch, Vector((x, ROWS[row], 0))))
 
 
@@ -250,20 +260,29 @@ for t, e in ((0, 0), (PH0, 0), (PH0 + 0.4, 5), (END, 5)):
     ph_light.data.energy = e
     ph_light.data.keyframe_insert("energy", frame=fr(t))
 
-# ------------------------------------------------------------------ faces
+# ------------------------------------------------------------------ faces (studio face rig: lids, brows, mouth, eyes look)
 WORRY = {"me": [(0, 0.3), (1.2, 1.2)], "arian": [(0, 0.3), (1.2, 1.4), (3.0, 1.8), (8.4, 1.6)]}
-for who, ch in CH.items():
-    for f in range(1, N + 1):
+ME_EYES = lambda: (CH["me"].rig.matrix_world @ CH["me"].rig.pose.bones["head"].matrix).translation + Vector((0, 0, 0.12))
+LOOKS_AT = {"arian": [(0.0, lambda: Vector((-0.4, -3.0, 1.2))), (1.3, ME_EYES), (3.0, lambda: Vector((0.4, -2.0, 1.4))),
+                      (5.0, ME_EYES), (8.3, lambda: phone.matrix_world.translation)]}
+for who, ch in list(CH.items()) + [(f"pax{i}", c) for i, (c, _) in enumerate(EXTRA)]:
+    for f in range(1, N + 1, 1):
         t = (f - 1) / FPS
         w = 0.0
-        for a, v in WORRY.get(who, []):
+        for a, v in WORRY.get(who, [(0, 0.2)]):
             if t >= a:
                 w = v
-        st = dict(t=t, seed=ch.seed, worry=w, talking=speaking(who, t), zombie=0.0)
-        sk = ch.body.data.shape_keys
-        for k, v in anim.face(st).items():
-            if k in ch.keys:
-                ch._put(sk, f'key_blocks["{k}"].value', 0, f, max(0.0, min(1.0, v)))
+        st = dict(t=t, seed=getattr(ch, "seed", 0), worry=w, talking=speaking(who, t))
+        la = None
+        for a, fn in LOOKS_AT.get(who, []):
+            if t >= a:
+                la = fn
+        if la is not None:
+            sc.frame_set(f)
+            st["look_at"] = la()
+        elif who.startswith("pax") and t > 3.0:        # everybody looks ahead at the police lights
+            st["look_at"] = Vector((0.6, -3.0, 1.4))
+        ch.face_pose(f, t, st)
     ch.flush()
 
 # ------------------------------------------------------------------ lights: dim cool cabin, red / blue from ahead from 2.8 s
@@ -306,7 +325,7 @@ for t, y in ((0.0, -14.0), (1.0, -1.6), (1.4, 0.0), (END, 0.0)):
 me = CH["me"]
 POV_HIDDEN = []
 for o in me.objects:
-    if o.type == "MESH" and o is not me.body and not any(k in o.name.lower() for k in ("tank", "cargo", "shoe")):
+    if o.type == "MESH" and o is not me.body and not any(k in o.name.lower() for k in ("tank", "cargo", "sneaker")):
         if o.animation_data:
             o.animation_data_clear()
         o.hide_render = True
@@ -386,10 +405,10 @@ scr.data.materials.append(glow2)
 for m_, col, s_ in ((LIGHT, (0.85, 0.9, 1.0), 3.0),):
     pass
 inked = [o for o in bpy.data.objects if o.type == "MESH" and not any(
-    k in o.name.lower() for k in ("high-poly", "lash", "brow", "teeth", "tongue", "screen", "light", "road", "verge",
-                                  "hill", "floor", "ceiling", "bar "))]
+    k in o.name.lower() for k in ("high-poly", "lash", "teeth", "tongue", "screen", "light", "road", "verge",
+                                  "hill", "floor", "ceiling", "bar ", "pupil", "glint", "lid", "mouth"))]
 mine = set(me.objects)
-T.ink([o for o in inked if o not in mine], 0.008)
+T.ink([o for o in inked if o not in mine], 0.009)
 T.ink([o for o in inked if o in mine], 0.0015)
 sc.render.resolution_x, sc.render.resolution_y = 540, 960
 sc.view_settings.view_transform = "Standard"

@@ -59,6 +59,15 @@ SHEET["intruder"] = dict(fa="نقاب‌دار", desc="masked intruder, black kn
                          gender=1.0, age=0.6, height=0.7, weight=0.62, skin=(0.07, 0.07, 0.08), hair=None, mask=(0.06, 0.06, 0.07),
                          clothes={"elvs_crude_t-shirt_male": (0.06, 0.06, 0.07), "elvs_hooded_sweat_jacket1": (0.07, 0.07, 0.08),
                                   "punkduck_male_classic_jeans": (0.08, 0.08, 0.09), "culturalibre_male_boots": (0.05, 0.05, 0.05)})
+# «قانون‌ها — اتوبوس شب» (blender/night_bus): the same two in their bus-trip clothes
+SHEET["me_bus"] = dict(fa="من", desc="POV, white tank top, camo cargo pants (only the arms are seen)",
+                       gender=1.0, age=0.45, height=0.55, weight=0.48, skin=(0.84, 0.65, 0.5), hair=("messy", (0.07, 0.05, 0.05)),
+                       clothes={"elvs_male_tankshirt1": (0.94, 0.94, 0.92), "cortu_cargo_pants": (0.36, 0.38, 0.24),
+                                "culturalibre_sneakers": (0.92, 0.92, 0.9)})
+SHEET["arian_bus"] = dict(fa="آرین", desc="dark hoodie, jeans, messy black hair",
+                          gender=1.0, age=0.45, height=0.6, weight=0.47, skin=(0.8, 0.6, 0.45), hair=("messy", (0.06, 0.05, 0.05)),
+                          clothes={"elvs_hooded_sweat_jacket1": (0.1, 0.1, 0.13), "punkduck_male_classic_jeans": (0.16, 0.2, 0.3),
+                                   "culturalibre_male_boots": (0.12, 0.12, 0.12)})
 ZOMBIE_SKIN = (0.6, 0.66, 0.56)
 
 
