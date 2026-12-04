@@ -85,3 +85,13 @@
   ~6 worker chats with create_session, each rendering its range (`chain.sh A B`, see `blender/bird/chain.sh`)
   with a keep-alive waiter and pushing only its frames to its own branch `claude/<film>-frames-a…f`;
   collect the branches, post, deliver, archive the workers.
+
+## Nightly YouTube LIVE (set up 2026-12-04, chat «نصب‌شده‌ها» → «چت جدید و live نوشتن»)
+- Goal: every night 22:00–24:00 Berlin, a YouTube live that plays ALL the channel's films in the order they were made.
+- Files: `live/` on branch `claude/great-newton-w2xf6z` (README.md, live.bat, live.sh, setup_windows.bat,
+  playlist.txt = films 01–47 with YouTube links; 48 = shelter6_voice.mp4 «پناهگاه ۶»; new films get the next number).
+- It must run on the user's Windows PC (`C:\Users\49157\live`, key.txt = stream key, never in chat). A cloud chat
+  cannot stream (no route to the YouTube ingest), so: either a **local** Claude Code chat on that folder, or Remote
+  Control (Settings → Code → allow phone/claude.ai to start sessions; needs approval on the phone) and then
+  list_computer_folders + request_computer_folder from the cloud chat.
+- In YouTube Studio: Auto-start on, DVR off. Status 2026-12-04 16:30 Berlin: folder added, connection not yet working.
