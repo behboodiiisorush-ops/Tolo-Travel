@@ -387,7 +387,7 @@ act("nina", "thinking", 58.8, 62.4, NI, blend=20, speed=0.85)
 act("nina", "breathing_idle", 62.4, B["dark2"], NI, blend=20)
 act("nina", "nervously_look_around", B["dark2"], 68.6, NI, blend=12, in_place=True)
 act("nina", "walking", 68.6, 71.0, NI, in_place=True, loop=True, speed=walk_speed(NI, 68.6, 70.2), blend=12)
-act("nina", "nervously_look_around", 71.0, B["knock2"], NI, blend=14, speed=0.8, in_place=True)
+act("nina", "breathing_idle", 71.0, B["knock2"], NI, blend=16, speed=0.8)      # frozen, listening
 act("nina", "terrified", B["knock2"], END, NI, blend=8, src_from=0.2)
 # Mom on the landing
 act("mom", "breathing_idle", 0.0, 69.4, MOM)
@@ -403,7 +403,7 @@ if "--probe" in sys.argv:
               NI.at((f - 1) / FPS))
     sys.exit(0)
 STAND = {"me": [(0.4, B["vision"] - 0.2), (46.4, B["knock1"] - 0.4), (B["knock1"] + 2.4, B["to_door"] - 0.4), (B["close"] + 2.9, END)],
-         "nina": [(0.4, 29.9), (30.9, B["dark"] - 0.1), (52.6, 58.6), (72.6, 77.6)],
+         "nina": [(0.4, 29.9), (30.9, B["dark"] - 0.1), (52.6, 58.6), (71.8, B["knock2"] - 0.6)],
          "mom": [(0.4, END)]}
 LOCKS = {}
 for k, spans in STAND.items():
