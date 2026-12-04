@@ -119,9 +119,9 @@ box((0, 0.6, 1.95), (0.5, 0.06, 0.28), "panel", "Front screen box")
 
 def seat(x, y):
     box((x, y, 0.38), (0.44, 0.46, 0.12), "seat", "Seat cushion")
-    box((x, y + 0.26, 0.82), (0.44, 0.1, 0.78), "seat", "Seat back")
-    box((x, y + 0.27, 1.23), (0.36, 0.11, 0.12), "frame", "Head rest")
-    box((x, y + 0.31, 0.82), (0.44, 0.02, 0.74), "frame", "Seat back shell")
+    box((x, y + 0.26, 0.72), (0.44, 0.1, 0.6), "seat", "Seat back")
+    box((x, y + 0.27, 1.07), (0.36, 0.11, 0.1), "frame", "Head rest")
+    box((x, y + 0.31, 0.72), (0.44, 0.02, 0.56), "frame", "Seat back shell")
     box((x, y, 0.16), (0.06, 0.06, 0.32), "frame", "Seat leg")
 
 
@@ -182,8 +182,8 @@ for ch, pos in EXTRA:
 sit(CH["me"], 0.0, END, ME_SEAT, src_from=1.0)
 # Arian: still, then turns to me and talks with his hands (sitting_talking), then back to idle leaning in
 sit(CH["arian"], 0.0, 1.25, AR_SEAT, src_from=2.0)
-sit(CH["arian"], 1.25, 5.2, AR_SEAT, facing=180 - 38, name="sitting_talking", src_from=6.0, blend=8)
-sit(CH["arian"], 5.2, END, AR_SEAT, facing=180 - 30, name="sitting_talking", src_from=14.0, blend=8)
+sit(CH["arian"], 1.25, 5.2, AR_SEAT, facing=180 - 68, name="sitting_talking", src_from=6.0, blend=8)
+sit(CH["arian"], 5.2, END, AR_SEAT, facing=180 - 60, name="sitting_talking", src_from=14.0, blend=8)
 
 
 def pelvis_z_fix(ch, cushion=0.44):
@@ -223,7 +223,7 @@ for f in range(fr(PH0), N + 1):
     mw = rig_me.matrix_world
     head = (mw @ rig_me.pose.bones["head"].matrix).translation
     fwd = Vector((0, -1, 0))
-    p = head + fwd * 0.34 + Vector((0.05, 0, -0.3))
+    p = head + fwd * 0.36 + Vector((-0.06, 0, -0.34))
     tgt.location = p
     tgt.keyframe_insert("location", frame=f)
 for f in range(fr(PH0), N + 1):
@@ -330,7 +330,7 @@ cam = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera"))
 sc.collection.objects.link(cam)
 sc.camera = cam
 cam.rotation_mode = "QUATERNION"
-cam.data.lens = 13                    # wide: the post adds the fisheye bulge
+cam.data.lens = 15                    # wide: the post adds the fisheye bulge
 cam.data.sensor_width = 36
 cam.data.clip_start = 0.03
 rig = me.rig
@@ -343,12 +343,12 @@ for f in range(1, N + 1):
         if t >= a:
             cur = fn
     hm = rig.matrix_world @ rig.pose.bones["head"].matrix
-    eye0 = hm.translation + Vector((0, 0, 0.1))
+    eye0 = hm.translation + Vector((0, 0.04, 0.13))
     want = (cur() - eye0).normalized()
     d = want if d_prev is None else d_prev.lerp(want, 0.14).normalized()
     d_prev = d
     flat = Vector((d.x, d.y, 0)).normalized()
-    eye = eye0 + flat * 0.1
+    eye = eye0 + flat * 0.03
     # the brake throws me forward a little, then back
     jolt = math.sin(math.pi * seg(t, 1.0, 1.45)) * 0.09
     eye += Vector((0, -jolt, -jolt * 0.3))
