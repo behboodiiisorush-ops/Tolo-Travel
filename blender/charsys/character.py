@@ -41,78 +41,75 @@ SHEET = {
 }
 
 
-class Face:
-    """Reference points of the stylized head in rest pose (the character faces -Y)."""
+def _body_verts(body):
+    """Indices of real body vertices (MakeHuman helper hulls - hair / tights proxies - excluded)."""
+    g = body.vertex_groups.get("body")
+    if g is None:
+        return set(range(len(body.data.vertices)))
+    gi = g.index
+    return {v.index for v in body.data.vertices if any(e.group == gi and e.weight > 0.5 for e in v.groups)}
+
+
+def _lerp_table(tab, x):
+    """Piecewise-linear lookup in [(x, y), ...] (x ascending)."""
+    if x <= tab[0][0]:
+        return tab[0][1]
+    for (x0, y0), (x1, y1) in zip(tab, tab[1:]):
+        if x <= x1:
+            t = (x - x0) / (x1 - x0)
+            t = t * t * (3 - 2 * t)
+            return y0 + (y1 - y0) * t
+    return tab[-1][1]
+
+
+# hair line: angle around the head (0 = forehead, 90 = over the ear, 180 = nape) -> height u
+# (u = 0 at the eye line, 1 at the crown)
+HAIRLINE = {
+    "quiff": [(0, 0.50), (25, 0.47), (42, 0.36), (55, 0.24), (64, 0.0), (70, -0.1), (76, -0.1), (82, 0.06),
+              (100, 0.04), (112, -0.25), (140, -0.55), (180, -0.66)],
+}
+
+
+class Head:
+    """Head-centred measures in rest pose (the character faces -Y, x = 0 is the middle)."""
     def __init__(self, ch):
         self.pts, self.nrm = M.rest_positions(ch.body)
-        rig = ch.rig
-        h = rig.matrix_world @ rig.data.bones["head"].head_local
-        face = [p for p in self.pts if h.z - 0.02 < p.z < h.z + 0.3 and abs(p.x - h.x) < 0.09]
-        self.nose = min(face, key=lambda p: p.y)
-        self.top = max(p.z for p in face)
-        eyes = ch.parts.get("Eyes", [])
-        ev = [o.matrix_world @ v.co for o in eyes for v in o.data.vertices]
+        self.keep = _body_verts(ch.body)
+        hb = ch.rig.matrix_world @ ch.rig.data.bones["head"].head_local
+        hp = [self.pts[i] for i in self.keep if self.pts[i].z > hb.z - 0.01 and abs(self.pts[i].x) < 0.13]
+        self.top = max(p.z for p in hp)
+        self.front = min(p.y for p in hp if abs(p.x) < 0.02)
+        self.back = max(p.y for p in hp)
+        ev = [o.matrix_world @ v.co for o in ch.parts.get("Eyes", []) for v in o.data.vertices]
         self.eye_z = sum(p.z for p in ev) / len(ev)
-        self.eye_x = sum(abs(p.x - self.nose.x) for p in ev) / len(ev)
+        self.eye_top = max(p.z for p in ev)
+        self.eye_x = sum(abs(p.x) for p in ev) / len(ev)
+        self.eye_r = (max(p.x for p in ev) - min(p.x for p in ev if p.x > 0)) / 2
         self.eye_y = min(p.y for p in ev)
-        self.H = self.top - self.eye_z                    # eye line -> crown
+        self.H = self.top - self.eye_z
+        self.yc = (self.front + self.back) / 2 + 0.01
+        # BVH of the head skin (helpers excluded) for projecting hair / brows onto the surface
+        from mathutils.bvhtree import BVHTree
+        polys = [p.vertices[:] for p in ch.body.data.polygons
+                 if all(i in self.keep and self.pts[i].z > hb.z - 0.08 for i in p.vertices)]
+        self.bvh = BVHTree.FromPolygons(self.pts, polys)
+
+    def u(self, p):
+        return (p.z - self.eye_z) / self.H
+
+    def angle(self, p):
+        return math.degrees(math.atan2(abs(p.x), -(p.y - self.yc)))
+
+    def surf(self, p):
+        """Closest skin point and its (outward) normal."""
+        q, n, _, _ = self.bvh.find_nearest(p)
+        return q, n.normalized()
 
 
-def _scalp_weight(p, F):
-    S = M.smooth
-    z, dy = (p.z - F.eye_z) / F.H, p.y - F.nose.y
-    front = S(0.56, 0.66, z)                              # hair line on the forehead
-    side = S(0.22, 0.34, z) * S(0.045, 0.065, dy)         # temples, above the ears
-    back = S(-0.35, -0.2, z) * S(0.135, 0.155, dy)        # down to the nape
-    return max(front, side, back)
-
-
-def _shell(ch, attr, mat, lift, keep=("ARMATURE", "MASK"), thresh=0.5, subdiv=1):
-    """A thin layer copied from the body where colour attribute `attr` > thresh (follows the rig and the face)."""
-    import bmesh
-    body = ch.body
-    sh = body.copy()
-    sh.data = body.data.copy()
-    sh.name = f"{body.name} {attr}"
-    for c in body.users_collection:
-        c.objects.link(sh)
-    at = sh.data.color_attributes[attr]
-    vals = [at.data[i].color[0] for i in range(len(sh.data.vertices))]
-    bm = bmesh.new()
-    bm.from_mesh(sh.data)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if vals[v.index] < thresh], context="VERTS")
-    bm.to_mesh(sh.data)
-    bm.free()
-    for md in list(sh.modifiers):
-        if md.type not in keep:
-            sh.modifiers.remove(md)
-    d = sh.modifiers.new("lift", "DISPLACE")
-    d.strength, d.mid_level = lift, 0.0
-    if subdiv:
-        sd = sh.modifiers.new("smooth", "SUBSURF")
-        sd.levels = sd.render_levels = subdiv
-    sh.data.materials.clear()
-    sh.data.materials.append(mat)
-    for poly in sh.data.polygons:
-        poly.material_index = 0
-    return sh
-
-
-def eyebrows(ch, F, mat):
-    """Modelled eyebrows: an arched strip of the brow ridge, lifted off the skin (moves with the face shapes)."""
-    S = M.smooth
-
-    def fn(p, n):
-        dx = abs(p.x - F.nose.x)
-        u = (dx - (F.eye_x - 0.024)) / 0.05                 # 0 at the inner end .. 1 at the outer end
-        if u < -0.1 or u > 1.1 or p.y > F.eye_y + 0.04:
-            return (0, 0, 0)
-        zc = F.eye_z + 0.03 + 0.008 * math.sin(max(0.0, min(1.0, u)) * math.pi * 0.75)     # gentle arch
-        half = 0.0055 * (1.0 - 0.45 * max(0.0, u))                                          # tapers outwards
-        v = S(half + 0.0025, half - 0.001, abs(p.z - zc)) * S(-0.1, 0.02, u) * S(1.1, 0.95, u)
-        return (v, v, v)
-    M.paint(ch.body, "brows", fn)
-    return _shell(ch, "brows", mat, 0.0035, thresh=0.35, subdiv=2)
+def hair_weight(F, p, style, soft=0.05):
+    """0 = skin .. 1 = hair, a soft edge `soft` (in u) wide just inside the hair line."""
+    uh = _lerp_table(HAIRLINE[style], F.angle(p))
+    return M.smooth(uh - 0.01, uh + soft, F.u(p))
 
 
 def _hair_mat(name, rgb):
@@ -121,63 +118,218 @@ def _hair_mat(name, rgb):
     b.inputs["Base Color"].default_value = tuple(rgb) + (1,)
     b.inputs["Roughness"].default_value = 0.55
     if "Specular IOR Level" in b.inputs:
-        b.inputs["Specular IOR Level"].default_value = 0.25
+        b.inputs["Specular IOR Level"].default_value = 0.35
+    if "Coat Weight" in b.inputs:
+        b.inputs["Coat Weight"].default_value = 0.08
+        b.inputs["Coat Roughness"].default_value = 0.35
     return m
 
 
-def scalp_cap(ch, F, mat):
-    """Hair-coloured shell on the scalp under the clumps (short sides and back are just this shell)."""
-    M.paint(ch.body, "hairmask", lambda p, n: (_scalp_weight(p, F),) * 3)
-    return _shell(ch, "hairmask", mat, 0.006)
+def scalp_cap(ch, F, style, mat, lift=0.0045, sink=0.0035):
+    """Hair-coloured skin copy on the scalp. Its edge sinks into the skin, so the hair line is the clean
+    curve where the two surfaces cross (not a torn row of base-mesh faces). Follows the rig and the face keys."""
+    import bmesh
+    body = ch.body
+    sh = body.copy()
+    sh.data = body.data.copy()
+    sh.name = body.name + " scalp"
+    for c in body.users_collection:
+        c.objects.link(sh)
+    for vg in list(sh.vertex_groups):
+        if not vg.name.startswith(("DEF", "head", "neck", "spine")) and vg.name not in {b.name for b in ch.rig.data.bones}:
+            sh.vertex_groups.remove(vg)
+    w = [hair_weight(F, F.pts[i], style) if i in F.keep else 0.0 for i in range(len(F.pts))]
+    wide = [hair_weight(F, F.pts[i], style, soft=0.0) if i in F.keep else 0.0 for i in range(len(F.pts))]
+    g = sh.vertex_groups.new(name="hair")
+    for i, x in enumerate(w):
+        if x > 0:
+            g.add([i], x, "REPLACE")
+    bm = bmesh.new()
+    bm.from_mesh(sh.data)
+    keepv = set()
+    for f in bm.faces:                                          # every face touching the hair region + one ring
+        if any(wide[v.index] > 0 or w[v.index] > 0 for v in f.verts):
+            keepv.update(v.index for v in f.verts)
+    ring = set()
+    for v in bm.verts:
+        if v.index in keepv:
+            for e in v.link_edges:
+                ring.add(e.other_vert(v).index)
+    keepv |= {i for i in ring if i in F.keep}
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.index not in keepv], context="VERTS")
+    bm.to_mesh(sh.data)
+    bm.free()
+    for md in list(sh.modifiers):
+        if md.type != "ARMATURE":
+            sh.modifiers.remove(md)
+    sd = sh.modifiers.new("smooth", "SUBSURF")
+    sd.levels = sd.render_levels = 2
+    d0 = sh.modifiers.new("sink", "DISPLACE")
+    d0.strength, d0.mid_level = -sink, 0.0
+    d1 = sh.modifiers.new("lift", "DISPLACE")
+    d1.strength, d1.mid_level, d1.vertex_group = lift + sink, 0.0, "hair"
+    sh.data.materials.clear()
+    sh.data.materials.append(mat)
+    for poly in sh.data.polygons:
+        poly.material_index = 0
+        poly.use_smooth = True
+    return sh
 
 
-def hair_clumps(ch, style, rgb, seed=3):
-    """Shaped hair: tapered curve clumps grown from scalp points along a styled flow."""
-    F = Face(ch)
-    nose, pts, nrm = F.nose, F.pts, F.nrm
-    mat = _hair_mat(ch.name + " hair", rgb)
-    cap = scalp_cap(ch, F, mat)
-    brows = eyebrows(ch, F, mat)
+def _tube(bm, path, widths, thick, side_ref, nseg=8):
+    """Flat tapered tube along `path` (world points); its wide side lies along cross(tangent, side_ref[i])."""
+    rings = []
+    n = len(path)
+    for i, p in enumerate(path):
+        t = (path[min(i + 1, n - 1)] - path[max(i - 1, 0)]).normalized()
+        up = side_ref[i] - t * side_ref[i].dot(t)
+        up.normalize()
+        sd = t.cross(up)
+        ring = []
+        for k in range(nseg):
+            a = 2 * math.pi * k / nseg
+            ring.append(bm.verts.new(p + sd * math.cos(a) * widths[i] + up * math.sin(a) * thick[i]))
+        rings.append(ring)
+    for r0, r1 in zip(rings, rings[1:]):
+        for k in range(nseg):
+            bm.faces.new((r0[k], r0[(k + 1) % nseg], r1[(k + 1) % nseg], r1[k]))
+    bm.faces.new(list(reversed(rings[0])))
+    tip = bm.verts.new(path[-1] + (path[-1] - path[-2]).normalized() * widths[-1] * 0.5)
+    for k in range(nseg):
+        bm.faces.new((rings[-1][k], rings[-1][(k + 1) % nseg], tip))
+
+
+def _flow(F, p, n, style):
+    """Comb direction on the scalp (tangent)."""
+    ang, u = F.angle(p), F.u(p)
+    top = M.smooth(0.15, 0.45, u) * M.smooth(120, 70, ang)
+    side = 1.0 if p.x >= 0 else -1.0
+    d_top = Vector((0.45, 1.0, 0.25))                 # combed back, swept to the character's left
+    d_side = Vector((0.0, 0.55, -1.0))               # down and back over the sides
+    d_back = Vector((0.0, 0.15, -1.0))               # straight down at the back
+    d_sb = d_back.lerp(d_side, M.smooth(150, 100, ang))
+    d_sb.x *= side
+    d = d_sb.lerp(d_top, top)
+    d -= n * d.dot(n)
+    return d.normalized()
+
+
+def hair_clumps(ch, F, style, mat, seed=3):
+    """Modelled hair: flat tapered clumps that lie on the scalp, follow the comb flow and its curvature;
+    the fringe rises into a quiff. One mesh, parented to the head bone."""
+    import bmesh
     R = random.Random(seed)
-    roots = [(p, n) for p, n in zip(pts, nrm) if _scalp_weight(p, F) > 0.6]
-    cu = bpy.data.curves.new(ch.name + " hair", "CURVE")
-    cu.dimensions = "3D"
-    cu.bevel_depth = 0.015
-    cu.bevel_resolution = 3
-    cu.use_fill_caps = True
-    cu.resolution_u = 8
-    top_z = max(p.z for p, _ in roots)
+    roots = [F.pts[i] for i in F.keep if hair_weight(F, F.pts[i], style) > 0.9 and F.pts[i].z > F.eye_z - 0.2]
     R.shuffle(roots)
+    bm = bmesh.new()
     used = []
-    for p, n in roots:
-        if any((p - q).length < 0.017 for q in used):
+    for r in roots:
+        u, ang = F.u(r), F.angle(r)
+        top = M.smooth(0.2, 0.45, u) * M.smooth(115, 75, ang)        # 1 on the top, 0 on the short sides / back
+        if top < 0.25:                                                 # short sides / back: the smooth cap only
             continue
-        used.append(p)
-        up = (p.z - F.eye_z) / F.H                                  # 0 at the eye line .. 1 at the crown
-        dy = p.y - nose.y
-        if style == "quiff" and up > 0.6:                          # long top: rises, sweeps to one side and back
-            front = M.smooth(0.1, 0.02, dy)                         # 1 at the fringe .. 0 at the back of the top
-            L = (0.05 + 0.04 * front) * R.uniform(0.92, 1.08)
-            flow = Vector((0.5 + R.uniform(-0.08, 0.08), 0.45 - 0.75 * front, 0.1)).normalized()
-            lift = 0.7 + 0.3 * front
-            k = [p, p + n * L * 0.45 * lift + flow * L * 0.15,
-                 p + n * L * 0.7 * lift + flow * L * 0.6,
-                 p + n * L * 0.5 * lift + flow * L * 1.0 + Vector((0, 0.01, 0))]
-            rad = (1.25, 1.2, 0.85, 0.12)
-        else:                                                        # short sides and back: only the scalp shell
+        gap = 0.0125
+        if any((r - q).length < gap for q in used):
             continue
-        sp = cu.splines.new("BEZIER")
-        sp.bezier_points.add(len(k) - 1)
-        for bp, co, r in zip(sp.bezier_points, k, rad):
-            bp.co = co
-            bp.radius = r
-            bp.handle_left_type = bp.handle_right_type = "AUTO"
-    ob = bpy.data.objects.new(ch.name + " hair", cu)
+        used.append(r)
+        uh = _lerp_table(HAIRLINE[style], ang)
+        fringe = M.smooth(0.16, 0.0, u - uh) * M.smooth(60, 25, ang)   # roots right behind the forehead line
+        L = (0.06 + 0.06 * top + 0.01 * fringe) * R.uniform(0.85, 1.15)
+        W = (0.011 + 0.004 * top) * R.uniform(0.85, 1.15)
+        N = 18
+        p, (q, n) = r, F.surf(r)
+        d = _flow(F, q, n, style)
+        path, nrms = [], []
+        for i in range(N):
+            q, n = F.surf(p)
+            if i > 3 and hair_weight(F, q, style) < 0.7:                  # never grow past the hair line
+                break
+            path.append(q)
+            nrms.append(n)
+            d = (d * 0.75 + _flow(F, q, n, style) * 0.25)
+            d -= n * d.dot(n)
+            d.normalize()
+            p = q + d * (L / (N - 1))
+        if len(path) < 4:
+            continue
+        k = len(path)
+        widths, thick, out = [], [], []
+        for i, (q, n) in enumerate(zip(path, nrms)):
+            t = i / (k - 1)
+            bump = math.sin(math.pi * min(1.0, t * 1.3)) ** 0.7
+            h = 0.0012 + 0.0033 * M.smooth(0.0, 0.3, t) + (0.008 * top + 0.026 * fringe) * bump * (1 - 0.5 * t) - (0.0045 + 0.002 * top) * t ** 2.5
+            out.append(q + n * h)
+            widths.append(W * (1.0 - 0.8 * t ** 1.8) * (0.55 + 0.45 * M.smooth(0.0, 0.3, t)))
+            thick.append(W * (0.14 + 0.36 * top + 0.2 * fringe) * (1.0 - 0.6 * t) * (0.4 + 0.6 * M.smooth(0.0, 0.3, t)))
+        path = out
+        _tube(bm, path, widths, thick, nrms)
+    me = bpy.data.meshes.new(ch.name + " hair")
+    bm.to_mesh(me)
+    bm.free()
+    for poly in me.polygons:
+        poly.use_smooth = True
+    ob = bpy.data.objects.new(ch.name + " hair", me)
     for c in ch.body.users_collection:
         c.objects.link(ob)
-    cu.materials.append(mat)
+    me.materials.append(mat)
+    sd = ob.modifiers.new("smooth", "SUBSURF")
+    sd.levels = 0
+    sd.render_levels = 1
     M.attach(ob, ch.rig, "head")
-    return [cap, ob, brows]
+    return ob
+
+
+def eyebrows(ch, F, mat):
+    """Modelled eyebrows: tapered, slightly arched strips on the brow ridge, bound to the face skin
+    (Surface Deform), so they move with the rig and the brow / expression shape keys."""
+    import bmesh
+    bm = bmesh.new()
+    for s in (-1, 1):
+        N = 16
+        path, nrms, wid, th = [], [], [], []
+        x0, x1 = F.eye_x - F.eye_r * 0.85, F.eye_x + F.eye_r * 1.25
+        zb = F.eye_top + 0.006
+        for i in range(N):
+            t = i / (N - 1)
+            x = x0 + (x1 - x0) * t
+            z = zb + 0.0045 * math.sin(math.pi * min(1.0, t * 1.15)) - 0.004 * t * t - 0.0015 * (1 - t)
+            q, n = F.surf(Vector((s * x, F.eye_y - 0.05, z)))
+            q, n = F.surf(q + n * 0.002)
+            path.append(q + n * 0.0012)
+            nrms.append(n)
+            wid.append(0.0058 * (1.0 - 0.5 * t) * (0.75 + 0.25 * M.smooth(0.0, 0.15, t)))
+            th.append(0.0016)
+        _tube(bm, path, wid, th, nrms, nseg=8)
+    me = bpy.data.meshes.new(ch.name + " brows")
+    bm.to_mesh(me)
+    bm.free()
+    for poly in me.polygons:
+        poly.use_smooth = True
+    ob = bpy.data.objects.new(ch.name + " brows", me)
+    for c in ch.body.users_collection:
+        c.objects.link(ob)
+    me.materials.append(mat)
+    md = ob.modifiers.new("skin", "SURFACE_DEFORM")
+    md.target = ch.body
+    try:
+        with bpy.context.temp_override(object=ob, active_object=ob):
+            bpy.ops.object.surfacedeform_bind(modifier=md.name)
+        ok = md.is_bound
+    except Exception as e:
+        print("surface deform bind failed:", e)
+        ok = False
+    if not ok:
+        ob.modifiers.remove(md)
+        M.attach(ob, ch.rig, "head")
+    return ob
+
+
+def make_hair(ch, style, rgb):
+    F = Head(ch)
+    mat = _hair_mat(ch.name + " hair", rgb)
+    brow_mat = _hair_mat(ch.name + " brows", tuple(c * 1.1 for c in rgb))
+    brow_mat.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.75
+    return [scalp_cap(ch, F, style, mat), hair_clumps(ch, F, style, mat), eyebrows(ch, F, brow_mat)]
 
 
 def stylized_skin(ch, rgb):
@@ -214,7 +366,7 @@ def build(key, name=None):
                     for n in ms.material.node_tree.nodes:
                         if n.type == "BSDF_PRINCIPLED":
                             n.inputs["Roughness"].default_value = 0.85          # matte knit / cotton
-    ch.hair = hair_clumps(ch, d["hair"][0], d["hair"][1])
+    ch.hair = make_hair(ch, d["hair"][0], d["hair"][1])
     pb = rig.pose.bones["head"]
     pb.scale = (HEAD_SCALE,) * 3
     return ch
