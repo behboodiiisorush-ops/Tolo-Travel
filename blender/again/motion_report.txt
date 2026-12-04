@@ -1,8 +1,8 @@
-== me: 2 findings
-(1924, 'SLIDE', 'foot l', '6 cm/s while planted')
-(1924, 'SLIDE', 'foot r', '16 cm/s while planted')
-== nina: 3 findings
-(1913, 'SLIDE', 'foot r', '6 cm/s while planted')
-(1914, 'SLIDE', 'foot r', '7 cm/s while planted')
-(1915, 'SLIDE', 'foot r', '7 cm/s while planted')
+== me: 0 findings
+== nina: 5 findings
+(1895, 'SLIDE', 'foot r', '6 cm/s while planted')
+(1896, 'SLIDE', 'foot r', '7 cm/s while planted')
+(1897, 'SLIDE', 'foot r', '7 cm/s while planted')
+(1898, 'SLIDE', 'foot r', '7 cm/s while planted')
+(1899, 'SLIDE', 'foot r', '6 cm/s while planted')
 == mom: 0 findings
