@@ -533,11 +533,27 @@ def phone_obj(name):
     return o, sc_
 
 
-# 1) the call (at her ear): rides on the hand
-nina_phone = in_hand("Nina phone", "nina", 16.0, (0.08, 0.16, 0.014), local=(0, 0.08, 0.0))
-show(nina_phone, [(B["ring1"] + 0.8, 19.2)])
-arm_ik("nina", "l", [(0, 0), (r1 + 0.6, 0), (r1 + 1.3, 1), (18.2, 1), (19.0, 0), (END, 0)],
-       lambda t: head_w("nina") + CH["nina"].rig.matrix_world.to_3x3() @ Vector((0.16, 0.04, -0.06)),          # wrist under the ear, the phone up against it
+# the call: the phone rides on her HEAD at the left ear (always visible, never inside the big head);
+# her left hand reaches it by IK and holds its lower half
+sc.frame_set(fr(16.0))
+rgN = CH["nina"].rig
+hbm = rgN.matrix_world @ rgN.pose.bones["head"].matrix
+R3 = rgN.matrix_world.to_3x3().normalized()
+ear = head_w("nina") + R3 @ Vector((0.2, 0.0, 0.13))            # +X = her left, +Z up (big head, ear high)
+nina_phone = P.box((0, 0, 0), (0.08, 0.16, 0.014), PH, "Nina phone")
+SET.append(nina_phone)
+z_ = (R3 @ Vector((1, 0, 0))).normalized()                        # screen faces out to her left
+y_ = Vector((0, 0, 1))
+x_ = y_.cross(z_).normalized()
+y_ = z_.cross(x_).normalized()
+Mp = Matrix((x_, y_, z_)).transposed().to_4x4()
+Mp.translation = ear
+nina_phone.matrix_world = Mp
+nina_phone.parent, nina_phone.parent_type, nina_phone.parent_bone = rgN, "BONE", "head"
+nina_phone.matrix_world = Mp
+show(nina_phone, [(B["ring1"] + 0.9, 19.0)])
+arm_ik("nina", "l", [(0, 0), (r1 + 0.4, 0), (r1 + 1.5, 1), (18.2, 1), (19.2, 0), (END, 0)],
+       lambda t: nina_phone.matrix_world @ Vector((0.0, -0.1, 0.03)),       # wrist just below the phone
        (0.25, 0.1, -0.8), "Nina phone arm")
 lighter = in_hand("Lighter", "nina", B["lighter"] + 0.5, (0.03, 0.07, 0.02), hand="hand_r",
                   m=P.mat("Lighter red", (0.85, 0.15, 0.12), 0.4))
