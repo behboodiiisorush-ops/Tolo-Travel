@@ -534,10 +534,10 @@ def phone_obj(name):
 
 
 # 1) the call (at her ear): rides on the hand
-nina_phone = in_hand("Nina phone", "nina", 16.0, (0.075, 0.15, 0.012))
-show(nina_phone, [(0, 19.2)])
+nina_phone = in_hand("Nina phone", "nina", 16.0, (0.08, 0.16, 0.014), local=(0, 0.08, 0.0))
+show(nina_phone, [(B["ring1"] + 0.8, 19.2)])
 arm_ik("nina", "l", [(0, 0), (r1 + 0.6, 0), (r1 + 1.3, 1), (18.2, 1), (19.0, 0), (END, 0)],
-       lambda t: head_w("nina") + CH["nina"].rig.matrix_world.to_3x3() @ Vector((0.11, 0.02, -0.02)),
+       lambda t: head_w("nina") + CH["nina"].rig.matrix_world.to_3x3() @ Vector((0.22, 0.03, 0.07)),           # beside her big head, at ear height
        (0.25, 0.1, -0.8), "Nina phone arm")
 lighter = in_hand("Lighter", "nina", B["lighter"] + 0.5, (0.03, 0.07, 0.02), hand="hand_r",
                   m=P.mat("Lighter red", (0.85, 0.15, 0.12), 0.4))
