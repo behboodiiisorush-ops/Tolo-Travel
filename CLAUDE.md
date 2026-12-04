@@ -13,6 +13,8 @@
   (read `blender/mocap/CLIPS.md` — clips are described by what they really show, not their file names).
   EEVEE render with auto-restart (`chain.sh` + `render.py`), then `sound.py` and `post.py`.
   Use this style for new episodes and series (e.g. «زنگ آخر») unless the user asks otherwise.
+- **The user himself as a 3D character: «سروش»** — `blender/capture/me3d.py` (look-alike from his video), his saved
+  moves in `blender/capture/moves.py` / `moves.blend`, phone-video motion capture in `blender/capture/` (README).
 - Older cartoon (toon) films: `blender/school_pov/`, `blender/train_pov/` — workflow skill `/film-toon`.
 
 ## Rules the user set

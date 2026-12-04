@@ -8,6 +8,7 @@
 - `landmarks.py` — landmarks -> Mixamo-named source armature -> `mocap.apply` onto any cast rig.
   Legs are rebuilt from the image (segment foreshortening) because a front camera can't see stride depth;
   the clip is levelled (phone tilt) and can be looped.
+- `moves.py` / `moves.blend` — saved moves (treadmill walk, the video walk); `save_moves.py` rebuilds moves.blend.
 - `treadmill.py` — test film: the look-alike walking on a treadmill (Mixamo walking_3; belt speed measured from
   the planted foot). `render.py` + `chain.sh A B` render, `post.py` encodes.
 
