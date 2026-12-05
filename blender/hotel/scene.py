@@ -272,11 +272,12 @@ elif PART == "arrive":
     idle("mom", MOM, T0, 12.4)
     gest("mom", "thinking", 12.4, 15.4, MOM)
     idle("mom", MOM, 15.4, T1, src=1.5)
-    POS = dict(sadegh=(0.9, 8.4), bahram=(2.3, 6.0), jafar=(3.1, 6.6), nina=(-3.2, 5.8), elena=(-0.5, 7.0),
-               kazemi=(5.0, 3.6), shahrokh=(4.5, 9.4), soldier=(-5.3, 8.9), masked=(-6.0, 6.0), kian=(1.7, 3.7),
-               mahsa=(2.6, 3.3), nila=(-2.6, 10.4), soroush=(-7.2, 2.9), glasses=(-4.6, 1.3), teacher=(5.7, 8.1),
-               tmahsa=(3.5, 10.6), nika=(-3.9, 10.1), hero=(6.0, 1.3), elder=(-7.0, 12.3), child=(-6.4, 12.1),
-               fire=(7.2, 11.8), parian=(7.4, 2.2))
+    # everyone stands near me (3 - 6 m), in little groups; nobody on a sofa (x +-4.2..5.0, y 3..5 and 7..9)
+    POS = dict(sadegh=(0.6, 6.2), bahram=(2.0, 4.9), jafar=(2.9, 5.4), nina=(-2.9, 4.6), elena=(-0.9, 5.5),
+               kazemi=(3.6, 3.2), shahrokh=(3.4, 7.4), soldier=(-3.9, 6.3), masked=(-5.6, 5.8), kian=(1.3, 3.5),
+               mahsa=(2.2, 3.0), nila=(-2.2, 7.6), soroush=(-7.2, 2.9), glasses=(-3.6, 1.6), teacher=(5.6, 6.2),
+               tmahsa=(2.6, 8.6), nika=(-3.4, 8.4), hero=(5.4, 1.4), elder=(-5.8, 9.6), child=(-5.2, 9.4),
+               fire=(5.8, 9.4), parian=(6.6, 2.8))
     FACE = dict(kian=face_to(POS["kian"], POS["mahsa"]), mahsa=face_to(POS["mahsa"], POS["kian"]),
                 soroush=90, elder=face_to(POS["elder"], POS["child"]), child=face_to(POS["child"], POS["elder"]))
     for k, p in POS.items():
@@ -954,7 +955,7 @@ for attr, v in (("use_raytracing", False), ("shadow_ray_count", 1), ("shadow_ste
     if hasattr(sc.eevee, attr):
         setattr(sc.eevee, attr, v)
 sc.view_settings.view_transform = "AgX"
-sc.view_settings.look = "AgX - Medium High Contrast" if PART in ("hook", "dark") else "None"
+sc.view_settings.look = "AgX - Medium High Contrast"
 sc.render.resolution_x, sc.render.resolution_y = 540, 960
 sc.render.film_transparent = False
 

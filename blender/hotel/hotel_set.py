@@ -66,16 +66,16 @@ def door_leaf(loc, facing, m_wood, m_brass, name, plate=None, w=1.0, h=2.2):
 
 def lobby():
     M = {}
-    M["floor"] = P.tiles("Lobby marble", (0.86, 0.83, 0.77), (0.2, 0.17, 0.15), (0.6, 0.55, 0.48), size=0.9,
+    M["floor"] = P.tiles("Lobby marble", (0.5, 0.46, 0.4), (0.09, 0.075, 0.065), (0.3, 0.27, 0.23), size=0.9,
                          rough=0.18, gap=0.004, width=0.9)
-    M["paper"] = P.mat("Wallpaper red", (0.33, 0.065, 0.075), 0.75)
+    M["paper"] = P.mat("Wallpaper red", (0.2, 0.035, 0.04), 0.8)
     P.grime(M["paper"], scale=3.0, dark=0.75, bump=0.02)
     M["wood"] = P.wood("Dark wood", (0.28, 0.15, 0.08), planks=False, rough=0.4)
     M["door"] = P.wood("Room door wood", (0.36, 0.2, 0.1), planks=False, rough=0.45)
     M["brass"] = P.mat("Brass", (0.82, 0.62, 0.3), 0.28, metal=1.0)
-    M["carpet"] = P.mat("Red carpet", (0.5, 0.06, 0.07), 0.95)
+    M["carpet"] = P.mat("Red carpet", (0.3, 0.03, 0.04), 0.95)
     M["ceil"] = P.mat("Ceiling wood", (0.2, 0.12, 0.07), 0.6)
-    M["stone"] = P.mat("Column stone", (0.78, 0.74, 0.66), 0.4)
+    M["stone"] = P.mat("Column stone", (0.42, 0.38, 0.32), 0.45)
     M["plate"] = P.mat("Door plate", (0.75, 0.6, 0.32), 0.3, metal=0.9)
     # floor, ceiling, walls
     P.box((0, 8, -0.05), (18.4, 20.4, 0.1), M["floor"], "Lobby floor")
@@ -137,7 +137,7 @@ def lobby():
     under = []
     for zg in (4.2, 8.0):
         for x, y, sx, sy in ((0, 16.6, 16.0, 2.6), (-8.0, 7.0, 1.8, 15.0), (8.0, 7.0, 1.8, 15.0)):
-            ul = P.area_light((x, y, zg - 0.3), (x, y, 0), 260 if zg < 5 else 160, sx, (1.0, 0.78, 0.5), size_y=sy,
+            ul = P.area_light((x, y, zg - 0.3), (x, y, 0), 90 if zg < 5 else 50, sx, (1.0, 0.7, 0.42), size_y=sy,
                               name="Under gallery")
             ul.data.use_shadow = False
             under.append(ul)
@@ -170,12 +170,12 @@ def lobby():
     bpy.ops.object.light_add(type="POINT", location=(0, 7.5, 9.3))
     L = bpy.context.object
     L.name = "Chandelier light"
-    L.data.energy, L.data.color, L.data.shadow_soft_size = 9000, (1.0, 0.82, 0.6), 1.2
+    L.data.energy, L.data.color, L.data.shadow_soft_size = 2600, (1.0, 0.74, 0.48), 0.6
     _keep(L, "chandelier")
     # warm fills (they go out with the power)
     fills = []
     for x, y in ((-5, 3), (5, 3), (-5, 12), (5, 12)):
-        fl = P.area_light((x, y, 11.5), (x, y, 0), 2200, 4.0, (1.0, 0.85, 0.68), name="Lobby fill")
+        fl = P.area_light((x, y, 11.5), (x, y, 0), 260, 4.0, (1.0, 0.8, 0.6), name="Lobby fill")
         fl.data.use_shadow = False
         fills.append(fl)
     OBJ["fills"] = fills
@@ -186,7 +186,7 @@ def lobby():
             P.sphere((x + s * 0.22, y, 2.5), 0.08, P.mat("Sconce bulb", (1, 0.85, 0.6), emit=(1, 0.8, 0.5),
                                                           strength=5), "Wall sconce")
     # rugs, sofas, plants
-    rug = P.mat("Rug", (0.32, 0.08, 0.1), 0.95)
+    rug = P.mat("Rug", (0.16, 0.035, 0.045), 0.95)
     P.grime(rug, scale=8.0, dark=0.6, bump=0.0)
     P.box((0, 5.5, 0.006), (7.0, 8.0, 0.012), rug, "Rug")
     sofa = P.mat("Sofa velvet", (0.12, 0.22, 0.2), 0.8)
