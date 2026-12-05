@@ -107,3 +107,8 @@ blender/badal/frames/
 blender/badal/out/
 blender/badal/post_tmp/
 blender/badal/scene.blend
+blender/badal2/frames/
+blender/badal2/out/
+blender/badal2/post_tmp/
+blender/badal2/test/
+blender/badal2/scene.blend
