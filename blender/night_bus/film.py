@@ -112,7 +112,8 @@ for w, ch in CH.items():
 for o in CH["me"].objects:
     if o.type in ("MESH", "CURVE") and o is not CH["me"].body and not any(
             s_ in o.name.lower() for s_ in ("sweater", "trousers", "sneaker")):
-        o.hide_render = o.hide_viewport = True
+        bpy.data.objects.remove(o, do_unlink=True)
+CH["me"].objects = objects_of(CH["me"].rig)
 COPIES = {w for w in CH if w.startswith("crowd")}
 CROWD = [f"pax{i}" for i in range(6)] + sorted(COPIES, key=lambda w: int(w[5:]))
 
@@ -802,8 +803,12 @@ for o in ME.objects:
 
 # ------------------------------------------------------------------ render settings, stills, save
 sc.frame_set(F0)
-sc.render.engine = "BLENDER_EEVEE"
-sc.eevee.taa_render_samples = int(os.environ.get("SAMPLES", "16"))
+sc.render.engine = "CYCLES"            # on this CPU-only machine: ~4x faster than EEVEE and cleaner (denoised)
+sc.cycles.device = "CPU"
+sc.cycles.samples = int(os.environ.get("SAMPLES", "16"))
+sc.cycles.use_denoising = True
+sc.cycles.max_bounces = 3
+sc.render.use_persistent_data = True
 sc.view_settings.view_transform = "Standard"
 sc.render.resolution_x, sc.render.resolution_y = 540, 960
 if "--still" in args:
