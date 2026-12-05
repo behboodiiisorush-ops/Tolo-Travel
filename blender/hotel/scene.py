@@ -226,7 +226,8 @@ if PART == "hook":
     act("killer", "double_dagger_stab", 4.75, 6.3, KL, blend=6, speed=0.65, src_from=0.55, nolock=True)
     act("killer", "breathing_idle", 6.3, T1, KL, blend=16)
     HIDE["killer"] = [(0, END)]
-    HIDE["rezaei"] = [(4.0, END)]
+    # POV of the victim: his own body stays (its shadow is on the wall); the head is not collapsed (the shadow
+    # needs it): his materials cull back faces and the small head pieces are hidden from the camera only
     MOOD["rezaei"] = lambda t: dict(worry=0.3 if t < 2.6 else 1.2, scream=1.0 if 4.95 < t < 5.6 else 0.0)
     LOOK_AT["rezaei"] = [(0, 4.0, lambda t: Vector((43.0 - 1.8 * math.sin(t * 1.3), -2.0, 1.6)))]
     # the knife (only its shadow is seen), held in the right fist
@@ -791,7 +792,7 @@ def aim(f, loc, tgt, lens):
     cam.data.keyframe_insert("lens", frame=f)
 
 
-if PART == "hook":
+if False:        # (the hook used outside cameras; it is the victim's POV now)
     for f in range(FA, FB + 1):
         t = TS(f)
         if t < B["shadow"]:
@@ -805,6 +806,14 @@ if PART == "hook":
             aim(f, (44.9 - 0.5 * u, -1.75, 1.55), (43.0, 0.0, 1.5), 30 + 8 * u)                   # door 199 shuts
 else:
     def target(t):
+        if PART == "hook":
+            if t < 1.9:
+                return Vector((43.3, 0.0, 1.15))                                   # the door, the handle
+            if t < 3.9:
+                return Vector((43.0 - 2.6 * math.sin((t - 1.9) * 2.0), -2.1, 1.5))  # the empty corridor, left and right
+            if t < 5.05:
+                return Vector((43.0, 5.0, 1.75))                                   # back into the room: the shadows
+            return Vector((43.2, 5.0, 0.2))                                        # falling
         if PART == "arrive":
             if t < 12.2:
                 return H("me", t) + (fwd_of("me", t, 0.34, 0.4, -0.06) - H("me", t))   # the card
@@ -870,12 +879,24 @@ else:
         return H("sadegh", t)
 
     LENS = {"lift": lambda t: 26 + 14 * ease((t - 102.8) / 1.0) + 6 * ease((t - 107.0) / 3.0),
-            "room": lambda t: 24 if t >= 37.6 else 30}.get(PART, lambda t: 24)
+            "room": lambda t: 24 if t >= 37.6 else 30, "hook": lambda t: 22}.get(PART, lambda t: 24)
+    POV = "rezaei" if PART == "hook" else "me"
+    if PART == "hook":
+        cam.data.clip_start = 0.22          # his own face is inside this distance; chest and arms are beyond it
+        O["card_bed"].hide_render = True
+        for o_ in CH["rezaei"].objects:
+            if o_.type != "MESH":
+                continue
+            if any(k_ in o_.name.lower() for k_ in ("high-poly", "eyebrow", "eyelash", "teeth", "short", "hair", "tongue")):
+                o_.visible_camera = False
+            for m_ in o_.data.materials:
+                if m_:
+                    m_.use_backface_culling = True
     yaw = pitch = None
     prev_h = None
     for f in range(FA, FB + 1):
         t = TS(f)
-        hh = H("me", t)
+        hh = H(POV, t)
         if f in CUTS:
             prev_h = yaw = None
         hh = hh if prev_h is None else prev_h.lerp(hh, 0.45)
@@ -891,7 +912,12 @@ else:
         pitch += (tp - pitch) * k
         fwd = Vector((-math.sin(yaw) * math.cos(pitch), math.cos(yaw) * math.cos(pitch), math.sin(pitch)))
         cam.location = hh + Vector((0, 0, 0.04)) + Vector((fwd.x, fwd.y, 0)).normalized() * 0.1
-        cam.rotation_euler = (math.pi / 2 + pitch, 0, yaw)
+        roll = 0.0
+        if PART == "hook" and t >= B["stab"]:
+            d_ = t - B["stab"]                       # the blow: a jolt, then the world tips over as he falls
+            cam.location = cam.location + Vector((0.02 * math.sin(d_ * 70), 0, 0.025 * math.sin(d_ * 55))) * max(0.0, 1 - d_ / 0.5)
+            roll = math.radians(65) * ease(d_ / 1.0)
+        cam.rotation_euler = (math.pi / 2 + pitch, roll, yaw)
         cam.keyframe_insert("location", frame=f)
         cam.keyframe_insert("rotation_euler", frame=f)
         cam.data.lens = LENS(t)
@@ -917,6 +943,7 @@ sc.render.film_transparent = False
 # ------------------------------------------------------------------ outputs
 os.makedirs(os.path.join(HERE, "report"), exist_ok=True)
 if "--check" in args:
+    meshes_hidden(True)               # the check only needs the rigs
     rep = []
     for k, spans in STAND.items():
         r_ = []
@@ -928,6 +955,7 @@ if "--check" in args:
         rep += [str(x) for x in r_[:30]]
     open(os.path.join(HERE, "report", f"motion_{PART}.txt"), "w").write("\n".join(rep) + "\n")
     print("\n".join(rep[:80]))
+    meshes_hidden(False)
 if "--still" in args:
     os.makedirs(os.path.join(HERE, "test"), exist_ok=True)
     for f in [int(v) for v in args[args.index("--still") + 1].split(",")]:

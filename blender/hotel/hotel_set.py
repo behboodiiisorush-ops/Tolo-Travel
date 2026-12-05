@@ -339,7 +339,7 @@ def room199(X0=40.0):
     ll.data.energy, ll.data.color, ll.data.shadow_soft_size = 25, (1.0, 0.72, 0.42), 0.1
     OBJ["room_lamp"] = ll
     P.box((X0 + 0.35, 0.95, 1.1), (0.6, 1.3, 2.2), P.wood("Wardrobe", (0.3, 0.17, 0.09), planks=False), "Wardrobe")
-    sky = P.mat("Storm window", (0.1, 0.14, 0.22), 0.5, emit=(0.12, 0.17, 0.28), strength=0.8)
+    sky = P.mat("Storm window", (0.03, 0.04, 0.07), 0.5, emit=(0.05, 0.07, 0.13), strength=0.5)
     P.box((X0 + 4.49, 3.7, 1.6), (0.02, 1.1, 1.3), sky, "Room window")
     roomfill = P.area_light((X0 + 2.2, 2.5, 2.9), (X0 + 2.2, 2.5, 0), 40, 3.0, (0.55, 0.62, 0.85), name="Room fill")
     roomfill.data.use_shadow = False
