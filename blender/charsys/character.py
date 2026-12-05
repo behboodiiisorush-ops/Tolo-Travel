@@ -320,7 +320,7 @@ def eyebrows(ch, F, mat):
     for s in (-1, 1):
         N = 28
         path, nrms, wid, th = [], [], [], []
-        x0, x1 = F.eye_x - F.eye_r * 1.3, F.eye_x + F.eye_r * 2.3
+        x0, x1 = F.eye_x - F.eye_r * 1.4, F.eye_x + F.eye_r * 2.6
         zb = F.eye_top + 0.012
         for i in range(N):
             t = i / (N - 1)
@@ -330,8 +330,8 @@ def eyebrows(ch, F, mat):
             q, n = F.surf(q + n * 0.002)
             path.append(q + n * 0.0012)
             nrms.append(n)
-            wid.append(0.0115 * (0.45 + 0.55 * M.smooth(0.0, 0.22, t)) * (1.0 - 0.72 * M.smooth(0.35, 1.0, t)))
-            th.append(0.0032 * (0.6 + 0.4 * M.smooth(0.0, 0.2, t)) * (1.0 - 0.5 * t))
+            wid.append(0.0072 * (0.45 + 0.55 * M.smooth(0.0, 0.22, t)) * (1.0 - 0.8 * M.smooth(0.3, 1.0, t)))
+            th.append(0.0022 * (0.6 + 0.4 * M.smooth(0.0, 0.2, t)) * (1.0 - 0.5 * t))
         for _ in range(3):                                   # smooth the projected line (no kinks from the skin faces)
             path = [path[0]] + [(path[i - 1] + path[i] * 2 + path[i + 1]) / 4 for i in range(1, N - 1)] + [path[-1]]
             nrms = [nrms[0]] + [(nrms[i - 1] + nrms[i] * 2 + nrms[i + 1]).normalized() for i in range(1, N - 1)] + [nrms[-1]]
