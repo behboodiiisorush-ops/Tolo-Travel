@@ -25,7 +25,7 @@
 
 ## پهلوان بهرام (Mard)
 ```
-[booming] [confused] ما رو از ده آوردن... با یه درشکه که راننده نداشت! [long pause] [booming] [confused] تو از اول اینجا رو می‌شناختی، شاهرخ!
+[booming] [confused] ما رو از روستا آوردن... با یه درشکه که راننده نداشت! [long pause] [booming] [confused] تو از اول اینجا رو می‌شناختی، شاهرخ!
 ```
 
 ## نینا (Rashnow)

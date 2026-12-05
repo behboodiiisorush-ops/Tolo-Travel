@@ -83,11 +83,12 @@
   "start": 18.2,
   "end": 21.0,
   "slot": 2.8,
-  "duration": 4.6,
+  "duration": 4.64,
   "max_db": -2.0,
-  "text": "ما رو از ده آوردن... با یه درشکه که راننده نداشت!",
+  "text": "ما رو از روستا آوردن... با یه درشکه که راننده نداشت!",
   "file": "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC02/S01_E01_SC02_CHARACTER06_006.mp3",
-  "size": 91147
+  "size": 91147,
+  "note": "regenerated 2026-12-05: «ده» -> «روستا» (pronunciation)"
  },
  {
   "line": 7,
