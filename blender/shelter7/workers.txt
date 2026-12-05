@@ -1,0 +1,6 @@
+b session_0195jcA5WHPJNujtd9BHEeZj 301-600
+c session_0195jcA3pj6iaPBHJFnjcj56 601-900
+d session_0195jcA73pUcjQrtQmqkVrRF 901-1200
+e session_0195jcA3QfFP6MGjPP1hsjZC 1201-1500
+f session_0195jcA3nKVSBFvC4c5pLHVT 1501-1790
+# branches claude/shelter7-frames-b..f ; local 1-300
