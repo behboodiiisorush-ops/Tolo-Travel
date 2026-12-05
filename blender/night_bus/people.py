@@ -32,6 +32,13 @@ PAX_HAIR = [("quiff", BLACK), ("wavy", (0.3, 0.16, 0.08)), ("quiff", (0.5, 0.36,
             ("quiff", (0.14, 0.08, 0.06)), ("wavy", (0.4, 0.4, 0.42))]
 for i in range(6):
     _add(f"pax{i}", f"مسافر {i}", PAX_COL[i], (0.12, 0.13, 0.2), hair=PAX_HAIR[i])
+# full film: Mahsa (shoulder-length hair, no hijab), the driver, the "police" (dark uniform + cap)
+_add("mahsa", "مهسا", (0.55, 0.72, 0.92), (0.16, 0.16, 0.22), hair=("wavy", (0.05, 0.025, 0.015)), gender=0.0,
+     height=0.45, weight=0.35, muscle=0.3, age=0.4, long_hair=True)
+_add("driver", "راننده", (0.34, 0.4, 0.46), (0.14, 0.14, 0.16), hair=("quiff", (0.42, 0.42, 0.44)), age=0.72,
+     height=0.55, weight=0.6, shoes=(0.12, 0.1, 0.09))
+_add("officer", "مأمور", (0.05, 0.06, 0.1), (0.05, 0.06, 0.1), hair=("quiff", BLACK), age=0.5, height=0.62,
+     weight=0.55, muscle=0.6, shoes=(0.03, 0.03, 0.03), cap=True)
 
 
 def add_glasses(ch):
@@ -63,16 +70,56 @@ def add_glasses(ch):
     return parts
 
 
+def _head_parts(ch, d):
+    """Extra head pieces built in the rest pose: long hair (a soft shell behind the head down to the shoulders)
+    and a police cap."""
+    F = K.Head(ch)
+    out = []
+    if d.get("long_hair"):
+        m = bpy.data.materials.get(ch.name + " hair")
+        r = (F.back - F.front) / 2
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=40, ring_count=24, location=(0, F.yc + r * 0.3, F.eye_z - F.H * 0.55))
+        o = bpy.context.object
+        o.name = ch.name + " long hair"
+        o.scale = (F.eye_x * 2.15, r * 0.72, F.H * 1.25)
+        bpy.ops.object.transform_apply(scale=True)
+        import bmesh
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        cut = [v for v in bm.verts if v.co.y < -r * 0.1]                              # back half only: falls behind the face
+        bmesh.ops.delete(bm, geom=cut, context="VERTS")
+        bm.to_mesh(o.data)
+        bm.free()
+        if m:
+            o.data.materials.append(m)
+        o.modifiers.new("thick", "SOLIDIFY").thickness = 0.008
+        bpy.ops.object.shade_smooth()
+        out.append(o)
+    if d.get("cap"):
+        cm = P.mat(ch.name + " cap", (0.03, 0.04, 0.08), 0.6)
+        z = F.top - F.H * 0.12
+        out.append(P.cyl(Vector((0, F.yc, z)), Vector((0, F.yc, F.top + 0.035)), F.eye_x * 2.45, cm, ch.name + " cap", verts=32))
+        b = P.box((0, F.front + 0.035, z + 0.005), (F.eye_x * 3.6, 0.07, 0.008), cm, ch.name + " cap brim", bevel=0.003)
+        out.append(b)
+    for o in out:
+        M.attach(o, ch.rig, "head")
+    ch.objects += out
+    return out
+
+
 def spawn(key, name=None):
     ch = K.build(key, name=name)
     extra = [o for o in (getattr(ch, "hair", None) or []) if o is not None]
     ch.objects += [o for o in extra if o not in ch.objects]
-    if K.SHEET[key].get("glasses"):
+    d = K.SHEET[key]
+    if d.get("glasses") or d.get("long_hair") or d.get("cap"):
         pb = ch.rig.pose.bones["head"]              # attach in the true rest pose (the head is pose-scaled)
         keep = tuple(pb.scale)
         pb.scale = (1, 1, 1)
         bpy.context.view_layer.update()
-        add_glasses(ch)
+        if d.get("glasses"):
+            add_glasses(ch)
+        _head_parts(ch, d)
         pb.scale = keep
         bpy.context.view_layer.update()
     return ch
