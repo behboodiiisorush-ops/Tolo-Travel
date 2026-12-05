@@ -522,7 +522,7 @@ def phone_up(t):
 # ---------------------------------------------------------------- loop
 print("animating", N, "frames", flush=True)
 cam_keys = []
-for f in range(1, N + 2):
+for f in range(1, int(os.environ.get("ANIM_END", N + 2))):
     treal = (f - 1) / FPS
     t = unwarp(treal)
     _T[0] = t
@@ -894,6 +894,24 @@ if os.environ.get("OUTLINES", "none") == "hull":
     for ch in [sara, danial, kazemi, kian] + extras:
         C.hull_outlines(ch, thickness=0.003)
 args = sys.argv
+if "--memdbg" in args:
+    import resource
+    dg = bpy.context.evaluated_depsgraph_get()
+    sc.frame_set(5)
+    rows = []
+    for o in sc.objects:
+        if o.type == "MESH" and not o.hide_render:
+            e = o.evaluated_get(dg)
+            m = e.to_mesh()
+            rows.append((len(m.polygons), o.name, [md.type for md in o.modifiers]))
+            e.to_mesh_clear()
+    rows.sort(reverse=True)
+    print("TOTAL faces", sum(r[0] for r in rows), "objects", len(rows))
+    for r in rows[:25]:
+        print("MESH", r)
+    imgs = sorted(((i.size[0] * i.size[1], i.name) for i in bpy.data.images), reverse=True)
+    print("IMAGES", len(imgs), "MPix", sum(a for a, _ in imgs) / 1e6, imgs[:8])
+    print("RSS MB", resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, flush=True)
 if "--still" in args:
     os.makedirs(os.path.join(HERE, "test"), exist_ok=True)
     for f in [int(v) for v in args[args.index("--still") + 1].split(",")]:
