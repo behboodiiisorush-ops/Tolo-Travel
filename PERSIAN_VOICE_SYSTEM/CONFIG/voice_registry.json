@@ -1,0 +1,271 @@
+{
+ "version": 1,
+ "model_id": "eleven_v4",
+ "language_code": "fa",
+ "rules": [
+  "never change a character's voice_id between scenes or episodes",
+  "no line enters a final mix before approved_by_user is true for its voice",
+  "existing voices are kept as they are (user decision 2026-12-05)",
+  "file name: S01_E01_SC01_CHARACTER01_001.mp3",
+  "never use English/German premade voices or Dari voices for Persian dialogue"
+ ],
+ "unassigned": [
+  "کیان",
+  "مهسا",
+  "آقای کاظمی",
+  "سرباز",
+  "دکتر النا",
+  "تلویزیون / گوینده اخبار"
+ ],
+ "characters": [
+  {
+   "character_id": "character_01",
+   "key": "narrator",
+   "character_name": "راوی / من",
+   "voice_id": "vJZ82xJdoy9JqX5RmoBD",
+   "voice_name": "Mard",
+   "gender": "male",
+   "vocal_age": "40-50",
+   "voice_description": "mature, seasoned storyteller",
+   "accent": "Native Iranian Persian (standard / Tehran)",
+   "speaking_style": "calm cinematic narration, inner thoughts",
+   "emotional_profile": "thoughtful, suspense, whispering",
+   "status": "existing_kept",
+   "approved_by_user": false,
+   "projects": [
+    "all"
+   ]
+  },
+  {
+   "character_id": "character_02",
+   "key": "young_man",
+   "character_name": "آرین",
+   "voice_id": "Mn0jJ3FC9Ijz7lQe8ELI",
+   "voice_name": "Arash",
+   "gender": "male",
+   "vocal_age": "20-28",
+   "voice_description": "clear confident young man",
+   "accent": "Native Iranian Persian (standard / Tehran)",
+   "speaking_style": "fast, direct",
+   "emotional_profile": "nervous, shouting, excitement",
+   "status": "existing_kept",
+   "approved_by_user": false,
+   "projects": []
+  },
+  {
+   "character_id": "character_03",
+   "key": "old_man",
+   "character_name": "بابا صادق",
+   "voice_id": "ZxuBVfelzluCJnqq2gzq",
+   "voice_name": "Pahlevan Baba Sadegh",
+   "gender": "male",
+   "vocal_age": "75+",
+   "voice_description": "very old wise grandfather, soft shaky raspy",
+   "accent": "Native Iranian Persian (standard / Tehran)",
+   "speaking_style": "slow, wise",
+   "emotional_profile": "tired, firm, warm",
+   "status": "existing_kept",
+   "approved_by_user": false,
+   "projects": [
+    "pahlevan",
+    "hotel"
+   ]
+  },
+  {
+   "character_id": "character_04",
+   "key": "young_woman",
+   "character_name": "نینا",
+   "voice_id": "g36FEKq8A536osj4GuaD",
+   "voice_name": "Rashnow",
+   "gender": "female",
+   "vocal_age": "20-28",
+   "voice_description": "lively, clear, self-assured",
+   "accent": "Native Iranian Persian (standard / Tehran)",
+   "speaking_style": "natural conversation",
+   "emotional_profile": "nervous, fear, scream",
+   "status": "existing_kept",
+   "approved_by_user": false,
+   "projects": []
+  },
+  {
+   "character_id": "character_05",
+   "key": "antagonist",
+   "character_name": "شاهرخ",
+   "voice_id": "U3ZRrjv9fFTgSUZ2lSIU",
+   "voice_name": "Pahlevan Shahrokh",
+   "gender": "male",
+   "vocal_age": "45-55",
+   "voice_description": "scheming sly villain, nasal drawl",
+   "accent": "Native Iranian Persian (standard / Tehran)",
+   "speaking_style": "oily, mocking",
+   "emotional_profile": "anger, sarcasm",
+   "status": "existing_kept",
+   "approved_by_user": false,
+   "projects": [
+    "pahlevan",
+    "hotel"
+   ]
+  },
+  {
+   "character_id": "character_06",
+   "key": "bahram",
+   "character_name": "پهلوان بهرام",
+   "voice_id": "Y1gC4HIc6DvXz6SviswQ",
+   "voice_name": "Pahlevan Bahram",
+   "gender": "male",
+   "vocal_age": "35-45",
+   "voice_description": "huge warm-hearted strongman, very deep",
+   "accent": "Native Iranian Persian (standard / Tehran)",
+   "speaking_style": "booming, simple",
+   "emotional_profile": "anger, warmth",
+   "status": "existing_kept",
+   "approved_by_user": false,
+   "projects": [
+    "pahlevan",
+    "hotel"
+   ]
+  },
+  {
+   "character_id": "character_07",
+   "key": "jafar",
+   "character_name": "جعفر",
+   "voice_id": "Ezm3qHL9wu2A7vc2uFww",
+   "voice_name": "Pahlevan Jafar",
+   "gender": "male",
+   "vocal_age": "25-35",
+   "voice_description": "skinny quick-talking sidekick, high nasal",
+   "accent": "Native Iranian Persian (standard / Tehran)",
+   "speaking_style": "fast, comic",
+   "emotional_profile": "panic, excitement",
+   "status": "existing_kept",
+   "approved_by_user": false,
+   "projects": [
+    "pahlevan",
+    "hotel"
+   ]
+  },
+  {
+   "character_id": "character_08",
+   "key": "mom",
+   "character_name": "مامان",
+   "voice_id": "CW1H0ECNiIvEZCNLa1az",
+   "voice_name": "Wagon - Mom",
+   "gender": "female",
+   "vocal_age": "38-45",
+   "voice_description": "warm but worried mother",
+   "accent": "Native Iranian Persian (standard / Tehran)",
+   "speaking_style": "soft, protective",
+   "emotional_profile": "fear, whispering, crying",
+   "status": "existing_kept",
+   "approved_by_user": false,
+   "projects": [
+    "wagon",
+    "hotel"
+   ]
+  },
+  {
+   "character_id": "character_09",
+   "key": "rahim",
+   "character_name": "عمو رحیم / آقای رضایی",
+   "voice_id": "41Jt86rYN2Yqnjt1W6hi",
+   "voice_name": "Wagon - Rahim (train driver)",
+   "gender": "male",
+   "vocal_age": "50-60",
+   "voice_description": "tired working man",
+   "accent": "Native Iranian Persian (standard / Tehran)",
+   "speaking_style": "rough, plain",
+   "emotional_profile": "fear, anger",
+   "status": "existing_kept",
+   "approved_by_user": false,
+   "projects": [
+    "wagon"
+   ]
+  },
+  {
+   "character_id": "character_10",
+   "key": "zc_arin",
+   "character_name": "آرین (مرکز زامبی)",
+   "voice_id": "esUiLHlOC7xxPj76NPct",
+   "voice_name": "ZC Arin",
+   "gender": "male",
+   "vocal_age": "19",
+   "voice_description": "lean, tense, mid-low",
+   "accent": "Native Iranian Persian (standard / Tehran)",
+   "speaking_style": "tense",
+   "emotional_profile": "fear, anger",
+   "status": "existing_kept",
+   "approved_by_user": false,
+   "projects": [
+    "zombie_center"
+   ]
+  },
+  {
+   "character_id": "character_11",
+   "key": "zc_nika",
+   "character_name": "نیکا",
+   "voice_id": "7f6ZfcsK6yFC46DmasB8",
+   "voice_name": "ZC Nika",
+   "gender": "female",
+   "vocal_age": "17-20",
+   "voice_description": "soft, breathy, frightened",
+   "accent": "Native Iranian Persian (standard / Tehran)",
+   "speaking_style": "quiet",
+   "emotional_profile": "fear, crying",
+   "status": "existing_kept",
+   "approved_by_user": false,
+   "projects": [
+    "zombie_center"
+   ]
+  },
+  {
+   "character_id": "character_12",
+   "key": "zc_mark",
+   "character_name": "مارک",
+   "voice_id": "J1hbNXzUMAwyHYkHyltM",
+   "voice_name": "ZC Mark",
+   "gender": "male",
+   "vocal_age": "52",
+   "voice_description": "low, rough, calm, tired",
+   "accent": "Native Iranian Persian (standard / Tehran)",
+   "speaking_style": "slow",
+   "emotional_profile": "suspense",
+   "status": "existing_kept",
+   "approved_by_user": false,
+   "projects": [
+    "zombie_center"
+   ]
+  },
+  {
+   "character_id": "character_13",
+   "key": "rough_man",
+   "character_name": "خشن",
+   "voice_id": "iHeRnhwgi9L0gzVK2VUe",
+   "voice_name": "خشن",
+   "gender": "male",
+   "vocal_age": "50+",
+   "voice_description": "rough hoarse man",
+   "accent": "Native Iranian Persian (standard / Tehran)",
+   "speaking_style": "harsh",
+   "emotional_profile": "anger",
+   "status": "existing_kept",
+   "approved_by_user": false,
+   "projects": []
+  },
+  {
+   "character_id": "character_14",
+   "key": "teacher",
+   "character_name": "معلم",
+   "voice_id": "Nt1aU799hOTHzgUj9VOx",
+   "voice_name": "معلم",
+   "gender": "female",
+   "vocal_age": "40-50",
+   "voice_description": "firm clear woman",
+   "accent": "Native Iranian Persian (standard / Tehran)",
+   "speaking_style": "authoritative",
+   "emotional_profile": "anger, calm",
+   "status": "existing_kept",
+   "approved_by_user": false,
+   "projects": []
+  }
+ ]
+}
