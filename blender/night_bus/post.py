@@ -1,0 +1,132 @@
+"""Post for «قانون‌ها — اتوبوس شب» (10 s): GoPro-like fisheye, the phone notification (unknown number, red header),
+Persian captions (white, thick black outline, centred), grade, fade in/out.
+    out/night_bus_captions.mp4   captions, no sound (for the voices)
+    out/night_bus_clean.mp4      no captions, no sound
+"""
+import os, shutil, subprocess, sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from captions import LINES, NAMES, END, PHONE  # noqa: E402
+FONT = os.path.join(HERE, "..", "fonts", "Vazirmatn-FD-ExtraBold.ttf")
+FPS, W, H = 24, 1080, 1920
+SRC, TMP, OUT = os.path.join(HERE, "frames"), os.path.join(HERE, "post_tmp"), os.path.join(HERE, "out")
+COL = {"me": (150, 200, 255), "arian": (255, 210, 90), "cop": (255, 120, 100), "rule": (255, 255, 255)}
+_fc = {}
+
+
+def font(s):
+    if s not in _fc:
+        _fc[s] = ImageFont.truetype(FONT, s, layout_engine=ImageFont.Layout.RAQM)
+    return _fc[s]
+
+
+def fa(d, xy, text, f, fill, **kw):
+    d.text(xy, text, font=f, fill=fill, direction="rtl", language="fa", **kw)
+
+
+# fisheye: barrel distortion map (computed once)
+yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+nx, ny = (xx - W / 2) / (W / 2), (yy - H / 2) / (W / 2)
+r2 = nx * nx + ny * ny
+k = 1.0 / (1.0 + 0.12 * r2 + 0.02 * r2 * r2)            # inverse barrel: sample further out at the edges
+zoom = 0.93
+MX = (nx * k * zoom * (W / 2) + W / 2).clip(0, W - 1)
+MY = (ny * k * zoom * (W / 2) + H / 2).clip(0, H - 1)
+VIG = (1.0 - 0.35 * np.clip(r2 / 1.9, 0, 1) ** 1.3)[..., None]
+
+
+def fisheye(img):
+    a = np.asarray(img, dtype=np.float32)
+    x0, y0 = MX.astype(np.int32), MY.astype(np.int32)
+    x1, y1 = np.minimum(x0 + 1, W - 1), np.minimum(y0 + 1, H - 1)
+    fx, fy = (MX - x0)[..., None], (MY - y0)[..., None]
+    o = (a[y0, x0] * (1 - fx) * (1 - fy) + a[y0, x1] * fx * (1 - fy) + a[y1, x0] * (1 - fx) * fy + a[y1, x1] * fx * fy)
+    # night grade: cool shadows, a touch of purple, keep the warm highlights
+    lum = o.mean(axis=2, keepdims=True) / 255
+    o = o * (0.92 + 0.08 * lum) + (1 - lum) * np.array([6, 2, 14])
+    return Image.fromarray(np.clip(o * VIG, 0, 255).astype(np.uint8))
+
+
+def wrap(d, text, f, maxw):
+    words, lines, cur = text.split(), [], ""
+    for w in words:
+        t = (cur + " " + w).strip()
+        if d.textlength(t, font=f, direction="rtl", language="fa") > maxw and cur:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = t
+    lines.append(cur)
+    return lines
+
+
+def caption(img, t):
+    d = ImageDraw.Draw(img)
+    for a, b, who, text in LINES:
+        if who == "rule" or not (a <= t <= b):
+            continue
+        f, fs = font(74), font(42)
+        lines = wrap(d, text, f, W - 160)
+        y = 1340 - 46 * (len(lines) - 1)
+        fa(d, (W // 2, y - 84), NAMES[who], fs, COL[who], anchor="mm", stroke_width=6, stroke_fill=(0, 0, 0))
+        for i, ln in enumerate(lines):
+            fa(d, (W // 2, y + i * 92), ln, f, (255, 255, 255), anchor="mm", stroke_width=10, stroke_fill=(0, 0, 0))
+
+
+def notification(img, t):
+    """Banner at the top like a phone notification: grey 'unknown' line, red bold rule, slides in."""
+    for a, b, head, text in PHONE:
+        if not (a <= t <= b):
+            continue
+        u = min(1.0, (t - a) / 0.25, (b - t) / 0.25)
+        ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(ov)
+        x0, x1, h = 40, W - 40, 230
+        y0 = int(-h + (h + 60) * u)
+        sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rounded_rectangle((x0 + 6, y0 + 10, x1 + 6, y0 + h + 10), 36, fill=(0, 0, 0, 120))
+        ov = Image.alpha_composite(ov, sh.filter(ImageFilter.GaussianBlur(12)))
+        d = ImageDraw.Draw(ov)
+        d.rounded_rectangle((x0, y0, x1, y0 + h), 36, fill=(246, 244, 240, 245))
+        d.ellipse((x1 - 92, y0 + 26, x1 - 44, y0 + 74), fill=(120, 120, 128, 255))
+        fa(d, (x1 - 110, y0 + 50), head, font(38), (90, 90, 96, 255), anchor="rm")
+        fa(d, (x0 + 40, y0 + 50), "الان", font(32), (130, 130, 136, 255), anchor="lm")
+        rule, _, body = text.partition(" — ")
+        fa(d, (x1 - 44, y0 + 118), rule, font(64), (205, 20, 30, 255), anchor="rm")
+        fa(d, (x1 - 44, y0 + 186), body, font(44), (25, 25, 28, 255), anchor="rm")
+        img = Image.alpha_composite(img.convert("RGBA"), ov).convert("RGB")
+    return img
+
+
+def encode(pattern, out):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", pattern, "-c:v", "libx264", "-crf", "18",
+                    "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], check=True)
+    print(out)
+
+
+def main():
+    shutil.rmtree(TMP, ignore_errors=True)
+    os.makedirs(TMP)
+    os.makedirs(OUT, exist_ok=True)
+    n = int(END * FPS)
+    for i in range(n):
+        t = i / FPS
+        src = os.path.join(SRC, f"f_{i + 1:04d}.png")
+        img = Image.open(src).convert("RGB").resize((W, H), Image.LANCZOS)
+        img = fisheye(img)
+        fade = min(1.0, t / 0.4, (END - t) / 0.5)
+        if fade < 1:
+            img = Image.blend(Image.new("RGB", img.size), img, max(0.0, fade))
+        img = notification(img, t)
+        img.save(os.path.join(TMP, f"n_{i:04d}.jpg"), quality=93)
+        caption(img, t)
+        img.save(os.path.join(TMP, f"c_{i:04d}.jpg"), quality=93)
+    encode(os.path.join(TMP, "c_%04d.jpg"), os.path.join(OUT, "night_bus_captions.mp4"))
+    encode(os.path.join(TMP, "n_%04d.jpg"), os.path.join(OUT, "night_bus_clean.mp4"))
+    shutil.rmtree(TMP, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    main()
