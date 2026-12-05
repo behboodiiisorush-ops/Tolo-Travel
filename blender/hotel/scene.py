@@ -793,28 +793,6 @@ if PART == "dark":
                   (84.7, 600), (84.8, 2400), (85.1, 800), (85.35, 0)):
         fs.data.energy = e
         fs.data.keyframe_insert("energy", frame=fr(t_))
-    # comic (cel) guests are shaded by an emission node: without this they glow in the black-out
-    ckeys = [(T0, 1), (79.1, 1), (79.2, 0.3), (79.3, 1), (79.45, 0.15), (79.55, 0.7), (79.7, 0.05)]
-    for t_ in (81.0,):
-        ckeys += [(t_ - 0.05, 0.05), (t_, 0.8), (t_ + 0.12, 0.7), (t_ + 0.35, 0.05)]
-    ckeys += [(86.9, 0.05), (87.0, 0.6), (87.1, 0.05), (87.25, 1), (END, 1)]
-    seen = set()
-    for g_ in G.ALL:
-        if not g_.key.startswith(G.CEL):
-            continue
-        for o_ in g_.objects:
-            if o_.type != "MESH":
-                continue
-            for m_ in o_.data.materials:
-                if not m_ or m_.name in seen or not m_.use_nodes:
-                    continue
-                seen.add(m_.name)
-                for n_ in m_.node_tree.nodes:
-                    if n_.type == "EMISSION" and n_.inputs[0].is_linked:
-                        for t_, k_ in ckeys:
-                            if T0 <= t_ <= T1 + 0.01:
-                                n_.inputs[1].default_value = k_
-                                n_.inputs[1].keyframe_insert("default_value", frame=fr(min(t_, T1)))
 if PART == "lift":
     a_, b_ = O["liftdoor_a"], O["liftdoor_b"]
     for o, s in ((a_, -1), (b_, 1)):
@@ -1002,6 +980,35 @@ for o_ in bpy.data.objects:                 # Kian's backpack: a calm dark green
             if n_:
                 n_.inputs["Base Color"].default_value = (0.03, 0.09, 0.05, 1)
 G.finish_looks()
+if PART == "dark":
+    # comic (cel) guests are shaded by an emission node: without this they glow in the black-out
+    ckeys = [(T0, 1), (79.1, 1), (79.2, 0.3), (79.3, 1), (79.45, 0.15), (79.55, 0.7), (79.7, 0.05)]
+    for t_ in (81.0,):
+        ckeys += [(t_ - 0.05, 0.05), (t_, 0.8), (t_ + 0.12, 0.7), (t_ + 0.35, 0.05)]
+    ckeys += [(86.9, 0.05), (87.0, 0.6), (87.1, 0.05), (87.25, 1), (END, 1)]
+    seen = set()
+    for g_ in G.ALL:
+        for o_ in g_.objects:
+            if o_.type != "MESH":
+                continue
+            for m_ in o_.data.materials:
+                if not m_ or m_.name in seen or not m_.use_nodes:
+                    continue
+                seen.add(m_.name)
+                for n_ in m_.node_tree.nodes:
+                    if n_.type == "EMISSION":
+                        sk_ = n_.inputs[1]
+                    elif n_.type == "BSDF_PRINCIPLED" and n_.inputs["Emission Strength"].default_value > 0:
+                        sk_ = n_.inputs["Emission Strength"]
+                    else:
+                        continue
+                    if sk_.is_linked:
+                        continue
+                    s0_ = sk_.default_value
+                    for t_, k_ in ckeys:
+                        if T0 <= t_ <= T1 + 0.01:
+                            sk_.default_value = s0_ * k_
+                            sk_.keyframe_insert("default_value", frame=fr(min(t_, T1)))
 w = bpy.data.worlds.new("W")
 sc.world = w
 w.use_nodes = True
