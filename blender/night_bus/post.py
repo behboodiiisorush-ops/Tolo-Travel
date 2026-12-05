@@ -2,6 +2,7 @@
 Persian captions (white, thick black outline, centred), grade, fade in/out.
     out/night_bus_captions.mp4   captions, no sound (for the voices)
     out/night_bus_clean.mp4      no captions, no sound
+    out/night_bus_final.mp4      captions + voices + sfx + music (needs sound.py first)
 """
 import os, shutil, subprocess, sys
 import numpy as np
@@ -100,9 +101,10 @@ def notification(img, t):
     return img
 
 
-def encode(pattern, out):
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", pattern, "-c:v", "libx264", "-crf", "18",
-                    "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], check=True)
+def encode(pattern, out, audio=None):
+    a = ["-i", audio, "-c:a", "aac", "-b:a", "192k", "-shortest"] if audio else []
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", pattern] + a + ["-c:v", "libx264",
+                    "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], check=True)
     print(out)
 
 
@@ -125,6 +127,9 @@ def main():
         img.save(os.path.join(TMP, f"c_{i:04d}.jpg"), quality=93)
     encode(os.path.join(TMP, "c_%04d.jpg"), os.path.join(OUT, "night_bus_captions.mp4"))
     encode(os.path.join(TMP, "n_%04d.jpg"), os.path.join(OUT, "night_bus_clean.mp4"))
+    mix = os.path.join(OUT, "night_bus_mix.wav")
+    if os.path.exists(mix):     # the user's chosen ElevenLabs voices + sfx + music (sound.py)
+        encode(os.path.join(TMP, "c_%04d.jpg"), os.path.join(OUT, "night_bus_final.mp4"), mix)
     shutil.rmtree(TMP, ignore_errors=True)
 
 
