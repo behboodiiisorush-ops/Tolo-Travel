@@ -389,8 +389,8 @@ class StudioCharacter(cast.Character):
         rig = self.rig
         for side in ("l", "r"):
             m = mode
-            if mode in ("point_l", "point_r"):
-                m = "point" if mode.endswith(side) else "relaxed"
+            if mode in ("point_l", "point_r", "grip_l", "grip_r", "fist_l", "fist_r"):
+                m = mode[:-2] if mode.endswith(side) else "relaxed"
             curl = {"relaxed": 18, "open": 0, "fist": 80, "grip": 55, "point": 80}.get(m, 18)
             for fng in ("index", "middle", "ring", "pinky", "thumb"):
                 c = curl

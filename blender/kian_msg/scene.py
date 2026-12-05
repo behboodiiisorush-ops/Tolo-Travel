@@ -558,7 +558,7 @@ for f in range(1, int(os.environ.get("ANIM_END", N + 2))):
         print("PROG", f, round(t, 2), int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024), flush=True)
     sc.frame_set(f) if f == 1 else None
     pos, fc, st, hd, pt, rl = me_state(t)
-    me.animate(f, t, pos, fc, talking=speaking("me", treal), **st)
+    me.animate(f, t, pos, fc, talking=speaking("me", treal), hands="grip_l" if phone_up(t) > 0.25 else "relaxed", **st)
     up = 0.0
     cam_keys.append((f, hd, pt, rl, 0.06, 0.08))
 
@@ -807,9 +807,35 @@ for f in range(1, N + 2, 2):
     for nm, o in screens.items():
         o.hide_render = nm != name
         o.keyframe_insert("hide_render", frame=f)
-grip = P.empty("Phone grip")
+# left hand really holds the phone: wrist below-left behind it (IK), palm against the back, fingers reaching
+# up-right and curling round the right edge, thumb along the left edge (Copy Rotation from a palm frame)
+from mathutils import Matrix
+grip = P.empty("Phone grip")                     # wrist position (IK target), in phone space
 grip.parent = phone
-grip.location = (0.0, -0.05, -0.02)
+grip.location = (-0.062, -0.07, -0.03)
+_hb = me.rig.data.bones
+_M = _hb["hand_l"].matrix_local.to_3x3()
+_across = (_hb["index_01_l"].head_local - _hb["pinky_01_l"].head_local)
+_t = (_M.transposed() @ _across)
+_t.y = 0.0
+_t.normalize()                                    # thumb side, in hand-bone space (orthogonal to the bone's Y)
+_L = Matrix((_t, Vector((0, 1, 0)), _t.cross(Vector((0, 1, 0))))).transposed()
+_F = Vector((0.72, 0.69, 0.0)).normalized()      # fingers: up-right across the phone's back
+_T = Vector((-0.69, 0.72, 0.0)).normalized()     # thumb side: towards the left edge
+_T = (_T - _F * _T.dot(_F)).normalized()
+_G = Matrix((_T, _F, _T.cross(_F))).transposed()
+palm = P.empty("Phone palm")
+palm.parent = phone
+palm.matrix_parent_inverse = Matrix.Identity(4)
+palm.rotation_mode = "QUATERNION"
+palm.rotation_quaternion = (_G @ _L.transposed()).to_quaternion()
+_cr = me.rig.pose.bones["hand_l"].constraints.new("COPY_ROTATION")
+_cr.target = palm
+_cr.influence = 0.0
+for a, b in ((32.8, 54.2), (79.3, 81.9), (92.6, 95.6)):
+    for f_, v in ((fr(a + 0.2) - 8, 0.0), (fr(a + 0.5), 1.0), (fr(b - 0.4), 1.0), (fr(b - 0.4) + 8, 0.0)):
+        _cr.influence = v
+        _cr.keyframe_insert("influence", frame=f_)
 _mem("reach_l")
 for a, b in ((32.8, 54.2), (79.3, 81.9), (92.6, 95.6)):
     me.reach("l", fr(a + 0.2), fr(a + 0.5), grip, fr(b - 0.4))
