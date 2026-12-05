@@ -548,6 +548,9 @@ for f in range(1, int(os.environ.get("ANIM_END", N + 2))):
     treal = (f - 1) / FPS
     t = unwarp(treal)
     _T[0] = t
+    if os.environ.get("PROGRESS") and f % 20 == 0:
+        import resource
+        print("PROG", f, round(t, 2), int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024), flush=True)
     sc.frame_set(f) if f == 1 else None
     pos, fc, st, hd, pt, rl = me_state(t)
     me.animate(f, t, pos, fc, talking=speaking("me", treal), **st)
