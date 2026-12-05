@@ -13,6 +13,8 @@ MOC = os.path.join(HERE, "..", "mocap")
 ROWS = {
     "main": [("arian", "breathing_idle", 1.0), ("daniel", "head_nod_yes", 0.6), ("sara", "hands_forward_gesture", 1.0),
              ("teacher", "thinking", 1.5), ("leader", "breathing_idle", 2.0)],
+    "father": [("arian", "breathing_idle", 1.0), ("father", "breathing_idle", 2.5), ("teacher", "thinking", 1.5),
+               ("leader", "breathing_idle", 2.0)],
     "attackers": [("a1", "breathing_idle", 1.0), ("a2", "nervously_look_around", 1.0), ("a3", "breathing_idle", 3.0),
                   ("a4", "dismissing_gesture", 0.8), ("a5", "breathing_idle", 5.0), ("a6", "looking_around", 1.0)],
 }

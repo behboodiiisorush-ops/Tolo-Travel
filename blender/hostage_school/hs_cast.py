@@ -49,6 +49,11 @@ CAST = {
                     gender=0.0, age=0.42, height=0.46, weight=0.45, skin=(0.9, 0.72, 0.58), hair=("bun", (0.05, 0.04, 0.04)),
                     clothes={"mindfront_knitted_sweater_02": (0.6, 0.82, 0.5), "toigo_wool_pants": (0.12, 0.14, 0.3),
                              "culturalibre_sneakers": (0.94, 0.94, 0.92)}),
+    # Arian's father (ep3): came alone, no mask
+    "father":  dict(fa="پدر آرین", desc="~47, short black hair going grey, moustache, dark grey suit and coat, boots — calm, hard",
+                    gender=1.0, age=0.74, height=0.68, weight=0.56, skin=(0.84, 0.63, 0.48), hair=("short", (0.14, 0.13, 0.12)),
+                    moustache=True,
+                    clothes={"male_casualsuit02": (0.17, 0.18, 0.21), "culturalibre_male_boots": (0.1, 0.08, 0.06)}),
     # the seven attackers: knit masks (eyes only), gloves; each one different
     "leader":  dict(fa="رهبر", desc="40, tall, black suit, black mask — calm, clever, deep voice",
                     gender=1.0, age=0.6, height=0.74, weight=0.58, skin=BLACK, hair=None, mask=BLACK,
