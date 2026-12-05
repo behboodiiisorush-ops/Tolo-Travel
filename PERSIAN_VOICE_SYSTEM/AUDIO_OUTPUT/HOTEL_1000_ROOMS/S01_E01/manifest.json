@@ -422,8 +422,8 @@
  },
  {
   "line": 29,
-  "scene": 6,
-  "part": "lift",
+  "scene": 5,
+  "part": "dark",
   "who": "me_t",
   "character": "character_01",
   "start": 97.0,
@@ -448,6 +448,7 @@
   "max_db": -8.1,
   "text": "این آسانسور... هنوز یه طبقه‌ی دیگه بالا داره.",
   "file": "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC06/S01_E01_SC06_CHARACTER01_030.mp3",
-  "size": 76937
+  "size": 76937,
+  "note": "not used in episode 1 (the lift ending moved to a later episode, user 2026-12-05); file kept"
  }
 ]

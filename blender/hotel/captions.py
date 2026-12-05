@@ -32,20 +32,19 @@ LINES = [
     (88.0, 90.0, "mahsa", "نقاب‌دار... کجاست؟!"),
     (90.6, 93.6, "me_t", "اون سایه کلاه داشت... یا موهاش بود؟"),
     (97.0, 102.0, "me_t", "کفش‌های خیس... دستکش... سایه‌ی دوم... کلید ۱۹۹..."),
-    (107.0, 109.6, "me_t", "این آسانسور... هنوز یه طبقه‌ی دیگه بالا داره."),
 ]
 NAMES = {"me_t": "من (توی فکرم)", "mom": "مامان", "arian": "آرین", "nina": "نینا", "kian": "کیان", "mahsa": "مهسا",
          "kazemi": "آقای کاظمی", "rezaei": "آقای رضایی", "soldier": "سرباز", "elena": "دکتر النا", "tv": "تلویزیون",
          "bahram": "پهلوان بهرام", "jafar": "جعفر", "sadegh": "بابا صادق", "shahrokh": "شاهرخ"}
-END = 113.0
+END = 106.0
 TITLE = "هتل هزار اتاق"
-QUESTION = "تو اون دکمه رو می‌زدی؟"
+QUESTION = "به نظر شما کی می‌تونه قاتل باشه؟"
 # parts (camera shots / sets) and story beats
-PARTS = dict(hook=(0.0, 9.0), arrive=(9.0, 35.0), room=(35.0, 43.5), trial=(43.5, 79.0), dark=(79.0, 94.5),
-             lift=(94.5, END))
+# episode 1 ends in the lobby (user, 2026-12-05): no lift; the lift and its hidden floor are kept for a later episode
+PARTS = dict(hook=(0.0, 9.0), arrive=(9.0, 35.0), room=(35.0, 43.5), trial=(43.5, 79.0), dark=(79.0, END))
 BEATS = dict(knock=0.2, open=0.9, shadow=4.0, stab=5.0, title=6.0, flood=26.6, locked=30.0, key_gone=35.2,
              door199=37.6, card=40.0, judge=55.4, thunder=79.0, flash1=81.0, flash2=83.0, flash3=84.6, power=87.0,
-             to_lift=94.5, doors_close=96.2, smudge=103.0, wipe=104.2, glow=110.4, black=111.6)
+             recap=97.0, black=103.6)
 
 
 def speaking(who, t):
