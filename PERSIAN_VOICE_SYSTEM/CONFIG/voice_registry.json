@@ -150,8 +150,8 @@
    "accent": "Native Iranian Persian (standard / Tehran)",
    "speaking_style": "soft, protective",
    "emotional_profile": "fear, whispering, crying",
-   "status": "proposed replacement",
-   "approved_by_user": false,
+   "status": "approved 2026-12-05",
+   "approved_by_user": true,
    "projects": [
     "wagon",
     "hotel"
@@ -160,7 +160,8 @@
     "voice_id": "CW1H0ECNiIvEZCNLa1az",
     "voice_name": "Wagon - Mom",
     "note": "rejected by user 2026-12-05: sounds like a phone line; voice kept in the account, not deleted"
-   }
+   },
+   "note": "library voice: add to My Voices in ElevenLabs (no tool here can do it)"
   },
   {
    "character_id": "character_09",
