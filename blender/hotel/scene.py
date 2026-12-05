@@ -551,7 +551,7 @@ for k, g in CH.items():
         continue
     e_ = P.empty(f"Look {k}")
     LOOKE[k] = e_
-    for bn, inf in (("head", 0.55), ("neck_01", 0.25)):
+    for bn, inf in (("head", 0.5), ("neck_01", 0.2)):
         c_ = g.rig.pose.bones[bn].constraints.new("DAMPED_TRACK")
         c_.target, c_.track_axis, c_.influence = e_, "TRACK_Z", inf
 if PART == "hook":
@@ -599,11 +599,12 @@ for f in range(FA, FB + 1):
         if d_.length > 1e-3:
             ang = math.atan2(-d_.x, d_.y) - math.radians(fwd_)
             ang = (ang + math.pi) % (2 * math.pi) - math.pi
-            lim = math.radians(55)
-            if abs(ang) > lim:
-                ang = math.copysign(lim, ang) + math.radians(fwd_)
-                L_ = max(1.5, d_.length)
-                tgt = Vector((hp.x - math.sin(ang) * L_, hp.y + math.cos(ang) * L_, max(hp.z - 0.4, min(hp.z + 0.5, tgt.z))))
+            # a neck, not an owl: at most 38 deg to the side and a little up / down; beyond that the eyes do the rest
+            lim = math.radians(38)
+            ang = max(-lim, min(lim, ang)) + math.radians(fwd_)
+            L_ = max(2.0, d_.length)
+            dz = max(-0.25, min(0.3, (tgt.z - hp.z) * L_ / max(0.5, d_.length)))
+            tgt = Vector((hp.x - math.sin(ang) * L_, hp.y + math.cos(ang) * L_, hp.z + dz))
         p0 = prev_look.get(k)
         tgt = tgt if p0 is None else p0.lerp(tgt, 0.07)
         prev_look[k] = tgt.copy()
