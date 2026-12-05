@@ -9,14 +9,7 @@
   "file name: S01_E01_SC01_CHARACTER01_001.mp3",
   "never use English/German premade voices or Dari voices for Persian dialogue"
  ],
- "unassigned": [
-  "کیان",
-  "مهسا",
-  "آقای کاظمی",
-  "سرباز",
-  "دکتر النا",
-  "تلویزیون / گوینده اخبار"
- ],
+ "unassigned": [],
  "characters": [
   {
    "character_id": "character_01",
@@ -30,8 +23,8 @@
    "accent": "Native Iranian Persian (standard / Tehran)",
    "speaking_style": "calm cinematic narration, inner thoughts",
    "emotional_profile": "thoughtful, suspense, whispering",
-   "status": "existing_kept",
-   "approved_by_user": false,
+   "status": "approved 2026-12-05",
+   "approved_by_user": true,
    "projects": [
     "all"
    ]
@@ -48,8 +41,8 @@
    "accent": "Native Iranian Persian (standard / Tehran)",
    "speaking_style": "fast, direct",
    "emotional_profile": "nervous, shouting, excitement",
-   "status": "existing_kept",
-   "approved_by_user": false,
+   "status": "approved 2026-12-05",
+   "approved_by_user": true,
    "projects": []
   },
   {
@@ -64,8 +57,8 @@
    "accent": "Native Iranian Persian (standard / Tehran)",
    "speaking_style": "slow, wise",
    "emotional_profile": "tired, firm, warm",
-   "status": "existing_kept",
-   "approved_by_user": false,
+   "status": "approved 2026-12-05",
+   "approved_by_user": true,
    "projects": [
     "pahlevan",
     "hotel"
@@ -83,8 +76,8 @@
    "accent": "Native Iranian Persian (standard / Tehran)",
    "speaking_style": "natural conversation",
    "emotional_profile": "nervous, fear, scream",
-   "status": "existing_kept",
-   "approved_by_user": false,
+   "status": "approved 2026-12-05",
+   "approved_by_user": true,
    "projects": []
   },
   {
@@ -99,8 +92,8 @@
    "accent": "Native Iranian Persian (standard / Tehran)",
    "speaking_style": "oily, mocking",
    "emotional_profile": "anger, sarcasm",
-   "status": "existing_kept",
-   "approved_by_user": false,
+   "status": "approved 2026-12-05",
+   "approved_by_user": true,
    "projects": [
     "pahlevan",
     "hotel"
@@ -266,6 +259,114 @@
    "status": "existing_kept",
    "approved_by_user": false,
    "projects": []
+  },
+  {
+   "character_id": "character_15",
+   "key": "kian",
+   "character_name": "کیان",
+   "voice_id": "4COD2AbGomb4Znu8FPyr",
+   "voice_name": "amir",
+   "gender": "male",
+   "vocal_age": "16-22",
+   "voice_description": "natural warm young Tehrani",
+   "accent": "Native Iranian Persian (standard / Tehran)",
+   "speaking_style": "casual, cheeky",
+   "emotional_profile": "sarcasm, laughter, fear",
+   "status": "proposed (library voice, native Persian)",
+   "approved_by_user": false,
+   "projects": [
+    "hotel"
+   ]
+  },
+  {
+   "character_id": "character_16",
+   "key": "mahsa",
+   "character_name": "مهسا",
+   "voice_id": "RBEKbcQ62sKk2tsmPsAU",
+   "voice_name": "Sara",
+   "gender": "female",
+   "vocal_age": "18-25",
+   "voice_description": "clear young Tehrani woman",
+   "accent": "Native Iranian Persian (standard / Tehran)",
+   "speaking_style": "conversational",
+   "emotional_profile": "fear, breathless",
+   "status": "proposed (library voice, native Persian)",
+   "approved_by_user": false,
+   "projects": [
+    "hotel"
+   ]
+  },
+  {
+   "character_id": "character_17",
+   "key": "kazemi",
+   "character_name": "آقای کاظمی",
+   "voice_id": "A61IUh0giTaWzZ84XQwV",
+   "voice_name": "Kasra",
+   "gender": "male",
+   "vocal_age": "45-55",
+   "voice_description": "warm, measured, trustworthy",
+   "accent": "Native Iranian Persian (standard / Tehran)",
+   "speaking_style": "serious, teacher-like",
+   "emotional_profile": "serious, calm",
+   "status": "proposed (library voice, native Persian)",
+   "approved_by_user": false,
+   "projects": [
+    "hotel"
+   ]
+  },
+  {
+   "character_id": "character_18",
+   "key": "soldier",
+   "character_name": "سرباز",
+   "voice_id": "rexsZJO2OhnY5Ihuqj89",
+   "voice_name": "mohsen",
+   "gender": "male",
+   "vocal_age": "25-35",
+   "voice_description": "deep, clear",
+   "accent": "Native Iranian Persian (standard / Tehran)",
+   "speaking_style": "firm, short",
+   "emotional_profile": "suspicion, command",
+   "status": "proposed (library voice, native Persian)",
+   "approved_by_user": false,
+   "projects": [
+    "hotel"
+   ]
+  },
+  {
+   "character_id": "character_19",
+   "key": "elena",
+   "character_name": "دکتر النا",
+   "voice_id": "9HVxKdwDzPJv4huwQfAt",
+   "voice_name": "Hengameh",
+   "gender": "female",
+   "vocal_age": "35-45",
+   "voice_description": "warm expressive woman",
+   "accent": "Native Iranian Persian (standard / Tehran)",
+   "speaking_style": "educated, sharp",
+   "emotional_profile": "confusion, anger",
+   "status": "proposed (library voice, native Persian)",
+   "approved_by_user": false,
+   "projects": [
+    "hotel"
+   ]
+  },
+  {
+   "character_id": "character_20",
+   "key": "tv_anchor",
+   "character_name": "تلویزیون / گوینده اخبار",
+   "voice_id": "PEdcOLzbXYhL8IKOswXB",
+   "voice_name": "Aran - Parsi",
+   "gender": "male",
+   "vocal_age": "35-45",
+   "voice_description": "professional announcer",
+   "accent": "Native Iranian Persian (standard / Tehran)",
+   "speaking_style": "formal written Persian",
+   "emotional_profile": "serious",
+   "status": "proposed (library voice, native Persian)",
+   "approved_by_user": false,
+   "projects": [
+    "hotel"
+   ]
   }
  ]
 }
