@@ -16,7 +16,7 @@ CHAIN = {
     "danial": f"rubberband=pitch={ST(3):.5f}:formant=preserved",
     "sara": "anull",
     "kazemi": "anull",
-    "kian": "lowpass=f=1900,highpass=f=120,aecho=0.8:0.6:25:0.25",        # through the closed door
+    "kian": f"rubberband=pitch={ST(3):.5f}:formant=preserved,lowpass=f=1900,highpass=f=120,aecho=0.8:0.6:25:0.25",        # through the closed door
     "pa": "highpass=f=320,lowpass=f=3800,acrusher=bits=12:mix=0.25,aecho=0.8:0.6:70|140:0.3|0.18",
     "police": "highpass=f=330,lowpass=f=3600",                            # light phone colour
 }

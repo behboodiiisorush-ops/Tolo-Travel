@@ -882,6 +882,8 @@ sc.render.use_persistent_data = True
 sc.view_settings.view_transform = "AgX"
 sc.view_settings.look = "AgX - Medium High Contrast"
 sc.view_settings.exposure = float(os.environ.get("EXPOSURE", "0.3"))
+if sc.world is None:
+    sc.world = bpy.data.worlds.new("World")
 sc.world.color = (0.03, 0.035, 0.05)
 sc.render.image_settings.file_format = "JPEG"
 sc.render.image_settings.quality = 93
