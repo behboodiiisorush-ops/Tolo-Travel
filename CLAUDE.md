@@ -59,6 +59,10 @@
   as the first ~1 s of every delivered version, so it is the first frame / thumbnail. Use
   `hook_cover(img, title, sub)` + `prepend_cover(mp4_in, cover_png, mp4_out, 1.0, sfx=<real ElevenLabs hit/whoosh>)`
   from `blender/brand/brand.py` (no re-render needed). Keep the title clear of the face/subject.
+- **Approved generated voices (the user, 5 Dec — «پناهگاه ۷»):** when Claude generates voices, use ElevenLabs
+  `eleven_v4` with Tehrani-accent voices, used as heard (no pitch shift): Me = "amir" `4COD2AbGomb4Znu8FPyr`,
+  Lena = "Sara" `RBEKbcQ62sKk2tsmPsAU` with `[childlike voice]`, Mom = "Sara" `[warmly]` (radio colour when on a radio),
+  Rescuer = "Meisam" `btWlswzMAoBbSI0PWhbz` `[tired] [deep voice]`. Emotion goes in English v4 tags.
 - Voice scripts (the user, 30 Nov — always): give ALL of one speaker's lines together in ONE copyable block, on a
   single line, in story order (one block per speaker).
 - Voice scripts: give each line in its own copyable block, per speaker. Put the delivery (how to say it)
