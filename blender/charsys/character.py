@@ -23,7 +23,7 @@ STYLE = {
     "l-eye-scale-incr": 1.85, "r-eye-scale-incr": 1.85,
     "l-eye-bag-decr": 1.0, "r-eye-bag-decr": 1.0,
     "l-eye-height2-incr": 2.6, "r-eye-height2-incr": 2.6, "l-eye-height1-incr": 1.0, "r-eye-height1-incr": 1.0,
-    "l-eye-height3-incr": 1.0, "r-eye-height3-incr": 1.0, "l-eye-move-out": 0.0,
+    "l-eye-height3-incr": 0.3, "r-eye-height3-incr": 0.3, "l-eye-move-out": 0.0,
     "head-round": 0.45, "head-age-decr": 0.7, "head-scale-vert-incr": 0.2, "head-scale-horiz-incr": 0.3,
     "forehead-scale-vert-incr": 0.3,
     "nose-scale-horiz-decr": 0.55, "nose-scale-vert-decr": 0.45, "nose-scale-depth-decr": 0.45, "nose-point-up": 0.3,
@@ -320,7 +320,7 @@ def eyebrows(ch, F, mat):
     for s in (-1, 1):
         N = 28
         path, nrms, wid, th = [], [], [], []
-        x0, x1 = F.eye_x - F.eye_r * 1.25, F.eye_x + F.eye_r * 1.95
+        x0, x1 = F.eye_x - F.eye_r * 1.3, F.eye_x + F.eye_r * 2.3
         zb = F.eye_top + 0.012
         for i in range(N):
             t = i / (N - 1)
@@ -330,7 +330,7 @@ def eyebrows(ch, F, mat):
             q, n = F.surf(q + n * 0.002)
             path.append(q + n * 0.0012)
             nrms.append(n)
-            wid.append(0.0135 * (0.45 + 0.55 * M.smooth(0.0, 0.22, t)) * (1.0 - 0.72 * M.smooth(0.35, 1.0, t)))
+            wid.append(0.0115 * (0.45 + 0.55 * M.smooth(0.0, 0.22, t)) * (1.0 - 0.72 * M.smooth(0.35, 1.0, t)))
             th.append(0.0032 * (0.6 + 0.4 * M.smooth(0.0, 0.2, t)) * (1.0 - 0.5 * t))
         for _ in range(3):                                   # smooth the projected line (no kinks from the skin faces)
             path = [path[0]] + [(path[i - 1] + path[i] * 2 + path[i + 1]) / 4 for i in range(1, N - 1)] + [path[-1]]
