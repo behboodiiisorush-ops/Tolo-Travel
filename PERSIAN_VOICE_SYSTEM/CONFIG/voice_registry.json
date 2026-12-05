@@ -374,6 +374,25 @@
    "projects": [
     "hotel"
    ]
+  },
+  {
+   "character_id": "character_21",
+   "key": "lena",
+   "character_name": "لنا",
+   "voice_id": "C2wYIMnQQbFDm3qaosBN",
+   "voice_name": "Amitis - Young & Soft",
+   "post_processing": "rubberband pitch 1.22, formants shifted (child), highpass 200 Hz, +2 dB at 3.5 kHz (blender/wagon6/voices.py)",
+   "gender": "female",
+   "vocal_age": "8 (child, made by pitch: ElevenLabs refuses to design child voices)",
+   "voice_description": "little girl, sweet, scared but brave",
+   "accent": "Native Iranian Persian (standard / Tehran)",
+   "speaking_style": "childlike",
+   "emotional_profile": "fear, hope, excitement",
+   "status": "pending user approval",
+   "approved_by_user": false,
+   "projects": [
+    "wagon"
+   ]
   }
  ]
 }

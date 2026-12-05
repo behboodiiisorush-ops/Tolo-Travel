@@ -93,6 +93,12 @@ CAST = {
         clothes={"male_casualsuit04": (0.75, 0.12, 0.1), "shoes03": (0.1, 0.1, 0.1), "toigo_gloves_short": (0.05, 0.05, 0.05)}),
 }
 
+CAST["rahim"] = dict(
+    fa="عمو رحیم", role="Train driver of «واگن آخر», 56, grey hair, navy work suit, dark newsboy cap. Gruff, protective.",
+    gender=1.0, age=0.7, height=0.58, weight=0.7, muscle=0.7, skin="middleage_caucasian_male", skin_tint=WARM,
+    hair="short04", hair_set=(0.55, 0.54, 0.52), brow="eyebrow006",
+    clothes={"male_worksuit01": (0.1, 0.14, 0.26), "shoes03": (0.08, 0.07, 0.06), "jujube_newsboy_cap": (0.16, 0.16, 0.17)})
+
 EXTRA_HAIR_M = ["short01", "short02", "short03", "short04", "o4saken_curly01", "elvs_short_side_do"]
 EXTRA_HAIR_F = ["ponytail01", "bob01", "bob02", "braid01", "elvs_wavy_bob", "elvs_hazel_hair"]
 EXTRA_TOPS = ["namuhekam_male_polo_shirt", "toigo_basic_tucked_t-shirt", "mindfront_knitted_sweater_02",
@@ -522,6 +528,14 @@ def _build(key, d, quality):
     for asset, col in d["clothes"].items():
         if col is not None:
             for o in parts.get("by_asset", {}).get(asset, []):
+                if o.type == "MESH" and not any(o.data.materials):    # some assets come without a material
+                    m_ = bpy.data.materials.new(f"{key}.{asset}")
+                    m_.use_nodes = True
+                    m_.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = M.lin(col) + (1,)
+                    m_.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.85
+                    o.data.materials.clear()
+                    o.data.materials.append(m_)
+                    continue
                 M.set_color(o, col)
     if d.get("gasmask"):
         ch.mask = add_gasmask(ch)
