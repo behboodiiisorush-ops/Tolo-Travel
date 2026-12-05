@@ -40,6 +40,14 @@
   duck music/effects to about −13 dB under every line, keep radio/phone colour light. Before delivery transcribe the
   final mix with faster-whisper (`HF_HUB_DISABLE_XET=1`, model small, language fa) and regenerate any line that
   comes out garbled; speech should sit ≥ 10 dB above the effects.
+- **Persian Voice Enforcement (permanent, the user's rule since 2026-12-05):** every voice in every project
+  (narration, dubbing, voice cloning, voice changer, any speech) is **Iranian Persian only, standard Tehrani accent**,
+  natural and native, with no foreign trace. Never Afghan / Dari / Tajik / Pashto or any other country's Persian or
+  accent. Pick only voices described as native Iranian/Tehrani Persian; reject any voice with a wrong accent
+  (e.g. "Omid - Afghan Dari Narrator", "Yamaa" (Pashto/Dari); "Najib - Cinematic Global" is not clearly Iranian,
+  so don't use it). Keep Iranian pronunciation in clones and changed voices; every word must be clear and complete,
+  with no dropped syllables and no Arabic/Afghan/foreign pronunciation. This overrides every tool default. Never change
+  the language or accent without the user's permission.
 - **Every sound is a real ElevenLabs sound effect — never a fake/synthesised one** (the user: door sounds so far were
   bad). Make one effect per action with a precise prompt: what it is made of, size, distance, how it moves, e.g.
   "heavy steel bunker door, latch clicks, slow creaking open, metal echo in a concrete room, close" or
