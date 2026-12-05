@@ -86,3 +86,10 @@ blender/last_bus/post_tmp/
 blender/last_bus/out/
 blender/last_bus/old/
 blender/last_bus/voice/lines/
+blender/kian_msg/frames/
+blender/kian_msg/test/
+blender/kian_msg/post_tmp/
+blender/kian_msg/out/
+blender/kian_msg/*.npy
+blender/kian_msg/*.blend
+blender/kian_msg/__pycache__/
