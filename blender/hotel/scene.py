@@ -356,6 +356,8 @@ elif PART in ("trial", "dark"):
                nila=(-5.0, 9.8), soroush=(5.4, 9.2), glasses=(-5.4, 3.3), teacher=(5.5, 2.9), tmahsa=(5.0, 6.1),
                nika=(-5.0, 6.0), hero=(-5.7, 1.4), parian=(5.8, 1.5), elder=(-5.6, 11.4), child=(-5.0, 11.6),
                fire=(5.7, 11.2))
+    if PART == "dark":
+        POS["mom"] = (-0.1, 2.35)       # she is on my other side now: the left wall is free for the shadows
     for k, p in POS.items():
         fa_ = face_to(p, CENTER) if k != "sadegh" else 180
         pth = still(p[0], p[1], fa_)
@@ -398,9 +400,9 @@ elif PART in ("trial", "dark"):
                 gest(k, "nervously_look_around", T0, 88.0 + (hsh(k) % 7) * 0.3, pth)
                 idle(k, pth, 88.0 + (hsh(k) % 7) * 0.3, T1, src=(hsh(k) % 40) / 10.0)
         idle("me", POS["me"][1])
-        # the second shadow: on the gallery (z 4.2), the killer and the masked man; only their shadows on the wall
-        MK = Path([(0, (-4.9, 16.35, 4.2), -117), (END, (-4.9, 16.35, 4.2), -117)])
-        KLD = Path([(0, (-4.2, 16.0, 4.2), 63), (END, (-4.2, 16.0, 4.2), 63)])
+        # the second shadow: under the left gallery, the killer and the masked man; only their shadows on the wall
+        MK = Path([(0, (-8.0, 5.38, 0.0), 180), (END, (-8.0, 5.38, 0.0), 180)])
+        KLD = Path([(0, (-8.0, 4.6, 0.0), 0), (END, (-8.0, 4.6, 0.0), 0)])
         HIDE["killer"] = [(0, END)]
         idle("killer", KLD, T0, 82.6)
         act("killer", "double_dagger_stab", 82.6, 85.2, KLD, blend=6, src_from=0.55, speed=0.65, nolock=True)
@@ -780,17 +782,39 @@ if PART == "dark":
                 p_.inputs["Emission Strength"].default_value = s0 * k_
                 p_.inputs["Emission Strength"].keyframe_insert("default_value", frame=fr(min(t_, T1)))
     # the flash that throws the gallery shadows (only at the lightning)
-    bpy.ops.object.light_add(type="SPOT", location=(-3.0, -2.6, 6.6))
+    bpy.ops.object.light_add(type="SPOT", location=(-6.6, 5.0, 0.6))
     fs = bpy.context.object
     fs.name = "Flash spot"
-    fs.data.spot_size, fs.data.shadow_soft_size, fs.data.color = math.radians(22), 0.03, (0.8, 0.86, 1.0)
-    fs.rotation_euler = (Vector((-4.6, 18.0, 5.4)) - fs.location).to_track_quat("-Z", "Y").to_euler()
+    fs.data.spot_size, fs.data.shadow_soft_size, fs.data.color = math.radians(95), 0.02, (0.8, 0.86, 1.0)
+    fs.rotation_euler = (Vector((-9.0, 5.0, 1.9)) - fs.location).to_track_quat("-Z", "Y").to_euler()
     fs.data.energy = 0
     fs.data.keyframe_insert("energy", frame=FA)
-    for t_ in (83.0, 84.6):
-        for dt, e in ((-0.05, 0), (0.0, 60000), (0.08, 12000), (0.16, 50000), (0.5, 0)):
-            fs.data.energy = e
-            fs.data.keyframe_insert("energy", frame=fr(t_ + dt))
+    for t_, e in ((82.75, 0), (82.8, 2600), (82.9, 500), (83.0, 2600), (83.2, 900), (84.5, 800), (84.6, 2600),
+                  (84.7, 600), (84.8, 2400), (85.1, 800), (85.35, 0)):
+        fs.data.energy = e
+        fs.data.keyframe_insert("energy", frame=fr(t_))
+    # comic (cel) guests are shaded by an emission node: without this they glow in the black-out
+    ckeys = [(T0, 1), (79.1, 1), (79.2, 0.3), (79.3, 1), (79.45, 0.15), (79.55, 0.7), (79.7, 0.05)]
+    for t_ in (81.0,):
+        ckeys += [(t_ - 0.05, 0.05), (t_, 0.8), (t_ + 0.12, 0.7), (t_ + 0.35, 0.05)]
+    ckeys += [(86.9, 0.05), (87.0, 0.6), (87.1, 0.05), (87.25, 1), (END, 1)]
+    seen = set()
+    for g_ in G.ALL:
+        if not g_.key.startswith(G.CEL):
+            continue
+        for o_ in g_.objects:
+            if o_.type != "MESH":
+                continue
+            for m_ in o_.data.materials:
+                if not m_ or m_.name in seen or not m_.use_nodes:
+                    continue
+                seen.add(m_.name)
+                for n_ in m_.node_tree.nodes:
+                    if n_.type == "EMISSION" and n_.inputs[0].is_linked:
+                        for t_, k_ in ckeys:
+                            if T0 <= t_ <= T1 + 0.01:
+                                n_.inputs[1].default_value = k_
+                                n_.inputs[1].keyframe_insert("default_value", frame=fr(min(t_, T1)))
 if PART == "lift":
     a_, b_ = O["liftdoor_a"], O["liftdoor_b"]
     for o, s in ((a_, -1), (b_, 1)):
@@ -900,17 +924,17 @@ else:
             if t < 82.6:
                 return Vector((3.0, 6.0, 1.6))
             if t < 85.6:
-                return Vector((-4.6, 18.0, 5.4))                                     # the gallery wall: the shadows
+                return Vector((-9.0, 5.0, 1.95))                                     # the left wall: the shadows
             if t < 87.6:
                 return Vector((-2.0, 6.0, 1.6))
             if t < 90.6:
                 return H("mahsa", t) if t < 89.0 else H("masked", min(t, 86.8)) if False else Vector((-3.4, 6.6, 1.2))
             if t < 96.6:
-                return Vector((-4.6, 17.6, 4.9))
+                return Vector((-9.0, 5.0, 1.6))
             u = (t - 96.6) / (102.6 - 96.6)
             seq = ["shahrokh_foot", "elena_hand_r", None, "jafar", "sadegh"]
             w_ = seq[min(len(seq) - 1, int(max(0.0, u) * len(seq)))]
-            return Vector((-4.6, 17.6, 4.9)) if w_ is None else H(w_, t)
+            return Vector((-9.0, 5.0, 1.6)) if w_ is None else H(w_, t)
         if PART == "lift":
             if t < 96.0:
                 return Vector((-9.7, 9.2, 1.5))
@@ -924,7 +948,8 @@ else:
         return H("sadegh", t)
 
     LENS = {"lift": lambda t: 26 + 14 * ease((t - 102.8) / 1.0) + 6 * ease((t - 107.0) / 3.0),
-            "room": lambda t: 24 if t >= 37.6 else 30, "hook": lambda t: 22}.get(PART, lambda t: 24)
+            "room": lambda t: 24 if t >= 37.6 else 30,
+            "dark": lambda t: 24 + 22 * ease((t - 82.3) / 0.6) - 22 * ease((t - 85.5) / 0.8), "hook": lambda t: 22}.get(PART, lambda t: 24)
     POV = "rezaei" if PART == "hook" else "me"
     if PART == "hook":
         cam.data.clip_start = 0.22          # his own face is inside this distance; chest and arms are beyond it
