@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SR = 48000
 TAIL = 4.0                                   # question card
 N = int((END + TAIL) * SR)
-TEMPO = 1.06
+TEMPO = 1.0
 
 ST = lambda s: 2 ** (s / 12)
 CHAIN = {
@@ -51,16 +51,15 @@ def put(bus, x, t, db=0.0, fade_in=0.0, fade_out=0.05, length=None, loop=False):
 
 voice = np.zeros(N, np.float32)
 for i, (a, b, who, txt) in enumerate(LINES):
-    p = os.path.join(HERE, "voices", f"l{i}.mp3")
+    p = os.path.join(HERE, "user_voice", f"l{i}.wav")      # the user's own take, cut per line
     if who == "msg" or not os.path.exists(p):
         continue
-    af = f"{CHAIN[who]},atempo={TEMPO},loudnorm=I=-16:TP=-1.5:LRA=11"
-    x = load(p, af)
+    x = load(p)                                             # untouched (the user: «صداهارو دست کاری نکن»)
     # trim leading silence so the mouth and caption start together
     nz = np.nonzero(np.abs(x) > 0.01)[0]
     if len(nz):
         x = x[max(0, nz[0] - int(0.03 * SR)):]
-    put(voice, x, a, GAIN.get(who, 0.0))
+    put(voice, x, a, 0.0, fade_out=0.02)
 
 E = lambda n: os.path.join(HERE, "el", n + ".mp3")
 fx = np.zeros(N, np.float32)
@@ -69,9 +68,9 @@ cues = [  # (file, old time, dB, kwargs)
     ("roomL", 0.0, -19, dict(length=W(20.5), loop=True, fade_out=0.4)),
     ("pen", 0.15, -14, {}), ("pen", 1.0, -15, {}),
     ("bang1", 1.6, -1, {}),
-    ("bang2", 14.15, 0, {}),
+    ("bang2", 14.15, 0, dict(length=W(15.2) - W(14.15) + 0.25, fade_out=0.5)),
     ("hit", 14.1, -9, {}),
-    ("chime", 16.55, -5, {}),
+    ("chime", 16.55, -8, {}),
     ("switch", 20.35, -3, {}),
     ("scrambleL", 20.9, -5, {}),
     ("scramble", 22.9, -9, {}),
@@ -84,7 +83,7 @@ cues = [  # (file, old time, dB, kwargs)
     ("handleL", 56.8, 0, {}),
     ("breath", 57.3, -11, {}),
     ("fireL", 63.8, -8, dict(length=W(80.0) - W(63.8), loop=True, fade_in=0.05, fade_out=0.3)),
-    ("knockL", 69.25, -2, dict(length=W(81.0) - W(69.25), loop=True, fade_out=0.2)),
+    ("knockL", 69.25, -4, dict(length=W(81.0) - W(69.25), loop=True, fade_out=0.2)),
     ("drone", None, -6, {}),          # ends with its boom on «باز نکن»
     ("hit", 79.6, -3, {}),
     ("heart", 81.6, -9, dict(length=W(87.4) - W(81.6), loop=True, fade_in=0.3, fade_out=0.6)),
