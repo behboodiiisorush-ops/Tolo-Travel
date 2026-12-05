@@ -519,6 +519,11 @@ def phone_up(t):
     return w
 
 
+def _mem(tag):
+    if os.environ.get("PROGRESS"):
+        import resource
+        print("MEM", tag, int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024), flush=True)
+
 # ---------------------------------------------------------------- loop
 # Only key the characters on the frames this run renders (+ a margin): keying all 22 rigs over the whole film
 # keeps millions of keys in memory (OOM at 14 GB). Story state is computed for every frame as before.
@@ -770,9 +775,11 @@ for f in range(1, int(os.environ.get("ANIM_END", N + 2))):
         o.hide_render = (s_ != stage)
         o.keyframe_insert("hide_render", frame=f)
 
+_mem("flush")
 for ch in [me, sara, danial, kazemi, kian, intr, intr2] + extras:
     ch.flush()
 
+_mem("camera")
 # ---- camera
 me.bind_camera(1)
 pov.drive_camera(me, cam_keys)
@@ -785,6 +792,7 @@ me.cam.data.sensor_width = 36
 me.cam.data.sensor_fit = "HORIZONTAL"
 sc.camera = me.cam
 
+_mem("phone")
 # ---- phone: parented to the camera, slides up into view; left hand holds it (IK)
 phone.parent = me.cam
 phone.rotation_mode = "XYZ"
@@ -802,10 +810,12 @@ for f in range(1, N + 2, 2):
 grip = P.empty("Phone grip")
 grip.parent = phone
 grip.location = (0.0, -0.05, -0.02)
+_mem("reach_l")
 for a, b in ((32.8, 54.2), (79.3, 81.9), (92.6, 95.6)):
     me.reach("l", fr(a + 0.2), fr(a + 0.5), grip, fr(b - 0.4))
 # writing hand: right hand on the pen, moving across the page
 pen_t = P.empty("Pen target")
+_mem("pen")
 for f in range(1, fr(2.2)):
     t = unwarp((f - 1) / FPS)
     pen_t.location = (0.06 - 0.12 * ((t * 0.9) % 1.0), ROWS[2] - 0.07, 0.77 + 0.004 * math.sin(t * 25))
@@ -819,6 +829,7 @@ push_t.parent = tdesk
 push_t.location = (-2.4 + 0.72, 2.75, 0.8)
 me.reach("r", fr(24.8), fr(25.0), push_t, fr(27.4))
 
+_mem("lights")
 # ================================================================== lights over time
 for li in ceil_lights:
     for t_, e in ((0, 70), (20.45, 70), (20.5, 0)):
@@ -889,6 +900,7 @@ for f in range(fr(56.9), fr(81.0)):
     hinge.rotation_euler.z = math.radians(a)
     hinge.keyframe_insert("rotation_euler", index=2, frame=f)
 
+_mem("render_settings")
 # ================================================================== render settings
 sc.render.engine = "CYCLES"
 sc.cycles.samples = int(os.environ.get("SAMPLES", "12"))
