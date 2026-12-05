@@ -230,14 +230,32 @@ if PART == "hook":
     # needs it): his materials cull back faces and the small head pieces are hidden from the camera only
     MOOD["rezaei"] = lambda t: dict(worry=0.3 if t < 2.6 else 1.2, scream=1.0 if 4.95 < t < 5.6 else 0.0)
     LOOK_AT["rezaei"] = [(0, 4.0, lambda t: Vector((43.0 - 1.8 * math.sin(t * 1.3), -2.0, 1.6)))]
-    # the knife (only its shadow is seen), held in the right fist
-    blade = P.box((0, 0, 0), (0.025, 0.26, 0.006), P.mat("Blade", (0.8, 0.8, 0.82), 0.2, metal=1.0), "Knife")
-    hilt = P.box((0, -0.17, 0), (0.035, 0.1, 0.03), P.mat("Hilt", (0.05, 0.04, 0.03), 0.6), "Knife hilt")
-    P.parent_keep(hilt, blade)
+    # the knife (only its shadow is seen), held in the right fist: a big kitchen-knife outline (wide blade, sharp
+    # point, cross guard, handle). Two crossed flat profiles, so the shadow reads as a knife from any side.
+    def knife_mesh():
+        prof = [(-0.012, -0.13), (0.012, -0.13), (0.012, -0.012), (0.055, -0.012), (0.055, 0.008), (0.03, 0.008),
+                (0.034, 0.2), (0.0, 0.36), (-0.03, 0.2), (-0.03, 0.008), (-0.055, 0.008), (-0.055, -0.012), (-0.012, -0.012)]
+        vs, fs = [], []
+        for ax in (0, 1):
+            n0 = len(vs)
+            vs += [((x, y, 0.0) if ax == 0 else (0.0, y, x)) for x, y in prof]
+            fs.append(tuple(range(n0, n0 + len(prof))))
+        me_ = bpy.data.meshes.new("Knife")
+        me_.from_pydata(vs, [], fs)
+        ob_ = bpy.data.objects.new("Knife", me_)
+        sc.collection.objects.link(ob_)
+        ob_.data.materials.append(P.mat("Blade", (0.8, 0.8, 0.82), 0.2, metal=1.0))
+        sd_ = ob_.modifiers.new("thick", "SOLIDIFY")
+        sd_.thickness = 0.004
+        return ob_
+    blade = knife_mesh()
+    hilt = blade
     blade.parent, blade.parent_type, blade.parent_bone = CH["killer"].rig, "BONE", "hand_r"
     blade.matrix_parent_inverse.identity()
-    blade.location = (0.0, 0.12, 0.03)
-    CH["killer"].objects += [blade, hilt]
+    kr = [float(v) for v in os.environ.get("KNIFE", "180,0,0").split(",")]
+    blade.location = (0.0, -0.02, 0.03)
+    blade.rotation_euler = tuple(math.radians(v) for v in kr)
+    CH["killer"].objects += [blade]
 
 elif PART == "arrive":
     ME = Path([(0, (-1.2, 2.4, 0), 0), (26.3, (-1.2, 2.4, 0), 0), (27.1, (-1.2, 2.4, 0), 55),
