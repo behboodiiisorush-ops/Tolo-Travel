@@ -147,12 +147,12 @@ def main(hook_t=None):
         else:
             img = card(t - END)
         clean = overlay(img.copy(), TITLE)
-        clean.save(os.path.join(TMP, f"n_{i:04d}.jpg"), quality=92)
+        clean.save(os.path.join(TMP, f"n_{i:04d}.jpg"), quality=88)
         if i < n_pic:
             for a, b, who, text in LINES:
                 if a <= t <= b:
                     caption(img, who, text)
-        overlay(img, TITLE).save(os.path.join(TMP, f"c_{i:04d}.jpg"), quality=92)
+        overlay(img, TITLE).save(os.path.join(TMP, f"c_{i:04d}.jpg"), quality=88)
     tmpv = {}
     tmpv["c"] = encode(os.path.join(TMP, "c_%04d.jpg"), os.path.join(TMP, "c.mp4"))
     tmpv["n"] = encode(os.path.join(TMP, "n_%04d.jpg"), os.path.join(TMP, "n.mp4"))
