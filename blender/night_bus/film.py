@@ -183,7 +183,7 @@ def plan_queue(names, t_first, door_gap=0.72):
 
 fq = sorted([w for w in CROWD if SEAT[w][1] <= 4], key=lambda w: (SEAT[w][1], -abs(SEAT[w][0] - B.AISLE_X)))
 bq = sorted([w for w in CROWD if SEAT[w][1] >= 6], key=lambda w: abs(B.ROWS[SEAT[w][1]] - B.ROWS[B.MID_ROW]) + (0.5 if SEAT[w][0] > 0.5 else 0))
-plan_queue(fq, 41.9)
+plan_queue(fq, 41.5)
 plan_queue(bq, 42.4)
 KIAN_STAND, KIAN_WALK = 45.6, 50.7
 kp = seat_pos("kian") + Vector((0, -0.32, 0))
