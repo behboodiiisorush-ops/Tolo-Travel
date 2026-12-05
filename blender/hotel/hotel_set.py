@@ -17,6 +17,42 @@ TEX = os.path.join(HERE, "textures")
 OBJ = {}
 
 
+# --- cheap materials: this machine renders EEVEE on the CPU, where procedural noise / brick / wood patterns cost
+# most of a frame (measured: 15 of 25 s). Flat colours and one tiny checker image instead.
+class _Cheap:
+    def __getattr__(self, k):
+        return getattr(_P, k)
+
+    @staticmethod
+    def grime(m, **kw):
+        return m
+
+    @staticmethod
+    def wood(name, color=(0.55, 0.36, 0.2), planks=True, rough=0.35, scale=1.0):
+        return _P.mat(name, color, rough)
+
+    @staticmethod
+    def tiles(name, c1, c2, mortar, size=0.4, rough=0.3, **kw):
+        m = _P.mat(name, c1, rough)
+        img = bpy.data.images.new(name + " checker", 2, 2)
+        a_, b_ = _P.lin(c1) + (1,), _P.lin(c2) + (1,)
+        img.pixels = list(a_ + b_ + b_ + a_)
+        nt = m.node_tree
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        mp = nt.nodes.new("ShaderNodeMapping")
+        mp.inputs["Scale"].default_value = (0.5 / size, 0.5 / size, 1)
+        tx = nt.nodes.new("ShaderNodeTexImage")
+        tx.image, tx.interpolation = img, "Closest"
+        nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+        nt.links.new(mp.outputs["Vector"], tx.inputs["Vector"])
+        nt.links.new(tx.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+        return m
+
+
+_P = P
+P = _Cheap()
+
+
 def _img_mat(name, path, emit=0.0, rough=0.5):
     m = bpy.data.materials.new(name)
     nt = m.node_tree

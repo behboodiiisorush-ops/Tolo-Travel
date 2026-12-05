@@ -143,6 +143,11 @@ def guest(key, location=(0, 0, 0)):
     else:
         objs = load.load(key)
         rig = next(o for o in objs if o.type == "ARMATURE")
+        for pb in rig.pose.bones:             # some library files keep constraints from their own film (Nila)
+            for c in list(pb.constraints):
+                pb.constraints.remove(c)
+        if rig.animation_data:
+            rig.animation_data_clear()
         if "ball_l" not in rig.pose.bones:
             _add_balls(rig)
         names = [o.name for o in objs]

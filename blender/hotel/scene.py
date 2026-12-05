@@ -152,6 +152,7 @@ def walk_speed(path, t0, t1):
 
 CUTS = {"room": [fr(37.6)]}.get(PART, [])
 TL = {k: MO.Timeline(CH[k], FPS, cuts=CUTS) for k in CH}
+FACING = {}                           # who -> fn(story t) -> facing in degrees (from the last path given to act())
 MOVING = {k: [] for k in CH}          # walking spans (no foot lock there)
 
 
@@ -160,6 +161,7 @@ def act(who, clip, t0, t1, path, blend=14, **kw):
     t0, t1 = max(t0, T0), min(t1, T1)
     if t1 - t0 < 0.05:
         return
+    FACING[who] = lambda t, p=path: p.at(t)[1]
     c = CLIPS[clip]
     sp = kw.get("speed", 1.0)
     src0 = kw.pop("src_from", 0.0)
@@ -196,7 +198,7 @@ def walk(who, path, t0, t1, blend=12):
     act(who, "walking", t0, t1, path, in_place=True, loop=True, speed=walk_speed(path, t0, t1), blend=blend)
 
 
-def gest(who, clip, t0, t1, path, speed=0.85, blend=16, **kw):
+def gest(who, clip, t0, t1, path, speed=0.72, blend=24, **kw):
     act(who, clip, t0, t1, path, speed=speed, blend=blend, **kw)
 
 
@@ -287,11 +289,11 @@ elif PART == "arrive":
         pth = still(p[0], p[1], fa_)
         if k == "sadegh":
             idle(k, pth, T0, 15.2)
-            gest(k, "hands_forward_gesture", 15.2, 18.2, pth, speed=0.75)
+            gest(k, "hands_forward_gesture", 15.2, 18.2, pth, speed=0.65)
             idle(k, pth, 18.2, T1, src=2.0)
         elif k == "bahram":
             idle(k, pth, T0, 18.0)
-            gest(k, "hands_forward_gesture", 18.0, 21.2, pth, speed=0.9)
+            gest(k, "hands_forward_gesture", 18.0, 21.2, pth)
             idle(k, pth, 21.2, T1, src=2.5)
         elif k == "nina":
             idle(k, pth, T0, 21.2)
@@ -309,7 +311,7 @@ elif PART == "arrive":
     POS["arian"] = (1.0, 1.4)
     idle("arian", AR, T0, 26.6)
     walk("arian", AR, 26.6, 28.9)
-    act("arian", "opening_door_inwards", 28.9, 30.9, AR, blend=10, speed=1.1, in_place=True)
+    act("arian", "opening_door_inwards", 28.9, 30.9, AR, blend=10, speed=1.1, in_place=True, nolock=True)
     walk("arian", AR, 30.9, 31.6, blend=10)
     idle("arian", AR, 31.6, T1, src=2.0)
     SPEAK_ORDER = [(12.4, "mom"), (15.2, "sadegh"), (18.0, "bahram"), (21.2, "nina"), (23.8, "elena"),
@@ -585,8 +587,19 @@ for f in range(FA, FB + 1):
             tgt = H(who, t) if who != k else H("me", t)
             if who == "tv" and k in ("soroush",):
                 tgt = TV
+        hp = H(k, t)
+        fwd_ = FACING[k](t)
+        d_ = Vector((tgt.x - hp.x, tgt.y - hp.y))
+        if d_.length > 1e-3:
+            ang = math.atan2(-d_.x, d_.y) - math.radians(fwd_)
+            ang = (ang + math.pi) % (2 * math.pi) - math.pi
+            lim = math.radians(55)
+            if abs(ang) > lim:
+                ang = math.copysign(lim, ang) + math.radians(fwd_)
+                L_ = max(1.5, d_.length)
+                tgt = Vector((hp.x - math.sin(ang) * L_, hp.y + math.cos(ang) * L_, max(hp.z - 0.4, min(hp.z + 0.5, tgt.z))))
         p0 = prev_look.get(k)
-        tgt = tgt if p0 is None else p0.lerp(tgt, 0.12)
+        tgt = tgt if p0 is None else p0.lerp(tgt, 0.07)
         prev_look[k] = tgt.copy()
         for i in range(3):
             e_.location[i] = tgt[i]
@@ -686,12 +699,15 @@ def fwd_of(who, t, d=0.4, down=0.3, side=0.0):
 if PART == "arrive":
     # my invitation in my left hand, held up to read (9.0 - 12.0)
     card = in_hand("My invitation", "me", (0.0, 0.09, 0.045), (0.12, 0.17), CARD_M, rot=(math.radians(90), 0, 0))
-    arm_ik("me", "l", [(T0, 1.0), (12.1, 1.0), (12.9, 0.0)], lambda t: fwd_of("me", t, 0.34, 0.36, -0.06),
+    def card_at(t):
+        u = ease((t - 12.0) / 1.2)                     # the hand comes down first, then the IK lets go
+        return fwd_of("me", t, 0.34 - 0.14 * u, 0.36 + 0.42 * u, -0.06 - 0.16 * u)
+    arm_ik("me", "l", [(T0, 1.0), (13.2, 1.0), (13.5, 0.85), (13.8, 0.5), (14.1, 0.15), (14.4, 0.0)], card_at,
            (0.4, 0.3, -0.4), "My card arm")
     card.hide_render = False
     card.keyframe_insert("hide_render", frame=FA)
     card.hide_render = True
-    card.keyframe_insert("hide_render", frame=fr(12.8))
+    card.keyframe_insert("hide_render", frame=fr(13.0))
 if PART == "room":
     card = in_hand("Kazemi card", "kazemi", (0.0, 0.08, -0.04), (0.12, 0.17), CARD_M, hand="hand_r",
                    rot=(math.radians(90), 0, 0))
