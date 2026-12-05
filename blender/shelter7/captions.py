@@ -43,3 +43,7 @@ OPTIONS = ("آره، بغلش می‌کردم", "نه، از دور نگاهش �
 END = END_AT or (max([e for s, e in TIMES.values()], default=80.0) + TAIL)
 CARD_SECONDS = 8
 NOTIFS = []
+
+# Voices v2 (user-approved 5 Dec 2026): ElevenLabs eleven_v4, Tehrani accent, used as heard.
+# Me = "amir" 4COD2AbGomb4Znu8FPyr · Lena = "Sara" RBEKbcQ62sKk2tsmPsAU [childlike voice] · Mom/Radio = "Sara" [warmly]
+# Rescuer = "Meisam" btWlswzMAoBbSI0PWhbz [tired] [deep voice].  Fitted onto the rendered beats by fit_locked.py.
