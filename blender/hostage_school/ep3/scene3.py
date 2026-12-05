@@ -25,6 +25,12 @@ for o in [o for o in bpy.data.objects if o.type == "LIGHT" and (o.name.startswit
 if cl_m.node_tree.animation_data:
     cl_m.node_tree.animation_data_clear()
 st_in.default_value = 0.0
+for o in list(bpy.data.objects):                          # the blast of ep1 is long over
+    if o.name.split(".")[0] in ("Fireball", "Smoke"):
+        bpy.data.objects.remove(o, do_unlink=True)
+    elif o.name.startswith("Blast light"):
+        o.data.animation_data_clear()
+        o.data.energy = 0.0
 for car, (x, y, rz) in zip(CARS, ((15.5, -5.2, 0.35), (31.5, -5.6, 2.7), (33.5, -10.0, 2.95))):
     car.animation_data_clear()
     car.location = (x, y, 0.0)
@@ -73,11 +79,11 @@ P1 = (24.25, 1.55)                    # round my desk
 WIN = (24.2, 0.62)                    # kneeling at the open window
 BACK = (24.12, 0.98)                  # pulled down, turned to the teacher
 TE3 = (25.3, 2.95)                    # the teacher (ep2: by the leader)
-TK = (25.02, 0.8)                     # the teacher kneeling by me at the wall
-DA, SA = (23.0, 3.45), (22.35, 2.95)
+TK = (25.3, 0.85)                     # the teacher kneeling by me at the wall
+DA, SA = (23.0, 3.45), (22.5, 2.5)          # Sara clear of Daniel's legs (as the ep2 patch)
 FA = (24.0, -10.6)                    # my father in the yard
-LD = (24.0, -6.9)                     # the leader, his back to the school
-A1Y, A2Y = (21.5, -8.7), (26.5, -8.5)
+LD = (22.9, -6.9)                     # the leader, his back to the school
+A1Y, A2Y = (20.9, -8.7), (26.5, -8.5)
 SOUTH = 180.0
 WINV = Vector((24.2, 0.0, Z1 + 1.45))
 DOOR_C = Vector((27.1, 8.0, Z1 + 1.35))
@@ -101,10 +107,7 @@ for k, who in enumerate(("s1", "s2", "s3", "s4", "s5")):
 hold("teacher", "nervously_look_around", 0.0, 40.4, (*TE3, SIT), heading(TE3, DOOR_C), loop=True)
 move("teacher", "sneak_walk", 40.4, 42.4, TE3, (24.8, 1.6), SIT, blend=8)
 move("teacher", "sneak_walk", 42.4, 43.7, (24.8, 1.6), TK, SIT, blend=0)
-hold("teacher", "pushing_2", 43.7, 46.3, (*TK, SIT), heading(TK, WIN), blend=6)
-hold("teacher", "kneeling_idle", 46.3, 51.3, (*TK, SIT), heading(TK, BACK), loop=True, blend=8)
-hold("teacher", "pushing_2", 51.3, 54.0, (*TK, SIT), heading(TK, BACK), blend=8)
-hold("teacher", "kneeling_idle", 54.0, END + 0.2, (*TK, SIT), heading(TK, BACK), loop=True, blend=8)
+hold("teacher", "kneeling_idle", 43.7, END + 0.2, (*TK, SIT), heading(TK, BACK), loop=True, blend=8)
 # the yard: the leader and his two men around my father
 hold("leader", "breathing_idle", 0.0, 38.4, (*LD, 0.0), heading(LD, FA), loop=True)
 move("leader", "breathing_idle", 38.4, 40.2, LD, LD, 0.0, f0=heading(LD, FA), f1=heading(LD, WIN), blend=0)
@@ -169,6 +172,23 @@ show(flash_t, [(0, False), (51.2, True), (54.2, False)])
 flash_me = flash("Flash me")
 to_bone(flash_me, "arian", hand_r, (0.0, 0.09, 0.03), (math.radians(90), 0, 0))
 show(flash_me, [(0, False), (54.2, True)])
+# the hand-over: the teacher holds the flash drive out, I take it (arms aimed on top of the mocap)
+from reach import reach  # noqa: E402
+_te, _ar = CH["teacher"].rig, CH["arian"].rig
+
+
+def _mid(f):
+    a = (_ar.matrix_world @ _ar.pose.bones["spine_03"].matrix).translation
+    b = (_te.matrix_world @ _te.pose.bones["spine_03"].matrix).translation
+    return a.lerp(b, 0.48) + Vector((0, 0, 0.26))
+
+
+def _w(t0, t1, t2, t3):
+    return lambda f: seg((f - 1) / FPS, t0, t1) * (1 - seg((f - 1) / FPS, t2, t3))
+
+
+reach(_te, "r", fr(51.2), fr(55.2), _mid, _w(51.2, 51.9, 54.4, 55.1))
+reach(_ar, "r", fr(53.4), fr(58.4), _mid, _w(53.4, 54.1, 57.3, 58.2))
 # the torch of the men coming up: a beam through the doorway at the end
 torch = bpy.data.objects.new("Torch", bpy.data.lights.new("Torch", "SPOT"))
 sc.collection.objects.link(torch)
@@ -217,8 +237,6 @@ LOOK = [
     (0.0, DOOR_C, 0.0),                              # they ran out of that door
     (1.7, head_of("daniel"), 0.6),                   # Daniel: «آخ... پام...»
     (5.4, WINV, 0.8),                                # voices outside... the window
-    (8.9, head_of("sara"), 0.4),                     # Sara: «کجا می‌ری؟»
-    (11.0, WINV, 0.5),
     (13.6, YARD, 1.2),                               # over the sill: the yard
     (18.5, head_of("father"), 0.9),                  # a man without a mask
     (22.3, head_of("leader"), 0.5),                  # «دیر اومدی.»
@@ -234,7 +252,7 @@ LOOK = [
     (60.9, head_of("sara"), 0.35),                   # «دارن میان بالا!»
     (63.2, DOOR_C, 0.45),                            # the torch
 ]
-ZOOM = [(0.0, 17.0), (14.0, 17.0), (20.0, 34.0), (30.0, 38.0), (40.5, 46.0), (43.7, 46.0), (44.3, 17.0), (END, 17.0)]
+ZOOM = [(0.0, 17.0), (14.0, 17.0), (20.0, 38.0), (30.0, 44.0), (40.5, 54.0), (43.7, 54.0), (44.3, 17.0), (END, 17.0)]
 
 
 def lens_at(t):
