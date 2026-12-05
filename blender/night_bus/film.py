@@ -317,8 +317,8 @@ def hidden_at(w, t):
 MESHES = [o for o in bpy.data.objects if o.type in ("MESH", "CURVE") and o.parent is not None]
 for o in MESHES:
     o["vis"] = int(not o.hide_viewport)
-print("KEYING bodies", flush=True)
     o.hide_viewport = True
+print("KEYING bodies", flush=True)
 
 # --- the crowd
 for w in CROWD:
