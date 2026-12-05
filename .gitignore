@@ -103,3 +103,7 @@ blender/pahlevan/ep1/*.blend
 blender/pahlevan/ep1/*.blend1
 blender/pahlevan/ep1/out/*.wav
 blender/badal/test/
+blender/badal/frames/
+blender/badal/out/
+blender/badal/post_tmp/
+blender/badal/scene.blend
