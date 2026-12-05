@@ -812,7 +812,7 @@ for f in range(1, N + 2, 2):
 from mathutils import Matrix
 grip = P.empty("Phone grip")                     # wrist position (IK target), in phone space
 grip.parent = phone
-grip.location = (-0.062, -0.07, -0.03)
+grip.location = (-0.02, -0.075, -0.038)
 _hb = me.rig.data.bones
 _M = _hb["hand_l"].matrix_local.to_3x3()
 _across = (_hb["index_01_l"].head_local - _hb["pinky_01_l"].head_local)
