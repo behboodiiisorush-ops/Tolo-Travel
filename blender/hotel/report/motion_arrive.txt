@@ -1,42 +1,21 @@
-== me: 3 findings
+== me: 6 findings
 (350, 'POP', 'hand_l', '7.0 m/s² (kink)')
 (350, 'POP', 'lowerarm_l', '6.7 m/s² (kink)')
 (357, 'POP', 'hand_l', '3.8 m/s² (kink)')
-== mom: 13 findings
-(461, 'SPIN', 'hand_r', '20° in one frame')
-(479, 'SPIN', 'hand_r', '41° in one frame')
-(479, 'SPIN', 'lowerarm_r', '38° in one frame')
-(480, 'SPIN', 'calf_l', '21° in one frame')
-(480, 'SPIN', 'hand_l', '27° in one frame')
-(480, 'SPIN', 'hand_r', '64° in one frame')
-(480, 'SPIN', 'lowerarm_l', '21° in one frame')
-(480, 'SPIN', 'lowerarm_r', '61° in one frame')
-(480, 'SPIN', 'upperarm_l', '26° in one frame')
-(480, 'SPIN', 'upperarm_r', '25° in one frame')
-(481, 'SPIN', 'hand_l', '22° in one frame')
-(481, 'SPIN', 'hand_r', '38° in one frame')
-(481, 'SPIN', 'lowerarm_r', '36° in one frame')
-== sadegh: 5 findings
-(498, 'POP', 'calf_r', '6.9 m/s² (kink)')
-(596, 'POP', 'ball_l', '11.9 m/s² (kink)')
-(596, 'POP', 'foot_l', '11.9 m/s² (kink)')
-(603, 'POP', 'ball_r', '13.3 m/s² (kink)')
-(603, 'POP', 'foot_r', '13.6 m/s² (kink)')
-== bahram: 4 findings
-(716, 'POP', 'ball_l', '12.1 m/s² (kink)')
-(716, 'POP', 'foot_l', '12.2 m/s² (kink)')
-(723, 'POP', 'ball_r', '14.6 m/s² (kink)')
-(723, 'POP', 'foot_r', '15.0 m/s² (kink)')
+(459, 'SPIN', 'hand_l', '27° in one frame')
+(459, 'SPIN', 'lowerarm_l', '27° in one frame')
+(459, 'SPIN', 'upperarm_l', '27° in one frame')
+== mom: 1 findings
+(488, 'POP', 'calf_r', '11.4 m/s² (kink)')
+== sadegh: 1 findings
+(597, 'POP', 'calf_r', '3.2 m/s² (kink)')
+== bahram: 1 findings
+(717, 'POP', 'calf_r', '3.9 m/s² (kink)')
 == jafar: 0 findings
 == shahrokh: 0 findings
 == nina: 0 findings
 == elena: 0 findings
-== arian: 5 findings
-(927, 'SLIDE', 'foot r', '6 cm/s while planted')
-(928, 'SLIDE', 'foot r', '7 cm/s while planted')
-(929, 'SLIDE', 'foot r', '7 cm/s while planted')
-(930, 'SLIDE', 'foot r', '7 cm/s while planted')
-(931, 'SLIDE', 'foot r', '7 cm/s while planted')
+== arian: 0 findings
 == kazemi: 0 findings
 == soldier: 0 findings
 == masked: 0 findings
