@@ -7,7 +7,8 @@
   "no line enters a final mix before approved_by_user is true for its voice",
   "existing voices are kept as they are (user decision 2026-12-05)",
   "file name: S01_E01_SC01_CHARACTER01_001.mp3",
-  "never use English/German premade voices or Dari voices for Persian dialogue"
+  "never use English/German premade voices or Dari voices for Persian dialogue",
+  "Mitra (01Hje9fLgarTAqnLKNEK) is disabled by its owner: do not use"
  ],
  "unassigned": [],
  "characters": [
@@ -111,8 +112,8 @@
    "accent": "Native Iranian Persian (standard / Tehran)",
    "speaking_style": "booming, simple",
    "emotional_profile": "anger, warmth",
-   "status": "existing_kept",
-   "approved_by_user": false,
+   "status": "approved 2026-12-05",
+   "approved_by_user": true,
    "projects": [
     "pahlevan",
     "hotel"
@@ -130,8 +131,8 @@
    "accent": "Native Iranian Persian (standard / Tehran)",
    "speaking_style": "fast, comic",
    "emotional_profile": "panic, excitement",
-   "status": "existing_kept",
-   "approved_by_user": false,
+   "status": "approved 2026-12-05",
+   "approved_by_user": true,
    "projects": [
     "pahlevan",
     "hotel"
@@ -141,20 +142,25 @@
    "character_id": "character_08",
    "key": "mom",
    "character_name": "مامان",
-   "voice_id": "CW1H0ECNiIvEZCNLa1az",
-   "voice_name": "Wagon - Mom",
+   "voice_id": "G4jzGw3aUhKlAVnnIP7J",
+   "voice_name": "NadiaFarsi - Warm, friendly",
    "gender": "female",
-   "vocal_age": "38-45",
-   "voice_description": "warm but worried mother",
+   "vocal_age": "40-50",
+   "voice_description": "warm, friendly middle-aged woman",
    "accent": "Native Iranian Persian (standard / Tehran)",
    "speaking_style": "soft, protective",
    "emotional_profile": "fear, whispering, crying",
-   "status": "existing_kept",
+   "status": "proposed replacement",
    "approved_by_user": false,
    "projects": [
     "wagon",
     "hotel"
-   ]
+   ],
+   "previous_voice": {
+    "voice_id": "CW1H0ECNiIvEZCNLa1az",
+    "voice_name": "Wagon - Mom",
+    "note": "rejected by user 2026-12-05: sounds like a phone line; voice kept in the account, not deleted"
+   }
   },
   {
    "character_id": "character_09",
@@ -168,8 +174,8 @@
    "accent": "Native Iranian Persian (standard / Tehran)",
    "speaking_style": "rough, plain",
    "emotional_profile": "fear, anger",
-   "status": "existing_kept",
-   "approved_by_user": false,
+   "status": "approved 2026-12-05",
+   "approved_by_user": true,
    "projects": [
     "wagon"
    ]
@@ -186,8 +192,8 @@
    "accent": "Native Iranian Persian (standard / Tehran)",
    "speaking_style": "tense",
    "emotional_profile": "fear, anger",
-   "status": "existing_kept",
-   "approved_by_user": false,
+   "status": "approved 2026-12-05",
+   "approved_by_user": true,
    "projects": [
     "zombie_center"
    ]
@@ -204,8 +210,8 @@
    "accent": "Native Iranian Persian (standard / Tehran)",
    "speaking_style": "quiet",
    "emotional_profile": "fear, crying",
-   "status": "existing_kept",
-   "approved_by_user": false,
+   "status": "approved 2026-12-05",
+   "approved_by_user": true,
    "projects": [
     "zombie_center"
    ]
@@ -222,8 +228,8 @@
    "accent": "Native Iranian Persian (standard / Tehran)",
    "speaking_style": "slow",
    "emotional_profile": "suspense",
-   "status": "existing_kept",
-   "approved_by_user": false,
+   "status": "approved 2026-12-05",
+   "approved_by_user": true,
    "projects": [
     "zombie_center"
    ]
@@ -240,8 +246,8 @@
    "accent": "Native Iranian Persian (standard / Tehran)",
    "speaking_style": "harsh",
    "emotional_profile": "anger",
-   "status": "existing_kept",
-   "approved_by_user": false,
+   "status": "approved 2026-12-05",
+   "approved_by_user": true,
    "projects": []
   },
   {
@@ -256,8 +262,8 @@
    "accent": "Native Iranian Persian (standard / Tehran)",
    "speaking_style": "authoritative",
    "emotional_profile": "anger, calm",
-   "status": "existing_kept",
-   "approved_by_user": false,
+   "status": "approved 2026-12-05",
+   "approved_by_user": true,
    "projects": []
   },
   {
@@ -272,8 +278,8 @@
    "accent": "Native Iranian Persian (standard / Tehran)",
    "speaking_style": "casual, cheeky",
    "emotional_profile": "sarcasm, laughter, fear",
-   "status": "proposed (library voice, native Persian)",
-   "approved_by_user": false,
+   "status": "approved 2026-12-05",
+   "approved_by_user": true,
    "projects": [
     "hotel"
    ]
@@ -290,8 +296,8 @@
    "accent": "Native Iranian Persian (standard / Tehran)",
    "speaking_style": "conversational",
    "emotional_profile": "fear, breathless",
-   "status": "proposed (library voice, native Persian)",
-   "approved_by_user": false,
+   "status": "approved 2026-12-05",
+   "approved_by_user": true,
    "projects": [
     "hotel"
    ]
@@ -308,8 +314,8 @@
    "accent": "Native Iranian Persian (standard / Tehran)",
    "speaking_style": "serious, teacher-like",
    "emotional_profile": "serious, calm",
-   "status": "proposed (library voice, native Persian)",
-   "approved_by_user": false,
+   "status": "approved 2026-12-05",
+   "approved_by_user": true,
    "projects": [
     "hotel"
    ]
@@ -326,8 +332,8 @@
    "accent": "Native Iranian Persian (standard / Tehran)",
    "speaking_style": "firm, short",
    "emotional_profile": "suspicion, command",
-   "status": "proposed (library voice, native Persian)",
-   "approved_by_user": false,
+   "status": "approved 2026-12-05",
+   "approved_by_user": true,
    "projects": [
     "hotel"
    ]
@@ -344,8 +350,8 @@
    "accent": "Native Iranian Persian (standard / Tehran)",
    "speaking_style": "educated, sharp",
    "emotional_profile": "confusion, anger",
-   "status": "proposed (library voice, native Persian)",
-   "approved_by_user": false,
+   "status": "approved 2026-12-05",
+   "approved_by_user": true,
    "projects": [
     "hotel"
    ]
@@ -362,8 +368,8 @@
    "accent": "Native Iranian Persian (standard / Tehran)",
    "speaking_style": "formal written Persian",
    "emotional_profile": "serious",
-   "status": "proposed (library voice, native Persian)",
-   "approved_by_user": false,
+   "status": "approved 2026-12-05",
+   "approved_by_user": true,
    "projects": [
     "hotel"
    ]
