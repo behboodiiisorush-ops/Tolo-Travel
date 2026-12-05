@@ -12,7 +12,7 @@ from mathutils import Vector
 import characters as C
 import props as P
 
-SKIN = (0.93, 0.74, 0.62)
+SKIN = (0.8, 0.59, 0.45)
 SW = "mindfront_knitted_sweater_01"
 C.SHEET.update({
     "hero": dict(fa="من", desc="boy, black wavy hair, blue sweater, navy trousers, white sneakers",

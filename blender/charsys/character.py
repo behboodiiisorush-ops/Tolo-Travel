@@ -20,8 +20,8 @@ import props as P
 
 # face / body shape: MakeHuman target name -> weight
 STYLE = {
-    "l-eye-scale-incr": 1.2, "r-eye-scale-incr": 1.2,
-    "l-eye-height2-incr": 1.8, "r-eye-height2-incr": 1.8, "l-eye-height1-incr": 1.0, "r-eye-height1-incr": 1.0,
+    "l-eye-scale-incr": 1.55, "r-eye-scale-incr": 1.55,
+    "l-eye-height2-incr": 2.2, "r-eye-height2-incr": 2.2, "l-eye-height1-incr": 1.0, "r-eye-height1-incr": 1.0,
     "l-eye-height3-incr": 1.0, "r-eye-height3-incr": 1.0, "l-eye-move-out": 0.0,
     "head-round": 0.45, "head-age-decr": 0.7, "head-scale-vert-incr": 0.2, "head-scale-horiz-incr": 0.3,
     "forehead-scale-vert-incr": 0.3,
@@ -35,7 +35,7 @@ HEAD_SCALE = 1.22          # cartoon proportion: the head (with eyes, hair, brow
 
 SHEET = {
     "hero": dict(fa="من", gender=1.0, age=0.42, height=0.6, weight=0.4, muscle=0.42,
-                 skin=(0.96, 0.76, 0.63), hair=("wavy", (0.03, 0.026, 0.03)), brow="eyebrow006",
+                 skin=(0.72, 0.5, 0.37), hair=("wavy", (0.03, 0.026, 0.03)), brow="eyebrow006",
                  clothes={"mindfront_knitted_sweater_01": (0.23, 0.42, 0.85), "mindfront_male_trousers_1": (0.1, 0.13, 0.27),
                           "culturalibre_sneakers": (0.93, 0.93, 0.93)}),
 }
@@ -319,8 +319,8 @@ def eyebrows(ch, F, mat):
     for s in (-1, 1):
         N = 28
         path, nrms, wid, th = [], [], [], []
-        x0, x1 = F.eye_x - F.eye_r * 1.05, F.eye_x + F.eye_r * 1.65
-        zb = F.eye_top + 0.006
+        x0, x1 = F.eye_x - F.eye_r * 1.2, F.eye_x + F.eye_r * 1.85
+        zb = F.eye_top + 0.009
         for i in range(N):
             t = i / (N - 1)
             x = x0 + (x1 - x0) * t
@@ -329,8 +329,8 @@ def eyebrows(ch, F, mat):
             q, n = F.surf(q + n * 0.002)
             path.append(q + n * 0.0012)
             nrms.append(n)
-            wid.append(0.0068 * (0.45 + 0.55 * M.smooth(0.0, 0.22, t)) * (1.0 - 0.72 * M.smooth(0.35, 1.0, t)))
-            th.append(0.0018 * (0.6 + 0.4 * M.smooth(0.0, 0.2, t)) * (1.0 - 0.5 * t))
+            wid.append(0.0105 * (0.45 + 0.55 * M.smooth(0.0, 0.22, t)) * (1.0 - 0.72 * M.smooth(0.35, 1.0, t)))
+            th.append(0.0026 * (0.6 + 0.4 * M.smooth(0.0, 0.2, t)) * (1.0 - 0.5 * t))
         for _ in range(3):                                   # smooth the projected line (no kinks from the skin faces)
             path = [path[0]] + [(path[i - 1] + path[i] * 2 + path[i + 1]) / 4 for i in range(1, N - 1)] + [path[-1]]
             nrms = [nrms[0]] + [(nrms[i - 1] + nrms[i] * 2 + nrms[i + 1]).normalized() for i in range(1, N - 1)] + [nrms[-1]]
