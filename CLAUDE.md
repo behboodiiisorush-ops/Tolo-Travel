@@ -31,7 +31,10 @@
   Claude NEVER generates spoken lines / character voices with ElevenLabs any more (no `creative_generate_speech`,
   no `creative_design_voice`). Give the user the line list (one copyable block per line, per speaker, with
   [English tags]) and wait for his recording; cut it with the film's `cut_voice.py`, fit captions + lips to it.
-  Until it arrives, build/test with silent timing estimates only. **Sound effects and ambiences still come from
+  Until it arrives, build/test with silent timing estimates only.
+  **Exception (user's approval 2026-12-05): the series «بدل» (`blender/badal*/`) uses ElevenLabs v3 voices** —
+  Me amir `4COD2AbGomb4Znu8FPyr`, Mom Leili `erDXAXYfyESLe4hXMyU3`, Lena Aida `qGncbnqZ2F51o1JHj2RD`,
+  Rahim mohsen `rexsZJO2OhnY5Ihuqj89` (see `blender/badal/voice_test/cast.txt`). **Sound effects and ambiences still come from
   ElevenLabs** (`mcp__ElevenLabs__*`, never synthesised numpy effects). Also keep a version without sound.
   If the ElevenLabs tools are not available in a chat, say so to the user instead of falling back silently.
 - **Voices must be clear and easy to understand** (the user rejected «واگن آخر ۶» v1): for Persian use

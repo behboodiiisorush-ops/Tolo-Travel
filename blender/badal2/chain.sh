@@ -1,5 +1,5 @@
 #!/bin/bash
-# «بدل» (vertical POV): build scene.blend once (if missing), then render the odd
+# «بدل ۲» (vertical POV): build scene.blend once (if missing), then render the odd
 # frames A..B with Cycles; restarts the renderer if it crashes.   ./chain.sh 1 432
 cd "$(dirname "$0")"
 A=${1:-1}; B=${2:?give the last frame}
