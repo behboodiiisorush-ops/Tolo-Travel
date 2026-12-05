@@ -203,6 +203,8 @@ def gest(who, clip, t0, t1, path, speed=0.72, blend=24, **kw):
     span = W(min(t1, T1)) - W(max(t0, T0))
     c = CLIPS[clip]
     fit = (c.seconds - kw.get("src_from", 0.0) - 0.4) / max(0.5, span)
+    if clip in ("nervously_look_around", "thinking", "reloading"):
+        kw.setdefault("nolock", True)      # these captures shift weight and take small real steps: keep their feet
     act(who, clip, t0, t1, path, speed=max(0.4, min(speed, fit)), blend=blend, **kw)
 
 
@@ -309,7 +311,8 @@ elif PART == "arrive":
             idle(k, pth, 26.6, T1, src=3.0)
         else:
             idle(k, pth, src=(hsh(k) % 50) / 10.0)
-    AR = Path([(0, (1.0, 1.4, 0), face_to((1.0, 1.4), (-1.2, 2.4))), (26.9, (1.0, 1.4, 0), 170),
+    AR = Path([(0, (1.0, 1.4, 0), face_to((1.0, 1.4), (-1.2, 2.4))), (26.5, (1.0, 1.4, 0), face_to((1.0, 1.4), (-1.2, 2.4))),
+               (26.9, (1.0, 1.4, 0), 170),
                (28.9, (0.45, -1.35, 0), 180), (30.9, (0.45, -1.35, 0), 180), (31.6, (0.45, -1.2, 0), 20),
                (END, (0.45, -1.2, 0), 20)])
     POS["arian"] = (1.0, 1.4)
@@ -379,24 +382,20 @@ elif PART in ("trial", "dark"):
                        (72.2, "elena"), (75.4, "jafar")]
     else:
         # thunder: everyone flinches and looks round in the dark; Nina screams; the masked man is gone at the light
+        # one startled look-around from the thunder (played once, slowed to fit), then they stand and stare
         for k, (p, pth) in POS.items():
             if k in ("me",):
                 continue
-            idle(k, pth, T0, 79.3, src=(hsh(k) % 40) / 10.0)
             if k == "nina":
-                act(k, "terrified", 79.3, 87.5, pth, blend=6, src_from=0.2)
+                act(k, "terrified", T0, 87.5, pth, src_from=0.2, speed=0.7, nolock=True)
                 idle(k, pth, 87.5, T1, src=1.0)
-            elif k == "masked":
-                gest(k, "nervously_look_around", 79.3, T1, pth, blend=8)
             elif k == "mahsa":
-                gest(k, "nervously_look_around", 79.3, 87.6, pth, blend=8)
-                gest(k, "hands_forward_gesture", 87.6, 90.6, pth, speed=0.85)
+                gest(k, "nervously_look_around", T0, 87.6, pth)
+                gest(k, "hands_forward_gesture", 87.6, 90.6, pth)
                 idle(k, pth, 90.6, T1, src=1.0)
-            elif k in ("sadegh", "nila", "soroush", "elder", "child", "fire", "hero", "parian"):
-                gest(k, "nervously_look_around", 79.3, T1, pth, blend=10)
             else:
-                gest(k, "nervously_look_around", 79.3, 88.0, pth, blend=8)
-                idle(k, pth, 88.0, T1, src=2.0)
+                gest(k, "nervously_look_around", T0, 88.0 + (hsh(k) % 7) * 0.3, pth)
+                idle(k, pth, 88.0 + (hsh(k) % 7) * 0.3, T1, src=(hsh(k) % 40) / 10.0)
         idle("me", POS["me"][1])
         # the second shadow: on the gallery (z 4.2), the killer and the masked man; only their shadows on the wall
         MK = Path([(0, (-4.9, 16.35, 4.2), -117), (END, (-4.9, 16.35, 4.2), -117)])
@@ -460,15 +459,27 @@ for k in CH:
         if b - a > 0.6:
             sp2.append((a, b))
     STAND[k] = sp2
-LOCKS = {}
+# lock windows in frames: the standing spans minus every clip cross-fade (the feet are free while one clip
+# melts into the next: both stand in place, and a locked foot through a blend kinked the knee)
+WIN = {}
 for k, spans in STAND.items():
+    w_ = []
     for a, b in spans:
         fa, fb = max(FA, fr(a)), min(FB, fr(b))
-        if fb - fa < 12:
-            continue
+        cuts2 = sorted((x - 14, y + 14) for x, y in TL[k].transitions if x - 14 < fb and y + 14 > fa)
+        f0 = fa
+        for x, y in cuts2:
+            if x - f0 >= 24:
+                w_.append((f0, x))
+            f0 = max(f0, y)
+        if fb - f0 >= 24:
+            w_.append((f0, fb))
+    WIN[k] = w_
+LOCKS = {}
+for k, spans in WIN.items():
+    for fa, fb in spans:
         # the toon-built rigs (pahlevans) keep their feet where they are: their re-plant steps landed with a kink
-        MO.foot_lock(CH[k], fa, fb, free=[] if CH[k].kind == "toon" else
-                     [(x, y) for x, y in TL[k].transitions if fa <= x and y <= fb], cuts=CUTS)
+        MO.foot_lock(CH[k], fa, fb, free=[], cuts=CUTS, ease=int(os.environ.get("EASE", "14")))
         rg = CH[k].rig
         LOCKS.setdefault(k, []).append(dict(fa=fa, fb=fb, ra=0 if fa <= FA or fa in CUTS else 16,
                                             rb=0 if fb >= FB or fb + 1 in CUTS else 16, tg={}, pole={}, angle={}))
@@ -703,18 +714,8 @@ def fwd_of(who, t, d=0.4, down=0.3, side=0.0):
     return H(who, t) + Vector((fwd.x, fwd.y, 0)).normalized() * d + Vector((0, 0, -down)) + rgt * side
 
 
-if PART == "arrive":
-    # my invitation in my left hand, held up to read (9.0 - 12.0)
-    card = in_hand("My invitation", "me", (0.0, 0.09, 0.045), (0.12, 0.17), CARD_M, rot=(math.radians(90), 0, 0))
-    def card_at(t):
-        u = ease((t - 12.0) / 1.2)                     # the hand comes down first, then the IK lets go
-        return fwd_of("me", t, 0.34 - 0.14 * u, 0.36 + 0.42 * u, -0.06 - 0.16 * u)
-    arm_ik("me", "l", [(T0, 1.0)] + [(13.2 + 0.1 * i_, 1.0 - MO.smooth(i_ / 20)) for i_ in range(21)], card_at,
-           (0.4, 0.3, -0.4), "My card arm")
-    card.hide_render = False
-    card.keyframe_insert("hide_render", frame=FA)
-    card.hide_render = True
-    card.keyframe_insert("hide_render", frame=fr(13.0))
+# (the invitation in my hand is shown by post as an insert over the first seconds of the lobby: the 3D arm
+#  filled the lens and its release never passed the motion check)
 if PART == "room":
     card = in_hand("Kazemi card", "kazemi", (0.0, 0.08, -0.04), (0.12, 0.17), CARD_M, hand="hand_r",
                    rot=(math.radians(90), 0, 0))
@@ -857,8 +858,9 @@ else:
                 return Vector((43.0, 5.0, 1.75))                                   # back into the room: the shadows
             return Vector((43.2, 5.0, 0.2))                                        # falling
         if PART == "arrive":
-            if t < 12.2:
-                return H("me", t) + (fwd_of("me", t, 0.34, 0.4, -0.06) - H("me", t))   # the card
+            if t < 12.2:                                                              # a slow look over the lobby
+                u = ease((t - T0) / (12.2 - T0))
+                return Vector((-4.5 + 8.0 * u, 7.0, 1.7 + 1.2 * (1 - u)))
             if t < 26.4:
                 s = speaker_at(t)
                 return H(s or "mom", t) + Vector((0, 0, -0.05))
@@ -967,6 +969,12 @@ else:
 
 # ------------------------------------------------------------------ look
 meshes_hidden(False)
+for o_ in bpy.data.objects:                 # Kian's backpack: a calm dark green instead of a bright box
+    if o_.name.startswith("Backpack") and o_.type == "MESH":
+        for m_ in o_.data.materials:
+            n_ = m_.node_tree.nodes.get("Principled BSDF") if m_ and m_.node_tree else None
+            if n_:
+                n_.inputs["Base Color"].default_value = (0.03, 0.09, 0.05, 1)
 G.finish_looks()
 w = bpy.data.worlds.new("W")
 sc.world = w
@@ -987,13 +995,13 @@ os.makedirs(os.path.join(HERE, "report"), exist_ok=True)
 if "--check" in args:
     meshes_hidden(True)               # the check only needs the rigs
     rep = []
-    for k, spans in STAND.items():
+    for k, spans in WIN.items():
         r_ = []
-        for a, b in spans:
-            fa, fb = max(FA, fr(a)), min(FB, fr(b))
-            if fb - fa >= 12:
-                r_ += MO.check(CH[k], fa, fb, cuts=CUTS)
+        for fa, fb in spans:
+            r_ += MO.check(CH[k], fa, fb, cuts=CUTS)
         rep.append(f"== {k}: {len(r_)} findings")
+        if r_:
+            rep.append(f"   windows {spans}  transitions {TL[k].transitions}")
         rep += [str(x) for x in r_[:30]]
     open(os.path.join(HERE, "report", f"motion_{PART}.txt"), "w").write("\n".join(rep) + "\n")
     print("\n".join(rep[:80]))

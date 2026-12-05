@@ -1,0 +1,61 @@
+== me: 0 findings
+== mom: 0 findings
+== sadegh: 0 findings
+== bahram: 0 findings
+== jafar: 0 findings
+== shahrokh: 0 findings
+== nina: 0 findings
+== elena: 0 findings
+== arian: 1 findings
+   windows [(2664, 2914), (2956, 3062), (3110, 3210), (3258, 3358)]  transitions [(2928, 2942), (3076, 3096), (3224, 3244), (3372, 3392)]
+(2872, 'POP', 'calf_r', '13.0 m/s² (kink)')
+== kazemi: 9 findings
+   windows [(2664, 2897), (2939, 3045), (3093, 3193), (3241, 3341), (3389, 3416)]  transitions [(2911, 2925), (3059, 3079), (3207, 3227), (3355, 3375)]
+(2854, 'POP', 'ball_r', '8.5 m/s² (kink)')
+(2854, 'POP', 'calf_r', '23.2 m/s² (kink)')
+(2854, 'POP', 'foot_r', '8.5 m/s² (kink)')
+(2856, 'POP', 'ball_r', '17.6 m/s² (kink)')
+(2856, 'POP', 'calf_r', '29.1 m/s² (kink)')
+(2856, 'POP', 'foot_r', '17.2 m/s² (kink)')
+(2858, 'POP', 'ball_r', '10.2 m/s² (kink)')
+(2858, 'POP', 'foot_r', '10.0 m/s² (kink)')
+(2859, 'SLIDE', 'foot r', '10 cm/s while planted')
+== soldier: 1 findings
+   windows [(2664, 2914), (2956, 3062), (3110, 3210), (3258, 3358)]  transitions [(2928, 2942), (3076, 3096), (3224, 3244), (3372, 3392)]
+(2872, 'POP', 'calf_r', '13.5 m/s² (kink)')
+== masked: 0 findings
+== kian: 0 findings
+== mahsa: 0 findings
+== nila: 0 findings
+== soroush: 1 findings
+   windows [(2664, 2939), (2981, 3087), (3135, 3235), (3283, 3383)]  transitions [(2953, 2967), (3101, 3121), (3249, 3269), (3397, 3417)]
+(2731, 'POP', 'calf_r', '8.5 m/s² (kink)')
+== glasses: 0 findings
+== teacher: 0 findings
+== tmahsa: 6 findings
+   windows [(2664, 2905), (2947, 3053), (3101, 3201), (3249, 3349)]  transitions [(2919, 2933), (3067, 3087), (3215, 3235), (3363, 3383)]
+(2861, 'POP', 'ball_r', '10.7 m/s² (spike)')
+(2861, 'POP', 'foot_r', '10.7 m/s² (spike)')
+(2862, 'JUMP', 'calf_r', '4.5 cm in one frame')
+(2864, 'JUMP', 'ball_r', '2.2 cm in one frame')
+(2864, 'JUMP', 'calf_r', '4.3 cm in one frame')
+(2864, 'JUMP', 'foot_r', '2.1 cm in one frame')
+== nika: 0 findings
+== hero: 0 findings
+== elder: 8 findings
+   windows [(2664, 2931), (2973, 3079), (3127, 3227), (3275, 3375)]  transitions [(2945, 2959), (3093, 3113), (3241, 3261), (3389, 3409)]
+(2880, 'POP', 'ball_r', '8.8 m/s² (kink)')
+(2880, 'POP', 'calf_r', '23.8 m/s² (kink)')
+(2880, 'POP', 'foot_r', '8.9 m/s² (kink)')
+(2882, 'POP', 'ball_r', '18.1 m/s² (kink)')
+(2882, 'POP', 'foot_r', '17.7 m/s² (kink)')
+(2884, 'POP', 'ball_r', '10.6 m/s² (kink)')
+(2884, 'POP', 'foot_r', '10.4 m/s² (kink)')
+(2885, 'SLIDE', 'foot r', '11 cm/s while planted')
+== child: 0 findings
+== fire: 0 findings
+== parian: 1 findings
+   windows [(2664, 2914), (2956, 3062), (3110, 3210), (3258, 3358)]  transitions [(2928, 2942), (3076, 3096), (3224, 3244), (3372, 3392)]
+(2872, 'POP', 'calf_r', '13.5 m/s² (kink)')
+== killer: 0 findings
+== masked_up: 0 findings

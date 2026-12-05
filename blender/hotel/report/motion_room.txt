@@ -1,0 +1,13 @@
+== me: 0 findings
+== mom: 0 findings
+== jafar: 0 findings
+== kazemi: 7 findings
+(1307, 'POP', 'calf_l', '7.2 m/s² (kink)')
+(1313, 'POP', 'ball_r', '3.7 m/s² (kink)')
+(1313, 'POP', 'calf_l', '9.5 m/s² (kink)')
+(1313, 'SPIN', 'calf_l', '22° in one frame')
+(1313, 'SPIN', 'thigh_l', '22° in one frame')
+(1363, 'POP', 'ball_r', '3.5 m/s² (kink)')
+(1367, 'POP', 'ball_l', '8.6 m/s² (kink)')
+== bahram: 0 findings
+== arian: 0 findings

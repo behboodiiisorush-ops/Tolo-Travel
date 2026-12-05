@@ -1,0 +1,48 @@
+== me: 0 findings
+== mom: 5 findings
+(2213, 'SLIDE', 'foot l', '10 cm/s while planted')
+(2214, 'SLIDE', 'foot l', '8 cm/s while planted')
+(2237, 'SLIDE', 'foot r', '6 cm/s while planted')
+(2238, 'SLIDE', 'foot r', '7 cm/s while planted')
+(2239, 'SLIDE', 'foot r', '6 cm/s while planted')
+== sadegh: 0 findings
+== bahram: 0 findings
+== jafar: 6 findings
+(2568, 'POP', 'ball_r', '7.4 m/s² (kink)')
+(2568, 'POP', 'calf_r', '14.1 m/s² (kink)')
+(2568, 'POP', 'foot_r', '7.6 m/s² (kink)')
+(2573, 'POP', 'ball_r', '8.0 m/s² (kink)')
+(2573, 'POP', 'calf_r', '11.7 m/s² (kink)')
+(2573, 'POP', 'foot_r', '7.9 m/s² (kink)')
+== shahrokh: 0 findings
+== nina: 3 findings
+(1836, 'SLIDE', 'foot l', '9 cm/s while planted')
+(1907, 'SLIDE', 'foot l', '7 cm/s while planted')
+(1909, 'FLOOR', 'foot l', '1.1 cm below standing height')
+== elena: 0 findings
+== arian: 0 findings
+== kazemi: 0 findings
+== soldier: 0 findings
+== masked: 7 findings
+(2380, 'SLIDE', 'foot l', '11 cm/s while planted')
+(2381, 'SLIDE', 'foot l', '9 cm/s while planted')
+(2382, 'SLIDE', 'foot l', '6 cm/s while planted')
+(2439, 'SLIDE', 'foot r', '8 cm/s while planted')
+(2440, 'SLIDE', 'foot r', '10 cm/s while planted')
+(2441, 'SLIDE', 'foot r', '10 cm/s while planted')
+(2442, 'SLIDE', 'foot r', '8 cm/s while planted')
+== kian: 0 findings
+== mahsa: 2 findings
+(1686, 'POP', 'calf_l', '3.3 m/s² (kink)')
+(1686, 'POP', 'foot_l', '3.0 m/s² (kink)')
+== nila: 0 findings
+== soroush: 0 findings
+== glasses: 0 findings
+== teacher: 0 findings
+== tmahsa: 0 findings
+== nika: 0 findings
+== hero: 0 findings
+== elder: 0 findings
+== child: 0 findings
+== fire: 0 findings
+== parian: 0 findings
