@@ -42,7 +42,7 @@ QUESTION = "به نظر شما کی می‌تونه قاتل باشه؟"
 # parts (camera shots / sets) and story beats
 # episode 1 ends in the lobby (user, 2026-12-05): no lift; the lift and its hidden floor are kept for a later episode
 PARTS = dict(hook=(0.0, 9.0), arrive=(9.0, 35.0), room=(35.0, 43.5), trial=(43.5, 79.0), dark=(79.0, END))
-BEATS = dict(knock=0.2, open=0.9, shadow=4.0, stab=5.0, title=6.0, flood=26.6, locked=30.0, key_gone=35.2,
+BEATS = dict(knock=0.2, open=0.9, shadow=4.3, stab=6.3, title=7.5, flood=26.6, locked=30.0, key_gone=35.2,
              door199=37.6, card=40.0, judge=55.4, thunder=79.0, flash1=81.0, flash2=83.0, flash3=84.6, power=87.0,
              recap=97.0, black=103.6)
 

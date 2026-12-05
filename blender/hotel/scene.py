@@ -226,17 +226,18 @@ if PART == "hook":
     walk("rezaei", RZ, 1.9, 2.45, blend=8)
     act("rezaei", "breathing_idle", 2.45, 3.9, RZ, blend=12, src_from=1.0)
     walk("rezaei", RZ, 3.9, 4.95, blend=10)
-    act("rezaei", "zombie_dying", 4.95, T1, RZ, blend=4, src_from=0.25, speed=0.7, nolock=True)
-    KL = Path([(0, (39.6, -1.2, 0), -90), (4.0, (39.6, -1.2, 0), -90), (4.35, (41.6, -1.0, 0), -70),
-               (4.6, (42.9, -0.3, 0), -15), (4.75, (43.0, 0.42, 0), 0), (END, (43.0, 0.42, 0), 0)])
-    idle("killer", KL, 0.0, 4.0)
-    walk("killer", KL, 4.0, 4.75, blend=8)
-    act("killer", "double_dagger_stab", 4.75, 6.3, KL, blend=6, speed=0.65, src_from=0.55, nolock=True)
-    act("killer", "breathing_idle", 6.3, T1, KL, blend=16)
+    act("rezaei", "breathing_idle", 4.95, 6.25, RZ, blend=12, src_from=2.0)       # he stares at the two shadows
+    act("rezaei", "zombie_dying", 6.25, T1, RZ, blend=4, src_from=0.25, speed=0.7, nolock=True)
+    KL = Path([(0, (39.6, -1.2, 0), -90), (4.7, (39.6, -1.2, 0), -90), (5.1, (41.6, -1.0, 0), -70),
+               (5.45, (42.9, -0.3, 0), -15), (5.7, (43.0, 0.42, 0), 0), (END, (43.0, 0.42, 0), 0)])
+    idle("killer", KL, 0.0, 4.7)
+    walk("killer", KL, 4.7, 5.7, blend=8)                     # his shadow grows on the wall for a long second
+    act("killer", "double_dagger_stab", 5.7, 7.6, KL, blend=6, speed=0.65, src_from=0.4, nolock=True)
+    act("killer", "breathing_idle", 7.6, T1, KL, blend=16)
     HIDE["killer"] = [(0, END)]
     # POV of the victim: his own body stays (its shadow is on the wall); the head is not collapsed (the shadow
     # needs it): his materials cull back faces and the small head pieces are hidden from the camera only
-    MOOD["rezaei"] = lambda t: dict(worry=0.3 if t < 2.6 else 1.2, scream=1.0 if 4.95 < t < 5.6 else 0.0)
+    MOOD["rezaei"] = lambda t: dict(worry=0.3 if t < 2.6 else 1.2, scream=1.0 if 6.25 < t < 6.9 else 0.0)
     LOOK_AT["rezaei"] = [(0, 4.0, lambda t: Vector((43.0 - 1.8 * math.sin(t * 1.3), -2.0, 1.6)))]
     # the knife (only its shadow is seen), held in the right fist: a big kitchen-knife outline (wide blade, sharp
     # point, cross guard, handle). Two crossed flat profiles, so the shadow reads as a knife from any side.
@@ -731,7 +732,7 @@ if PART == "hook":
         d.keyframe_insert("rotation_euler", index=2, frame=fr(t_))
     O["room_lamp"].data.energy = 18
     sp = O["corridor_spot"]
-    for t_, e in ((0, 900), (5.9, 900), (6.0, 0)):
+    for t_, e in ((0, 900), (B["title"] + 0.3, 900), (B["title"] + 0.6, 0)):
         sp.data.energy = e
         sp.data.keyframe_insert("energy", frame=fr(t_))
 if PART == "room":
@@ -854,7 +855,7 @@ else:
                 return Vector((43.3, 0.0, 1.15))                                   # the door, the handle
             if t < 3.9:
                 return Vector((43.0 - 2.6 * math.sin((t - 1.9) * 2.0), -2.1, 1.5))  # the empty corridor, left and right
-            if t < 5.05:
+            if t < B["stab"] + 0.05:
                 return Vector((43.0, 5.0, 1.75))                                   # back into the room: the shadows
             return Vector((43.2, 5.0, 0.2))                                        # falling
         if PART == "arrive":

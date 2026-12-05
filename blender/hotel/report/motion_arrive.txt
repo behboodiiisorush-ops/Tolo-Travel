@@ -1,45 +1,12 @@
 == me: 0 findings
-== mom: 3 findings
-(457, 'POP', 'calf_l', '3.2 m/s² (kink)')
-(463, 'SLIDE', 'foot r', '6 cm/s while planted')
-(464, 'SLIDE', 'foot r', '7 cm/s while planted')
+== mom: 0 findings
 == sadegh: 0 findings
 == bahram: 0 findings
 == jafar: 0 findings
 == shahrokh: 0 findings
 == nina: 0 findings
 == elena: 0 findings
-== arian: 57 findings
-(386, 'SLIDE', 'foot r', '8 cm/s while planted')
-(387, 'SLIDE', 'foot l', '8 cm/s while planted')
-(387, 'SLIDE', 'foot r', '11 cm/s while planted')
-(388, 'SLIDE', 'foot l', '11 cm/s while planted')
-(388, 'SLIDE', 'foot r', '14 cm/s while planted')
-(389, 'SLIDE', 'foot l', '13 cm/s while planted')
-(389, 'SLIDE', 'foot r', '17 cm/s while planted')
-(390, 'SLIDE', 'foot l', '14 cm/s while planted')
-(390, 'SLIDE', 'foot r', '18 cm/s while planted')
-(391, 'SLIDE', 'foot l', '15 cm/s while planted')
-(391, 'SLIDE', 'foot r', '18 cm/s while planted')
-(392, 'SLIDE', 'foot l', '14 cm/s while planted')
-(392, 'SLIDE', 'foot r', '17 cm/s while planted')
-(393, 'SLIDE', 'foot l', '13 cm/s while planted')
-(393, 'SLIDE', 'foot r', '15 cm/s while planted')
-(394, 'SLIDE', 'foot l', '10 cm/s while planted')
-(394, 'SLIDE', 'foot r', '12 cm/s while planted')
-(395, 'SLIDE', 'foot l', '8 cm/s while planted')
-(395, 'SLIDE', 'foot r', '9 cm/s while planted')
-(535, 'SLIDE', 'foot r', '7 cm/s while planted')
-(536, 'SLIDE', 'foot r', '9 cm/s while planted')
-(537, 'SLIDE', 'foot l', '7 cm/s while planted')
-(537, 'SLIDE', 'foot r', '11 cm/s while planted')
-(538, 'SLIDE', 'foot l', '7 cm/s while planted')
-(538, 'SLIDE', 'foot r', '11 cm/s while planted')
-(539, 'SLIDE', 'foot l', '7 cm/s while planted')
-(539, 'SLIDE', 'foot r', '11 cm/s while planted')
-(540, 'SLIDE', 'foot l', '7 cm/s while planted')
-(540, 'SLIDE', 'foot r', '11 cm/s while planted')
-(541, 'SLIDE', 'foot r', '10 cm/s while planted')
+== arian: 0 findings
 == kazemi: 0 findings
 == soldier: 0 findings
 == masked: 0 findings

@@ -25,9 +25,9 @@
  "beats": {
   "knock": 0.2,
   "open": 0.9,
-  "shadow": 5.71,
-  "stab": 6.71,
-  "title": 7.71,
+  "shadow": 6.01,
+  "stab": 8.01,
+  "title": 9.21,
   "flood": 39.3,
   "locked": 44.45,
   "key_gone": 52.65,
