@@ -67,6 +67,7 @@ for k, (ts, tx) in enumerate(NOTES + [(90.6, "۵. سایهٔ دوم — کلاه
 qrows = [(r, 92, (255, 255, 255, 255)) for r in wrap(QUESTION, 92, 940)]
 question = text_layer(qrows, 860 - 60 * (len(qrows) - 1), 92, stroke=0)
 BLACK = Image.new("RGBA", (WD, HT), (0, 0, 0, 255))
+LIFT = [min(255, int(255 * (v / 255) ** 0.78 * 1.06)) for v in range(256)] * 3
 
 
 def ramp(t, a, b, fd):
@@ -99,7 +100,10 @@ def run(out, captions, audio):
         if t >= END or f is None:
             base = last.copy() if (last is not None and t < END) else BLACK.copy()
         else:
-            base = Image.open(f).convert("RGBA").resize((WD, HT), Image.LANCZOS)
+            base = Image.open(f).convert("RGB").resize((WD, HT), Image.LANCZOS)
+            if t >= P["hook"][1] and not (B["thunder"] + 0.6 <= t < B["power"]):
+                base = base.point(LIFT)               # the lobby renders dark: lift the shadows a little
+            base = base.convert("RGBA")
             last = base
         kb = max(ramp(t, B["title"] + 1.2, P["hook"][1] + 0.01, 1.2) if t < P["hook"][1] else 0.0,     # the opening fades out
                  min(1.0, max(0.0, (t - B["black"]) / 0.8)))                                           # the end
