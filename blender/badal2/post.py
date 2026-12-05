@@ -155,12 +155,12 @@ def main():
         card.save(os.path.join(TMP, f"c_{LAST + j:05d}.png"))
         card.save(os.path.join(TMP, f"k_{LAST + j:05d}.png"))
     enc = ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart"]
-    cap, clean = os.path.join(OUT, "badal_captions.mp4"), os.path.join(OUT, "badal_clean.mp4")
+    cap, clean = os.path.join(OUT, "badal2_captions.mp4"), os.path.join(OUT, "badal2_clean.mp4")
     for pre, out in (("c", cap), ("k", clean)):
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i",
                         os.path.join(TMP, pre + "_%05d.png")] + enc + [out], check=True)
         print(out)
-    for wav, name in (("sfx.wav", "badal_sfx.mp4"), ("voice.wav", "badal_voice.mp4")):
+    for wav, name in (("sfx.wav", "badal2_sfx.mp4"), ("voice.wav", "badal2_voice.mp4")):
         a = os.path.join(OUT, wav)
         if os.path.exists(a):
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", cap, "-i", a, "-map", "0:v", "-map", "1:a",

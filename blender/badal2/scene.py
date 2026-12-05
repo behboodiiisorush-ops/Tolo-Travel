@@ -673,7 +673,7 @@ def cam_pose(cam, arms, f, t, shk, P):
         mom_head = P["mom"].p["root"].location + Vector((0, 0, 1.5))
         # who I look at, by line
         targets = [(0, l2_head), (at("lenaA1") - 0.3, lena_head), (at("lenaB1") - 0.3, l2_head), (at("mom1") - 0.2, mom_head),
-                   (at("n2"), (lena_head + l2_head) / 2), (at("me1") - 0.2, lena_head), (T_PALM - 0.2, l2_head)]
+                   (at("n2"), l2_head), (at("n3"), lena_head), (at("me1") - 0.2, lena_head), (T_PALM - 0.2, l2_head)]
         tgt = targets[0][1]
         for t0, p in targets:
             if t >= t0:
