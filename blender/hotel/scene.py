@@ -199,7 +199,11 @@ def walk(who, path, t0, t1, blend=12):
 
 
 def gest(who, clip, t0, t1, path, speed=0.72, blend=24, **kw):
-    act(who, clip, t0, t1, path, speed=speed, blend=blend, **kw)
+    """a gesture plays once over its span (slowed to fit, never cut into looping pieces: that made arms whip)"""
+    span = W(min(t1, T1)) - W(max(t0, T0))
+    c = CLIPS[clip]
+    fit = (c.seconds - kw.get("src_from", 0.0) - 0.4) / max(0.5, span)
+    act(who, clip, t0, t1, path, speed=max(0.4, min(speed, fit)), blend=blend, **kw)
 
 
 LOOK_AT = {}       # who -> list of (t0, t1, target fn(t) -> Vector) for the head (not "me")
@@ -440,8 +444,8 @@ for k in CH:
     spans, t = [], T0
     mv = sorted(MOVING.get(k, []))
     for a, b in mv:
-        if a - 0.35 - t > 0.95:
-            spans.append((t + (0.0 if t == T0 else 0.75), a - 0.35))
+        if a - 0.7 - t > 0.95:
+            spans.append((t + (0.0 if t == T0 else 0.75), a - 0.7))
         t = b
     if T1 - t > 0.6:
         spans.append((t + (0.0 if t == T0 else 0.75), T1))
@@ -462,7 +466,9 @@ for k, spans in STAND.items():
         fa, fb = max(FA, fr(a)), min(FB, fr(b))
         if fb - fa < 12:
             continue
-        MO.foot_lock(CH[k], fa, fb, free=[(x, y) for x, y in TL[k].transitions if fa <= x and y <= fb], cuts=CUTS)
+        # the toon-built rigs (pahlevans) keep their feet where they are: their re-plant steps landed with a kink
+        MO.foot_lock(CH[k], fa, fb, free=[] if CH[k].kind == "toon" else
+                     [(x, y) for x, y in TL[k].transitions if fa <= x and y <= fb], cuts=CUTS)
         rg = CH[k].rig
         LOCKS.setdefault(k, []).append(dict(fa=fa, fb=fb, ra=0 if fa <= FA or fa in CUTS else 16,
                                             rb=0 if fb >= FB or fb + 1 in CUTS else 16, tg={}, pole={}, angle={}))
@@ -702,7 +708,7 @@ if PART == "arrive":
     def card_at(t):
         u = ease((t - 12.0) / 1.2)                     # the hand comes down first, then the IK lets go
         return fwd_of("me", t, 0.34 - 0.14 * u, 0.36 + 0.42 * u, -0.06 - 0.16 * u)
-    arm_ik("me", "l", [(T0, 1.0), (13.2, 1.0), (13.5, 0.85), (13.8, 0.5), (14.1, 0.15), (14.4, 0.0)], card_at,
+    arm_ik("me", "l", [(T0, 1.0)] + [(13.2 + 0.1 * i_, 1.0 - MO.smooth(i_ / 20)) for i_ in range(21)], card_at,
            (0.4, 0.3, -0.4), "My card arm")
     card.hide_render = False
     card.keyframe_insert("hide_render", frame=FA)

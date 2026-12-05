@@ -129,14 +129,16 @@ def lobby():
     # glass front with mullions; the entrance doors in the middle
     glass = P.mat("Lobby glass", (0.4, 0.5, 0.6), 0.05, alpha=0.06)
     glass.surface_render_method = "BLENDED" if hasattr(glass, "surface_render_method") else glass.blend_method
-    P.box((0, -2.0, 6), (18.4, 0.03, 12), glass, "Glass front")
+    # (no glass sheet: a blended pane over the whole front cost half of every frame on this CPU renderer;
+    #  the mullions and the dark flood outside read as the window)
     for x in range(-9, 10, 2):
         P.box((x, -2.0, 6), (0.12, 0.16, 12), M["wood"], "Mullion")
     for z in (0.05, 3.0, 6.0, 9.0, 11.95):
         P.box((0, -2.0, z), (18.4, 0.16, 0.12), M["wood"], "Transom")
     for s in (-1, 1):
         dd = P.box((s * 0.6, -1.96, 1.4), (1.16, 0.06, 2.8), M["wood"], f"Entrance door {'LR'[s > 0]}")
-        P.box((s * 0.6, -1.92, 1.6), (0.9, 0.02, 2.1), glass, f"Entrance pane {'LR'[s > 0]}")
+        for zz in (0.9, 1.6, 2.3):
+            P.box((s * 0.6, -1.92, zz), (0.9, 0.03, 0.04), M["brass"], f"Entrance bar {'LR'[s > 0]}")
         P.cyl((s * 0.12, -1.86, 0.9), (s * 0.12, -1.86, 1.6), 0.02, M["brass"], f"Entrance handle {'LR'[s > 0]}")
         _keep(dd, f"entrance_{'LR'[s > 0]}")
     # columns along the sides
@@ -283,15 +285,14 @@ def lobby():
         x = -14 + k * 3.3
         P.cyl((x, -9 - (k % 3) * 3, 0), (x + 0.3, -9 - (k % 3) * 3, 4 + (k % 4)), 0.12,
               P.mat("Silhouette", (0.01, 0.01, 0.012), 0.9), "Outside post")
-    rain = P.mat("Rain", (0.7, 0.75, 0.85), 0.2, emit=(0.5, 0.55, 0.65), strength=0.25, alpha=0.18)
-    rain.surface_render_method = "BLENDED" if hasattr(rain, "surface_render_method") else rain.blend_method
+    rain = P.mat("Rain", (0.2, 0.23, 0.28), 0.2, emit=(0.3, 0.34, 0.42), strength=0.5)      # opaque, thin
     import random
     rnd = random.Random(3)
     for k in range(160):
         x = rnd.uniform(-10, 10)
         y = rnd.uniform(-6, -2.3)
         z = rnd.uniform(1.0, 12)
-        P.cyl((x, y, z), (x + 0.05, y, z + 0.6), 0.004, rain, "Rain")
+        P.cyl((x, y, z), (x + 0.04, y, z + 0.5), 0.0025, rain, "Rain", verts=4)
     lt = P.area_light((0, -14, 10), (0, 6, 2), 0, 14.0, (0.75, 0.82, 1.0), name="Lightning")
     _keep(lt, "lightning")
     moon = P.area_light((-4, -8, 6), (0, 6, 1), 140, 10.0, (0.45, 0.55, 0.8), name="Night through glass")
