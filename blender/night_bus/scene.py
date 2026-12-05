@@ -24,7 +24,7 @@ import mocap              # noqa: E402
 import props as P         # noqa: E402
 import toon_look as T     # noqa: E402
 import stylized_look as S  # noqa: E402
-import characters as C    # noqa: E402
+import anim               # noqa: E402
 import people             # noqa: E402
 from captions import END, speaking  # noqa: E402
 
@@ -76,12 +76,12 @@ def clip(name):
 
 
 # ------------------------------------------------------------------ the coach (front at y=0, aisle along +Y)
-BW, BH, BL = 2.5, 2.2, 13.0
+BW, BH, BL = 2.5, 2.2, 13.5
 M_ = dict(
     carpet=P.mat("Carpet", (0.16, 0.19, 0.22), 0.9), wood=P.mat("Wood floor", (0.4, 0.24, 0.14), 0.5),
     wall=P.mat("Side wall", (0.78, 0.74, 0.68), 0.7), ceil=P.mat("Ceiling", (0.8, 0.68, 0.6), 0.8),
     bin=P.mat("Overhead bin", (0.82, 0.78, 0.72), 0.5), rail=P.mat("Bin rail", (0.6, 0.6, 0.62), 0.3, metal=0.6),
-    leather=P.mat("Leather", (0.05, 0.05, 0.06), 0.45), pipe=P.mat("Piping", (0.75, 0.08, 0.35), 0.5),
+    leather=P.mat("Leather", (0.05, 0.05, 0.06), 0.45), pipe=P.mat("Piping", (0.5, 0.05, 0.22), 0.5),
     plastic=P.mat("Seat shell", (0.1, 0.1, 0.11), 0.5), curtain=P.mat("Curtain", (0.5, 0.06, 0.16), 0.9),
     tie=P.mat("Curtain tie", (0.75, 0.7, 0.6), 0.6), hatch=P.mat("Hatch", (0.25, 0.26, 0.28), 0.4),
     road=P.mat("Road", (0.06, 0.06, 0.08), 0.9), hills=P.mat("Hills", (0.06, 0.07, 0.14), 0.9),
@@ -136,16 +136,16 @@ def seat(x, y):
     """VIP seat: black leather, magenta piping, a screen in the back shell (faces +Y, towards the row behind)."""
     box((x, y, 0.36), (0.5, 0.5, 0.16), "leather", "Seat cushion", bevel=0.04)
     box((x, y + 0.27, 0.74), (0.5, 0.12, 0.76), "leather", "Seat back", bevel=0.05)
-    box((x, y + 0.27, SEAT_TOP - 0.01), (0.34, 0.14, 0.06), "pipe", "Seat piping", bevel=0.02)
+    box((x, y + 0.205, SEAT_TOP - 0.03), (0.42, 0.012, 0.012), "pipe", "Seat piping")
     box((x, y + 0.335, 0.72), (0.5, 0.03, 0.72), "plastic", "Seat shell", bevel=0.02)
     box((x, y + 0.355, 0.86), (0.3, 0.012, 0.19), SCREEN, "Seat screen")
     for s in (-1, 1):
         box((x + s * 0.27, y - 0.02, 0.55), (0.05, 0.4, 0.06), "plastic", "Arm rest", bevel=0.02)
-        box((x + s * 0.27, y + 0.22, 0.9), (0.03, 0.03, 0.36), "pipe", "Seat side piping")
+        box((x + s * 0.252, y + 0.27, 0.8), (0.012, 0.125, 0.6), "pipe", "Seat side piping")
     box((x, y, 0.14), (0.3, 0.3, 0.28), "plastic", "Seat base")
 
 
-ROWS = [1.5 + i * 0.98 for i in range(11)]
+ROWS = [1.5 + i * 1.1 for i in range(10)]
 LEFT_X, R1_X, R2_X = -0.92, 0.36, 0.92          # one seat left of the aisle, two on the right
 for y in ROWS:
     for x in (LEFT_X, R1_X, R2_X):
@@ -178,24 +178,14 @@ for t, y in ((0.0, -14.0), (1.0, -1.6), (1.4, 0.0), (END, 0.0)):      # the worl
 
 # ------------------------------------------------------------------ people (all seated)
 MY_ROW = 5
-ME_SEAT = Vector((R1_X, ROWS[MY_ROW], 0))            # aisle seat of the pair: a clear view down the aisle
-AR_SEAT = Vector((R2_X, ROWS[MY_ROW], 0))            # Arian by the window, on my right
+ME_SEAT = Vector((R1_X, ROWS[MY_ROW] + 0.14, 0))            # aisle seat of the pair: a clear view down the aisle
+AR_SEAT = Vector((R2_X, ROWS[MY_ROW] + 0.14, 0))            # Arian by the window, on my right
 CH = {"me": people.spawn("hero", name="Me"), "arian": people.spawn("glasses", name="Arian")}
 PAX = []
 if not QUICK:
-    TOPCOL = [(0.85, 0.3, 0.12), (0.15, 0.55, 0.25), (0.9, 0.75, 0.15), (0.55, 0.2, 0.55), (0.75, 0.15, 0.15),
-              (0.95, 0.95, 0.95)]
-    HAIRS = [("short", (0.06, 0.05, 0.05)), ("bob", (0.75, 0.3, 0.1)), ("messy", (0.3, 0.18, 0.1)),
-             ("bun", (0.08, 0.06, 0.05)), ("wavy", (0.55, 0.42, 0.25)), ("short", (0.3, 0.2, 0.12))]
     spots = [(LEFT_X, 4), (LEFT_X, 3), (R1_X, 4), (R2_X, 3), (R1_X, 2), (LEFT_X, 1)]
     for i, (x, row) in enumerate(spots):
-        girl = HAIRS[i][0] in ("bob", "bun")
-        key = f"pax{i}"
-        C.SHEET[key] = dict(fa=f"مسافر {i}", desc="passenger", gender=0.0 if girl else 1.0, age=0.45,
-                            height=0.45 if girl else 0.55, weight=0.45, skin=people.SKIN, hair=HAIRS[i],
-                            clothes={people.SW: TOPCOL[i], "mindfront_male_trousers_1": (0.12, 0.13, 0.2),
-                                     "culturalibre_sneakers": (0.9, 0.9, 0.9)})
-        PAX.append((people.spawn(key, name=f"Pax{i}"), Vector((x, ROWS[row], 0))))
+        PAX.append((people.spawn(f"pax{i}", name=f"Pax{i}"), Vector((x, ROWS[row], 0))))
     PAX.append((people.spawn("red", name="Kian"), Vector((LEFT_X, ROWS[MY_ROW], 0))))     # across the aisle
 ALL = list(CH.items()) + [(f"pax{i}", c) for i, (c, _) in enumerate(PAX)]
 
@@ -219,7 +209,7 @@ def sit(ch, pos, facing=180.0, src_from=0.0):
 sit(CH["me"], ME_SEAT, src_from=1.0)
 sit(CH["arian"], AR_SEAT, facing=180 - 14, src_from=2.0)        # sits a touch towards me
 for ch, pos in PAX:
-    sit(ch, pos, src_from=R.uniform(0, 3))
+    sit(ch, pos + Vector((0, 0.14, 0)), src_from=R.uniform(0, 3))
 
 
 # ------------------------------------------------------------------ necks: the head turns to what the person looks at
@@ -299,7 +289,7 @@ for t, v in ((0, 0.0), (PH0 - 0.3, 0.0), (PH0 + 0.35, 1.0), (END, 1.0)):
     ik.keyframe_insert("influence", frame=fr(t))
 for f in range(fr(PH0 - 0.3), N + 1):
     sc.frame_set(f)
-    tgt_h.location = my_eye() + MY_FWD * 0.36 + Vector((-0.03, 0, -0.3))
+    tgt_h.location = my_eye() + MY_FWD * 0.3 + Vector((-0.06, 0, -0.24))
     tgt_h.keyframe_insert("location", frame=f)
 for f in range(fr(PH0 - 0.3), N + 1):
     sc.frame_set(f)
@@ -351,14 +341,17 @@ WORRY = {"arian": [(0, 0.2), (1.2, 1.3), (3.0, 1.8), (8.4, 1.5)]}
 for who, ch in ALL:
     if who == "me":
         continue
+    sk = ch.body.data.shape_keys
     for f in range(1, N + 1):
         t = (f - 1) / FPS
         w = 0.0
         for a, v in WORRY.get(who, [(0, 0.1), (1.2, 0.9), (3.0, 1.4)]):
             if t >= a:
                 w = v
-        ch.face_pose(f, t, dict(t=t, seed=getattr(ch, "seed", 0), worry=w, talking=speaking(who, t),
-                                look_at=LOOKS[who][f]))
+        st = dict(t=t, seed=ch.seed, worry=w, talking=speaking(who, t), zombie=0.0)
+        for k, v in anim.face(st).items():
+            if k in ch.keys:
+                ch._put(sk, f'key_blocks["{k}"].value', 0, f, max(0.0, min(1.0, v)))
     ch.flush()
 
 # ------------------------------------------------------------------ lights: night coach, red / blue from 2.8 s
@@ -391,15 +384,17 @@ for f in range(1, N + 1, 2):
 # ------------------------------------------------------------------ POV camera: snaps to a target, then holds
 me = CH["me"]
 for o in me.objects:                           # my own head / hair / face are never seen
-    if o.type == "MESH" and o is not me.body and not any(k in o.name.lower() for k in ("sweater", "trousers", "sneaker")):
+    if o.type in ("MESH", "CURVE") and o is not me.body and not any(k in o.name.lower() for k in ("sweater", "trousers", "sneaker")):
         if o.animation_data:
             o.animation_data_clear()
         o.hide_render = True
+_md = me.body.modifiers.new("Hide my head", "MASK")       # the camera sits where my head is
+_md.vertex_group, _md.invert_vertex_group, _md.threshold = "head", True, 0.35
 AISLE_PT = Vector((AISLE_X - 0.1, 0.0, 1.2))
 CAMLOOK = [(0.0, lambda: AISLE_PT, 0.2),
            (1.35, lambda: head_pos(CH["arian"]) + Vector((0, 0, -0.05)), 0.5),
            (2.95, lambda: Vector((0.2, -1.0, 1.3)), 0.5),
-           (5.25, lambda: phone_pt() + Vector((0, 0, 0.1)), 0.5),
+           (5.25, lambda: phone_pt() + Vector((0, 0, 0.06)), 0.5),
            (8.45, lambda: head_pos(CH["arian"]) + Vector((0, 0, -0.1)), 0.5)]
 cam = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera"))
 sc.collection.objects.link(cam)
@@ -432,17 +427,26 @@ for f in range(1, N + 1):
     cam.keyframe_insert("rotation_quaternion", frame=f)
 
 if "--dbg" in sys.argv:
-    for f in (12, 45, 170):
+    for f in (170,):
         sc.frame_set(f)
-        print("DBG", f, "eye", tuple(round(v, 2) for v in my_eye()), "arian head",
-              tuple(round(v, 2) for v in head_pos(CH["arian"])), "phone", tuple(round(v, 2) for v in phone_pt()))
+        hb = rig_me.pose.bones["hand_r"]
+        print("DBG eye", tuple(round(v, 2) for v in my_eye()), "cam", tuple(round(v, 2) for v in cam.matrix_world.translation))
+        print("DBG hand", tuple(round(v, 2) for v in (rig_me.matrix_world @ hb.head)), "tgt", tuple(round(v, 2) for v in tgt_h.location),
+              "phone", tuple(round(v, 2) for v in phone_pt()), "hidden", phone.hide_render, "ik", round(ik.influence, 2))
+        print("DBG phone dims", tuple(round(v, 3) for v in phone.dimensions), "scale", tuple(phone.scale))
+        ar = CH["arian"]
+        print("DBG glasses", [(o.name, o.hide_render, tuple(round(v, 2) for v in o.matrix_world.translation)) for o in ar.objects if "glasses" in o.name][:3])
+        print("DBG cols", [(c.name, c.hide_render) for c in phone.users_collection], [c.name for c in sc.collection.children],
+              "phone mods", [m.type for m in phone.modifiers], "verts", len(phone.data.vertices), "mats", [m.name for m in phone.data.materials],
+              "viewport", phone.hide_viewport, phone.hide_get())
+        print("DBG arian head", tuple(round(v, 2) for v in head_pos(ar)))
     sys.exit(0)
 
 # ------------------------------------------------------------------ look: soft stylized 3D (like the sheet)
 sc.frame_set(1)
-S.ROUGH = 0.8
-S.SAT = 1.1
-S.stylize(sc, samples=int(os.environ.get("SAMPLES", "12")))
+sc.render.engine = "BLENDER_EEVEE"
+sc.eevee.taa_render_samples = int(os.environ.get("SAMPLES", "16"))
+sc.view_settings.view_transform = "Standard"
 for o_, m2 in ((scr, P.emit("Phone glow 2", (0.75, 0.85, 1.0), 3.0)),):
     o_.data.materials.clear()
     o_.data.materials.append(m2)
