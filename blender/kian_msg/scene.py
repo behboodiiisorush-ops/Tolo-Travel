@@ -520,7 +520,29 @@ def phone_up(t):
 
 
 # ---------------------------------------------------------------- loop
-print("animating", N, "frames", flush=True)
+# Only key the characters on the frames this run renders (+ a margin): keying all 22 rigs over the whole film
+# keeps millions of keys in memory (OOM at 14 GB). Story state is computed for every frame as before.
+_KEEP = None
+if "--render" in sys.argv:
+    _i = sys.argv.index("--render")
+    if _i + 1 < len(sys.argv) and "-" in sys.argv[_i + 1]:
+        _a, _b = map(int, sys.argv[_i + 1].split("-"))
+        _KEEP = set(range(max(1, _a - 3), _b + 4))
+elif "--still" in sys.argv:
+    _KEEP = set()
+    for _v in sys.argv[sys.argv.index("--still") + 1].split(","):
+        _KEEP |= set(range(max(1, int(_v) - 3), int(_v) + 4))
+if _KEEP is not None:
+    _KEEP.add(1)
+
+    def _windowed(fn):
+        def w(frame, *a, **k):
+            if frame in _KEEP:
+                return fn(frame, *a, **k)
+        return w
+    for _ch in [me, sara, danial, kazemi, kian, intr, intr2] + extras:
+        _ch.animate = _windowed(_ch.animate)
+print("animating", N, "frames", "(keyed:", len(_KEEP) if _KEEP else "all", ")", flush=True)
 cam_keys = []
 for f in range(1, int(os.environ.get("ANIM_END", N + 2))):
     treal = (f - 1) / FPS
