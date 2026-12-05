@@ -338,7 +338,7 @@ def room199(X0=40.0):
     ll.name = "Room lamp"
     ll.data.energy, ll.data.color, ll.data.shadow_soft_size = 25, (1.0, 0.72, 0.42), 0.1
     OBJ["room_lamp"] = ll
-    P.box((X0 + 4.15, 1.75, 1.1), (0.6, 1.3, 2.2), P.wood("Wardrobe", (0.3, 0.17, 0.09), planks=False), "Wardrobe")
+    P.box((X0 + 0.35, 0.95, 1.1), (0.6, 1.3, 2.2), P.wood("Wardrobe", (0.3, 0.17, 0.09), planks=False), "Wardrobe")
     sky = P.mat("Storm window", (0.1, 0.14, 0.22), 0.5, emit=(0.12, 0.17, 0.28), strength=0.8)
     P.box((X0 + 4.49, 3.7, 1.6), (0.02, 1.1, 1.3), sky, "Room window")
     roomfill = P.area_light((X0 + 2.2, 2.5, 2.9), (X0 + 2.2, 2.5, 0), 40, 3.0, (0.55, 0.62, 0.85), name="Room fill")
@@ -371,3 +371,31 @@ def lift_panel():
     glow = P.mat("Hidden button", (0.27, 0.26, 0.25), 0.3, emit=(1.0, 0.08, 0.04), strength=0.0)
     b = P.cyl((-9.6, 8.221, 1.74), (-9.6, 8.229, 1.74), 0.03, glow, "Hidden button", verts=24)
     OBJ["hidden_button"] = b
+
+
+def join_static(keep=("Flood",)):
+    """Merge every still set mesh into one object (hundreds of balusters, steps, rain streaks... cost a lot per frame
+    as separate objects). Keeps what the film animates: OBJ entries, their children, and the names in `keep`."""
+    held = set()
+    for v in OBJ.values():
+        for o in (v if isinstance(v, (list, tuple)) else [v]):
+            held.add(o.name)
+            for c in o.children_recursive:
+                held.add(c.name)
+    todo = [o for o in bpy.data.objects if o.type == "MESH" and o.name not in held and o.name not in keep
+            and o.parent is None and not o.children]
+    if len(todo) < 2:
+        return None
+    base = bpy.data.objects.new("Set static", bpy.data.meshes.new("Set static"))
+    bpy.context.scene.collection.objects.link(base)
+    for o in bpy.context.selected_objects:
+        o.select_set(False)
+    for o in todo:
+        for md in list(o.modifiers):          # bevels are cosmetic: drop them rather than apply 1000 times
+            o.modifiers.remove(md)
+        o.select_set(True)
+    base.select_set(True)
+    bpy.context.view_layer.objects.active = base
+    bpy.ops.object.join()
+    print("JOINED", len(todo), "set objects ->", len(base.data.polygons), "faces", flush=True)
+    return base

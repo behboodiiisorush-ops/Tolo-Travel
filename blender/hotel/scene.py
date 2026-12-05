@@ -23,16 +23,28 @@ import props as P                 # noqa: E402
 import guests as G                # noqa: E402
 import hotel_set as S             # noqa: E402
 from captions import LINES, END, BEATS, PARTS, speaking  # noqa: E402
+from timing import W, Winv        # noqa: E402  story seconds <-> real seconds (the voices set the real lengths)
 
 args = sys.argv
 PART = args[args.index("--part") + 1]
 FPS = 24
-N = int(END * FPS)
+N = int(W(END) * FPS)
 B = BEATS
 
 
+def frR(tr):
+    """frame of a real time"""
+    return int(round(tr * FPS)) + 1
+
+
 def fr(t):
-    return int(round(t * FPS)) + 1
+    """frame of a story time (everything below is written in story seconds)"""
+    return frR(W(t))
+
+
+def TS(f):
+    """story time of a frame"""
+    return Winv((f - 1) / FPS)
 
 
 T0, T1 = PARTS[PART]
@@ -66,6 +78,7 @@ if PART != "hook":
 if PART == "lift":
     S.lift_panel()
 O = S.OBJ
+S.join_static()
 
 # ------------------------------------------------------------------ who is in each part (library key / pahlevan)
 KEYS = dict(me="realistic/me", mom="realistic/mom", rezaei="realistic/rezaei", killer="realistic/hunter",
@@ -91,6 +104,17 @@ for k in WHO:
     CH[k] = G.guest(KEYS[k])
     print("GUEST", k, CH[k].kind, flush=True)
 
+
+def meshes_hidden(flag):
+    """while building, frame_set should only evaluate the rigs, not 25 dressed bodies"""
+    for g_ in CH.values():
+        for o_ in g_.objects:
+            if o_.type == "MESH":
+                o_.hide_viewport = flag
+
+
+meshes_hidden(True)
+
 # ------------------------------------------------------------------ blocking helpers
 WALK_V = 1.73
 
@@ -111,7 +135,7 @@ class Path:
         return Vector(p[-1][1]), p[-1][2]
 
     def place(self, f0):
-        return lambda j: (tuple(self.at((f0 + j - 1) / FPS)[0]), self.at((f0 + j - 1) / FPS)[1])
+        return lambda j: (tuple(self.at(TS(f0 + j))[0]), self.at(TS(f0 + j))[1])
 
 
 def still(x, y, facing):
@@ -123,7 +147,7 @@ def walk_speed(path, t0, t1):
     a, _ = path.at(t0)
     b, _ = path.at(t1)
     d = sum((Vector(q[1]) - Vector(p[1])).length for p, q in zip(pts, pts[1:])) or (b - a).length
-    return max(0.45, min(1.25, d / max(0.1, t1 - t0) / WALK_V))
+    return max(0.45, min(1.25, d / max(0.1, W(t1) - W(t0)) / WALK_V))
 
 
 CUTS = {"room": [fr(37.6)]}.get(PART, [])
@@ -142,19 +166,20 @@ def act(who, clip, t0, t1, path, blend=14, **kw):
     walking = (kw.get("in_place") and kw.get("loop")) or kw.pop("nolock", False)
     if walking:
         MOVING[who].append((t0, t1))
+    a_r, b_r = W(t0), W(t1)                      # real seconds from here on
     avail = (c.seconds - src0) / sp
-    pieces = [(t0, t1, src0)]
-    if not walking and t1 - t0 > avail - 0.3:
+    pieces = [(a_r, b_r, src0)]
+    if not walking and b_r - a_r > avail - 0.3:
         kw.pop("loop", None)
         piece = max(1.5, min(7.0, (c.seconds - 0.6) / sp))
-        pieces, t, k = [], t0, 0
-        while t < t1 - 0.05:
+        pieces, t, k = [], a_r, 0
+        while t < b_r - 0.05:
             s0 = src0 if k == 0 else (0.3 + 0.37 * k) % max(0.31, c.seconds - piece * sp - 0.1)
-            pieces.append((t, min(t1, t + piece), s0))
+            pieces.append((t, min(b_r, t + piece), s0))
             t += piece - 20 / FPS
             k += 1
     for k, (a, b, s0) in enumerate(pieces):
-        f0, f1 = fr(a), min(FB, fr(b) + (20 if k < len(pieces) - 1 else 0))
+        f0, f1 = frR(a), min(FB, frR(b) + (20 if k < len(pieces) - 1 else 0))
         kk = dict(kw)
         kk["place"] = path.place(f0)
         bl = (blend if k == 0 else 20) if TL[who].segs else 0
@@ -375,6 +400,7 @@ if PART == "dark":
     # simpler: a second copy of the masked man stands on the gallery (hidden from the camera), the floor one leaves
     MK2 = G.guest(KEYS["masked"])
     CH["masked_up"] = MK2
+    meshes_hidden(True)
     tl2 = MO.Timeline(MK2, FPS)
     TL["masked_up"] = tl2
     MOVING["masked_up"] = [(83.0, END)]
@@ -397,7 +423,7 @@ for k in CH:
         t = b
     if T1 - t > 0.6:
         spans.append((t + (0.0 if t == T0 else 0.75), T1))
-    cuts_ = [(c - 1) / FPS for c in CUTS]
+    cuts_ = [TS(c) for c in CUTS]
     sp2 = []
     for a, b in spans:
         cs = [c for c in cuts_ if a < c < b]
@@ -527,7 +553,7 @@ def H(who, t):
 
 prev_look = {}
 for f in range(FA, FB + 1):
-    t = (f - 1) / FPS
+    t = TS(f)
     s = speaker_at(t)
     for k, e_ in LOOKE.items():
         if k == "rezaei":
@@ -551,7 +577,7 @@ print("LOOKS", flush=True)
 for k, g in CH.items():
     mood = MOOD.get(k, lambda t: {})
     for f in range(FA, FB + 1):
-        t = (f - 1) / FPS
+        t = TS(f)
         st = dict(worry=0.5 if PART in ("trial", "dark") else 0.25)
         if PART == "dark" and t > 79.2:
             st["worry"] = 1.3
@@ -562,9 +588,9 @@ for k, g in CH.items():
     pres = PRESENT.get(k)
     if pres is not None:
         for f in range(FA, FB + 1):
-            t = (f - 1) / FPS
+            t = TS(f)
             on = any(a <= t < b for a, b in pres)
-            t1 = (f - 2) / FPS
+            t1 = TS(f - 1)
             on1 = any(a <= t1 < b for a, b in pres)
             if f == FA or on != on1:
                 g.hide(f, not on)
@@ -609,7 +635,7 @@ def arm_ik(who, side, keys, target_fn, pole_off, name):
     tg = P.empty(f"{name} target")
     pl = P.empty(f"{name} pole")
     for f in range(FA, FB + 1):
-        t = (f - 1) / FPS
+        t = TS(f)
         sc.frame_set(f)
         p = target_fn(t)
         tg.location = p
@@ -767,7 +793,7 @@ def aim(f, loc, tgt, lens):
 
 if PART == "hook":
     for f in range(FA, FB + 1):
-        t = (f - 1) / FPS
+        t = TS(f)
         if t < B["shadow"]:
             u = ease(t / 4.0)
             aim(f, (44.15, 3.9 - 0.25 * u, 1.62), (43.0, 0.0, 1.35 - 0.1 * u), 24 + 4 * u)       # slow push in
@@ -825,7 +851,12 @@ else:
                 return Vector((-2.0, 6.0, 1.6))
             if t < 90.6:
                 return H("mahsa", t) if t < 89.0 else H("masked", min(t, 86.8)) if False else Vector((-3.4, 6.6, 1.2))
-            return Vector((-4.6, 17.6, 4.9))
+            if t < 96.6:
+                return Vector((-4.6, 17.6, 4.9))
+            u = (t - 96.6) / (102.6 - 96.6)
+            seq = ["shahrokh_foot", "elena_hand_r", None, "jafar", "sadegh"]
+            w_ = seq[min(len(seq) - 1, int(max(0.0, u) * len(seq)))]
+            return Vector((-4.6, 17.6, 4.9)) if w_ is None else H(w_, t)
         if PART == "lift":
             if t < 96.0:
                 return Vector((-9.7, 9.2, 1.5))
@@ -843,7 +874,7 @@ else:
     yaw = pitch = None
     prev_h = None
     for f in range(FA, FB + 1):
-        t = (f - 1) / FPS
+        t = TS(f)
         hh = H("me", t)
         if f in CUTS:
             prev_h = yaw = None
@@ -867,6 +898,7 @@ else:
         cam.data.keyframe_insert("lens", frame=f)
 
 # ------------------------------------------------------------------ look
+meshes_hidden(False)
 G.finish_looks()
 w = bpy.data.worlds.new("W")
 sc.world = w

@@ -1,0 +1,250 @@
+{
+ "end": 142.35,
+ "parts": {
+  "hook": [
+   0.0,
+   10.71
+  ],
+  "arrive": [
+   10.71,
+   52.45
+  ],
+  "room": [
+   52.45,
+   62.83
+  ],
+  "trial": [
+   62.83,
+   110.95
+  ],
+  "dark": [
+   110.95,
+   142.35
+  ]
+ },
+ "beats": {
+  "knock": 0.2,
+  "open": 0.9,
+  "shadow": 5.71,
+  "stab": 6.71,
+  "title": 7.71,
+  "flood": 39.3,
+  "locked": 44.45,
+  "key_gone": 52.65,
+  "door199": 55.83,
+  "card": 58.23,
+  "judge": 79.82,
+  "thunder": 110.95,
+  "flash1": 113.9,
+  "flash2": 115.9,
+  "flash3": 117.5,
+  "power": 119.9,
+  "recap": 131.36,
+  "black": 139.95
+ },
+ "lines": [
+  [
+   1.4,
+   3.44,
+   "rezaei",
+   "کیه این وقت شب؟",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC01/S01_E01_SC01_CHARACTER09_001.mp3"
+  ],
+  [
+   3.89,
+   5.46,
+   "rezaei",
+   "کسی نیست؟",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC01/S01_E01_SC01_CHARACTER09_002.mp3"
+  ],
+  [
+   10.71,
+   13.79,
+   "me_t",
+   "دعوت‌نامه نه اسم داشت، نه امضا.",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC02/S01_E01_SC02_CHARACTER01_003.mp3"
+  ],
+  [
+   14.54,
+   19.37,
+   "mom",
+   "پای در خونه‌مون بود... نه تمبر داشت، نه اسم.",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC02/S01_E01_SC02_CHARACTER08_004.mp3"
+  ],
+  [
+   19.92,
+   24.05,
+   "sadegh",
+   "هفتاد ساله کسی منو جایی دعوت نکرده بود...",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC02/S01_E01_SC02_CHARACTER03_005.mp3"
+  ],
+  [
+   24.6,
+   29.24,
+   "bahram",
+   "ما رو از روستا آوردن... با یه درشکه که راننده نداشت!",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC02/S01_E01_SC02_CHARACTER06_006.mp3"
+  ],
+  [
+   29.79,
+   34.07,
+   "nina",
+   "مال من توی کیفم بود. نمی‌دونم کی گذاشتش.",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC02/S01_E01_SC02_CHARACTER04_007.mp3"
+  ],
+  [
+   34.62,
+   38.75,
+   "elena",
+   "من از یه دنیای دیگه‌م... اینجا چطوری اومدم؟",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC02/S01_E01_SC02_CHARACTER19_008.mp3"
+  ],
+  [
+   39.3,
+   43.9,
+   "tv",
+   "سیل همه‌ی راه‌ها را بسته است. از ساختمان خارج نشوید.",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC02/S01_E01_SC02_CHARACTER20_009.mp3"
+  ],
+  [
+   44.45,
+   46.1,
+   "arian",
+   "در قفله!",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC02/S01_E01_SC02_CHARACTER02_010.mp3"
+  ],
+  [
+   46.65,
+   51.9,
+   "me_t",
+   "از هر نسلی یکی... یکی ما رو انتخاب کرده. ولی چرا؟",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC02/S01_E01_SC02_CHARACTER01_011.mp3"
+  ],
+  [
+   52.65,
+   55.08,
+   "jafar",
+   "کلید ۱۹۹ نیست!",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC03/S01_E01_SC03_CHARACTER07_012.mp3"
+  ],
+  [
+   58.23,
+   61.78,
+   "kazemi",
+   "یکی از شما این دعوت‌نامه‌ها رو نوشته.",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC03/S01_E01_SC03_CHARACTER17_013.mp3"
+  ],
+  [
+   63.33,
+   66.26,
+   "bahram",
+   "تو از اول اینجا رو می‌شناختی، شاهرخ!",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC04/S01_E01_SC04_CHARACTER06_014.mp3"
+  ],
+  [
+   66.81,
+   71.33,
+   "shahrokh",
+   "من؟! این نقاب‌دار چرا صورتش رو قایم کرده؟",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC04/S01_E01_SC04_CHARACTER05_015.mp3"
+  ],
+  [
+   71.88,
+   76.56,
+   "soldier",
+   "تو دکتری... می‌دونی آدم رو چطوری بی‌صدا...",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC04/S01_E01_SC04_CHARACTER18_016.mp3"
+  ],
+  [
+   77.11,
+   79.07,
+   "elena",
+   "مراقب حرف زدنت باش!",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC04/S01_E01_SC04_CHARACTER19_017.mp3"
+  ],
+  [
+   79.82,
+   82.98,
+   "sadegh",
+   "آروم باشید! یکی‌یکی حرف بزنید.",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC04/S01_E01_SC04_CHARACTER03_018.mp3"
+  ],
+  [
+   83.53,
+   86.69,
+   "shahrokh",
+   "یه پیرمرد می‌خواد ما رو محاکمه کنه؟!",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC04/S01_E01_SC04_CHARACTER05_019.mp3"
+  ],
+  [
+   87.24,
+   90.24,
+   "kian",
+   "اون که خودش نمی‌تونه از پله‌ها بالا بره!",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC04/S01_E01_SC04_CHARACTER15_020.mp3"
+  ],
+  [
+   90.99,
+   92.71,
+   "mom",
+   "پیش من بمون.",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC04/S01_E01_SC04_CHARACTER08_021.mp3"
+  ],
+  [
+   93.46,
+   97.59,
+   "me_t",
+   "کفش‌های شاهرخ خیسه... ولی کسی بیرون نرفته.",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC04/S01_E01_SC04_CHARACTER01_022.mp3"
+  ],
+  [
+   98.14,
+   101.07,
+   "me_t",
+   "نقاب‌دار وقتی در زدن کجا بود؟",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC04/S01_E01_SC04_CHARACTER01_023.mp3"
+  ],
+  [
+   101.62,
+   105.9,
+   "me_t",
+   "دکتر النا دستکش داره. چرا توی هتل دستکش؟",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC04/S01_E01_SC04_CHARACTER01_024.mp3"
+  ],
+  [
+   106.45,
+   110.0,
+   "me_t",
+   "جعفر از کجا فهمید کلید ۱۹۹ نیست؟",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC04/S01_E01_SC04_CHARACTER01_025.mp3"
+  ],
+  [
+   111.95,
+   113.75,
+   "nina",
+   "وای!",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC05/S01_E01_SC05_CHARACTER04_026.mp3"
+  ],
+  [
+   120.9,
+   123.09,
+   "mahsa",
+   "نقاب‌دار... کجاست؟!",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC05/S01_E01_SC05_CHARACTER16_027.mp3"
+  ],
+  [
+   123.84,
+   127.81,
+   "me_t",
+   "اون سایه کلاه داشت... یا موهاش بود؟",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC05/S01_E01_SC05_CHARACTER01_028.mp3"
+  ],
+  [
+   131.36,
+   138.2,
+   "me_t",
+   "کفش‌های خیس... دستکش... سایه‌ی دوم... کلید ۱۹۹...",
+   "AUDIO_OUTPUT/HOTEL_1000_ROOMS/S01_E01/SC06/S01_E01_SC06_CHARACTER01_029.mp3"
+  ]
+ ]
+}
