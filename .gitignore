@@ -109,3 +109,9 @@ blender/real_test/*.blend
 blender/real_test/*.blend1
 blender/real_test/*.hdr
 blender/hostage_school/ep2/*.hdr
+blender/hostage_school/ep3/test/
+blender/hostage_school/ep3/frames/
+blender/hostage_school/ep3/*.blend
+blender/hostage_school/ep3/*.blend1
+blender/hostage_school/ep3/out/*.wav
+blender/hostage_school/ep3/post_tmp/
