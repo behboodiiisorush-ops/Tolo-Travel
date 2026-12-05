@@ -919,6 +919,7 @@ sc.render.use_persistent_data = False             # 21 characters: keep only one
 sc.render.use_simplify = True
 sc.cycles.texture_limit_render = "1024"            # skin/clothes maps capped at 1K (picture is 960x540)
 sc.cycles.texture_limit = "1024"
+sc.render.simplify_subdivision_render = int(os.environ.get("SUBDIV", "0"))   # 540p cartoon: no subdivision (memory)
 sc.view_settings.view_transform = "AgX"
 sc.view_settings.look = "AgX - Medium High Contrast"
 sc.view_settings.exposure = float(os.environ.get("EXPOSURE", "0.3"))
