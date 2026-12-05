@@ -748,6 +748,13 @@ for o in ME.objects:
         o.hide_viewport = True
 _md = ME.body.modifiers.new("Hide my head", "MASK")
 _md.vertex_group, _md.invert_vertex_group, _md.threshold = "head", True, 0.35
+# looking back over my shoulder (84-88 s) the camera sees my own neck from inside: hide my body for that look
+LOOK_BACK = (84.05, 88.3)
+for o in ME.objects:
+    if o.type in ("MESH", "CURVE") and not o.hide_render:
+        for t_, h_ in ((0.0, False), (LOOK_BACK[0], True), (LOOK_BACK[1], False)):
+            o.hide_render = h_
+            o.keyframe_insert("hide_render", frame=max(1, fr(t_)))
 
 # ------------------------------------------------------------------ POV camera: snaps to a target, then holds
 CAM = [(0.0, P_(Vector((B.AISLE_X - 0.1, 0.0, 1.2))), 0.2), (1.35, H_("arian"), 0.5), (2.95, P_(Vector((0.2, -1.0, 1.3))), 0.5),
