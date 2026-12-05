@@ -1,0 +1,8 @@
+# render 1 (timing estimates), branches claude/badal-frames-X, N=2002
+local - 1 286
+a session_0195jcA7jALo4bUfvidMN8z4 287 572
+b session_0195jcA4tDyEnesK8C11P6cd 573 858
+c session_0195jcA6hLwDB4VYqC6AJK7Z 859 1144
+d session_0195jcA6MFC4pFG6AkvZfHvG 1145 1430
+e session_0195jcA5Ca2K6BRZpMnXarA8 1431 1716
+f session_0195jcA3oLka9XD4wjgwZjSe 1717 2002
