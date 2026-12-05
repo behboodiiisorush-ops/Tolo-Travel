@@ -101,6 +101,18 @@ def wrap(rig):
 
 
 CH = {w: wrap(r) for w, r in RIGS.items()}
+# memory: 25 people do not fit at full smoothing -> close people 1 level, everybody else none
+for w, ch in CH.items():
+    lvl = 1 if w in ("arian", "mahsa", "kian", "me", "driver", "officer") else 0
+    for o in ch.objects:
+        for m in getattr(o, "modifiers", []):
+            if m.type == "SUBSURF":
+                m.levels, m.render_levels = 0, lvl
+# my own head / hair / brows are never seen: off before any evaluation (no surface-deform noise)
+for o in CH["me"].objects:
+    if o.type in ("MESH", "CURVE") and o is not CH["me"].body and not any(
+            s_ in o.name.lower() for s_ in ("sweater", "trousers", "sneaker")):
+        o.hide_render = o.hide_viewport = True
 COPIES = {w for w in CH if w.startswith("crowd")}
 CROWD = [f"pax{i}" for i in range(6)] + sorted(COPIES, key=lambda w: int(w[5:]))
 
@@ -305,6 +317,7 @@ def hidden_at(w, t):
 MESHES = [o for o in bpy.data.objects if o.type in ("MESH", "CURVE") and o.parent is not None]
 for o in MESHES:
     o["vis"] = int(not o.hide_viewport)
+print("KEYING bodies", flush=True)
     o.hide_viewport = True
 
 # --- the crowd
