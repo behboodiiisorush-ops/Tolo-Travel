@@ -1023,6 +1023,23 @@ sc.frame_set(1)
 for who, ch in CH.items():
     HC.finish(ch, outline=0.0016 if who == "arian" else 0.004, smile=0 if who == "arian" else 0.15,
               keep_head=(who == "arian"))
+# ------------------------------------------------------------------ a full plane: every other seat taken
+import crowd  # noqa: E402
+TAKEN = set(SEATS.values())
+FREE = [spot(f"{r}{k}") for r in range(1, ROWS + 1) for k in XS if f"{r}{k}" not in TAKEN]
+
+
+def sway(t):
+    for t0 in (T_GRAB, T_PUNCH, T_TACKLE):
+        if t0 - 0.2 <= t <= t0 + 3.0:
+            return 4.0
+    if t > T("29_captain_empty"):
+        return 3.5
+    return 1.2
+
+
+PAX = crowd.fill(FREE, clip("sitting_idle"), sway, fps=FPS, end=END + 1)
+print("crowd:", len(PAX), "passengers")
 for c in CLIP.values():
     bpy.data.objects.remove(c.arm)
 sc.render.engine = "CYCLES"
