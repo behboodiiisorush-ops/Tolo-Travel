@@ -82,8 +82,8 @@ def voice(f, t0, who):
 
 def main():
     # before the war: a calm evening street
-    bed("cw_fx_city_amb", 0.0, C.FIRE + 1.0, 0.35, fade=0.6)
-    bed("ht_crowd_murmur", 0.0, C.FIRE + 0.5, 0.25, fade=0.6)
+    bed("cw_fx_city_amb", 0.0, C.FIRE + 1.0, 0.16, fade=0.6)
+    bed("ht_crowd_murmur", 0.0, C.FIRE + 0.5, 0.12, fade=0.6)
     # the first whistle and the first fire
     whistle(C.WHISTLE)
     boom(C.FIRE, 0.9)
@@ -92,8 +92,8 @@ def main():
     bed("cw_fx_alert", C.FIRE + 0.8, C.FIRE + 5.8, 0.35)
     bed("sh6_fx_siren", C.FIRE + 1.5, C.BLACK, 0.22, fade=2.0, pan=0.4)
     bed("cw_fx_battle", C.FIRE + 0.5, C.BLACK, 0.3, fade=2.0)
-    bed("ht_crowd_panic", C.FIRE + 1.0, C.BLACK, 0.5, fade=1.5)
-    bed("sh6_fx_adults_amb", C.DOOR - 2, C.BLACK, 0.35, fade=1.5, pan=-0.3)      # the crowd at the barrier
+    bed("ht_crowd_panic", C.FIRE + 1.0, C.BLACK, 0.65, fade=1.5)
+    bed("sh6_fx_adults_amb", C.DOOR - 2, C.BLACK, 0.7, fade=1.5, pan=-0.3)      # the crowd at the barrier
     # fire keeps falling: whistles and booms all the way, a near one when Lena falls
     t = C.FIRE + 3.0
     while t < C.BLACK - 3:
