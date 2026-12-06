@@ -64,6 +64,16 @@ def effects(n):
     bed(fx, S("descent"), T("29_captain_empty") + 5.0, B.T_IMPACT, 0.75, fade_in=3.0, fade_out=0.1)
     bed(fx, S("crash_screams"), B.T_BRACE + 1.2, B.T_IMPACT, 0.6, fade_in=1.5, fade_out=0.1)
     add(fx, S("impact"), B.T_IMPACT - 0.05, 1.0, max_len=3.2, fade_out=1.6)
+    add(fx, S("crash_water"), B.T_IMPACT, 0.9, max_len=3.4, fade_out=1.2)
+    # the dive (the user: plane, crash, women and children screaming, oxygen masks, breathing in the mask)
+    T_DROP = B.T_DESCENT + 4.0
+    bed(fx, S("dive_rattle"), B.T_DESCENT + 2.0, B.T_IMPACT, 0.5, fade_in=2.5, fade_out=0.1)
+    add(fx, S("oxygen_masks"), T_DROP - 0.1, 0.85, max_len=5.0, fade_out=1.0)
+    add(fx, S("women_scream"), T_DROP + 0.3, 0.6, max_len=6.0, fade_out=1.5)
+    add(fx, S("kids_scream"), T_DROP + 1.2, 0.5, max_len=7.0, fade_out=2.0)
+    bed(fx, S("women_scream"), E("33_captain_brace") - 0.4, B.T_IMPACT, 0.55, fade_in=1.0, fade_out=0.1, src_from=2.0)
+    bed(fx, S("kids_scream"), E("33_captain_brace") - 0.2, B.T_IMPACT, 0.5, fade_in=1.0, fade_out=0.1)
+    add(fx, S("mask_breath"), B.T_BRACE - 1.2, 0.7, max_len=B.T_IMPACT - B.T_BRACE + 1.2, fade_in=0.2, fade_out=0.1)
     # the cabin: PA chimes before the captain speaks, the cart, the seatbelt sign
     for fn in ("01_captain_welcome", "15_captain_ny", "29_captain_empty", "33_captain_brace"):
         add(fx, S("pa_chime"), T(fn) - 1.7, 0.55, max_len=2.0, fade_out=0.4)
