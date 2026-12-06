@@ -24,6 +24,11 @@
   when the user downloads it as FBX — add it to `blender/mocap/` like the Mixamo clips and describe it in `CLIPS.md`.
 - Older cartoon (toon) films: `blender/school_pov/`, `blender/train_pov/` — workflow skill `/film-toon`.
 
+## Planned (the user said «بعداً انجام میدیم», 2026-12-06)
+- **Roblox story shorts** ("In this town, ..."): the skill `/roblox-in-this-town` is installed in `.claude/skills/`.
+  It needs Roblox Studio + its MCP server on the user's own Windows computer (not in a cloud container): either Claude Code
+  on that computer, or the computer attached to the chat with Remote Control. Ask for his first story when he comes back to it.
+
 ## Rules the user set
 - No hijab on anyone. No flags, emblems, logos or anything that ties a shot to a real place.
 - The story never depends on the audience; a film may end with one question to the viewer.
