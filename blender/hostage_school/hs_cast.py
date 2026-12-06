@@ -79,6 +79,23 @@ CAST = {
     "a6":      dict(fa="مهاجم ۶ (جوان)", desc="young, grey mask, navy work suit",
                     gender=1.0, age=0.38, height=0.62, weight=0.45, skin=BLACK, hair=None, mask=(0.42, 0.42, 0.44),
                     clothes={"male_worksuit01": (0.1, 0.13, 0.26), "culturalibre_sneakers": (0.12, 0.12, 0.12)}),
+    # «پرواز بی‌بازگشت» (flight special, 2026-12-06): the two young hijackers, the crew
+    "kaveh":   dict(fa="کاوه", desc="~20, thin, nervous, wavy brown hair, grey-blue hoodie, light jeans, white sneakers",
+                    gender=1.0, age=0.47, height=0.6, weight=0.38, skin=(0.9, 0.7, 0.55), hair=("wavy", (0.3, 0.18, 0.09)),
+                    clothes={"elvs_hooded_sweat_jacket1": (0.42, 0.5, 0.6), "punkduck_male_classic_jeans": (0.45, 0.55, 0.72),
+                             "culturalibre_sneakers": (0.94, 0.94, 0.92)}),
+    "bardia":  dict(fa="بردیا", desc="~22, the one in charge, short black hair, dark navy shirt, black jeans, boots",
+                    gender=1.0, age=0.5, height=0.66, weight=0.55, skin=(0.84, 0.63, 0.48), hair=("short", (0.05, 0.04, 0.04)),
+                    clothes={"elvs_male_shirt_untucked_bd1": (0.12, 0.16, 0.3), "punkduck_male_classic_jeans": (0.07, 0.07, 0.08),
+                             "culturalibre_male_boots": (0.2, 0.12, 0.07)}),
+    "attendant": dict(fa="مهماندار", desc="~28, dark bun, navy uniform jacket and skirt-suit, flats — no headscarf",
+                    gender=0.0, age=0.52, height=0.5, weight=0.42, skin=(0.92, 0.74, 0.6), hair=("bun", (0.1, 0.06, 0.05)),
+                    clothes={"female_elegantsuit01": (0.1, 0.16, 0.38), "toigo_flats": (0.08, 0.08, 0.1)}),
+    "captain": dict(fa="خلبان", desc="~50, grey short hair, moustache, white shirt and tie, navy trousers",
+                    gender=1.0, age=0.78, height=0.62, weight=0.6, skin=(0.86, 0.66, 0.5), hair=("short", (0.55, 0.54, 0.52)),
+                    moustache=True,
+                    clothes={"elvs_male_shirt_tie_tucked1": (0.95, 0.95, 0.95), "elvs_male_trouser": (0.08, 0.1, 0.22),
+                             "mindfront_shoes_oxford_male": (0.06, 0.05, 0.05)}),
 }
 for k, d in CAST.items():
     PP.CAST["hs_" + k] = d

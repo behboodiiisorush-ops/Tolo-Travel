@@ -115,3 +115,9 @@ blender/hostage_school/ep3/*.blend
 blender/hostage_school/ep3/*.blend1
 blender/hostage_school/ep3/out/*.wav
 blender/hostage_school/ep3/post_tmp/
+blender/hostage_school/flight/frames/
+blender/hostage_school/flight/test/
+blender/hostage_school/flight/sf.blend*
+blender/hostage_school/flight/post_tmp/
+blender/hostage_school/flight/out/*.wav
+blender/hostage_school/flight/out/f_*[!d].mp4
