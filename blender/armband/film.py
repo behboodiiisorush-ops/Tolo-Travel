@@ -134,7 +134,7 @@ band_m.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value
 band_m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 0.25
 
 
-def armband(ch, along=0.62, r=0.05):
+def armband(ch, along=0.62, r=0.047):
     rig = ch.rig
     bpy.context.view_layer.update()
     h, tl = MT.bone_world(rig, "lowerarm_l"), MT.bone_world(rig, "lowerarm_l", tail=True)
@@ -144,7 +144,7 @@ def armband(ch, along=0.62, r=0.05):
     o.name = ch.name + " white armband"
     o.rotation_mode = "QUATERNION"
     o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference((tl - h).normalized())
-    o.scale = (1.0, 1.0, 2.2)
+    o.scale = (1.0, 1.0, 1.4)
     o.data.materials.append(band_m)
     MT.attach(o, rig, "lowerarm_l")
     ch.objects.append(o)
@@ -320,6 +320,8 @@ for k, w in enumerate(CROWD):
     if w in BANDED:                             # through the gap, past the soldier and inside
         tb = {"crowd3": 50.6, "pax4": 53.6, "crowd6": 57.2}[w]
         tr += [(tb, goal), (tb + 1.3, (0.35, 47.5)), (tb + 3.6, (DOOR_IN.x, DOOR_IN.y))]
+    if w in ("pax3", "crowd1"):                 # once Lena and I are through, they push into the middle
+        tr += [(59.0, goal), (60.8, (-0.7, 46.3) if w == "pax3" else (0.8, 45.9))]
     CROWD_TR[w] = tr
     pf = (lambda tr_: (lambda t: track_at(tr_, t)))(tr)
     stroll = RND.random() < 0.75
@@ -328,20 +330,24 @@ for k, w in enumerate(CROWD):
     if w in BANDED:
         act(ch, t_arr, tb, RND.choice(IDLES[:3]), pf, const(0.0), blend=8, src=RND.uniform(0, 2))
         act(ch, tb, tb + 3.6, "walking", pf, along(tr, 0.0), blend=6)
+    elif w in ("pax3", "crowd1"):
+        act(ch, t_arr, 59.0, IDLES[k % len(IDLES)], pf, const(0.0), blend=8, src=RND.uniform(0, 2))
+        act(ch, 59.0, 60.8, "walking", pf, along(tr, 0.0), blend=6)
+        act(ch, 60.8, C.FILM_END + 0.5, "terrified", pf, const(face_to(Vector((0, 46, 0)), SOLDIER)), blend=8, src=4.0)
     else:
         act(ch, t_arr, C.FILM_END + 0.5, IDLES[k % len(IDLES)], pf,
             const(RND.uniform(-25, 25) if k % 3 else face_to(Vector((*goal, 0)), SOLDIER)), blend=8, src=RND.uniform(0, 2))
 HIDE = {w: [(0.0, False), (dict(crowd3=50.6, pax4=53.6, crowd6=57.2)[w] + 3.5, True)] for w in BANDED}
 
 # ------------------------------------------------------------------ the war: fire falling from the sky
-fire_m = P.emit("Fire", (1.0, 0.45, 0.08), 22.0)
-core_m = P.emit("Fire core", (1.0, 0.85, 0.5), 40.0)
+fire_m = P.emit("Fire", (1.0, 0.38, 0.06), 7.0)
+core_m = P.emit("Fire core", (1.0, 0.62, 0.2), 12.0)
 streak_m = P.emit("Streak", (1.0, 0.7, 0.35), 60.0)
 smoke_m = P.mat("Smoke", (0.05, 0.045, 0.045), 1.0, alpha=0.82)
 IMPACTS = [(C.FIRE, (16.0, 70.0), 0), (12.0, (-24.0, 40.0), 0), (13.6, (6.6, 24.0), 1), (15.2, (-30.0, 85.0), 0),
            (17.1, (-6.6, 31.0), 1), (19.8, (22.0, 55.0), 0), (21.6, (6.4, 41.0), 1), (23.4, (-35.0, 20.0), 0),
            (25.2, (-6.6, 48.0), 1), (27.0, (30.0, 90.0), 0), (28.7, (6.6, 12.0), 1), (30.6, (-18.0, 64.0), 0),
-           (32.1, (12.0, 50.0), 0), (C.HIT, (0.6, 37.6), 2), (36.2, (-6.6, 26.0), 1), (38.4, (25.0, 70.0), 0),
+           (32.1, (12.0, 50.0), 0), (C.HIT, (1.6, 38.4), 2), (36.2, (-6.6, 26.0), 1), (38.4, (25.0, 70.0), 0),
            (40.1, (6.6, 33.0), 1), (42.2, (-28.0, 52.0), 0), (44.0, (14.0, 85.0), 0), (46.3, (-6.6, 42.0), 1),
            (48.4, (30.0, 60.0), 0), (50.2, (6.6, 28.0), 1), (52.4, (-22.0, 80.0), 0), (54.6, (18.0, 64.0), 0),
            (56.9, (-6.6, 18.0), 1), (59.0, (-30.0, 66.0), 0), (61.4, (22.0, 34.0), 0), (63.9, (6.6, 38.0), 1),
@@ -390,8 +396,8 @@ for i, (t, (x, y), kind) in enumerate(IMPACTS):
         st.location = q
         st.keyframe_insert("location", frame=max(1, fr(tt)))
     key_vis(st, t - 1.1, t + 0.05)
-    big = 1.6 if kind == 2 else (1.0 if kind == 1 else 2.6)
-    fb = P.sphere(p, 1.0, core_m, f"Fireball {i}")
+    big = 0.45 if kind == 2 else (0.7 if kind == 1 else 2.6)
+    fb = P.sphere(p, 1.0, core_m if kind == 0 else fire_m, f"Fireball {i}")
     for tt, s_ in ((t - 0.01, 0.01), (t + 0.08, 1.6 * big), (t + 0.5, 2.6 * big), (t + 1.6, 0.01)):
         fb.scale = (s_, s_, s_ * 0.8)
         fb.keyframe_insert("scale", frame=max(1, fr(tt)))
@@ -400,11 +406,11 @@ for i, (t, (x, y), kind) in enumerate(IMPACTS):
     sc.collection.objects.link(li)
     li.location = p + Vector((0, 0, 1.5))
     li.data.color, li.data.shadow_soft_size = (1.0, 0.55, 0.2), 1.5
-    peak = {0: 3.0e5, 1: 6.0e4, 2: 9.0e4}[kind]
+    peak = {0: 3.0e5, 1: 2.0e4, 2: 6.0e3}[kind]
     for tt, e in ((t - 0.02, 0.0), (t + 0.06, peak), (t + 0.5, peak * 0.3), (t + 1.6, 0.0)):
         li.data.energy = e
         li.data.keyframe_insert("energy", frame=max(1, fr(tt)))
-    if kind:                                     # a fire that keeps burning on the street, and its smoke
+    if kind == 1:                                # a fire that keeps burning on the street, and its smoke
         cones = []
         for j in range(4):
             off = Vector((RND.uniform(-0.8, 0.8), RND.uniform(-0.8, 0.8), 0)) * (0.5 if kind == 2 else 1.0)
@@ -600,6 +606,10 @@ for lst, c in ((R_ON, ik_r), (L_ON, ik_l)):
         c.keyframe_insert("influence", frame=max(1, fr(t)))
 
 # keys: camera first (it needs the body pose), then the hands relative to where I look
+if os.environ.get("POSCHK"):
+    for f in (F0, (F0 + F1) // 2, F1):
+        sc.frame_set(f)
+        print("POS", round(tof(f), 1), *[f"{w}:({CH[w].rig.location.x:.1f},{CH[w].rig.location.y:.1f})" for w in CROWD + ["arian", "lena", "soldier"]], flush=True)
 if os.environ.get("HEADCHK"):
     for f in range(F0, F1 + 1, 12):
         sc.frame_set(f)
