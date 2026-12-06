@@ -51,7 +51,7 @@ SCRIPT = [
     (154.4, "arian", "این جزیره‌ها... روی هیچ نقشه‌ای نیستن...", "32_arian_map", "[whispers, stunned]"),
     (159.2, "captain", "آماده‌ی فرود اضطراری! سرها پایین! سرها پایین!", "33_captain_brace", "[shouting, airplane announcement]"),
 ]
-QUESTION_TEXT = "کی از اول می‌دونست اون جزیره اونجاست؟"
+QUESTION_TEXT = "تو جای آرین بودی، دخالت می‌کردی؟"
 
 
 def _timing():
