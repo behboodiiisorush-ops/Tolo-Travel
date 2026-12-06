@@ -39,6 +39,12 @@ _add("driver", "راننده", (0.34, 0.4, 0.46), (0.14, 0.14, 0.16), hair=("qui
      height=0.55, weight=0.6, shoes=(0.12, 0.1, 0.09))
 _add("officer", "مأمور", (0.05, 0.06, 0.1), (0.05, 0.06, 0.1), hair=("quiff", BLACK), age=0.5, height=0.62,
      weight=0.55, muscle=0.6, shoes=(0.03, 0.03, 0.03), cap=True)
+# «آرم‌بند سفید»: Lena (Arian's younger sister, long dark hair, no hijab) and the soldier at the shelter door
+# (olive uniform and a plain helmet: no badge, emblem or flag)
+_add("lena", "لنا", (0.98, 0.78, 0.25), (0.2, 0.25, 0.42), hair=("wavy", (0.12, 0.06, 0.03)), gender=0.0,
+     height=0.36, weight=0.3, muscle=0.25, age=0.3, long_hair=True, shoes=(0.95, 0.4, 0.45))
+_add("soldier", "سرباز", (0.27, 0.3, 0.18), (0.24, 0.26, 0.16), hair=("quiff", BLACK), age=0.48, height=0.64,
+     weight=0.6, muscle=0.7, shoes=(0.08, 0.07, 0.05), helmet=True)
 
 
 def add_glasses(ch):
@@ -101,6 +107,24 @@ def _head_parts(ch, d):
         out.append(P.cyl(Vector((0, F.yc, z)), Vector((0, F.yc, F.top + 0.035)), F.eye_x * 2.45, cm, ch.name + " cap", verts=32))
         b = P.box((0, F.front + 0.035, z + 0.005), (F.eye_x * 3.6, 0.07, 0.008), cm, ch.name + " cap brim", bevel=0.003)
         out.append(b)
+    if d.get("helmet"):
+        hm = P.mat(ch.name + " helmet", (0.2, 0.23, 0.13), 0.55)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16,
+                                             location=(0, F.yc, F.top - F.H * 0.28))
+        o = bpy.context.object
+        o.name = ch.name + " helmet"
+        o.scale = (F.eye_x * 2.55, (F.back - F.front) * 0.62, F.H * 0.62)
+        bpy.ops.object.transform_apply(scale=True)
+        import bmesh
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.002], context="VERTS")   # dome only
+        bm.to_mesh(o.data)
+        bm.free()
+        o.data.materials.append(hm)
+        o.modifiers.new("thick", "SOLIDIFY").thickness = 0.01
+        bpy.ops.object.shade_smooth()
+        out.append(o)
     for o in out:
         M.attach(o, ch.rig, "head")
     ch.objects += out
@@ -112,7 +136,7 @@ def spawn(key, name=None):
     extra = [o for o in (getattr(ch, "hair", None) or []) if o is not None]
     ch.objects += [o for o in extra if o not in ch.objects]
     d = K.SHEET[key]
-    if d.get("glasses") or d.get("long_hair") or d.get("cap"):
+    if d.get("glasses") or d.get("long_hair") or d.get("cap") or d.get("helmet"):
         pb = ch.rig.pose.bones["head"]              # attach in the true rest pose (the head is pose-scaled)
         keep = tuple(pb.scale)
         pb.scale = (1, 1, 1)
