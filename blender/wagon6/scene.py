@@ -172,7 +172,7 @@ for t, a in ((0.0, 0), (B["rahim_in"], 0), (B["rahim_in"] + 0.9, 100), (END, 100
     hinge.keyframe_insert("rotation_euler", index=2, frame=fr(t))
 
 # grandma's shawl, left on the window seat where Lena stood (red, yellow / white dots), crumpled
-SHAWL = Vector((0.16, 8.3, 0.02))        # fell into the aisle when Lena dived down
+SHAWL = Vector((0.16, 7.85, 0.02))        # fell into the aisle when Lena dived down
 sh = P.sphere(tuple(SHAWL), 1.0, M_["shawl"], "Shawl cloth")
 sh.scale = (0.24, 0.18, 0.03)
 STATIC.append(sh)
@@ -304,13 +304,13 @@ bpy.ops.object.light_add(type="SPOT", location=(0, 0, 0))
 beam = bpy.context.object
 beam.name = "Searchlight"
 beam.data.color = (0.85, 0.92, 1.0)
-beam.data.spot_size, beam.data.spot_blend, beam.data.shadow_soft_size = math.radians(16), 0.25, 0.05
+beam.data.spot_size, beam.data.spot_blend, beam.data.shadow_soft_size = math.radians(16), 0.25, 0.0
 beam.data.energy = 0
 beam_tgt = P.empty("Searchlight target")
 tr_ = beam.constraints.new("TRACK_TO")
 tr_.target, tr_.track_axis, tr_.up_axis = beam_tgt, "TRACK_NEGATIVE_Z", "UP_Y"
 # path in the car's frame: (t, heli position, heading deg, beam target, beam energy)
-LAND = Vector((0.0, 58.0, GROUND_Z + 1.4))
+LAND = Vector((0.0, 58.0, 3.2))             # hovering low over the track, about to set down
 HP = [
     (0.0, (-22.0, 7.6, 4.4), 0, (-1.5, 7.0, 1.3), 0),
     (tk("lena1"), (-19.0, 8.4, 4.2), 0, (-1.5, 8.0, 1.3), 0),
@@ -474,27 +474,30 @@ def gest(who, clip, t0, t1, path, speed=0.8, blend=20, **kw):
 
 # ---- me: standing in the aisle by the left windows, then down on the floor, then half up to catch Lena
 ME = still(-0.32, 7.05, 75)
-ME_LOW = still(-0.1, 6.95, 0)
+ME_LOW = still(-0.1, 6.3, 0)
 idle("me", ME, 0.0, B["stand_down"])
 gest("me", "opening_a_filing_cabinet", B["stand_down"], B["stand_down"] + 2.2, ME_LOW, speed=0.9, src_from=0.2)
 act("me", "opening_a_filing_cabinet", B["stand_down"] + 2.2, B["lena_up"], ME_LOW, speed=0.14, src_from=2.4,
     blend=20, nolock=True)             # held low, searching the floor very slowly: we lie low
-gest("me", "pushing_2", B["lena_up"], END, still(-0.22, 7.9, 15), speed=0.45, blend=24, src_from=0.2)
+gest("me", "pushing", B["lena_up"], B["lena_up"] + 1.3, ME_LOW, speed=1.0, src_from=2.0, blend=16)
+MEW = Path([(B["lena_up"] + 1.3, (-0.1, 6.3, 0), 0), (B["grab"], (-0.12, 8.45, 0), 0), (END, (-0.12, 8.45, 0), 0)])
+walk("me", MEW, B["lena_up"] + 1.3, B["grab"])
+idle("me", MEW, B["grab"], END, blend=16)
 # ---- Lena: at the window (seat bay 7.35), waving; down; reaching for the shawl; up and running; caught
 LW = still(-0.55, 8.7, 90)
 idle("lena", LW, 0.0, tk("lena1") - 0.3)
 gest("lena", "hands_forward_gesture", tk("lena1") - 0.3, te("lena1") + 0.6, LW, speed=0.9)
 idle("lena", still(-0.55, 8.7, 160), te("lena1") + 0.6, B["stand_down"] - 0.2, src=1.2, blend=20)
-LD = still(-0.33, 8.55, 170)
+LD = still(-0.33, 8.6, 170)
 gest("lena", "terrified", B["stand_down"] - 0.2, tk("lena3") - 0.4, LD, speed=0.7, src_from=4.0)
 gest("lena", "pushing_2", tk("lena3") - 0.4, te("me1") + 0.4, still(-0.3, 8.45, 175), speed=0.5, blend=20)
 gest("lena", "terrified", te("me1") + 0.4, B["lena_up"], LD, speed=0.6, src_from=6.0, blend=24)
-gest("lena", "pushing", B["lena_up"], B["lena_up"] + 1.4, still(-0.2, 8.35, 0), speed=1.0, src_from=2.0, blend=16)
-LR = Path([(B["lena_up"] + 1.4, (-0.2, 8.35, 0), 0), (B["grab"] + 0.2, (-0.1, 8.85, 0), 0),
-           (END, (-0.1, 8.85, 0), 0)])
+gest("lena", "pushing", B["lena_up"], B["lena_up"] + 1.4, still(-0.2, 8.6, 0), speed=1.0, src_from=2.0, blend=16)
+LR = Path([(B["lena_up"] + 1.4, (-0.2, 8.6, 0), 0), (B["grab"] + 0.2, (-0.1, 9.25, 0), 0),
+           (END, (-0.1, 9.25, 0), 0)])
 walk("lena", LR, B["lena_up"] + 1.4, B["grab"] + 0.2)
-idle("lena", Path([(B["grab"] + 0.2, (-0.1, 8.85, 0), 0), (B["grab"] + 1.2, (-0.1, 8.85, 0), 175),
-                   (END, (-0.1, 8.85, 0), 175)]), B["grab"] + 0.2, END, blend=18)
+idle("lena", Path([(B["grab"] + 0.2, (-0.1, 9.25, 0), 0), (B["grab"] + 1.2, (-0.1, 9.25, 0), 175),
+                   (END, (-0.1, 9.25, 0), 175)]), B["grab"] + 0.2, END, blend=18)
 # ---- Rahim: through the cab door, down the aisle, "get down!", crouches; peeks forward; listens
 RD = Path([(0, (0.05, 14.55, 0), 180), (END, (0.05, 14.55, 0), 180)])
 idle("rahim", RD, 0.0, B["rahim_in"] - 0.4)
@@ -504,12 +507,15 @@ RW = Path([(B["rahim_in"] + 1.4, (0.05, 13.6, 0), 180), (tk("rahim1") + 2.2, (0.
 walk("rahim", RW, B["rahim_in"] + 1.4, tk("rahim1") + 2.2)
 RS = still(0.0, 10.7, 185)
 gest("rahim", "hands_forward_gesture", tk("rahim1") + 2.2, te("lena2") + 0.2, RS, speed=0.8)
-gest("rahim", "shaking_head_no", te("lena2") + 0.2, B["stand_down"], RS, speed=0.8)
-RL = still(0.1, 10.6, 200)
+gest("rahim", "shaking_head_no", te("lena2") + 0.2, B["stand_down"] - 1.2, RS, speed=0.8)
+RB = Path([(B["stand_down"] - 1.2, (0.0, 10.7, 0), 185), (B["stand_down"], (0.72, 11.15, 0), 200),
+           (END, (0.72, 11.15, 0), 200)])
+walk("rahim", RB, B["stand_down"] - 1.2, B["stand_down"])
+RL = still(0.72, 11.15, 200)
 gest("rahim", "opening_a_filing_cabinet", B["stand_down"], B["stand_down"] + 2.4, RL, speed=0.9, src_from=0.2)
 act("rahim", "opening_a_filing_cabinet", B["stand_down"] + 2.4, tk("rahim3") - 0.2, RL, speed=0.22, src_from=2.6,
     blend=20, nolock=True)
-gest("rahim", "nervously_look_around", tk("rahim3") - 0.2, END, still(0.15, 10.75, 5), speed=0.55, blend=24)
+gest("rahim", "nervously_look_around", tk("rahim3") - 0.2, END, still(0.75, 11.2, -25), speed=0.55, blend=24)
 
 for k, tl in TL.items():
     tl.build()

@@ -164,3 +164,5 @@ blender/wagon6/test/
 blender/wagon6/out/
 blender/wagon6/post_tmp/
 blender/wagon6/*.log
+blender/wagon6/.chain.lock
+.chain.lock
