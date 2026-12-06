@@ -130,14 +130,16 @@ def ringtone(length):
     return (np.sin(2 * np.pi * 988 * t) + 0.5 * np.sin(2 * np.pi * 1319 * t)) * pat * 0.12 + buzz(length) * 0.8
 
 
-def siren_env(t, start, near_at, leave):
-    """Wail, far -> near, then going away after `leave`."""
-    f = 700 + 450 * (0.5 + 0.5 * np.sin(2 * np.pi * 0.55 * (t - start) - 1.2))
+def siren_env(t, start, near_at, stop):
+    """Wail from far -> near while the police car catches up, then it winds down (pitch drops) and stops once the
+    bus has stopped: after that only the lights flash."""
+    wind = sm(stop, stop + 0.8, t)                                    # 0 -> 1 while it winds down
+    f = (700 + 450 * (0.5 + 0.5 * np.sin(2 * np.pi * 0.55 * (t - start) - 1.2))) * (1 - 0.55 * wind)
     x = np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.3 * np.sin(4 * np.pi * np.cumsum(f) / SR)
-    near = sm(start, near_at, t) * (1 - sm(leave, leave + 6, t))
-    on = (t >= start).astype(float) * (1 - sm(leave + 6, leave + 9, t))
+    near = sm(start, near_at, t)
+    on = (t >= start).astype(float) * (1 - wind)
     far = band(x, 200, 1200)
-    return (far * (1 - near) + x * near) * (0.03 + 0.1 * near) * on
+    return (far * (1 - near) + x * near) * (0.02 + 0.05 * near) * on
 
 
 def heartbeat(t0, t1, bpm0, bpm1, gain):
@@ -199,7 +201,7 @@ def main():
     both(engine())
     put(brake(), 0.85, 0.8, 0.1)
     put(thud(1.0), 1.25, 0.6)
-    both(siren_env(T, 2.7, 4.9, C.DRIVE_OFF + 1.0) * 1.0)
+    both(siren_env(T, 0.2, 2.2, 3.0))               # stops when the bus has stopped, before the loudspeaker
     put(click() * 2, 22.75, 0.4)                     # key turned
     put(thud(0.6, 40), 23.2, 0.5)                    # the lights clunk off
     for t_ in (C.DOOR_OPEN, C.DOOR_OPEN + 1.0):
