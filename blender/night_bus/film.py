@@ -749,10 +749,10 @@ for o in ME.objects:
 _md = ME.body.modifiers.new("Hide my head", "MASK")
 _md.vertex_group, _md.invert_vertex_group, _md.threshold = "head", True, 0.35
 # looking back over my shoulder (84-88 s) the camera sees my own neck from inside: hide my body for that look
-LOOK_BACK = (84.05, 88.3)
+LOOK_BACK = [(84.05, 88.3), (105.75, 110.45)]        # rear window, then the back seat with the wet jacket
 for o in ME.objects:
     if o.type in ("MESH", "CURVE") and not o.hide_render:
-        for t_, h_ in ((0.0, False), (LOOK_BACK[0], True), (LOOK_BACK[1], False)):
+        for t_, h_ in [(0.0, False)] + [(t, h) for a, b in LOOK_BACK for t, h in ((a, True), (b, False))]:
             o.hide_render = h_
             o.keyframe_insert("hide_render", frame=max(1, fr(t_)))
 
