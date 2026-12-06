@@ -157,3 +157,10 @@ blender/hotel/frames*/
 blender/hotel/preview/
 blender/hotel/out/
 PERSIAN_VOICE_SYSTEM/AUDIO_OUTPUT/**/*.zip
+blender/wagon6/wagon6.blend
+blender/wagon6/frames/
+blender/wagon6/preview/
+blender/wagon6/test/
+blender/wagon6/out/
+blender/wagon6/post_tmp/
+blender/wagon6/*.log

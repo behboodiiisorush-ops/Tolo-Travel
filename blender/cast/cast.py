@@ -97,7 +97,7 @@ CAST["rahim"] = dict(
     fa="عمو رحیم", role="Train driver of «واگن آخر», 56, grey hair, navy work suit, dark newsboy cap. Gruff, protective.",
     gender=1.0, age=0.7, height=0.58, weight=0.7, muscle=0.7, skin="middleage_caucasian_male", skin_tint=WARM,
     hair="short04", hair_set=(0.55, 0.54, 0.52), brow="eyebrow006",
-    clothes={"male_worksuit01": (0.1, 0.14, 0.26), "shoes03": (0.08, 0.07, 0.06), "jujube_newsboy_cap": (0.16, 0.16, 0.17)})
+    clothes={"male_worksuit01": (0.1, 0.14, 0.26), "shoes03": (0.08, 0.07, 0.06), "jujube_newsboy_cap": (0.36, 0.3, 0.24)})
 
 EXTRA_HAIR_M = ["short01", "short02", "short03", "short04", "o4saken_curly01", "elvs_short_side_do"]
 EXTRA_HAIR_F = ["ponytail01", "bob01", "bob02", "braid01", "elvs_wavy_bob", "elvs_hazel_hair"]

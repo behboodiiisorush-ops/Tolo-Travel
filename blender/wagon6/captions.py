@@ -27,3 +27,33 @@ LINES = [
 SPEAKER_FA = {"me": "من", "me_t": "من (توی فکرم)", "lena": "لنا", "rahim": "عمو رحیم", "mom_speaker": "بلندگو"}
 QUESTION = "اگه تو بودی، از قطار پیاده می‌شدی...\nیا فکر می‌کردی تله‌ست؟"
 TITLE = "واگن آخر ۶ — علامت"
+
+# ------------------------------------------------------------------ timing from the generated voices
+import json as _json
+import os as _os
+GAP_BEFORE = {"n1": 1.2, "lena1": 0.5, "rahim1": 0.25, "lena2": 0.4, "rahim2": 0.35, "n2": 1.4, "lena3": 1.0,
+              "me1": 0.15, "n3": 0.7, "rahim3": 1.9, "mom1": 0.9, "lena4": 0.5, "me2": 0.15, "n4": 0.9}
+TAIL = 1.6
+_MAN = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "PERSIAN_VOICE_SYSTEM", "AUDIO_OUTPUT",
+                     "LAST_WAGON", "S01_E06", "manifest.json")
+DUR = {m["key"]: m["duration"] for m in _json.load(open(_MAN))}
+FILE = {m["key"]: m["file"] for m in _json.load(open(_MAN))}
+TIMES, _t = {}, 0.0
+for _k, _w, _x, _d in LINES:
+    _t += GAP_BEFORE[_k]
+    TIMES[_k] = (round(_t, 2), round(_t + DUR[_k], 2))
+    _t += DUR[_k]
+END = round(_t + TAIL, 2)
+CAPTIONS = [(TIMES[k][0], TIMES[k][1], w, x) for k, w, x, d in LINES]
+
+
+def speaking(who, t):
+    return any(a - 0.05 <= t <= b and w == who for a, b, w, _ in CAPTIONS)
+
+
+def tk(k):
+    return TIMES[k][0]
+
+
+def te(k):
+    return TIMES[k][1]
