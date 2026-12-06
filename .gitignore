@@ -121,3 +121,4 @@ blender/hostage_school/flight/sf.blend*
 blender/hostage_school/flight/post_tmp/
 blender/hostage_school/flight/out/*.wav
 blender/hostage_school/flight/out/f_*[!d].mp4
+blender/hostage_school/flight/flight_audio_check.mp3
