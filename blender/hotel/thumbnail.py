@@ -58,42 +58,43 @@ def fade(a, b, y0, y1):
     return Image.composite(b, a, m)
 
 
-knife = grade(FR(199), 1.3)          # the shadow lifting the knife, room 199
-crowd = grade(FR(1201), 1.2)         # the lobby: the masked man, Dr Elena, the judge and the guests
+if __name__ == "__main__":
+    knife = grade(FR(199), 1.3)          # the shadow lifting the knife, room 199
+    crowd = grade(FR(1201), 1.2)         # the lobby: the masked man, Dr Elena, the judge and the guests
 
-# ---- vertical (Shorts) 1080x1920
-W, H = 1080, 1920
-top = cover(knife, W, 1280, 0.62, 0.30)
-bot = cover(ImageEnhance.Brightness(crowd).enhance(1.35), W, 900, 0.45, 0.70)
-im = Image.new("RGB", (W, H))
-im.paste(top, (0, 0))
-low = Image.new("RGB", (W, H))
-low.paste(bot, (0, H - 900))
-im = fade(im, low, 1080, 1300)
-im = vignette(im, 0.6)
-text(im, (W // 2, 150), "هتل هزار اتاق", 150, RED, stroke=4, glow=22)
-text(im, (W // 2, 300), "اتاق ۱۹۹ — نیمه‌شب", 62, WHITE, stroke=2, glow=14)
-text(im, (W // 2, 1090), "یکی از این‌ها قاتله", 92, WHITE, stroke=3, glow=18)
-text(im, (W // 2, 1790), "کی؟", 190, RED, stroke=5, glow=24)
-os.makedirs(os.path.join(HERE, "out"), exist_ok=True)
-im.save(os.path.join(HERE, "out", "thumb_short.jpg"), quality=93)
+    # ---- vertical (Shorts) 1080x1920
+    W, H = 1080, 1920
+    top = cover(knife, W, 1280, 0.62, 0.30)
+    bot = cover(ImageEnhance.Brightness(crowd).enhance(1.35), W, 900, 0.45, 0.70)
+    im = Image.new("RGB", (W, H))
+    im.paste(top, (0, 0))
+    low = Image.new("RGB", (W, H))
+    low.paste(bot, (0, H - 900))
+    im = fade(im, low, 1080, 1300)
+    im = vignette(im, 0.6)
+    text(im, (W // 2, 150), "هتل هزار اتاق", 150, RED, stroke=4, glow=22)
+    text(im, (W // 2, 300), "اتاق ۱۹۹ — نیمه‌شب", 62, WHITE, stroke=2, glow=14)
+    text(im, (W // 2, 1090), "یکی از این‌ها قاتله", 92, WHITE, stroke=3, glow=18)
+    text(im, (W // 2, 1790), "کی؟", 190, RED, stroke=5, glow=24)
+    os.makedirs(os.path.join(HERE, "out"), exist_ok=True)
+    im.save(os.path.join(HERE, "out", "thumb_short.jpg"), quality=93)
 
-# ---- wide 1280x720: shadow on the right, the crowd on the left
-W, H = 1280, 720
-k = cover(knife, 640, H, 0.62, 0.28)
-c = cover(ImageEnhance.Brightness(crowd).enhance(1.4), 760, H, 0.35, 0.62)
-im = Image.new("RGB", (W, H))
-im.paste(c, (0, 0))
-right = Image.new("RGB", (W, H))
-right.paste(k, (W - 640, 0))
-m = Image.new("L", (W, H), 0)
-d = ImageDraw.Draw(m)
-for x in range(W):
-    v = 0 if x < 560 else 255 if x > 720 else int(255 * (x - 560) / 160)
-    d.line((x, 0, x, H), fill=v)
-im = Image.composite(right, im, m)
-im = vignette(im, 0.55)
-text(im, (370, 110), "هتل هزار اتاق", 96, RED, stroke=3, glow=16)
-text(im, (370, 600), "یکی از این‌ها قاتله... کی؟", 58, WHITE, stroke=3, glow=14)
-im.save(os.path.join(HERE, "out", "thumb_wide.jpg"), quality=93)
-print("thumbs ok")
+    # ---- wide 1280x720: shadow on the right, the crowd on the left
+    W, H = 1280, 720
+    k = cover(knife, 640, H, 0.62, 0.28)
+    c = cover(ImageEnhance.Brightness(crowd).enhance(1.4), 760, H, 0.35, 0.62)
+    im = Image.new("RGB", (W, H))
+    im.paste(c, (0, 0))
+    right = Image.new("RGB", (W, H))
+    right.paste(k, (W - 640, 0))
+    m = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(m)
+    for x in range(W):
+        v = 0 if x < 560 else 255 if x > 720 else int(255 * (x - 560) / 160)
+        d.line((x, 0, x, H), fill=v)
+    im = Image.composite(right, im, m)
+    im = vignette(im, 0.55)
+    text(im, (370, 110), "هتل هزار اتاق", 96, RED, stroke=3, glow=16)
+    text(im, (370, 600), "یکی از این‌ها قاتله... کی؟", 58, WHITE, stroke=3, glow=14)
+    im.save(os.path.join(HERE, "out", "thumb_wide.jpg"), quality=93)
+    print("thumbs ok")
