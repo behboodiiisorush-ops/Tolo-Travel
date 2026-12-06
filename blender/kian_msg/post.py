@@ -161,7 +161,7 @@ def main(hook_t=None):
     if hook_t is None:
         hook_t = [a for a, b, w, x in LINES if w == "msg"][-1] + 0.6
     cov = compose(Image.open(src_frame(int(hook_t * FPS) + 1)).convert("RGB"))
-    cov = hook_cover(cov, TITLE, "پشت در داد می‌زنه «باز کن»... ولی پیامش می‌گه «باز نکن»")
+    cov = hook_cover(cov, TITLE, "داد می‌زنه «باز کن»... پیام می‌ده «باز نکن»")
     cp = os.path.join(TMP, "cover.png")
     cov.save(cp)
     cov.save(os.path.join(OUT, "kian_msg_cover.png"))
