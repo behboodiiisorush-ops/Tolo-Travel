@@ -8,7 +8,7 @@ Idempotent: the camera's original keys are kept in a custom property and every r
     ../../cast/bpy.sh patch_cam_f.py --dry     (prints the glances only)"""
 import math, os, random, sys
 import bpy
-from mathutils import Matrix, Quaternion, Vector
+from mathutils import Euler, Matrix, Quaternion, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import beats as B  # noqa: E402
@@ -136,6 +136,185 @@ def snap_lens(L):
     return out
 
 
+def smooth(u):
+    u = min(1.0, max(0.0, u))
+    return u * u * (3 - 2 * u)
+
+
+def yaw_pitch(q):
+    f = q @ Vector((0, 0, -1))
+    return math.degrees(math.atan2(-f.x, f.y)), math.degrees(math.asin(max(-1.0, min(1.0, f.z))))
+
+
+def aim(d):
+    return d.normalized().to_track_quat("-Z", "Y")
+
+
+RAISE = Vector((0, 0, 0.32))
+
+
+def fix_views(sc, loc, rot, n):
+    """Big cartoon heads: (1) the seatbelt sign / PA speaker Arian looks up at sit right above and behind his head, so
+    those looks flipped backward into the seat: look at the sign one row ahead and move the speaker forward;
+    (2) Daniel's head is right beside him, so every left look (Sara, Daniel, the window) went through it: lean forward
+    and aim at the faces. Returns new (loc, rot)."""
+    loc = [l + RAISE for l in loc]                     # see over the seat backs in front (headrests end at 1.29 m)
+    spk = [o for o in sc.objects if o.name.startswith(("PA speaker", "PA grille"))]
+    for o in spk:
+        if "y0" not in o:
+            o["y0"] = o.location.y
+        o.location.y = o["y0"] + 1.5
+    bpy.context.view_layer.update()
+
+    def centre(o):                                     # the boxes have their transforms applied: use the geometry
+        return o.matrix_world @ (sum((Vector(v) for v in o.bound_box), Vector()) / 8)
+    pa = centre(bpy.data.objects["PA speaker"])
+    sign = centre(bpy.data.objects["Seatbelt sign 4-1"])
+    from lines_f import LINES
+    t10 = [a for a, b, who, text, fn in LINES if fn.startswith("10_")][0]
+    # faces of the two neighbours, sampled every 4 frames
+    lean_back(bpy.data.objects["Daniel_rig"], [0.0] * n, n)   # sample the original poses (the patch is re-run)
+    eyes, heads = {}, {}
+    for nm in ("Daniel", "Sara"):
+        eyes[nm], heads[nm] = [], []
+    for f in range(1, n + 1, 4):
+        sc.frame_set(f)
+        for nm in eyes:
+            rg = bpy.data.objects[f"{nm}_rig"]
+            heads[nm].append((rg.matrix_world @ rg.pose.bones["head"].matrix).translation + Vector((0, 0, 0.1)))
+            ps = []
+            for side in ("l", "r"):
+                o = bpy.data.objects[f"{nm} eye {side}"]
+                c = sum((Vector(v) for v in o.bound_box), Vector()) / 8
+                ps.append(o.matrix_world @ c)
+            eyes[nm].append((ps[0] + ps[1]) / 2)
+
+    def face(nm, k, tab=None):
+        L = (tab or eyes)[nm]
+        i = k / 4
+        a = min(len(L) - 1, int(i))
+        b = min(len(L) - 1, a + 1)
+        return L[a].lerp(L[b], i - int(i)) + Vector((0, 0.04, -0.02))
+
+    def lean_of(q):
+        y, _ = yaw_pitch(q)
+        return smooth((y - 35) / 30) * (1 - smooth((y - 140) / 20)) if y > 0 else 0.0
+    LEAN = Vector((0, 0.16, 0.06))                     # a small lean: never into the seat in front
+    CRANE = Vector((-0.15, 0.2, 0.15))                 # half standing up: over Daniel's and Sara's heads
+    WIN = Vector((-1.83, 3.02, 1.15))                  # Sara's window
+    newl, newq = list(loc), list(rot)
+    # (2) left looks: per frame clearly held on Daniel, on Sara or outside -> a correction rotation, an eye offset and
+    # how far Daniel leans back (so Sara is seen past him); everything in between is interpolated
+    D, L, W = [None] * n, [None] * n, [None] * n
+    for k in range(n):
+        q = rot[k]
+        y, _ = yaw_pitch(q)
+        if y < 40 or y > 135:
+            D[k], L[k], W[k] = Quaternion(), Vector(), 0.0
+            continue
+        e0 = loc[k]
+        d0 = (q @ Vector((0, 0, -1))).normalized()
+        best = None
+        for nm in eyes:                                # the scene aimed at head bone + 10 cm: classify by that
+            h = face(nm, k, heads) - Vector((0, 0.04, -0.02))
+            ang = math.degrees(d0.angle(h - e0))
+            if best is None or ang < best[0]:
+                best = (ang, nm, face(nm, k))
+        if best[0] < 3 and best[1] == "Daniel":
+            L[k], W[k], tgt = LEAN.copy(), 0.0, best[2]
+        elif best[0] < 3:                              # Sara: Daniel leans back, I lean a little
+            L[k], W[k] = LEAN * 0.6, 1.0
+            tgt = best[2] + Vector((0, 0.05, -0.05))
+        elif best[0] > 12:                             # out of the window, over both heads
+            L[k], W[k] = CRANE.copy(), 0.0
+            tgt = WIN + Vector((0, 0, max(-0.15, min(0.1, d0.z * 0.3))))
+        else:
+            continue
+        D[k] = d0.rotation_difference((tgt - (e0 + L[k])).normalized())
+    known = [k for k in range(n) if D[k] is not None]
+    j = 0
+    for k in range(n):
+        if D[k] is None:
+            while j + 1 < len(known) and known[j + 1] < k:
+                j += 1
+            a_, b_ = known[j], known[min(j + 1, len(known) - 1)]
+            u = smooth(0.0 if b_ == a_ else (k - a_) / (b_ - a_))
+            D[k], L[k], W[k] = D[a_].slerp(D[b_], u), L[a_].lerp(L[b_], u), W[a_] + (W[b_] - W[a_]) * u
+        newq[k] = D[k] @ rot[k]
+        newl[k] = loc[k] + L[k]
+    lean_back(bpy.data.objects["Daniel_rig"], W, n)
+    # (1) the overhead looks: runs where the original view swung backward
+    k = 0
+    while k < n:
+        y, _ = yaw_pitch(rot[k])
+        if abs(y) <= 120:
+            k += 1
+            continue
+        a = k
+        while k < n and abs(yaw_pitch(rot[k])[0]) > 120:
+            k += 1
+        b = k - 1
+        if sum(yaw_pitch(rot[i])[1] for i in range(a, b + 1)) / (b - a + 1) < -30:
+            continue                                   # a look down at the floor / the fight: keep it
+        t = a / FPS
+        tgt = sign if t10 - 3.2 < t < t10 - 0.5 else pa
+        qt = aim(tgt - loc[(a + b) // 2])
+        a0, b0 = max(0, a - 10), min(n - 1, b + 10)
+        qa, qb = newq[a0], newq[b0]
+        for i in range(a0, b0 + 1):
+            if i < a + 4:
+                newq[i] = qa.slerp(qt, smooth((i - a0) / max(1, a + 4 - a0)))
+            elif i > b - 4:
+                newq[i] = qt.slerp(qb, smooth((i - (b - 4)) / max(1, b0 - (b - 4))))
+            else:
+                newq[i] = qt
+        print("overhead look", a, b, "->", "sign" if tgt is sign else "speaker", tuple(round(v, 2) for v in tgt),
+              tuple(round(v, 2) for v in loc[(a + b) // 2]), tuple(round(v, 2) for v in qt @ Vector((0, 0, -1))))
+    return newl, newq, lean_of, LEAN
+
+
+def lean_back(rig, W, n, deg=16.0):
+    """Daniel leans back in his seat (rotation about his hips) by deg * W[k]; idempotent (original keys stored)."""
+    def curves(action):
+        try:
+            return list(action.fcurves)
+        except AttributeError:
+            return [fc for l in action.layers for s in l.strips for cb in s.channelbags for fc in cb.fcurves]
+    def table():
+        return {(fc.data_path, fc.array_index): fc for fc in curves(rig.animation_data.action)
+                if fc.data_path in ("location", "rotation_euler")}
+    fl = table()
+    for path in ("location", "rotation_euler"):          # make sure all six channels are keyed
+        for i in range(3):
+            if (path, i) not in fl:
+                rig.keyframe_insert(path, index=i, frame=1)
+    fl = table()
+    if "orig_tr" not in rig:
+        rows = []
+        for f in range(1, n + 1):
+            rows += [fl[("location", i)].evaluate(f) for i in range(3)] + [fl[("rotation_euler", i)].evaluate(f) for i in range(3)]
+        rig["orig_tr"] = rows
+    O = list(rig["orig_tr"])
+    vals = []
+    for k in range(n):
+        lo, ro = Vector(O[k * 6:k * 6 + 3]), Euler(O[k * 6 + 3:k * 6 + 6], "XYZ")
+        M = Matrix.Translation(lo) @ ro.to_matrix().to_4x4()
+        piv = Vector((lo.x, lo.y + 0.1, 0.45))
+        R = Matrix.Translation(piv) @ Matrix.Rotation(math.radians(deg) * W[k], 4, "X") @ Matrix.Translation(-piv)
+        M2 = R @ M
+        e = M2.to_euler("XYZ", ro)
+        vals.append((M2.translation, e))
+    for (path, i), fc in fl.items():
+        fc.keyframe_points.clear()
+        fc.keyframe_points.add(n)
+        for k in range(n):
+            v = vals[k][0][i] if path == "location" else vals[k][1][i]
+            fc.keyframe_points[k].co = (k + 1, v)
+            fc.keyframe_points[k].interpolation = "LINEAR"
+        fc.update()
+    print("Daniel leans back on", sum(1 for w in W if w > 0.5), "frames")
+
+
 def main():
     if "--dry" in sys.argv:
         for g in GLANCES:
@@ -164,6 +343,10 @@ def main():
     loc = [Vector(O[k * 8:k * 8 + 3]) for k in range(n)]
     rot = [Quaternion(O[k * 8 + 3:k * 8 + 7]) for k in range(n)]
     lens = snap_lens([O[k * 8 + 7] for k in range(n)])
+    loc, rot, lean_of, LEAN = fix_views(bpy.context.scene, loc, rot, n)
+    for k in range(n):                                 # overhead looks: keep the cabin around the panel in view
+        if yaw_pitch(rot[k])[1] > 30:
+            lens[k] = min(lens[k], 30.0 + (lens[k] - 30.0) * 0.2) if lens[k] > 30 else lens[k]
     newl, newq = [], []
     for k in range(n):
         t = k / FPS
@@ -174,7 +357,7 @@ def main():
         q = q @ Quaternion((1, 0, 0), pitch + dp)              # nod (camera x)
         q = q @ Quaternion((0, 0, 1), dr)                      # roll around the view
         newq.append(q)
-        newl.append(loc[k] + Vector((0, 0, dz)))
+        newl.append(loc[k] + LEAN * max(0.0, lean_of(q) - lean_of(rot[k])) + Vector((0, 0, dz)))
     for (path, i), fc in fl.items():
         if path not in ("location", "rotation_quaternion"):
             continue
