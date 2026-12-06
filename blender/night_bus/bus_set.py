@@ -10,6 +10,8 @@ import props as P
 BW, BH, BL = 2.5, 2.2, 13.5
 AISLE_X = -0.28
 ROWS = [1.5 + i * 1.1 for i in range(10)]
+JACKET = ((0.62, ROWS[9], 1.5), (0.46, 0.07, 0.56))          # (centre, size) of the wet jacket
+SLEEVE = ((0.41, ROWS[9] + 0.03, 1.4), (0.1, 0.08, 0.5))
 LEFT_X, R1_X, R2_X = -0.92, 0.36, 0.92
 SEAT_TOP = 1.12
 FRONT_DOOR = (0.15, 1.15)            # y range of the front door (right wall)
@@ -114,9 +116,9 @@ def build():
                 continue
             seat(x, y, screen)
     # the wet jacket on the back seat (seen at the very end)
-    jk = box((R1_X, ROWS[9] - 0.02, 0.52), (0.42, 0.34, 0.08), "jacket", "Wet jacket", bevel=0.04)
-    sl = box((R1_X - 0.17, ROWS[9] + 0.05, 0.62), (0.1, 0.36, 0.08), "jacket", "Wet jacket sleeve", bevel=0.03)
-    sl.rotation_euler = (0.3, 0, 0.4)
+    # hung on the luggage rail above the back seat, so it shows over the seat backs from my seat
+    jk = box(JACKET[0], JACKET[1], "jacket", "Wet jacket", bevel=0.04)
+    sl = box(SLEEVE[0], SLEEVE[1], "jacket", "Wet jacket sleeve", bevel=0.03)
     for o in (jk, sl):
         o.hide_render = True
     outside()

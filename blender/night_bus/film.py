@@ -493,6 +493,13 @@ for o in SET["jacket"]:
     o.keyframe_insert("hide_render", frame=1)
     o.hide_render = False
     o.keyframe_insert("hide_render", frame=fr(104.0))
+jl = bpy.data.objects.new("Jacket light", bpy.data.lights.new("Jacket light", "POINT"))
+sc.collection.objects.link(jl)
+jl.location = (B.JACKET[0][0] - 0.3, B.JACKET[0][1] - 0.9, 1.75)
+jl.data.color, jl.data.shadow_soft_size = (0.7, 0.8, 1.0), 0.3
+for t_, e_ in ((0.0, 0.0), (104.0, 0.0), (105.5, 30.0)):
+    jl.data.energy = e_
+    jl.data.keyframe_insert("energy", frame=fr(t_))
 
 # ------------------------------------------------------------------ necks: heads turn to what people look at
 def neck_rig(ch):
