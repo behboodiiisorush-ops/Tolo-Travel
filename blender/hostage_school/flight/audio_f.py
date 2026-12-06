@@ -105,7 +105,10 @@ def effects(n):
     add(fx, S("heartbeat"), B.T_KNIFE_LAND + 0.5, 0.4, fade_in=1.0, max_len=13.0, fade_out=1.5)
     add(fx, S("heartbeat"), B.T_BRACE - 4.0, 0.45, fade_in=1.0, max_len=B.T_IMPACT - B.T_BRACE + 4.0, fade_out=0.1)
     # under it all: a low tension bed from the moment he stands up
-    bed(fx, S("music_tension"), B.T_BUP - 0.5, B.T_IMPACT, 0.16, fade_in=3.0, fade_out=0.1)
+    # the score (the user: «با هیجان باشه»): its climax (50 s in) lands on the dive, cut hard on the impact
+    t_score = B.T_DESCENT - 50.0
+    bed(fx, S("music_tension"), B.T_BUP - 0.5, t_score + 3.0, 0.16, fade_in=3.0, fade_out=3.0)
+    add(fx, S("score_hijack"), t_score, 0.34, fade_in=2.5, max_len=B.T_IMPACT - t_score, fade_out=0.05)
     # silence after the impact (only the question card)
     fx[int((B.T_IMPACT + 3.2) * SR):] = 0.0
     return fx
