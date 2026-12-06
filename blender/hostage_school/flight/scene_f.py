@@ -31,6 +31,15 @@ MOC = os.path.join(ROOT, "..", "mocap")
 rnd = random.Random(11)
 
 
+import time  # noqa: E402
+_T0 = time.time()
+
+
+def stamp(what):
+    import resource
+    print(f"[{(time.time() - _T0) / 60:6.1f} min, {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.1f} GB] {what}", flush=True)
+
+
 def seg(t, a, b):
     if t <= a:
         return 0.0
@@ -511,6 +520,7 @@ EXTRA = ("mom", "kazemi", "rezaei", "anchor", "kian", "mahsa", "me")
 CH = {}
 for k in list(SEATS) + ["attendant", "captain"]:
     CH[k] = PP.spawn(k) if k in EXTRA else HC.spawn(k)
+stamp("characters spawned")
 CLIP = {}
 
 
@@ -552,9 +562,13 @@ FWD, AFT = 0.0, 180.0
 SIT = (0.0, 0.0)                                    # the seated clip sits on cushions at this height
 # everyone seated who stays seated (small idle moves, different phases)
 STAYS = [k for k in SEATS if k not in ("arian", "daniel", "sara", "teacher", "s4", "kaveh", "bardia")]
+CYC = {}                                            # extras: key one cycle of the idle, repeat it (memory + hours)
 for i, k in enumerate(STAYS):
     x, y = spot(SEATS[k])
-    hold(k, "sitting_idle", 0.0, END + 0.2, (x, y, 0.0), FWD, src_from=(i * 0.7) % 3.5, loop=True, speed=0.55 + 0.08 * (i % 3))
+    sp = 0.55 + 0.08 * (i % 3)
+    CYC[k] = max(48, int(clip("sitting_idle").seconds / sp * FPS))
+    hold(k, "sitting_idle", 0.0, CYC[k] / FPS, (x, y, 0.0), FWD, src_from=(i * 0.7) % 3.5, loop=True, speed=sp)
+stamp("extras seated")
 for k in ("daniel", "sara"):
     x, y = spot(SEATS[k])
     hold(k, "sitting_idle", 0.0, END + 0.2, (x, y, 0.0), FWD, src_from=1.3 if k == "sara" else 0.2, loop=True, speed=0.6)
@@ -754,11 +768,17 @@ show(km, [(0, False), (T_PICK, True)])
 _b, _a = CH["bardia"].rig, CH["attendant"].rig
 
 
+HEADS = {}                                          # head positions per frame, filled while the camera is keyed
+
+
 def head_of(who):
     rig = CH[who].rig
 
     def f_(f):
-        return (rig.matrix_world @ rig.pose.bones["head"].matrix).translation + Vector((0, 0, 0.1))
+        h = HEADS.get(who, {}).get(f)
+        if h is None:
+            h = (rig.matrix_world @ rig.pose.bones["head"].matrix).translation
+        return h + Vector((0, 0, 0.1))
     return f_
 
 
@@ -802,6 +822,7 @@ FRONT = Vector((0.0, 8.2, 1.35))
 COCKPIT = Vector((0.0, 10.4, 1.0))
 SIGN6 = SIGNS[(6, -1)].location.copy()
 ISLAND = lambda f: (OUT.matrix_world @ Vector((-2600, 35500, 0)))   # noqa: E731
+stamp("motion done")
 LOOK = [
     (0.0, OUTSIDE, 0.0),                                   # the runway racing past (Sara's window)
     (5.0, OUTSIDE + Vector((0, 0, -1.5)), 1.5),            # lift-off: the ground drops away
@@ -913,6 +934,8 @@ eye_s = d_prev = None
 for f in range(1, N + 1):
     t = (f - 1) / FPS
     sc.frame_set(f)
+    for w_, c_ in CH.items():
+        HEADS.setdefault(w_, {})[f] = (c_.rig.matrix_world @ c_.rig.pose.bones["head"].matrix).translation.copy()
     hw = (arig.matrix_world @ hb.matrix).translation
     k = max(i for i, l in enumerate(LOOK) if l[0] <= t)
 
@@ -951,6 +974,7 @@ for fc in list(fcurves(cam)) + list(fcurves(cam.data)):
 EYE = {}
 
 # ------------------------------------------------------------------ faces (lips follow the real voices)
+stamp("camera done")
 LS = lipsync.Voices(fps=FPS)
 for a, b, who, text, fn in LINES:
     LS.add(who, os.path.join(HERE, "voices", fn + ".mp3"), a)
@@ -1024,6 +1048,7 @@ for who, ch in CH.items():
     HC.finish(ch, outline=0.0016 if who == "arian" else 0.004, smile=0 if who == "arian" else 0.15,
               keep_head=(who == "arian"))
 # ------------------------------------------------------------------ a full plane: every other seat taken
+stamp("faces done")
 import crowd  # noqa: E402
 TAKEN = set(SEATS.values())
 FREE = [spot(f"{r}{k}") for r in range(1, ROWS + 1) for k in XS if f"{r}{k}" not in TAKEN]
@@ -1042,6 +1067,12 @@ PAX = crowd.fill(FREE, clip("sitting_idle"), sway, fps=FPS, end=END + 1)
 print("crowd:", len(PAX), "passengers")
 for c in CLIP.values():
     bpy.data.objects.remove(c.arm)
+for k, L in CYC.items():                              # repeat the extras' one idle cycle over the whole film
+    for fc in fcurves(CH[k].rig):
+        if fc.data_path.startswith("pose.bones") and len(fc.keyframe_points) > 1 and \
+                max(kp.co[0] for kp in fc.keyframe_points) <= L + 2 and not fc.modifiers:
+            fc.modifiers.new("CYCLES")
+stamp("crowd + cycles done")
 sc.render.engine = "CYCLES"
 sc.cycles.samples = int(os.environ.get("SAMPLES", "16"))
 sc.cycles.use_denoising = True
@@ -1051,11 +1082,11 @@ sc.view_settings.exposure = -0.2
 sc.render.resolution_x, sc.render.resolution_y = 1280, 720
 
 args = sys.argv
+if "--save" in args:                                   # save first: a still render must never lose hours of build
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "sf.blend"))
 if "--still" in args:
     os.makedirs(os.path.join(HERE, "test"), exist_ok=True)
     for f in [int(v) for v in args[args.index("--still") + 1].split(",")]:
         sc.frame_set(f)
         sc.render.filepath = os.path.join(HERE, "test", f"s_{f:04d}.png")
         bpy.ops.render.render(write_still=True)
-if "--save" in args:
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "sf.blend"))
