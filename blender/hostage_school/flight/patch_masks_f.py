@@ -13,7 +13,7 @@ import beats as B  # noqa: E402
 from lines_f import END, FPS, E  # noqa: E402
 
 BLEND = os.path.join(HERE, "sf.blend")
-T_DROP = B.T_DESCENT + 4.0
+T_DROP = E("29_captain_empty") + 0.9           # right after the captain: the camera is free to see it
 T_PAIR = E("32_arian_map") + 0.3                  # Daniel and Sara, after the last talk
 T_ME = B.T_BRACE - 1.2
 NO_MASK = ("arian", "bardia", "kaveh", "attendant", "captain")

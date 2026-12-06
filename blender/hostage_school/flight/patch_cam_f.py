@@ -12,7 +12,7 @@ from mathutils import Euler, Matrix, Quaternion, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import beats as B  # noqa: E402
-from lines_f import END, FPS  # noqa: E402
+from lines_f import END, FPS, LINES  # noqa: E402
 
 N = int(END * FPS) - 0
 BLEND = os.path.join(HERE, "sf.blend")
@@ -26,6 +26,7 @@ GLANCES = [
     (129.75, 50, -3, 0.35),
     (B.T_FLICK - 0.15, -50, 2, 0.35),   # the lights flicker
     (139.7, 55, -2, 0.45),              # the engine: out of the window
+    (140.45, 25, 32, 0.9),              # the oxygen masks fall from the ceiling
     (146.0, -65, -6, 0.45),             # falling: the cabin
     (147.6, 40, -10, 0.4),
     (148.7, -35, 4, 0.3),
@@ -151,6 +152,8 @@ def aim(d):
 
 
 RAISE = Vector((0, 0, 0.32))
+CAPTAIN_WIN = []
+ZPA = 62.0                                         # the lens on the speaker while the captain talks
 
 
 def fix_views(sc, loc, rot, n):
@@ -164,13 +167,13 @@ def fix_views(sc, loc, rot, n):
         if "y0" not in o:
             o["y0"] = o.location.y
         o.location.y = o["y0"] + 1.5
+        o.location.x = 0.25                            # toward the middle of the ceiling: no panel in front of it
     bpy.context.view_layer.update()
 
     def centre(o):                                     # the boxes have their transforms applied: use the geometry
         return o.matrix_world @ (sum((Vector(v) for v in o.bound_box), Vector()) / 8)
     pa = centre(bpy.data.objects["PA speaker"])
     sign = centre(bpy.data.objects["Seatbelt sign 4-1"])
-    from lines_f import LINES
     t10 = [a for a, b, who, text, fn in LINES if fn.startswith("10_")][0]
     # faces of the two neighbours, sampled every 4 frames
     lean_back(bpy.data.objects["Daniel_rig"], [0.0] * n, n)   # sample the original poses (the patch is re-run)
@@ -270,6 +273,27 @@ def fix_views(sc, loc, rot, n):
                 newq[i] = qt
         print("overhead look", a, b, "->", "sign" if tgt is sign else "speaker", tuple(round(v, 2) for v in tgt),
               tuple(round(v, 2) for v in loc[(a + b) // 2]), tuple(round(v, 2) for v in qt @ Vector((0, 0, -1))))
+    # (3) the user (2026-12-06): while the captain's voice comes out of the speaker, Arian stares at it, the whole line
+    CAPTAIN_WIN.clear()
+    for a_t, b_t, who, text, fn in LINES:
+        if who != "captain":
+            continue
+        i0, i1 = max(0, int((a_t - 0.45) * FPS)), int((a_t - 0.05) * FPS)
+        j0, j1 = int((b_t + 0.15) * FPS), min(n - 1, int((b_t + 0.6) * FPS))
+        CAPTAIN_WIN.append((i0, i1, j0, j1))
+        qa, qb = newq[i0], newq[j1]
+        for i in range(i0, j1 + 1):                    # sit back down (no lean) while staring up at the speaker
+            w = smooth((i - i0) / max(1, i1 - i0)) if i < i1 else (1 - smooth((i - j0) / max(1, j1 - j0)) if i > j0 else 1.0)
+            newl[i] = newl[i].lerp(loc[i], w)
+        for i in range(i0, j1 + 1):
+            qt = aim(pa - newl[i])
+            if i < i1:
+                newq[i] = qa.slerp(qt, smooth((i - i0) / max(1, i1 - i0)))
+            elif i > j0:
+                newq[i] = qt.slerp(qb, smooth((i - j0) / max(1, j1 - j0)))
+            else:
+                newq[i] = qt
+        print("captain stare", fn, i0 + 1, j1 + 1)
     return newl, newq, lean_of, LEAN
 
 
@@ -347,6 +371,19 @@ def main():
     for k in range(n):                                 # overhead looks: keep the cabin around the panel in view
         if yaw_pitch(rot[k])[1] > 30:
             lens[k] = min(lens[k], 30.0 + (lens[k] - 30.0) * 0.2) if lens[k] > 30 else lens[k]
+    for i0, i1, j0, j1 in CAPTAIN_WIN:                 # a snap zoom onto the speaker, held for the whole line
+        base_in, base_out = lens[i0], lens[j1]
+        for i in range(i0, j1 + 1):
+            if i < i1:
+                lens[i] = base_in
+            elif i < i1 + 3:
+                lens[i] = base_in + (ZPA * 1.07 - base_in) * smooth((i - i1 + 1) / 3)
+            elif i < i1 + 9:
+                lens[i] = ZPA * 1.07 - ZPA * 0.07 * smooth((i - i1 - 2) / 6)
+            elif i <= j0:
+                lens[i] = ZPA
+            else:
+                lens[i] = ZPA + (base_out - ZPA) * smooth((i - j0) / max(1, j1 - j0))
     newl, newq = [], []
     for k in range(n):
         t = k / FPS

@@ -46,7 +46,11 @@ def bed(tr, x, t0, t1, g, xf=2.0, src_from=0.0, fade_in=1.0, fade_out=1.0):
 def voices(n):
     v = np.zeros(n, np.float32)
     for a, b, who, text, fn in LINES:
-        x = decode(os.path.join(HERE, "voices", fn + ".mp3"), ["loudnorm=I=-16:TP=-1.5"])
+        # the user (2026-12-06): the captain must really come out of the cabin speaker -> a light PA colour
+        # (band-limited, a short metal/cabin echo), kept clear; everyone else exactly as ElevenLabs made them
+        pa = ["highpass=f=280", "lowpass=f=4200", "equalizer=f=1800:t=q:w=1.2:g=4",
+              "aecho=0.85:0.5:28|61:0.22|0.12"] if who == "captain" else []
+        x = decode(os.path.join(HERE, "voices", fn + ".mp3"), pa + ["loudnorm=I=-16:TP=-1.5"])
         x = x / max(1e-4, np.sqrt((x ** 2).mean()) * 8)
         add(v, x, a)
     return v
@@ -66,11 +70,11 @@ def effects(n):
     add(fx, S("impact"), B.T_IMPACT - 0.05, 1.0, max_len=3.2, fade_out=1.6)
     add(fx, S("crash_water"), B.T_IMPACT, 0.9, max_len=3.4, fade_out=1.2)
     # the dive (the user: plane, crash, women and children screaming, oxygen masks, breathing in the mask)
-    T_DROP = B.T_DESCENT + 4.0
+    T_DROP = E("29_captain_empty") + 0.9
     bed(fx, S("dive_rattle"), B.T_DESCENT + 2.0, B.T_IMPACT, 0.5, fade_in=2.5, fade_out=0.1)
     add(fx, S("oxygen_masks"), T_DROP - 0.1, 0.85, max_len=5.0, fade_out=1.0)
-    add(fx, S("women_scream"), T_DROP + 0.3, 0.6, max_len=6.0, fade_out=1.5)
-    add(fx, S("kids_scream"), T_DROP + 1.2, 0.5, max_len=7.0, fade_out=2.0)
+    add(fx, S("women_scream"), T_DROP + 0.3, 0.42, max_len=6.0, fade_out=1.5)
+    add(fx, S("kids_scream"), T_DROP + 1.2, 0.36, max_len=7.0, fade_out=2.0)
     bed(fx, S("women_scream"), E("33_captain_brace") - 0.4, B.T_IMPACT, 0.55, fade_in=1.0, fade_out=0.1, src_from=2.0)
     bed(fx, S("kids_scream"), E("33_captain_brace") - 0.2, B.T_IMPACT, 0.5, fade_in=1.0, fade_out=0.1)
     add(fx, S("mask_breath"), B.T_BRACE - 1.2, 0.7, max_len=B.T_IMPACT - B.T_BRACE + 1.2, fade_in=0.2, fade_out=0.1)
