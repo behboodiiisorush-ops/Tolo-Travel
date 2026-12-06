@@ -9,7 +9,7 @@ for k in me arian mahsa kian mom anchor kazemi rezaei soldier nina masked me_bus
 echo "realistic rezaei 1" >> "$L"
 for k in me arian mahsa kian mom anchor kazemi rezaei soldier; do echo "cartoon $k" >> "$L"; done
 for k in nina arian mom kian kazemi; do echo "studio $k" >> "$L"; done
-for k in hero glasses red teacher; do echo "sheet $k" >> "$L"; done
+for k in hero glasses red teacher mahsa driver officer; do echo "sheet $k" >> "$L"; done
 echo "sheet hero 1" >> "$L"
 for k in me arian mahsa kian mom kazemi rezaei soldier; do echo "toon $k" >> "$L"; done
 echo "charsys hero" >> "$L"

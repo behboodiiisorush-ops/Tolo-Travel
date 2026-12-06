@@ -30,8 +30,10 @@ elif system == "studio":
     import characters
     ch = characters.spawn(key, zombie=zombie)
 elif system == "sheet":
-    import people
-    ch = people.spawn(key, zombie=zombie)
+    import people                    # night_bus cast (charsys bodies since «اتوبوس شب»); spawn() has no zombie option
+    ch = people.spawn(key)
+    if zombie:
+        cast.zombify(ch, zombie)
 elif system == "toon":
     import toon_people
     ch = toon_people.spawn(key, zombie=zombie)
