@@ -1,0 +1,5 @@
+out/*.wav
+out/*.mp4
+frames/
+test/
+sf.blend*
