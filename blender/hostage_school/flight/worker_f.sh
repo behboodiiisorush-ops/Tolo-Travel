@@ -5,6 +5,10 @@ cd "$(dirname "$0")"
 K=$(printf %02d $1); A=$2; B=$3
 [ -x ../../cast/vendor/venv/bin/python ] || bash ../../cast/setup.sh
 mkdir -p frames
+# the built scene comes ready from the branch claude/hs-flight-blend (building it takes hours)
+if [ ! -f sf.blend ] && git fetch -q origin claude/hs-flight-blend 2>/dev/null; then
+  git show FETCH_HEAD:blender/hostage_school/flight/blend/sf.blend.xz | xz -d > sf.blend || rm -f sf.blend
+fi
 LOG=/tmp/fl_render_$K.log ./chain_f.sh $A $B
 n=$(for f in $(seq $A $B); do [ -s frames/f_$(printf %04d $f).png ] && echo x; done | wc -l)
 [ "$n" -eq $((B - A + 1)) ] || { echo "MISSING FRAMES: $n of $((B - A + 1))"; exit 1; }
