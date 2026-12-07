@@ -2,7 +2,6 @@
 Effects are ducked ~13 dB under every line so the user's voices sit clearly on top.
     out/nochute_story_sfx.wav   story timeline (0 = first story frame) + question card
     out/nochute_story_voice.wav the same with the user's voices (voice/placed.json), story timeline; post.py puts the 4-s hook in front
-    out/nochute_voice.wav       the same with the user's voices (voice/placed.json from voice.py), if present
 """
 import json
 import os
