@@ -64,6 +64,11 @@
   `hook_cover(img, title, sub)` + `prepend_cover(mp4_in, cover_png, mp4_out, 1.0, sfx=<real ElevenLabs hit/whoosh>)`
   from `blender/brand/brand.py` (no re-render needed). Keep the title clear of the face/subject. Example:
   `blender/ghost_house/post.py` (cover = the ghost's face, frame 1622).
+- **4-second hook first (the user, 7 Dec — every video, all chats):** every delivered version starts with the film's
+  most exciting ~4 s (picture AND its sound, e.g. the scream / the reveal), with the film's name written big on it,
+  and only then the whole video from the beginning. This replaces the 1 s still cover (the hook clip's first frame is
+  the thumbnail). Use `prepend_hook(mp4_in, t0, mp4_out, title, sub, secs=4.0)` from `blender/brand/brand.py`
+  (cut from the finished, branded video; no re-render). Example: `blender/kian_msg/` (hook = Kian begging + «باز نکن»).
 - Voice scripts (the user, 30 Nov — always): give ALL of one speaker's lines together in ONE copyable block, on a single
   line, in story order (one block per speaker, e.g. Arin / Nika / Mark); list the timings separately if needed. Put the delivery (how to say it)
   inside the line as ElevenLabs v3 audio tags in square brackets, in English, e.g. `[whispers]`, `[shouting]`,

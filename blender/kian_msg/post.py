@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "brand"))
 from kcap import LINES, NAMES, END, QUESTION, TITLE, SUB  # noqa: E402
-from brand import overlay, hook_cover, prepend_cover  # noqa: E402
+from brand import overlay, hook_cover, prepend_hook  # noqa: E402
 FONT = os.path.join(HERE, "..", "fonts", "Vazirmatn-FD-ExtraBold.ttf")
 FPS, W, H = 24, 1080, 1920
 CARD = 4.0
@@ -157,18 +157,13 @@ def main(hook_t=None):
     tmpv["c"] = encode(os.path.join(TMP, "c_%04d.jpg"), os.path.join(TMP, "c.mp4"))
     tmpv["n"] = encode(os.path.join(TMP, "n_%04d.jpg"), os.path.join(TMP, "n.mp4"))
     tmpv["v"] = encode(os.path.join(TMP, "c_%04d.jpg"), os.path.join(TMP, "v.mp4"), os.path.join(HERE, "mix.wav"))
-    # hook cover: the moment Kian's message «باز نکن» lands, Kian banging on the door behind it
+    # 4-second hook first (the user's rule): Kian begging behind the door + his message «باز نکن», then the film
     if hook_t is None:
-        hook_t = [a for a, b, w, x in LINES if w == "msg"][-1] + 0.6
-    cov = compose(Image.open(src_frame(int(hook_t * FPS) + 1)).convert("RGB"))
-    cov = hook_cover(cov, TITLE, "داد می‌زنه «باز کن»... پیام می‌ده «باز نکن»")
-    cp = os.path.join(TMP, "cover.png")
-    cov.save(cp)
-    cov.save(os.path.join(OUT, "kian_msg_cover.png"))
-    hit = os.path.join(HERE, "el", "hit.mp3")
-    prepend_cover(tmpv["v"], cp, os.path.join(OUT, "kian_msg_voice.mp4"), 1.0, sfx=hit)
-    prepend_cover(tmpv["c"], cp, os.path.join(OUT, "kian_msg_captions.mp4"), 1.0)
-    prepend_cover(tmpv["n"], cp, os.path.join(OUT, "kian_msg_clean.mp4"), 1.0)
+        hook_t = [a for a, b, w, x in LINES if w == "msg"][-1] - 3.3
+    sub = "داد می‌زنه «باز کن»... پیام می‌ده «باز نکن»"
+    prepend_hook(tmpv["v"], hook_t, os.path.join(OUT, "kian_msg_voice.mp4"), TITLE, sub)
+    prepend_hook(tmpv["c"], hook_t, os.path.join(OUT, "kian_msg_captions.mp4"), TITLE, sub)
+    prepend_hook(tmpv["n"], hook_t, os.path.join(OUT, "kian_msg_clean.mp4"), TITLE, sub)
     shutil.rmtree(TMP, ignore_errors=True)
     print("done")
 
