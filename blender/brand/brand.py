@@ -114,9 +114,10 @@ def hook_overlay(W, H, title, sub=None):
     return ov
 
 
-def prepend_hook(video_in, t0, video_out, title, sub=None, secs=4.0):
+def prepend_hook(video_in, t0, video_out, title, sub=None, secs=4.0, hook_src=None):
     """Put the film's most exciting `secs` (from t0 in video_in, with its sound) in front of the whole film,
-    with the film's name written on it. video_in = the finished, branded film (no cover in front)."""
+    with the film's name written on it. video_in = the finished, branded film (no cover in front).
+    hook_src: take the 4 s from another version (e.g. the one without captions, so they don't clash with the name)."""
     import json, os, subprocess, tempfile
     pr = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-of", "json", video_in],
                                    capture_output=True, text=True).stdout)["streams"]
@@ -126,7 +127,7 @@ def prepend_hook(video_in, t0, video_out, title, sub=None, secs=4.0):
     png = os.path.join(tempfile.mkdtemp(), "hook.png")
     hook_overlay(W, Hh, title, sub).save(png)
     fo = secs - 0.2
-    cmd = ["ffmpeg", "-v", "error", "-y", "-ss", str(t0), "-t", str(secs), "-i", video_in, "-i", png, "-i", video_in]
+    cmd = ["ffmpeg", "-v", "error", "-y", "-ss", str(t0), "-t", str(secs), "-i", hook_src or video_in, "-i", png, "-i", video_in]
     fc = (f"[0:v][1:v]overlay=0:0,setsar=1,format=yuv420p,fade=t=out:st={fo}:d=0.2[h];"
           f"[2:v]setsar=1,format=yuv420p[m];")
     if has_a:
