@@ -157,7 +157,7 @@ BAND = {w: armband(CH[w]) for w in ("arian", "lena") + BANDED}
 A_TRACK = [(0.0, (-1.0, -6.0)), (9.4, (-1.0, 3.4)), (19.0, (-1.0, 3.6)), (33.6, (-1.0, 37.0)), (34.4, (-1.0, 37.9)),
            (35.4, (-0.95, 38.2)), (47.4, (-0.95, 38.2)), (52.6, (-0.6, 44.6)), (56.0, (-0.35, 46.5)),
            (58.6, (-0.35, 46.7)), (60.6, (0.45, 48.5)), (C.FILM_END + 1, (0.45, 48.5))]
-L_TRACK = [(0.0, (-0.35, -5.9)), (9.4, (-0.35, 3.5)), (19.0, (-0.35, 3.7)), (20.0, (-0.3, 6.6)), (33.2, (-0.3, 37.4)), (33.6, (-0.35, 37.6)),
+L_TRACK = [(0.0, (0.0, -5.6)), (9.4, (0.0, 3.8)), (19.0, (-0.05, 4.0)), (20.0, (-0.3, 6.6)), (33.2, (-0.3, 37.4)), (33.6, (-0.35, 37.6)),
            (47.4, (-0.35, 37.6)), (52.6, (0.05, 44.6)), (56.0, (0.3, 46.5)), (61.6, (0.3, 46.6)),
            (62.6, (0.42, 47.5)), (63.8, (0.85, 49.15)), (C.FILM_END + 1, (0.85, 49.15))]
 SOLDIER = Vector((-0.25, 47.95, 0))
@@ -633,6 +633,11 @@ for f in range(LIVE0, F1 + 1):
     eye += Vector((0.0, -jolt, -jolt * 0.4))
     tp = resolve(cur)
     want = (tp - eye).normalized()
+    low = -0.88 if (33.8 <= t <= 47.4 or (cur == "band")) else -0.42     # don't stare at my feet
+    if want.z < low:
+        hz = Vector((want.x, want.y, 0))
+        hz = hz.normalized() if hz.length > 1e-4 else Vector((0, 1, 0))
+        want = (hz * math.sqrt(1 - low * low) + Vector((0, 0, low))).normalized()
     d = want if d_prev is None else d_prev.lerp(want, sp).normalized()
     d_prev = d
     if f >= F0 - 1:
@@ -668,7 +673,9 @@ for f in range(LIVE0, F1 + 1):
     # the ice cream: in my right hand, then dropped
     if t < DROP:
         hb0, hb1 = bone_pt(ME, "hand_r"), bone_pt(ME, "hand_r", tail=True)
-        ICE.location = hb1 + (hb1 - hb0).normalized() * 0.02 + Vector((0, 0, 0.05))
+        mh = ME.rig.matrix_world @ ME.rig.pose.bones["hand_r"].matrix
+        palm = mh.to_3x3() @ Vector((0, 0, 1))                    # the palm side of the hand bone
+        ICE.location = hb0.lerp(hb1, 0.75) + palm.normalized() * 0.025 + Vector((0, 0, 0.035))
         ICE.keyframe_insert("location", frame=max(f, 1))
         drop_from = ICE.location.copy()
     # necks
