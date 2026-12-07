@@ -394,14 +394,14 @@ hill = bpy.context.object
 hill.name = "Hill"
 hill.scale = (40, 34, 42)
 hill.data.materials.append(JUNGLE)
-HILLTOP = Vector((-80.0, 30.0, 33.0))
+HILLTOP = Vector((-80.0, 30.0, 41.5))
 LAMP_M, LAMP_E = emit("Hill lamp", (1.0, 0.92, 0.7), 0.0)
-bpy.ops.mesh.primitive_uv_sphere_add(radius=0.9, location=HILLTOP)
+bpy.ops.mesh.primitive_uv_sphere_add(radius=2.4, location=HILLTOP)
 lamp = bpy.context.object
 lamp.name = "Hill lamp"
 lamp.data.materials.append(LAMP_M)
 box(HILLTOP + Vector((0, 0, -4.0)), (0.5, 0.5, 7.0), (0.3, 0.3, 0.32), "Lamp post")
-key_strength(LAMP_E, [(0, 0.0), (T_LAMP, 0.0), (T_LAMP + 0.08, 60.0), (T_LAMP + 0.2, 8.0), (T_LAMP + 0.3, 80.0)])
+key_strength(LAMP_E, [(0, 0.0), (T_LAMP, 0.0), (T_LAMP + 0.08, 30.0), (T_LAMP + 0.2, 4.0), (T_LAMP + 0.3, 40.0)])
 lamp_l = bpy.data.objects.new("Hill lamp light", bpy.data.lights.new("Hill lamp light", "POINT"))
 sc.collection.objects.link(lamp_l)
 lamp_l.location = HILLTOP + Vector((3, 0, 0))
@@ -495,7 +495,7 @@ C_LOG = M("log", (0.32, 0.2, 0.12), 0.05)
 for k in range(5):
     a = k * math.pi / 2.5
     box(FIRE + Vector((0.3 * math.cos(a), 0.3 * math.sin(a), 0.08)), (0.12, 0.9, 0.12), C_LOG, "Log", rot=(0, 0, a))
-FLAME_M, FLAME_E = emit("Flame", (1.0, 0.55, 0.15), 6.0)
+FLAME_M, FLAME_E = emit("Flame", (1.0, 0.42, 0.06), 2.2)
 FLAMES = []
 for k in range(5):
     bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.28 - 0.03 * k, depth=0.9, location=FIRE + Vector((0.12 * math.cos(2 * k), 0.12 * math.sin(2 * k), 0.45)))
@@ -518,7 +518,7 @@ for f in range(fr(NIGHT), N + 1, 2):
     for k, o in enumerate(FLAMES):
         o.scale = (1.0, 1.0, 0.8 + 0.35 * math.sin(11 * t + 2 * k))
         o.keyframe_insert("scale", frame=f)
-RADIO = Vector((-16.9, 7.5, G))
+RADIO = Vector((FIRE.x + 1.1, FIRE.y - 1.5, G))     # beside me, in reach (not behind the fire)
 C_RADIO = M("radio", (0.1, 0.1, 0.11), 0.05)
 radio = box(RADIO + Vector((0, 0, 0.1)), (0.08, 0.05, 0.2), C_RADIO, "Radio", rot=(math.radians(-15), 0, math.radians(30)), bevel=0.01)
 box(RADIO + Vector((0.02, 0, 0.27)), (0.012, 0.012, 0.16), C_RADIO, "Radio aerial", rot=(math.radians(-15), 0, math.radians(30)))
@@ -678,13 +678,13 @@ R_TEA = (-19.0, 13.6)
 R_CAPT = (-18.4, 10.4)
 # the confession
 K_KAV = (-23.4, 9.0)
-K_ME = (-22.5, 9.05)
+K_ME = (-21.7, 9.05)
 K_DAN = (-22.3, 10.3)
 K_SARA = (-22.6, 7.7)
 K_TEA = (-23.9, 10.1)
 # night, around the fire (seated on the sand)
 N_ME = (FIRE.x + 0.3, FIRE.y - 2.4)
-N_SEAT = {"daniel": (FIRE.x - 1.1, FIRE.y - 2.0), "sara": (FIRE.x + 1.5, FIRE.y - 1.9), "teacher": (FIRE.x - 2.2, FIRE.y + 0.2),
+N_SEAT = {"daniel": (FIRE.x - 1.1, FIRE.y - 2.0), "sara": (FIRE.x + 2.0, FIRE.y - 0.9), "teacher": (FIRE.x - 2.2, FIRE.y + 0.2),
           "s4": (FIRE.x - 1.6, FIRE.y + 1.8), "captain": (FIRE.x + 1.3, FIRE.y + 1.4), "attendant": (FIRE.x + 2.3, FIRE.y + 0.2),
           "kaveh": (FIRE.x - 3.4, FIRE.y + 2.6)}
 B_EDGE = (X_EDGE - 2.6, -1.5)                 # Bardia at the water's edge
@@ -707,7 +707,7 @@ hold("arian", "kneeling_idle", T("15_arian_notny") - 2.0, CUT2, W3(K_ME, G), hea
 hold("arian", "sitting_idle", CUT2, END + 0.2, W3(N_ME, G + SITZ), heading(N_ME, FIRE), loop=True, speed=0.5)
 
 # --- Daniel: kneels in the aisle beside me and shakes me; follows me out; the beach; the confession; the fire
-DX, DY = AX + 0.62, AY + 0.1
+DX, DY = AX + 0.85, AY + 0.1
 hold("daniel", "kneeling_idle", 0.0, S_SLIDE + 0.6, cpos(DX, DY), heading((DX, DY), (AX, AY)) + FWD, loop=True)
 move("daniel", "walking", S_SLIDE + 0.6, T("04_att_jump"), cpos(DX, DY)[:2], cpos(0.0, rowy(3))[:2], z=cpos(0.0, rowy(3))[2], speed=0.9)
 move("daniel", "walking", T("04_att_jump"), T("04_att_jump") + 3.0, cpos(0.0, rowy(3))[:2], cpos(*A_DOOR)[:2], z=cpos(*A_DOOR)[2], speed=0.9)
@@ -723,7 +723,8 @@ hold("daniel", "sitting_idle", CUT2, END + 0.2, W3(N_SEAT["daniel"], G + SITZ), 
 
 # --- Sara: in 6A (two seats left of me), crying; out; the beach; brushes the sand; the confession; the fire
 SX, SY = spot("6A")
-hold("sara", "sitting_idle", 0.0, S_SLIDE + 1.0, cpos(SX, SY), FWD + 15, loop=True, speed=0.6, src_from=1.3)
+S_KN = (0.25, AY + 1.0)                      # she kneels in the aisle in front of me, facing me
+hold("sara", "kneeling_idle", 0.0, S_SLIDE + 1.0, cpos(*S_KN), heading(S_KN, (AX, AY)) + FWD, loop=True, src_from=1.3)
 hold("sara", "breathing_idle", S_SLIDE + 1.0, CUT1, FAR, 0, loop=True)
 hold("sara", "breathing_idle", CUT1, T("11_sara_asphalt") - 5.0, W3(B_SARA, G), heading(B_SARA, B_CAPT), loop=True)
 move("sara", "walking", T("11_sara_asphalt") - 5.0, T_REVEAL - 0.6, B_SARA, R_SARA, z=G, speed=1.0)
@@ -758,7 +759,7 @@ hold("teacher", "sitting_idle", CUT2, T("21_teacher_still") - 0.4, W3(N_SEAT["te
 hold("teacher", "sitting_talking", T("21_teacher_still") - 0.4, END + 0.2, W3(N_SEAT["teacher"], G + SITZ - 0.07), heading(N_SEAT["teacher"], N_ME), src_from=2.0, loop=True, blend=6)
 
 # --- Kaveh: held in the galley, terrified; on the beach beside the teacher; sits on the sand for the confession
-hold("kaveh", "terrified", 0.0, CUT1, cpos(*KAV_C), heading(KAV_C, TEA_C) + FWD + 40, loop=True, src_from=3.0)
+hold("kaveh", "terrified", 0.0, CUT1, cpos(*KAV_C), heading(KAV_C, A_Q) + FWD, loop=True, src_from=3.0)
 hold("kaveh", "nervously_look_around", CUT1, T("15_arian_notny") - 4.0, W3(B_KAV, G), heading(B_KAV, B_ME), loop=True)
 move("kaveh", "walking", T("15_arian_notny") - 4.0, T("15_arian_notny") - 1.4, B_KAV, (K_KAV[0] + 0.1, K_KAV[1]), z=G, speed=0.8)
 hold("kaveh", "sitting_idle", T("15_arian_notny") - 1.4, T("16_kaveh_paper") - 0.2, W3(K_KAV, G + SITZ), heading(K_KAV, K_ME), loop=True, blend=8)
@@ -766,7 +767,7 @@ hold("kaveh", "sitting_talking", T("16_kaveh_paper") - 0.2, CUT2, W3(K_KAV, G + 
 hold("kaveh", "sitting_idle", CUT2, END + 0.2, W3(N_SEAT["kaveh"], G + SITZ), heading(N_SEAT["kaveh"], FIRE), loop=True, speed=0.4)
 
 # --- Behrad (s4): near the front in the cabin, out early; the beach; at the fire
-hold("s4", "breathing_idle", 0.0, CUT1, cpos(0.15, rowy(2) - 0.2), FWD + 180, loop=True, speed=0.8)
+hold("s4", "breathing_idle", 0.0, CUT1, cpos(-0.75, rowy(1) + 0.25), FWD + 130, loop=True, speed=0.8)
 hold("s4", "breathing_idle", CUT1, T("09_behrad_missing") - 0.4, W3(B_BEH, G), heading(B_BEH, B_ATT), loop=True)
 hold("s4", "looking_around", T("09_behrad_missing") - 0.4, CUT2, W3(B_BEH, G), heading(B_BEH, B_ME), loop=True, blend=6)
 hold("s4", "sitting_idle", CUT2, T("20_behrad_power") - 0.4, W3(N_SEAT["s4"], G + SITZ), heading(N_SEAT["s4"], FIRE), loop=True, speed=0.5)
