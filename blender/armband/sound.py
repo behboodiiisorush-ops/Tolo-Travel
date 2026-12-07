@@ -14,6 +14,8 @@ T = np.arange(N) / SR
 rng = np.random.default_rng(7)
 L = np.zeros(N)
 R = np.zeros(N)
+VL = np.zeros(N)                            # voices go on their own bus: the beds duck under them
+VR = np.zeros(N)
 
 
 def load(path):
@@ -30,15 +32,16 @@ def sm(a, b, t):
     return x * x * (3 - 2 * x)
 
 
-def put(x, t0, gain=1.0, pan=0.0):
+def put(x, t0, gain=1.0, pan=0.0, bus=None):
+    BL, BR = bus if bus else (L, R)
     i = int(t0 * SR)
     if i >= N or i + len(x) <= 0:
         return
     j = max(0, -i)
     x = x[j:N - i] * gain
     i = max(i, 0)
-    L[i:i + len(x)] += x * (1 - max(0, pan))
-    R[i:i + len(x)] += x * (1 + min(0, pan))
+    BL[i:i + len(x)] += x * (1 - max(0, pan))
+    BR[i:i + len(x)] += x * (1 + min(0, pan))
 
 
 def bed(name, t0, t1, gain, fade=1.0, pan=0.0):
@@ -73,38 +76,56 @@ def score():
     return (pulse * 0.35 + drone * 0.18 + strings) * k
 
 
+def onepole(x, fc):
+    a = np.exp(-2 * np.pi * fc / SR)
+    y = np.empty_like(x)
+    acc = 0.0
+    # vectorised one-pole low-pass via scipy-free recursion in chunks
+    from itertools import accumulate
+    y[:] = list(accumulate(x, lambda p, v: a * p + (1 - a) * v))
+    return y
+
+
 def voice(f, t0, who):
+    """trimmed (speech starts on its caption), loud and bright: peak-normalised, presence lifted, a little drive"""
     x = load(os.path.join(HERE, "voices", f))
-    gain = {"man": 0.75, "soldier": 1.0}.get(who, 1.05)
-    pan = {"man": -0.3, "soldier": 0.15}.get(who, 0.0)
-    put(x, t0, gain, pan)
+    e = np.abs(x)
+    i0 = max(0, int(np.argmax(e > e.max() * 0.05)) - int(0.03 * SR))
+    x = x[i0:] / (e.max() + 1e-9)
+    x = x + 0.6 * (x - onepole(x, 1800.0))                 # presence: lift above ~2 kHz
+    x = x - onepole(x, 90.0)                               # no rumble
+    x = np.tanh(1.6 * x) / np.tanh(1.6)                    # gentle drive, keeps shouts up front
+    gain = {"man": 0.8, "soldier": 1.0}.get(who, 1.0)
+    pan = {"man": -0.3, "soldier": 0.1}.get(who, 0.0)
+    put(x, t0, gain, pan, bus=(VL, VR))
 
 
 def main():
     # before the war: a calm evening street
-    bed("cw_fx_city_amb", 0.0, C.FIRE + 1.0, 0.16, fade=0.6)
-    bed("ht_crowd_murmur", 0.0, C.FIRE + 0.5, 0.12, fade=0.6)
+    bed("cw_fx_city_amb", 0.0, C.FIRE + 1.0, 0.4, fade=0.6)
+    bed("ht_crowd_murmur", 0.0, C.FIRE + 0.5, 0.3, fade=0.6)
     # the first whistle and the first fire
     whistle(C.WHISTLE)
     boom(C.FIRE, 0.9)
     put(SFX["cw_fx_impacts"], C.FIRE + 0.4, 0.6)
     # war: alarm, sirens, battle far away, the crowd in panic
     bed("cw_fx_alert", C.FIRE + 0.8, C.FIRE + 5.8, 0.35)
-    bed("sh6_fx_siren", C.FIRE + 1.5, C.BLACK, 0.22, fade=2.0, pan=0.4)
-    bed("cw_fx_battle", C.FIRE + 0.5, C.BLACK, 0.3, fade=2.0)
-    bed("ht_crowd_panic", C.FIRE + 1.0, C.BLACK, 0.65, fade=1.5)
-    bed("sh6_fx_adults_amb", C.DOOR - 2, C.BLACK, 0.7, fade=1.5, pan=-0.3)      # the crowd at the barrier
+    bed("sh6_fx_siren", C.FIRE + 1.5, C.BLACK, 0.4, fade=2.0, pan=0.4)
+    bed("cw_fx_battle", C.FIRE + 0.5, C.BLACK, 0.55, fade=2.0)
+    bed("ht_crowd_panic", C.FIRE + 1.0, C.BLACK, 1.0, fade=1.5)
+    bed("ht_crowd_panic", C.FIRE + 4.0, C.BLACK, 0.6, fade=1.5, pan=0.5)          # a second wave on the right
+    bed("sh6_fx_adults_amb", C.DOOR - 2, C.BLACK, 0.95, fade=1.5, pan=-0.3)      # the crowd at the barrier
     # fire keeps falling: whistles and booms all the way, a near one when Lena falls
     t = C.FIRE + 3.0
     while t < C.BLACK - 3:
         whistle(t - 0.8, gain=0.12)
-        boom(t, rng.uniform(0.35, 0.65), rng.uniform(-0.6, 0.6))
-        t += rng.uniform(3.0, 5.5)
+        boom(t, rng.uniform(0.6, 1.0), rng.uniform(-0.6, 0.6))
+        t += rng.uniform(2.2, 4.0)
     whistle(C.HIT - 0.9, gain=0.3)
-    boom(C.HIT, 1.2)
+    boom(C.HIT, 1.6)
     put(SFX["cw_fx_impacts"], C.HIT + 0.2, 0.9)
     # running: our feet and the crowd's
-    bed("cw_fx_alley_run", C.RUN, C.HIT, 0.5, fade=0.4)
+    bed("cw_fx_alley_run", C.RUN, C.HIT, 0.7, fade=0.4)
     bed("sh6_fx_kids_run", C.RUN + 1, C.HIT, 0.3, fade=0.4, pan=0.3)
     bed("cw_fx_alley_run", C.UP, C.DOOR + 1, 0.3, fade=0.5)                        # limping on
     # my heart from the moment the soldier sees her to the count
@@ -114,19 +135,26 @@ def main():
     L[:] += m
     R[:] += m
     # around the count the world goes quiet so the numbers land
-    duck = 1 - 0.6 * sm(C.COUNT[0] - 1.5, C.COUNT[0], T)
-    L[:] *= duck
-    R[:] *= duck
+    duck = 1 - 0.4 * sm(C.COUNT[0] - 1.5, C.COUNT[0], T)
     for a, b, w, t_, f in C.LINES:
         if f:
             voice(f, a, w)
+    # the war ducks under every line (not the whole film): follow the voice envelope
+    env = np.abs(VL) + np.abs(VR)
+    k = int(0.25 * SR)
+    env = np.convolve(env, np.ones(k) / k, mode="same")
+    env = np.clip(env / (env.max() * 0.35), 0, 1)
+    duck = duck * (1 - 0.3 * env)
+    L[:] = L * duck + VL * 0.95
+    R[:] = R * duck + VR * 0.95
     # black: everything cut, one sting under the question
     cut = 1 - sm(C.BLACK, C.BLACK + 0.06, T)
     L[:] *= cut
     R[:] *= cut
     put(SFX["ht_end_sting"], C.BLACK + 0.3, 0.6)
-    peak = max(np.abs(L).max(), np.abs(R).max())
-    st = np.stack([L, R], 1) / peak * 0.89
+    st = np.stack([L, R], 1)
+    st = st / np.percentile(np.abs(st), 99.9)               # loud master: soft-limit the peaks instead of
+    st = np.tanh(st * 0.85) * 0.95                           # turning everything down for one explosion
     os.makedirs(os.path.join(HERE, "out"), exist_ok=True)
     out = os.path.join(HERE, "out", "armband_mix.wav")
     with wave.open(out, "wb") as w:

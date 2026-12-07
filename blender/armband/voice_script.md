@@ -1,83 +1,83 @@
-# «آرم‌بند سفید» — متن صداها (ElevenLabs v3)
+# «آرم‌بند سفید» — متن صداها (ElevenLabs v4)
 
-هر خط یک بلوک جدا برای کپی. حالت گفتن داخل [ ] به انگلیسی است. زمان هر خط کنارش.
+هر خط یک بلوک جدا برای کپی. حالت گفتن داخل [ ] به انگلیسی است. زمان شروع هر خط کنارش.
 
-## لنا
-`lena_1` (2.0s)
+## لنا — Amitis
+`lena_1` (1.3s)
 ```
-[playful] [laughing] آرین، بستنی‌ت داره آب می‌شه!
+[laughing] [playful] آرین! بستنیت داره آب می‌شه!
 ```
-`lena_2` (11.0s)
+`lena_2` (10.6s)
 ```
-[confused] [uneasy] این صدای چی بود؟
+[gasps] [frightened] این... این صدای چی بود؟!
 ```
-`lena_3` (27.0s — در حال دویدن)
+`lena_3` (24.6s)
 ```
-[out of breath] [scared] آرین... آرم‌بندت هست؟ فقط اینا رو راه می‌دن.
+[out of breath] [panicked] آرین! آرْم‌بَندت هست؟! [shouting] فقط اینا رو راه می‌دن!
 ```
-`lena_4` (36.2s)
+`lena_4` (35.8s)
 ```
-[crying out in pain] پام! آرین... پام!
+[screaming in pain] آی! پام! [sobbing] آرین... پام!!
 ```
-`lena_5` (40.4s)
+`lena_5` (40.2s)
 ```
-[crying] [panicked] آرم‌بندم... سوخت. افتاد توی آتیش.
+[crying hysterically] آرْم‌بَندم... سوخت! [sobbing] افتاد توی آتیش!
 ```
 `lena_6` (68.0s)
 ```
-[begging] [crying] تو رو خدا... پام زخمیه.
+[begging] [crying] تو رو خدا! [sobbing] پام زخمیه!
 ```
-`lena_7` (80.4s)
+`lena_7` (80.2s)
 ```
-[whispers] [crying] نه آرین... نده.
+[sobbing] [desperate] نه آرین... نه! [crying out] نده!!
 ```
 
-## آرین
-`arian_1` (5.2s)
+## آرین — Javid
+`arian_1` (5.4s)
 ```
-[warm] [smiling] بیا، نصفش مال تو.
+[laughs] [cheerful] بیا، نصفش مال تو!
 ```
 `arian_2` (19.0s)
 ```
-[shouting] [panicked] لنا، دستمو ول نکن!
+[shouting] [panicked] لِنا! دستمو ول نکن!!
 ```
 `arian_3` (30.0s)
 ```
-[out of breath] هست. بدو!
+[out of breath] [shouting] هست! بدو! بدو!!
 ```
-`arian_4` (43.0s)
+`arian_4` (45.0s)
 ```
-[urgent] [trying to stay calm] اشکال نداره. پاشو بریم، پاشو!
+[urgent] [out of breath] اشکال نداره! [shouting] پاشو بریم! پاشو!
 ```
-`arian_5` (58.6s)
+`arian_5` (58.4s)
 ```
-[whispers] [urgent] لنا، بیا پشت من. نمی‌بینه.
+[urgent whisper] [scared] لِنا! بیا پشت من... نمی‌بینه!
 ```
 
-## سرباز دمِ در
+## سرباز دمِ در — خشن
 `soldier_1` (53.0s)
 ```
-[shouting] [commanding] فقط آرم‌بند سفید! بقیه برگردید عقب!
+[shouting] [commanding] فقط آرْم‌بَند سفید! [yelling] بقیه برگردید عقب!
 ```
 `soldier_2` (65.0s)
 ```
-[angry] [shouting] تو! آرم‌بندت کو؟ برو بیرون!
+[furious] [shouting] تو! آرْم‌بَندت کو؟! [yelling] برو بیرون!
 ```
-`soldier_3` (71.0s)
+`soldier_3` (72.1s)
 ```
-[cold] [slowly] اگه می‌خوای این اینجا بمونه، آرم‌بندتو بده به اون... و خودت برو بیرون.
+[cold] [menacing] اگه می‌خوای این اینجا بمونه، آرْم‌بَندتو بده به اون... [harsh] و خودت برو بیرون.
 ```
 `soldier_4` (84.0s)
 ```
-[cold] [counting] یک...
+[cold] [menacing] یِک...
 ```
 `soldier_5` (87.0s)
 ```
-[cold] [counting] دو...
+[cold] [louder] دو...
 ```
 
-## یه مرد توی خیابون
+## یه مرد توی خیابون — Farshad
 `man_1` (15.6s)
 ```
-[shouting] [panicked] برید پناهگاه! همه برید پناهگاه!
+[screaming] [terrified] برید پناهگاه!! همه برید پناهگاه!
 ```
