@@ -183,7 +183,7 @@ AR_DOOR = (-0.55, -2.6)
 KI_SEAT = (0.45, 0.78)
 KI_DOOR = (-0.45, -2.15)
 KI_PUSH = (0.5, -2.45)
-KI_HIT = (0.12, -2.5)          # where his hands reach me
+KI_HIT = (0.32, -2.5)          # where his hands reach me
 GU_SEAT = (0.62, -2.35)
 GU_GIVE = (0.05, -1.6)
 GU_WAIT = (0.62, -1.45)
@@ -299,7 +299,8 @@ LOOK = [
     (21.1, DOOR_C, 0.5),
     (23.4, CLOUDS_DOWN, 0.7),             # «وای... چقدر بلنده!»
     (26.5, PACK_IN_HANDS, 0.4),           # «هنوز چترم رو نبستم!»
-    (27.3, head_of("kian"), 0.6),         # «می‌دونم...» — the push
+    (27.3, head_of("kian"), 0.6),         # «می‌دونم...»
+    (PUSH - 0.4, bone_pt("kian", "spine_02"), 0.3),   # the push: his hands come at me
 ]
 
 # packs and camera: one pass over the frames
@@ -396,8 +397,6 @@ def level(who, t):
 def look_target(who, f, t):
     me = EYE[f]
     if who == "kian":
-        if 19.5 < t < 21.6 or 21.6 < t < 24.0 and t > 23.3:
-            return DOOR_C + Vector((-2.0, 0, -0.4))
         return me
     if who == "guard":
         if t < 10.4:
