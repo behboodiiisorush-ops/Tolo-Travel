@@ -12,7 +12,7 @@ TAIL = 4.0                                   # question card
 N = int((END + TAIL) * SR)
 ARIAN = f"rubberband=pitch={2 ** (-4 / 12):.5f}:formant=preserved"
 ST = lambda n: f"rubberband=pitch={2 ** (n / 12):.5f}:formant=preserved"
-EL_CHAIN = {"kian": ST(2), "think": ST(2) + ",aecho=0.8:0.5:35:0.18", "man": "anull", "me": ST(2)}
+EL_CHAIN = {"kian": "anull", "think": "aecho=0.8:0.5:35:0.18", "man": "anull", "me": "anull"}   # eleven_v3 + language fa: no pitch (it bends the accent)
 BEHIND = {"danial": -4.0, "kazemi": -4.0, "me": 0.0}   # behind the class door: a little quieter, voice untouched
 
 
@@ -61,6 +61,11 @@ for i, (a, b, who, txt) in enumerate(LINES):
     nz = np.nonzero(np.abs(x) > 0.01)[0]
     if len(nz):
         x = x[max(0, nz[0] - int(0.03 * SR)):]
+    if p == el:                                            # v3 takes can end with a long silence + a click: cut at the first ≥0.5 s gap
+        nz = np.nonzero(np.abs(x) > 0.01)[0]
+        gaps = np.nonzero(np.diff(nz) > int(0.5 * SR))[0]
+        if len(gaps) and np.abs(x[nz[gaps[0] + 1]:]).max() < 0.15:   # only when what follows is not speech
+            x = x[:nz[gaps[0]] + int(0.08 * SR)]
     put(voice, x, a, BEHIND.get(who, 0.0), fade_out=0.02)
 
 
