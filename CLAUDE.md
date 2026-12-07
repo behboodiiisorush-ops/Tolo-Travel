@@ -27,21 +27,22 @@
 ## Rules the user set
 - No hijab on anyone. No flags, emblems, logos or anything that ties a shot to a real place.
 - The story never depends on the audience; a film may end with one question to the viewer.
-- **Voices and sound effects always come from ElevenLabs** (the connected ElevenLabs MCP tools, `mcp__ElevenLabs__*`).
-  **Only the Persian voices already in the user's ElevenLabs account** (`creative_list_voices`, languages=["fa"]):
-  Aidin Podcast, Amin.GS, Amitis, Aramofen, Aran - Parsi, Arash, Danesh, Farshad, Hengameh, Javid, Mard, Mitra,
-  MohammadHossein, Najib, Omid, Rashnow, Sara, amir, mohsen, «خشن», «معلم» (every Persian voice in his saved list).
-  One fixed voice per character, reused across films. Never a non-Persian voice (German/English…), never design or
-  save a new voice, and do not
-  use the Claude-designed voices (ZC Arin/Mark/Nika, Wagon-Mom, Wagon-Rahim). If no listed voice fits, ask the user.
-  When the user sends their own recording, use it (cut per line). Keep lips on the lines, fit captions to the real
-  lengths, and keep a version without sound. If the ElevenLabs tools are not available in a chat, tell the user.
-- **Voice cast (the user, 27 Nov — same as «واگن آخر ۲»), for every film:** boy / narrator / young male = Mard
-  (vJZ82xJdoy9JqX5RmoBD, +2 st with formant=preserved for a child); second boy = Arash (Mn0jJ3FC9Ijz7lQe8ELI, +3 st);
-  girl / young woman = Rashnow (g36FEKq8A536osj4GuaD); mom / adult woman = Wagon-Mom (CW1H0ECNiIvEZCNLa1az, allowed
-  by the user); old man / driver / rough adult male = Wagon-Rahim (41Jt86rYN2Yqnjt1W6hi). eleven_multilingual_v2.
-  To re-voice a finished film: never re-render — regenerate the lines, fit each to the old line's window, re-mix and
-  mux onto the existing video.
+- **Voices and sound effects always come from ElevenLabs** (the connected ElevenLabs MCP tools, `mcp__ElevenLabs__*`):
+  Claude generates every spoken line **ONLY with the 27 voices in `blender/voice_previews/VOICES.md`** (user, 7 Dec 2026 —
+  the final, permanent list for every chat and every film): young men Arash, Amin.GS, Aramofen, Danesh, Farshad, Irani,
+  Meisam, amir, Aiden Azad; women Sara, Rashnow, Amitis, Aylin, Bellina, Aida, Hengameh, Leili, NadiaFarsi; older men Mard,
+  Javid, Kasra, MohammadHossein, Peyman, mohsen, Aidin Podcast, Omid, Amir Kiani. **No other voice and no other accent** —
+  not Wagon - Mom/Rahim, Hamid, Behdad, Sorena, Najib, Aran, Pahlevan…, «خشن», «معلم», Mitra, no designed/saved voice.
+  Take each voice_id from VOICES.md. The user picks the voice per character from the free previews there.
+  When redoing voices, only replace the audio on the existing film (fit each line to the old line's length). Films voiced otherwise get their lines regenerated with these voices (one fixed voice per
+  character, never a voice_id from memory) and every sound effect
+  (no synthesised numpy effects any more). Keep `talking=True` lip movement on the lines in `captions.py` and fit
+  captions + lips to the generated lengths. Also keep a version without sound. If the ElevenLabs tools are not
+  available in a chat, say so to the user instead of falling back silently.
+- **Save the user's ElevenLabs credits (user, 7 Dec):** never generate test/sample lines to audition voices. To let the user
+  choose a voice, send the free ElevenLabs preview clips (`preview_url` from `creative_list_voices`, kept in
+  `blender/voice_previews/`) or lines already generated for earlier films. Generate speech only for the final lines, once,
+  with the voice the user picked from the Persian voices in their account.
 - **Voices must be clear and easy to understand** (the user rejected «واگن آخر ۶» v1): for Persian use
   `eleven_multilingual_v2` (much clearer than v3; put emotion in punctuation/wording since v2 ignores [tags]),
   loudness-match every line (`loudnorm=I=-16`), pitch child voices gently with `formant=preserved` (≤ +3 st),
