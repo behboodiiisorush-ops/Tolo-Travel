@@ -62,6 +62,12 @@
   (~35 % opacity) and moves: it bobs up and down along the left edge, sways and rocks a little; «Agetobudi» is written
   fixed and small in the bottom-right corner of every frame. Never the fixed logo again.
   Never show «ساخته شده توسط بلندر» or "Blender" on screen (the user removed it), closing cards included.
+- **4-second hook first (the user, 2026-12-07 — every video, all chats):** every delivered version starts with the film's
+  most exciting ~4 s (picture + its own sound) with the film's name big on it, and only then the whole video from the
+  beginning. Use `prepend_hook(mp4_in, t0, mp4_out, title, sub, secs=4.0)` from `blender/brand/brand.py` (cut from the
+  finished, branded video; no re-render).
+- **The video's name as the chat title (the user, 2026-12-07):** while making a video, set this chat's title to
+  "🎬 <name of the video>" with `set_session_title`.
 - Voice scripts: give each line in its own copyable block, per speaker. Put the delivery (how to say it)
   inside the line as ElevenLabs v3 audio tags in square brackets, in English, e.g. `[whispers]`, `[shouting]`,
   `[scared]`, `[sighs]` — ElevenLabs performs these and does not read them aloud. Never write the delivery
