@@ -61,15 +61,16 @@
   Never spend credits on test lines to audition voices: send the free previews in `blender/voice_previews/{boy,girl,man}/`
   (list: `blender/voice_previews/VOICES.md`) and generate each final line once, with the voice the user picked.
 - **PERSIAN LOCK (the user, 7 Dec 2026 — every chat, every film, every spoken line):** every ElevenLabs speech line is
-  generated with `language_code: "fa"`. Without it, eleven_multilingual_v2 read our lines with a Hindi / Spanish /
-  Pashto / Arabic accent even with the allowed Persian voices («پیامِ کیان ۲», Whisper detected hi/es/ps/ar), and the
-  user rejected it. `creative_generate_speech` has no language field, so never use it for lines. Do this instead:
+  generated with **`model_id="eleven_v3"` + `language_code: "fa"`**. eleven_multilingual_v2 does NOT support Persian
+  (its language_code list has no `fa`, the call fails) and read our lines with a Hindi / Spanish / Pashto / Arabic
+  accent even with the allowed Persian voices («پیامِ کیان ۲», Whisper detected hi/es/ps/ar); the user rejected it.
+  Never use eleven_multilingual_v2 for Persian lines. `creative_generate_speech` has no language field, so never use it for lines. Do this instead:
   `creative_update_node(flow_id, node_id=<a tts node>, prompt=<line>, voice_id=<from VOICES.md>,
-  model_id="eleven_multilingual_v2", model_parameters={"voice_id": <id>, "language_code": "fa"})`, then
+  model_id="eleven_v3", model_parameters={"voice_id": <id>, "language_code": "fa"})`, then
   `creative_run_flow_nodes(flow_id, [node_id], generations_count=1)` (create the tts node once with
   `creative_add_flow_node`, or reuse an existing tts node of the film's flow). No pitch shift on these voices
   (it also bends the accent). Before delivery run faster-whisper language detection on every speaker's lines joined
-  together: each must come out `fa` (≥ 0.9); any line that is not Persian is regenerated (with `fa`) before the user hears it.
+  together: each must come out `fa` (≥ 0.9; a speaker whose only line is a name can't be judged — check its fa transcript); any line that is not Persian is regenerated (with `fa`) before the user hears it. Trim v3's trailing silence.
 - **Persian Voice Enforcement (permanent, the user's rule since 2026-12-05):** every voice in every project
   (narration, dubbing, voice cloning, voice changer, any speech) is **Iranian Persian only, standard Tehrani accent**,
   natural and native, with no foreign trace. Never Afghan / Dari / Tajik / Pashto or any other country's Persian or
