@@ -40,3 +40,20 @@ GET_OFF = (103.5, 112.0)        # we step off into the dark road
 MUSIC = "sfx/music_full.wav"   # quiet mysterious bed all film, rises to a hit at 69.4 s (music.py)
 # kids' lines (v4, scared/whispered) — me_3 and me_4 kept from the clear neutral take (v4 take was garbled in whisper)
 QUESTION = "تو بودی خودت دنبالش می‌رفتی؟"
+
+# ------------------------------------------------------------------ beats used by the scene (film.py) and the sound
+ME_STAND, ME_WALK = 7.6, 9.9          # I get up and go to the back
+MAHSA_STAND, MAHSA_WALK = 8.6, 10.9
+PICK = 14.3                           # picking_up starts; the hand is lowest (pulls the phone) 2.25 s later
+SIT_DOWN = (28.2, 29.0)               # I step to the back seat and sit (reverse sit_to_stand from 29.0)
+MAHSA_SIT = (28.7, 30.1)
+EAR = [(31.9, 32.6, 47.9, 48.6), (59.9, 60.6, 73.3, 74.0)]   # my phone at the ear (up from, at, down from, down)
+SWAP = [(30.4, "mine"), (83.9, "kian"), (95.5, "mine")]      # which phone is in my right hand
+MAHSA_UP, ME_UP = 102.6, 103.8        # we stand up and get off by the middle door
+DOOR_OPEN = 104.0
+HOLD = 109.6                          # post holds this frame to the end (rendered frames stop here)
+RENDER_LAST = int(round(HOLD * 24)) + 2
+
+
+def speaking(who, t, pad=0.0):
+    return any(a - pad <= t <= b + pad for a, b, w, _, _ in LINES if w == who)

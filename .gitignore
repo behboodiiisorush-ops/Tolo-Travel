@@ -83,3 +83,8 @@ blender/shelter3/test/
 blender/shelter3/voices/fitted/
 blender/shelter3/*.blend
 blender/shelter3/*.blend1
+blender/night_bus2/frames/
+blender/night_bus2/test/
+blender/night_bus2/post_tmp/
+blender/night_bus2/cast_bus2.blend
+blender/night_bus2/__pycache__/
