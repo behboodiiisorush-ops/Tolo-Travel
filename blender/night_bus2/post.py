@@ -89,7 +89,7 @@ def notification(img, t):
         ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
         d = ImageDraw.Draw(ov)
         x0, x1, h = 40, W - 40, 230
-        y0 = int(-h + (h + 60) * u)
+        y0 = int(-h + (h + 250) * u)
         sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
         ImageDraw.Draw(sh).rounded_rectangle((x0 + 6, y0 + 10, x1 + 6, y0 + h + 10), 36, fill=(0, 0, 0, 120))
         ov = Image.alpha_composite(ov, sh.filter(ImageFilter.GaussianBlur(12)))
@@ -114,7 +114,7 @@ def call_screen(img, t):
         ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
         d = ImageDraw.Draw(ov)
         x0, x1, h = 40, W - 40, 210
-        y0 = int(-h + (h + 60) * u)
+        y0 = int(-h + (h + 250) * u)
         d.rounded_rectangle((x0, y0, x1, y0 + h), 40, fill=(28, 28, 32, 240))
         fa(d, (x1 - 50, y0 + 60), head, font(56), (255, 255, 255, 255), anchor="rm")
         dots = "." * (1 + int(t * 2) % 3)
