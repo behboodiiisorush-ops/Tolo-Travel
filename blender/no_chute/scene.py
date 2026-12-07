@@ -99,6 +99,9 @@ def fall(tau):
 # ================================================================ the jet
 
 
+CEIL = 1.95
+
+
 def build_cabin():
     cream = toon("Leather", (0.9, 0.8, 0.62), 0.08)
     wood = toon("Walnut", (0.42, 0.24, 0.12), 0.12)
@@ -108,13 +111,13 @@ def build_cabin():
     dark = toon("Cockpit dark", (0.12, 0.12, 0.14), 0.1)
     glass = glass_mat()
     box((0, 0.5, -0.05), (2.1, 10.5, 0.1), carpet, "Cabin floor")
-    box((0, 0.5, 1.95), (2.1, 10.5, 0.1), wall, "Cabin ceiling")
-    box((0, 0.5, 1.88), (0.5, 9.0, 0.03), glow_mat("Ceiling light", (1.0, 0.92, 0.75), 0.9), "Ceiling light")
+    box((0, 0.5, CEIL), (2.1, 10.5, 0.1), wall, "Cabin ceiling")
+    box((0, 0.5, CEIL - 0.07), (0.5, 9.0, 0.03), glow_mat("Ceiling light", (1.0, 0.92, 0.75), 0.9), "Ceiling light")
     for sx in (-1, 1):
         x = sx * 1.02
         box((x, 0.5, 0.35), (0.06, 10.5, 0.7), wall, "Lower wall")
         box((x - sx * 0.03, 0.5, 0.72), (0.04, 10.5, 0.04), gold, "Gold line")
-        box((x, 0.5, 1.7), (0.06, 10.5, 0.5), wall, "Upper wall")
+        box((x, 0.5, (1.45 + CEIL) / 2), (0.06, 10.5, CEIL - 1.45), wall, "Upper wall")
         for y in [v * 0.9 - 3.6 for v in range(9)]:
             if sx < 0 and -3.2 < y < -2.0:
                 continue                               # the door
@@ -149,7 +152,9 @@ def build_cabin():
     # bulkhead to the cockpit with an open door
     for sx in (-1, 1):
         box((sx * 0.7, 3.6, 0.95), (0.6, 0.08, 1.9), wall, "Bulkhead")
-    box((0, 3.6, 1.8), (0.8, 0.08, 0.3), wall, "Bulkhead top")
+    box((0, 3.6, (1.65 + CEIL) / 2), (0.8, 0.08, CEIL - 1.65), wall, "Bulkhead top")
+    for sx in (-1, 1):
+        box((sx * 0.7, 3.6, (1.9 + CEIL) / 2), (0.6, 0.08, max(0.01, CEIL - 1.9)), wall, "Bulkhead high")
     # cockpit: dark panel, windshield with sky
     box((0, 5.3, 0.7), (1.8, 0.6, 0.5), dark, "Instrument panel")
     for k in range(10):
@@ -159,8 +164,8 @@ def build_cabin():
     for sx in (-1, 1):
         box((sx * 0.35, 4.6, 0.45), (0.5, 0.5, 0.12), dark, "Pilot seat")
         box((sx * 0.35, 4.35, 0.85), (0.5, 0.1, 0.8), dark, "Pilot seat back")
-    box((0.1, 3.5, 1.85), (0.22, 0.05, 0.12), dark, "Cabin speaker")
-    bpy.ops.object.light_add(type="AREA", location=(0, 0.5, 1.85))
+    box((0.1, 3.5, CEIL - 0.1), (0.22, 0.05, 0.12), dark, "Cabin speaker")
+    bpy.ops.object.light_add(type="AREA", location=(0, 0.5, CEIL - 0.1))
     lt = bpy.context.object
     lt.data.size, lt.data.size_y = 1.6, 8.0
     lt.data.shape = "RECTANGLE"

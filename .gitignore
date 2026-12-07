@@ -100,3 +100,9 @@ blender/no_chute/render.log
 blender/no_chute/post_tmp/
 blender/no_chute/out/
 blender/no_chute/voice/lines/
+blender/hostage_school/*/out/
+blender/hostage_school/*/test/
+blender/hostage_school/*/frames/
+blender/hostage_school/*/post_tmp/
+blender/hostage_school/**/*.blend
+blender/hostage_school/**/*.blend1
