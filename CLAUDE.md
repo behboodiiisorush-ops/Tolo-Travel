@@ -46,6 +46,16 @@
   duck music/effects to about −13 dB under every line, keep radio/phone colour light. Before delivery transcribe the
   final mix with faster-whisper (`HF_HUB_DISABLE_XET=1`, model small, language fa) and regenerate any line that
   comes out garbled; speech should sit ≥ 10 dB above the effects.
+- **PERSIAN LOCK (the user, 7 Dec 2026 — every chat, every film, every spoken line):** every ElevenLabs speech line is
+  generated with `language_code: "fa"`. Without it, eleven_multilingual_v2 read our lines with a Hindi / Spanish /
+  Pashto / Arabic accent even with the allowed Persian voices («پیامِ کیان ۲», Whisper detected hi/es/ps/ar), and the
+  user rejected it. `creative_generate_speech` has no language field, so never use it for lines. Do this instead:
+  `creative_update_node(flow_id, node_id=<a tts node>, prompt=<line>, voice_id=<from VOICES.md>,
+  model_id="eleven_multilingual_v2", model_parameters={"voice_id": <id>, "language_code": "fa"})`, then
+  `creative_run_flow_nodes(flow_id, [node_id], generations_count=1)` (create the tts node once with
+  `creative_add_flow_node`, or reuse an existing tts node of the film's flow). No pitch shift on these voices
+  (it also bends the accent). **Note (7 Dec, tested):** `eleven_multilingual_v2` refuses `language_code "fa"` ("does not support language_code fa"); `eleven_v3` accepts it — use `model_id="eleven_v3"` with `language_code: "fa"` (v3 performs the [tags]). Before delivery run faster-whisper language detection on every speaker's lines joined
+  together: each must come out `fa` (≥ 0.9); any line that is not Persian is regenerated (with `fa`) before the user hears it.
 - **Only these 27 ElevenLabs voices, ever (the user, 2026-12-07 — all chats, all films):** «همه از این به بعد باید از این
   صداها فقط استفاده کنند فقط از این ۲۷ صدا». No other voice, accent or designed/saved voice.
   Young men: Arash `Mn0jJ3FC9Ijz7lQe8ELI` · Amin.GS `fvCP6Z9Dzulf2E6NsM8a` · Aramofen `QMSZ0tTD0GwA4wrqCGak` ·
