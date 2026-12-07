@@ -183,7 +183,7 @@ AR_DOOR = (-0.55, -2.6)
 KI_SEAT = (0.45, 0.78)
 KI_DOOR = (-0.45, -2.15)
 KI_PUSH = (0.5, -2.45)
-KI_HIT = (-0.12, -2.55)          # where his hands reach me
+KI_HIT = (0.12, -2.5)          # where his hands reach me
 GU_SEAT = (0.62, -2.35)
 GU_GIVE = (0.05, -1.6)
 GU_WAIT = (0.62, -1.45)
@@ -397,7 +397,7 @@ def look_target(who, f, t):
     me = EYE[f]
     if who == "kian":
         if 19.5 < t < 21.6 or 21.6 < t < 24.0 and t > 23.3:
-            return DOOR_C + Vector((-3, 0, -2))
+            return DOOR_C + Vector((-2.0, 0, -0.4))
         return me
     if who == "guard":
         if t < 10.4:
