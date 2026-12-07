@@ -191,10 +191,17 @@ GU_LUNGE = (-0.15, -2.0)
 SIT_Z = 0.08                      # the club seats are a little higher than the school chairs
 
 # Arin (POV, his own head hidden)
-hold("arian", "sitting_idle", 0.0, 16.6, (*AR_SEAT, SIT_Z), 0, loop=True, speed=0.7)
-hold("arian", "sit_to_stand", 16.6, 18.8, (*AR_SEAT, SIT_Z), 0, blend=6)
-hold("arian", "breathing_idle", 18.8, 21.0, (*AR_STAND, 0), 95, loop=True, blend=8)
-go("arian", "walking", 21.0, 22.2, AR_STAND, (-0.05, -2.0))
+hold("arian", "sitting_idle", 0.0, 19.2, (*AR_SEAT, SIT_Z), 0, loop=True, speed=0.7)
+def turn_up(who, t0, t1, pos, f0, f1, z):          # stand up from the seat while turning (to the aisle / the door)
+    def place(i):
+        return (pos[0], pos[1], z), f0 + (f1 - f0) * seg(t0 + i / FPS, t0, t1)
+    mocap.apply(CH[who], clip("sit_to_stand"), start=fr(t0), length=fr(t1) - fr(t0), in_place=True, place=place,
+                blend=6, speed=1.3)
+
+
+turn_up("arian", 19.2, 20.9, AR_SEAT, 0, 130, SIT_Z)                 # after Kian has passed, turning to the door
+hold("arian", "breathing_idle", 20.9, 21.3, (*AR_SEAT, 0), 130, loop=True, blend=6)
+go("arian", "walking", 21.3, 22.2, AR_SEAT, (-0.05, -2.0))
 go("arian", "walking", 22.2, 23.3, (-0.05, -2.0), AR_DOOR, blend=0)
 hold("arian", "breathing_idle", 23.3, 28.3, (*AR_DOOR, 0), 90, loop=True, blend=6)
 hold("arian", "breathing_idle", 28.3, PUSH, (*AR_DOOR, 0), -80, loop=True, blend=8)     # turns to Kian
@@ -216,10 +223,11 @@ mocap.apply(CH["arian"], clip("getting_smashed"), start=fr(PUSH), length=fr(END 
             place=ar_fall, blend=2, speed=1.2)
 
 # Kian
-hold("kian", "sitting_talking", 0.0, 16.9, (*KI_SEAT, SIT_Z - 0.07), 180, src_from=float(os.environ.get("KSRC", "20.0")))
-hold("kian", "sit_to_stand", 16.9, 18.6, (*KI_SEAT, SIT_Z - 0.07), 180, blend=6, speed=1.3)
-go("kian", "walking", 18.6, 19.5, (0.15, 0.4), KI_DOOR)
-hold("kian", "pointing", 19.5, 21.6, (*KI_DOOR, 0), heading(KI_DOOR, (-1.2, -2.9)), blend=5)       # «اینو ببین!»
+hold("kian", "sitting_talking", 0.0, 15.6, (*KI_SEAT, SIT_Z - 0.07), 180, src_from=float(os.environ.get("KSRC", "20.0")))
+turn_up("kian", 15.6, 17.2, KI_SEAT, 180, 95, SIT_Z - 0.07)        # gets up turning to the aisle, not into me
+go("kian", "walking", 17.2, 17.9, (0.3, 0.42), (-0.02, 0.0))            # into the aisle, past me
+go("kian", "walking", 17.9, 19.6, (-0.02, 0.0), KI_DOOR, blend=0, face=heading((-0.02, 0.0), KI_DOOR))
+hold("kian", "pointing", 19.6, 21.6, (*KI_DOOR, 0), heading(KI_DOOR, (-1.2, -2.9)), blend=5)       # «اینو ببین!»
 hold("kian", "breathing_idle", 21.6, 24.2, (*KI_DOOR, 0), heading(KI_DOOR, AR_STAND), loop=True, blend=6)
 go("kian", "walking", 24.2, 25.4, KI_DOOR, KI_PUSH, blend=4)
 hold("kian", "breathing_idle", 25.4, PUSH - 0.45, (*KI_PUSH, 0), heading(KI_PUSH, AR_DOOR), loop=True, blend=6)
@@ -286,7 +294,7 @@ def bone_pt(who, bone, off=(0, 0, 0)):
 
 
 PACK_IN_HANDS = lambda: my_pack.matrix_world.translation.copy()  # noqa: E731
-CLOUDS_DOWN = lambda: Vector((-6.0, -2.6, -6.0))                 # noqa: E731
+CLOUDS_DOWN = lambda: Vector((-7.0, -2.6, -2.6))                 # noqa: E731
 COCKPIT = Vector((0.0, 5.4, 1.2))
 DOOR_C = Vector((-1.0, -2.6, 1.1))
 LOOK = [
@@ -315,7 +323,7 @@ cam.data.sensor_width = 36
 cam.data.lens = 17
 cam.rotation_mode = "QUATERNION"
 rnd = random.Random(7)
-eye_s = d_prev = None
+eye_s = d_prev = P_PUSH = None
 EYE = {}
 for f in range(1, N + 1):
     t = (f - 1) / FPS
@@ -347,9 +355,13 @@ for f in range(1, N + 1):
     eye = hw + Vector((0, 0, 0.1))
     d1 = target(k) - eye
     fwd = Vector((d1.x, d1.y, 0)).normalized()
-    eye = eye + fwd * 0.1
+    eye = eye + fwd * (0.1 + 0.15 * max(0.0, -d1.normalized().z))   # further forward when I look down
     follow = 1.0 if t >= PUSH - 0.1 else 0.4          # the push: the camera stays glued to the head
     eye_s = eye if eye_s is None else eye_s.lerp(eye, follow)
+    if t >= PUSH:                                      # thrown out of the door, falling away, eyes on Kian
+        if P_PUSH is None:
+            P_PUSH = eye_s.copy()
+        eye_s = P_PUSH.lerp(Vector((-1.55, -2.6, 1.2)), seg(t, PUSH, EXIT)) + S.fall(max(0.0, t - EXIT) * 0.7)
     d1 = (target(k) - eye_s).normalized()
     if k > 0:
         d0 = (target(k - 1) - eye_s).normalized()
@@ -357,7 +369,7 @@ for f in range(1, N + 1):
     else:
         d = d1
     d_prev = d if d_prev is None else d_prev.lerp(d, 0.5).normalized()
-    dz = max(d_prev.z, -0.92)
+    dz = max(d_prev.z, -0.6)
     hz = Vector((d_prev.x, d_prev.y, 0)).normalized() * math.sqrt(1 - dz * dz)
     q = Vector((hz.x, hz.y, dz)).to_track_quat("-Z", "Y")
     wind = 0.0
@@ -377,9 +389,14 @@ kh = CH["kian"].rig.pose.bones["head"]
 con = kh.constraints.new("DAMPED_TRACK")
 con.target = cam
 con.track_axis = "TRACK_Z"
-for t, v in ((0.0, 0.65), (16.6, 0.65), (17.3, 0.0), (25.6, 0.0), (26.4, 0.5), (PUSH - 0.4, 0.5), (PUSH, 0.0)):
+for t, v in ((0.0, 0.65), (15.4, 0.65), (16.0, 0.0), (25.6, 0.0), (26.4, 0.5), (PUSH - 0.4, 0.5), (PUSH, 0.0)):
     con.influence = v
     con.keyframe_insert("influence", frame=fr(t))
+for o in CH["arian"].objects:                      # my own body, once the camera leaves it
+    if o.type == "MESH":
+        for t, v in ((0.0, False), (PUSH + 0.1, True)):
+            o.hide_render = v
+            o.keyframe_insert("hide_render", frame=fr(t))
 for fc in list(fcurves(cam)) + list(fcurves(my_pack)):
     for kp in fc.keyframe_points:
         kp.interpolation = "LINEAR"
