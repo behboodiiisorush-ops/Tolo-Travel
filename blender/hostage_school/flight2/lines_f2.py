@@ -1,6 +1,6 @@
 """«پرواز بی‌بازگشت ۲ — جزیره» (STORY.md), ~3 min POV through Arian, straight after the impact of part 1:
 the flooded cabin, the escape slide, the beach, the runway under the sand, Kaveh's confession, the night, the radio,
-Bardia at the water. Voices: the fixed ElevenLabs voices of part 1 (eleven_v4), plus the new radio voice.
+Bardia at the water. Voices: the fixed ElevenLabs voices of part 1 (eleven_v4), the radio is MohammadHossein (only the 27 fixed voices).
 Start times are wishes: retime.py pushes lines apart to their real lengths -> timing.json."""
 import json, os
 FPS = 24
@@ -10,7 +10,7 @@ VOICE = {   # fixed voices (blender/voices/VOICES.md)
     "teacher": "UTG6yGbLJfJMpcozj8a5", "s4": "btWlswzMAoBbSI0PWhbz",
     "kaveh": "zfBanOXcD2coG8ktbXsn", "bardia": "4COD2AbGomb4Znu8FPyr",
     "captain": "A61IUh0giTaWzZ84XQwV", "attendant": "qGncbnqZ2F51o1JHj2RD",
-    "radio": "tnompKAS8ugNkqgv0ie7",   # designed for this film (VOICES.md)
+    "radio": "qIzr1Kq6CyeYNQkLnWy4",   # MohammadHossein (only the 27 fixed voices, the user 2026-12-07)
 }
 NAMES = {"arian": "آرین", "daniel": "دانیال", "sara": "سارا", "teacher": "آقای معلم", "s4": "بهراد",
          "kaveh": "کاوه", "bardia": "بردیا", "captain": "خلبان", "attendant": "مهماندار", "radio": "بی‌سیم"}

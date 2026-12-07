@@ -28,4 +28,4 @@ First used in «دیوار ۲» (`blender/wall2/`). Sound effects: `eleven_text_
 ## «پرواز بی‌بازگشت» (`blender/hostage_school/flight`, `flight2`)
 | character | voice_id | ElevenLabs name |
 |---|---|---|
-| صدای بی‌سیم (radio, the island's unknown voice) | `tnompKAS8ugNkqgv0ie7` | صدای بی‌سیم (پرواز بی‌بازگشت) — designed 2026-12-07, calm eerie middle-aged male |
+| صدای بی‌سیم (radio, the island's unknown voice) | `qIzr1Kq6CyeYNQkLnWy4` | MohammadHossein (the designed voice was dropped: only the 27 fixed voices) |

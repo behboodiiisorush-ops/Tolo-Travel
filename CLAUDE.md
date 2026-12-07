@@ -46,6 +46,19 @@
   duck music/effects to about −13 dB under every line, keep radio/phone colour light. Before delivery transcribe the
   final mix with faster-whisper (`HF_HUB_DISABLE_XET=1`, model small, language fa) and regenerate any line that
   comes out garbled; speech should sit ≥ 10 dB above the effects.
+- **Only these 27 ElevenLabs voices, ever (the user, 2026-12-07 — all chats, all films):** «همه از این به بعد باید از این
+  صداها فقط استفاده کنند فقط از این ۲۷ صدا». No other voice, accent or designed/saved voice.
+  Young men: Arash `Mn0jJ3FC9Ijz7lQe8ELI` · Amin.GS `fvCP6Z9Dzulf2E6NsM8a` · Aramofen `QMSZ0tTD0GwA4wrqCGak` ·
+  Danesh `yPRQMUW8csecd8blHFfA` · Farshad `4Uw730VKF274NsJJmpdv` · Irani `zfBanOXcD2coG8ktbXsn` · Meisam `btWlswzMAoBbSI0PWhbz` ·
+  amir `4COD2AbGomb4Znu8FPyr` · Aiden Azad `o6QzhlF9KpsEhddrGT5H`.
+  Women: Sara `RBEKbcQ62sKk2tsmPsAU` · Rashnow `g36FEKq8A536osj4GuaD` · Amitis `C2wYIMnQQbFDm3qaosBN` · Aylin `zagI4JNTfBvHyoNxaZWj` ·
+  Bellina `KPTDcBBdae2ZX9Geppxb` · Aida `qGncbnqZ2F51o1JHj2RD` · Hengameh `9HVxKdwDzPJv4huwQfAt` · Leili `erDXAXYfyESLe4hXMyU3` ·
+  NadiaFarsi `G4jzGw3aUhKlAVnnIP7J`.
+  Older men: Mard `vJZ82xJdoy9JqX5RmoBD` · Javid `TXoBVQ9S1J8PyUCOfL3s` · Kasra `A61IUh0giTaWzZ84XQwV` · MohammadHossein
+  `qIzr1Kq6CyeYNQkLnWy4` · Peyman `r1cYfgOxuf5xxbibU2hI` · mohsen `rexsZJO2OhnY5Ihuqj89` · Aidin Podcast `UTG6yGbLJfJMpcozj8a5` ·
+  Omid `HNH5V0ZmA13Vh84banZM` · Amir Kiani `BvhgbL75FdSNK8c7UVcs`.
+  Never spend credits on test lines to audition voices: send the free previews in `blender/voice_previews/{boy,girl,man}/`
+  (list in `blender/voice_previews/VOICES.md`); generate each final line once, with the voice the user picked.
 - **Use the voices exactly as ElevenLabs makes them** (the user, 2026-11-27: «از صداهای ساخته شده در elevenlabs استفاده کن،
   هیچ وقت از خودت نساز»): never make or change a voice yourself — no pitch-shifting, no phone/door/radio filters on
   voices; only loudness matching. Pick the character's fixed ElevenLabs voice from `blender/voices/VOICES.md`.
