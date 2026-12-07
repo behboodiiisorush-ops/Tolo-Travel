@@ -77,8 +77,8 @@ def vertical(img):
 
 
 def brand_de(img, t):
-    """The channel branding (moving logo, «Agetobudi») with the German title drawn left-to-right at the top right."""
-    brand.overlay(img, "", t)
+    """Only the German title, left-to-right at the top right. No logo and no channel name: the German version goes on
+    another channel (the user, 2026-12-07)."""
     m = 34
     ImageDraw.Draw(img).text((VW - m, m + 52), TITLE, font=brand._font(64), fill=(255, 255, 255), anchor="rm",
                              stroke_width=6, stroke_fill=(0, 0, 0))

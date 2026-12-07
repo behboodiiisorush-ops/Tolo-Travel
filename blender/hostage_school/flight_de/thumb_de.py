@@ -33,8 +33,6 @@ def fit(text, size, width):
     return ImageFont.truetype(FONT, size)
 
 
-lg = Image.open(os.path.join(BRAND, "agetobudi_logo_round.png")).convert("RGBA").resize((150, 150), Image.LANCZOS)
-im.paste(lg, (40, 44), lg)
 LATIN = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"   # Vazirmatn-FD draws Persian digits
 BADGE = "Folge 1" if os.path.exists(LATIN) else "Folge eins"
 f = ImageFont.truetype(LATIN, 64) if os.path.exists(LATIN) else fit(BADGE, 64, 400)
