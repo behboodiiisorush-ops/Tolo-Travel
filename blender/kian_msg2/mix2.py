@@ -11,7 +11,9 @@ SR = 48000
 TAIL = 4.0                                   # question card
 N = int((END + TAIL) * SR)
 ARIAN = f"rubberband=pitch={2 ** (-4 / 12):.5f}:formant=preserved"
-BEHIND = {"danial": -4.0, "kazemi": -4.0, "me": -3.0}   # behind the class door: a little quieter, voice untouched
+ST = lambda n: f"rubberband=pitch={2 ** (n / 12):.5f}:formant=preserved"
+EL_CHAIN = {"kian": ST(3), "think": ST(3) + ",aecho=0.8:0.5:35:0.18", "man": "anull", "me": ST(2)}
+BEHIND = {"danial": -4.0, "kazemi": -4.0, "me": 0.0}   # behind the class door: a little quieter, voice untouched
 
 
 def load(path, af="anull"):
@@ -46,12 +48,16 @@ for i, (a, b, who, txt) in enumerate(LINES):
     if who == "msg":
         continue
     p = os.path.join(HERE, "user_voice2", f"l{i}.wav")
+    el = os.path.join(HERE, "el_voice", f"l{i}.mp3")       # ElevenLabs take (fixed voice per character)
+    af = ARIAN if who == "me" else "anull"
+    if not os.path.exists(p) and os.path.exists(el):
+        p, af = el, EL_CHAIN[who]
     if not os.path.exists(p) and i in REUSE:
         p = os.path.join(P1, "user_voice", f"l{REUSE[i]}.wav")
     if not os.path.exists(p):
         missing.append(i)
         continue
-    x = load(p, ARIAN if who == "me" else "anull")
+    x = load(p, af + ",loudnorm=I=-16:TP=-1.5")
     nz = np.nonzero(np.abs(x) > 0.01)[0]
     if len(nz):
         x = x[max(0, nz[0] - int(0.03 * SR)):]
