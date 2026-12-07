@@ -117,13 +117,21 @@ def main():
     bed("sh6_fx_adults_amb", C.DOOR - 2, C.BLACK, 0.95, fade=1.5, pan=-0.3)      # the crowd at the barrier
     # fire keeps falling: whistles and booms all the way, a near one when Lena falls
     t = C.FIRE + 3.0
-    while t < C.BLACK - 3:
+    while t < C.BLACK - 0.6:
         whistle(t - 0.8, gain=0.12)
         boom(t, rng.uniform(0.6, 1.0), rng.uniform(-0.6, 0.6))
         t += rng.uniform(2.2, 4.0)
     whistle(C.HIT - 0.9, gain=0.3)
     boom(C.HIT, 1.6)
     put(SFX["cw_fx_impacts"], C.HIT + 0.2, 0.9)
+    # people screaming: a crowd that runs and yells, and single close screams
+    bed("ab_crowd_screams", C.FIRE + 0.6, C.BLACK, 0.85, fade=1.0, pan=-0.25)
+    bed("ab_crowd_screams", C.FIRE + 7.0, C.BLACK, 0.55, fade=1.5, pan=0.45)
+    for ts, g, p in ((C.FIRE + 0.7, 0.9, -0.2), (C.FIRE + 6.5, 0.6, 0.5), (24.0, 0.5, -0.5), (C.HIT + 0.3, 0.9, 0.3),
+                     (41.5, 0.5, -0.4), (50.5, 0.55, 0.5), (62.0, 0.45, -0.5), (79.0, 0.4, 0.4)):
+        put(SFX["ab_scream"][: int(3.0 * SR)], ts, g, p)
+    for tb, g in ((C.FIRE, 1.0), (C.HIT, 1.2), (27.5, 0.7), (51.5, 0.6), (69.5, 0.6)):
+        put(SFX["ab_big_boom"], tb, g, rng.uniform(-0.3, 0.3))
     # running: our feet and the crowd's
     bed("cw_fx_alley_run", C.RUN, C.HIT, 0.7, fade=0.4)
     bed("sh6_fx_kids_run", C.RUN + 1, C.HIT, 0.3, fade=0.4, pan=0.3)
@@ -147,6 +155,13 @@ def main():
     duck = duck * (1 - 0.3 * env)
     L[:] = L * duck + VL * 0.95
     R[:] = R * duck + VR * 0.95
+    hb = SFX["ab_heartbeat"]
+    n0, n1 = int((C.BAND - 2.0) * SR), int(C.BLACK * SR)
+    seg_ = np.tile(hb, (n1 - n0) // len(hb) + 1)[: n1 - n0] * sm(C.BAND - 2.0, C.COUNT[0], T[n0:n1]) * 1.3
+    L[n0:n1] += seg_
+    R[n0:n1] += seg_
+    for tb, g in ((85.4, 0.9), (88.3, 1.1)):                      # explosions between the numbers
+        put(SFX["ab_big_boom"][: int(1.2 * SR)], tb, g, 0.4 if tb < 86 else -0.4)
     # black: everything cut, one sting under the question
     cut = 1 - sm(C.BLACK, C.BLACK + 0.06, T)
     L[:] *= cut
