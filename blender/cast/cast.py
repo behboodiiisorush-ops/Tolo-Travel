@@ -69,58 +69,76 @@ CAST = {
         hair="short04", hair_col=(0.08, 0.06, 0.05), brow="eyebrow006",
         clothes={"male_worksuit01": (0.25, 0.3, 0.18), "shoes03": (0.15, 0.13, 0.1),
                  "mrgreaterthan_m1_helmet": (0.28, 0.32, 0.2), "toigo_gloves_short": (0.06, 0.06, 0.06)}),
-    "lena": dict(
-        fa="لنا", role="Little girl, 8, the narrator's little sister in «واگن آخر» / «پناهگاه». Light-blue sweater, brown ponytail.",
-        gender=0.0, age=0.17, height=0.32, weight=0.45, muscle=0.3, skin="young_caucasian_female",
-        skin_tint=(0.95, 0.78, 0.64), hair="ponytail01", hair_col=(0.3, 0.16, 0.08), brow="eyebrow010",
-        clothes={"mindfront_knitted_sweater_02": (0.4, 0.68, 0.92), "toigo_harem_pants": (0.5, 0.25, 0.6),
-                 "toigo_ballet_flats": (0.92, 0.42, 0.6)}),
-    "raha": dict(
-        fa="رها", role="Young woman, 26, always on the run with the narrator; short black bob, dark-green hooded jacket, jeans, backpack, small scar on the right cheek. Calm, quick, always one step ahead.",
-        gender=0.0, age=0.5, height=0.5, weight=0.42, muscle=0.5, skin="young_caucasian_female", skin_tint=WARM,
-        hair="bob02", hair_col=(0.03, 0.025, 0.02), brow="eyebrow010",
-        clothes={"elvs_hooded_sweat_jacket1": (0.1, 0.25, 0.16), "punkduck_female_tight_jeans": (0.15, 0.2, 0.35),
-                 "toigo_ankle_boots_female": (0.12, 0.09, 0.07)},
-        backpack=(0.32, 0.2, 0.1)),
-    "guard": dict(
-        fa="نگهبان", role="Shelter guard, 45, orange work shirt, yellow hard hat (scene prop). Quietly affected by the fallout.",
-        gender=1.0, age=0.66, height=0.6, weight=0.6, muscle=0.6, skin="middleage_caucasian_male", skin_tint=WARM,
-        hair="short02", hair_col=(0.1, 0.07, 0.05), brow="eyebrow005",
-        clothes={"male_worksuit01": (0.92, 0.45, 0.08), "shoes03": (0.08, 0.08, 0.08)}),
-    "oldman": dict(
-        fa="پیرمرد", role="Old passenger on the rescue bus, 72, white hair, brown cardigan, glasses.",
-        gender=1.0, age=0.9, height=0.45, weight=0.45, muscle=0.35, skin="old_caucasian_male", skin_tint=WARM,
-        hair="short04", hair_set=(0.85, 0.85, 0.83), brow="eyebrow006",
-        clothes={"mindfront_cardigan_long_open_front": (0.45, 0.3, 0.18), "mindfront_male_trousers_1": (0.3, 0.3, 0.32),
-                 "shoes03": (0.2, 0.13, 0.08), "kwnet_at_optical_glasses": None}),
-    "rescuer": dict(
-        fa="امدادگر", role="Rescue-bus driver, 35, red jacket, black gloves, short beard look.",
-        gender=1.0, age=0.56, height=0.55, weight=0.5, muscle=0.6, skin="young_caucasian_male", skin_tint=WARM,
-        hair="short01", hair_col=(0.06, 0.05, 0.04), brow="eyebrow004",
-        clothes={"male_casualsuit04": (0.75, 0.12, 0.1), "shoes03": (0.1, 0.1, 0.1), "toigo_gloves_short": (0.05, 0.05, 0.05)}),
-    "me_adult": dict(
-        fa="من (۳۲ ساله)", role="Grown-up narrator / POV hero of the adult thrillers («آخرین تماس»), 32: short black hair, light stubble, charcoal hooded jacket, black jeans, black boots, silver wristwatch on the LEFT wrist (story prop). His double is the same model.",
-        gender=1.0, age=0.55, height=0.58, weight=0.5, muscle=0.55, skin="young_caucasian_male", skin_tint=WARM,
-        hair="short02", hair_col=(0.03, 0.025, 0.02), brow="eyebrow004",
-        clothes={"elvs_hooded_sweat_jacket1": (0.07, 0.075, 0.08), "punkduck_male_classic_jeans": (0.03, 0.03, 0.035),
-                 "toigo_ankle_boots_male": (0.03, 0.03, 0.03)}),
-    "officer": dict(
-        fa="مأمور", role="Plain-clothes-style officer, 35: dark navy uniform with NO badges or insignia, black gloves, torch.",
-        gender=1.0, age=0.58, height=0.6, weight=0.58, muscle=0.65, skin="middleage_caucasian_male", skin_tint=WARM,
-        hair="short04", hair_col=(0.06, 0.05, 0.04), brow="eyebrow005",
-        clothes={"male_worksuit01": (0.04, 0.05, 0.1), "shoes03": (0.03, 0.03, 0.03), "toigo_gloves_short": (0.03, 0.03, 0.03)}),
-    "commuter_boy": dict(
-        fa="پسر جوان", role="Young passenger, 20, mustard sweatshirt, jeans (shot in «آخرین تماس»).",
-        gender=1.0, age=0.45, height=0.55, weight=0.42, muscle=0.45, skin="young_caucasian_male", skin_tint=WARM,
-        hair="short01", hair_col=(0.08, 0.05, 0.03), brow="eyebrow002",
-        clothes={"elvs_hooded_sweat_jacket1": (0.6, 0.42, 0.05), "elvs_jeans_straight_leg": None, "punkduck_running_shoes_01": None}),
-    "commuter_woman": dict(
-        fa="خانم مسافر", role="Passenger, 45, camel coat-like sweater, dark trousers, hair tied back (no hijab).",
-        gender=0.0, age=0.66, height=0.45, weight=0.5, muscle=0.4, skin="middleage_caucasian_female", skin_tint=WARM,
-        hair="elvs_braid_bun", hair_col=(0.1, 0.06, 0.04), brow="eyebrow011",
-        clothes={"mindfront_cardigan_long_open_front": (0.55, 0.38, 0.2), "toigo_wool_pants": (0.08, 0.08, 0.1),
-                 "toigo_flats": (0.15, 0.08, 0.05)}),
-
+    "nina": dict(
+        fa="نینا", role="Arian's neighbour, 15, calm and mysterious, brown bob, navy sweater. Watches the house cameras on her laptop.",
+        gender=0.0, age=0.4, height=0.42, weight=0.42, muscle=0.4, skin="young_caucasian_female", skin_tint=WARM,
+        hair="bob01", hair_set=(0.45, 0.25, 0.11), brow="eyebrow010",
+        clothes={"mindfront_knitted_sweater_02": (0.13, 0.16, 0.27), "toigo_wool_pants": (0.15, 0.15, 0.17),
+                 "culturalibre_sneakers": (0.92, 0.92, 0.9)}),
+    "masked": dict(
+        fa="نقاب‌دار", role="Masked intruder (several), black knit mask with eye holes, dark work clothes, boots.",
+        gender=1.0, age=0.6, height=0.62, weight=0.6, muscle=0.6, skin="middleage_caucasian_male", skin_tint=WARM,
+        hair=None, brow="eyebrow006", balaclava=(0.05, 0.05, 0.055),
+        clothes={"elvs_hooded_sweat_jacket1": (0.07, 0.07, 0.08), "punkduck_male_classic_jeans": (0.08, 0.08, 0.09),
+                 "shoes03": (0.05, 0.05, 0.05)}),
+    # --- «قانون‌ها — اتوبوس شب» (blender/night_bus/): the series characters in their bus-trip clothes
+    "me_bus": dict(
+        fa="من", role="«من» on the night bus: white tank top, camo cargo pants. Mostly unseen (camera = his eyes).",
+        gender=1.0, age=0.47, height=0.55, weight=0.45, muscle=0.55, skin="young_caucasian_male", skin_tint=WARM,
+        hair="short02", hair_col=(0.2, 0.13, 0.07), brow="eyebrow002",
+        clothes={"elvs_male_tankshirt1": (0.93, 0.93, 0.9), "cortu_cargo_pants": (0.32, 0.36, 0.22),
+                 "shoes01": (0.2, 0.2, 0.22)}),
+    "arian_bus": dict(
+        fa="آرین", role="Arian on the night bus: dark hoodie, jeans, short black hair. Impatient, trusts the police.",
+        gender=1.0, age=0.47, height=0.6, weight=0.5, muscle=0.5, skin="young_caucasian_male", skin_tint=WARM,
+        hair="short04", hair_col=(0.05, 0.04, 0.035), brow="eyebrow006",
+        clothes={"elvs_hooded_sweat_jacket1": (0.1, 0.1, 0.13), "punkduck_male_classic_jeans": (0.16, 0.2, 0.3),
+                 "shoes03": (0.08, 0.08, 0.08)}),
+    "nina_bus": dict(
+        fa="نینا", role="Nina on the night bus: light blue sweater, red beanie (prop), hair tied back. Gets the same messages.",
+        gender=0.0, age=0.46, height=0.45, weight=0.42, muscle=0.45, skin="young_caucasian_female", skin_tint=WARM,
+        hair="ponytail01", hair_col=(0.18, 0.1, 0.05), brow="eyebrow010",
+        clothes={"mindfront_knitted_sweater_02": (0.55, 0.72, 0.88), "toigo_wool_pants": (0.15, 0.16, 0.2),
+                 "culturalibre_sneakers": (0.92, 0.92, 0.9)}),
+    "teacher": dict(
+        fa="معلم", role="Teacher on the bus trip, ~45, short ash-blond hair, dark green cardigan.",
+        gender=0.0, age=0.68, height=0.45, weight=0.5, muscle=0.4, skin="middleage_caucasian_female", skin_tint=WARM,
+        hair="bob02", hair_col=(0.55, 0.45, 0.3), brow="eyebrow011",
+        clothes={"janexx_old_female_sweater": (0.16, 0.3, 0.22), "mindfront_female_trousers_1": (0.15, 0.15, 0.17),
+                 "toigo_ankle_boots_female": (0.1, 0.08, 0.07)}),
+    "driver": dict(
+        fa="راننده", role="Bus driver, ~55, grey stubble, light grey shirt.",
+        gender=1.0, age=0.75, height=0.5, weight=0.65, muscle=0.45, skin="middleage_caucasian_male", skin_tint=WARM,
+        hair="short04", hair_set=(0.5, 0.49, 0.47), brow="eyebrow005",
+        clothes={"elvs_male_shirt_untucked_bd1": (0.62, 0.64, 0.66), "mindfront_male_trousers_1": (0.15, 0.16, 0.2),
+                 "shoes03": None}),
+    "cop": dict(
+        fa="پلیس قلابی", role="Fake police (five), plain dark navy uniform with no badge or emblem, cap (prop), boots.",
+        gender=1.0, age=0.6, height=0.62, weight=0.6, muscle=0.6, skin="middleage_caucasian_male", skin_tint=WARM,
+        hair="short04", hair_col=(0.08, 0.06, 0.05), brow="eyebrow006",
+        clothes={"elvs_male_shirt_untucked_bd1": (0.07, 0.09, 0.16), "mindfront_male_trousers_1": (0.06, 0.07, 0.12),
+                 "shoes03": (0.03, 0.03, 0.03)}),
+    # --- early humans (history channel, blender/history/): hide clothes, barefoot, no modern items
+    "firekeeper": dict(
+        fa="آتش‌دار", role="Early human woman, ~25, the first to pick up fire. Hide wrap, long messy dark hair, barefoot.",
+        gender=0.0, age=0.5, height=0.45, weight=0.4, muscle=0.6, skin="young_caucasian_female",
+        skin_tint=(0.46, 0.31, 0.21), hair="punkduck_alpha7_long", hair_col=(0.05, 0.04, 0.035), brow="eyebrow011",
+        clothes={"joepal_crude_t-shirt_female": (0.3, 0.13, 0.06), "cortu_jeans_shorts": (0.2, 0.1, 0.05)}),
+    "hunter": dict(
+        fa="شکارچی", role="Early human man, ~30, strong, wary. Hide top and wrap, shaggy hair, barefoot.",
+        gender=1.0, age=0.55, height=0.6, weight=0.5, muscle=0.8, skin="young_caucasian_male",
+        skin_tint=(0.4, 0.27, 0.18), hair="elvs_grump_hair", hair_col=(0.06, 0.045, 0.035), brow="eyebrow006",
+        clothes={"elvs_crude_t-shirt_male": (0.2, 0.17, 0.13), "cortu_jeans_shorts": (0.14, 0.11, 0.08)}),
+    "elder": dict(
+        fa="پیر", role="Early human elder, ~55, grey hair, hide tunic with a sash, barefoot. The storyteller.",
+        gender=1.0, age=0.8, height=0.5, weight=0.45, muscle=0.45, skin="old_caucasian_male",
+        skin_tint=(0.44, 0.3, 0.21), hair="long01", hair_set=(0.55, 0.53, 0.5), brow="eyebrow005",
+        clothes={"drednicolson_asymmetric_tunic_and_sash": (0.52, 0.47, 0.38)}),
+    "child": dict(
+        fa="بچه", role="Early human child, ~9, curious. Small hide wrap, curly hair, barefoot.",
+        gender=1.0, age=0.2, height=0.2, weight=0.4, muscle=0.35, skin="young_caucasian_male",
+        skin_tint=(0.45, 0.3, 0.2), hair="o4saken_curly01", hair_col=(0.06, 0.045, 0.035), brow="eyebrow003",
+        clothes={"elvs_crude_t-shirt_male": (0.36, 0.2, 0.09), "cortu_jeans_shorts": (0.18, 0.12, 0.07)}),
 }
 
 EXTRA_HAIR_M = ["short01", "short02", "short03", "short04", "o4saken_curly01", "elvs_short_side_do"]
@@ -293,6 +311,38 @@ def add_gasmask(ch):
     for sx in (-1, 1):
         parts.append(_prim("cylinder", c + Vector((sx * 0.032, -0.042, 0.03)), (0.024, 0.024, 0.01), lens, "Mask lens",
                            rot=(math.pi / 2, 0, 0), vertices=20))
+    for o in parts:
+        M.attach(o, ch.rig, "head")
+    ch.objects += parts
+    return parts
+
+
+def add_balaclava(ch, col):
+    """Black knit mask over the whole head (built in the rest pose, facing -Y); comic eyes look out of two holes."""
+    eyes = [o.matrix_world @ v.co for o in ch.parts.get("Eyes", []) for v in o.data.vertices]
+    front = min(p.y for p in eyes)
+    ez = sum(p.z for p in eyes) / len(eyes)
+    cx = sum(p.x for p in eyes) / len(eyes)
+    knit = _mat("Balaclava", col, 0.95)
+    rx, ry, rz = 0.1, 0.118, 0.142
+    c = Vector((cx, front - 0.012 + ry, ez + 0.035))
+    parts = [_prim("uv_sphere", c, (rx, ry, rz), knit, "Balaclava", segments=28, ring_count=16),
+             _prim("uv_sphere", Vector((cx, front + 0.045, ez - 0.075)), (0.085, 0.09, 0.1), knit, "Balaclava",
+                   segments=28, ring_count=16),
+             _prim("cylinder", Vector((cx, front + 0.1, ez - 0.17)), (0.072, 0.072, 0.07), knit, "Balaclava", vertices=20)]
+    white = _mat("Mask eye white", (0.92, 0.9, 0.86), 0.4)
+    black = _mat("Mask eye pupil", (0.02, 0.02, 0.02), 0.3)
+    hole = _mat("Mask eye hole", (0.55, 0.4, 0.32), 0.8)
+    for side in (-1, 1):
+        ex = [p.x for p in eyes if (p.x - cx) * side > 0]
+        x = sum(ex) / len(ex)
+        y = front - 0.012
+        parts.append(_prim("uv_sphere", Vector((x, y + 0.004, ez)), (0.024, 0.008, 0.016), hole, "Mask eye hole",
+                           segments=16, ring_count=8))
+        parts.append(_prim("uv_sphere", Vector((x, y - 0.002, ez)), (0.017, 0.006, 0.011), white, "Mask eye white",
+                           segments=16, ring_count=8))
+        parts.append(_prim("uv_sphere", Vector((x, y - 0.006, ez)), (0.007, 0.004, 0.007), black, "Mask eye pupil",
+                           segments=12, ring_count=6))
     for o in parts:
         M.attach(o, ch.rig, "head")
     ch.objects += parts
@@ -555,6 +605,8 @@ def _build(key, d, quality):
                 M.set_color(o, col)
     if d.get("gasmask"):
         ch.mask = add_gasmask(ch)
+    if d.get("balaclava"):
+        ch.mask = add_balaclava(ch, d["balaclava"])
     if d.get("backpack"):
         add_backpack(ch, d["backpack"])
     return ch

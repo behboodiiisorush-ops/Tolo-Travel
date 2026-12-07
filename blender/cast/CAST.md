@@ -17,15 +17,12 @@ people here first (with a sheet), then use them.
 | `arian` | آرین | tall lanky boy 15, slate-blue polo, jeans, black hair | best friend, joker |
 | `mahsa` | مهسا | girl 15, navy tee, grey trousers, red flats, **red glasses**, black hair tied back | sharp and brave |
 | `kian` | کیان | small boy 13, light-blue hoodie, jeans, **green backpack** | youngest, scared, holds your hand |
-| `raha` | رها | woman 26, **short black bob**, dark-green hooded jacket, jeans, ankle boots, brown backpack, small scar on the right cheek | always on the run with the narrator, calm, quick, one step ahead («شبِ مرز») |
 | `mom` | مامان | woman 42, cream knitted sweater, navy trousers, brown hair in a **bun** | warm, worried, calls/voice notes |
 | `kazemi` | آقای کاظمی | teacher 50, brown jacket outfit, **black glasses**, greying hair | strict but protects the kids |
 | `rezaei` | آقای رضایی | janitor 58, **blue overalls**, grey hair | friendly; first to turn (`zombie=1`) |
 | `anchor` | گوینده اخبار | man 45, dark suit, tie | TV news (plain studio, no logos) |
-| `me_adult` | من (۳۲ ساله) | man 32, **charcoal hooded jacket**, black jeans, black boots, short black hair, **silver watch on the left wrist** | the grown-up POV hero of the adult thrillers («آخرین تماس»); his double is the same model |
-| `officer` | مأمور | man 35, plain dark-navy uniform (**no badges**), black gloves, torch | police in «آخرین تماس» |
-| `commuter_boy` / `commuter_woman` | پسر جوان / خانم مسافر | boy 20 in a mustard hoodie; woman 45 in a long camel cardigan, hair in a bun | night-train passengers |
 | `soldier` | سرباز | man 28, plain **olive** uniform, M1-style helmet, black gloves | rescuer — bitten above the right elbow |
+| `soroush` | سروش (خود کاربر) | man early 30s, short dark hair, short full beard, black sunglasses, white tee, black slim jeans, white sneakers, watch | the user himself — `blender/capture/me3d.py` (`me3d.spawn()`), saved moves in `blender/capture/moves.py` |
 | extras | دانش‌آموز / رهگذر | `spawn_extra("student", i)`, `spawn_extra("passerby", i)` | seeded, so student 3 always looks the same |
 
 Any of them can be a zombie: `cast.spawn("arian", zombie=1.0)` gives grey-green bruised skin, dark veins,
