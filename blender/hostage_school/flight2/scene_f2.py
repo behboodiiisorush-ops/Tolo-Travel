@@ -604,6 +604,11 @@ EXTRA = ("mom", "kazemi", "rezaei", "anchor", "kian", "mahsa", "me")
 for k in MAIN + EXTRA:
     CH[k] = PP.spawn(k) if k in EXTRA else HC.spawn(k)
 stamp("characters spawned")
+# speed: every frame_set in the motion / camera passes evaluates every mesh in the scene; only the rigs matter there,
+# so the meshes are switched off until the faces are done (the 1st build spent > 2 h in the motion pass)
+SLEEP = [o for o in bpy.data.objects if o.type == "MESH" and not o.hide_viewport and not o.animation_data]
+for o in SLEEP:
+    o.hide_viewport = True
 CLIP = {}
 
 
@@ -1070,6 +1075,8 @@ for who, ch in CH.items():
             else ("worried" if worry > 0.3 else "neutral")
         ch.face_pose(f, t, st)
     ch.flush()
+for o in SLEEP:
+    o.hide_viewport = False
 sc.frame_set(1)
 for who, ch in CH.items():
     HC.finish(ch, outline=0.0016 if who == "arian" else 0.004, smile=0 if who in ("arian", "bardia") else 0.1,
