@@ -12,7 +12,7 @@ TAIL = 4.0                                   # question card
 N = int((END + TAIL) * SR)
 ARIAN = f"rubberband=pitch={2 ** (-4 / 12):.5f}:formant=preserved"
 ST = lambda n: f"rubberband=pitch={2 ** (n / 12):.5f}:formant=preserved"
-EL_CHAIN = {"kian": ST(3), "think": ST(3) + ",aecho=0.8:0.5:35:0.18", "man": "anull", "me": ST(2)}
+EL_CHAIN = {"kian": ST(2), "think": ST(2) + ",aecho=0.8:0.5:35:0.18", "man": "anull", "me": ST(2)}
 BEHIND = {"danial": -4.0, "kazemi": -4.0, "me": 0.0}   # behind the class door: a little quieter, voice untouched
 
 
