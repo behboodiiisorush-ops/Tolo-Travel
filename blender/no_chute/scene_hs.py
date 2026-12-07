@@ -372,6 +372,14 @@ for f in range(1, N + 1):
     cam.keyframe_insert("location", frame=f)
     cam.keyframe_insert("rotation_quaternion", frame=f)
     EYE[f] = eye_s.copy()
+# Kian's head turns to me while he talks to me (the seated clip lets it hang towards the table)
+kh = CH["kian"].rig.pose.bones["head"]
+con = kh.constraints.new("DAMPED_TRACK")
+con.target = cam
+con.track_axis = "TRACK_Z"
+for t, v in ((0.0, 0.65), (16.6, 0.65), (17.3, 0.0), (25.6, 0.0), (26.4, 0.5), (PUSH - 0.4, 0.5), (PUSH, 0.0)):
+    con.influence = v
+    con.keyframe_insert("influence", frame=fr(t))
 for fc in list(fcurves(cam)) + list(fcurves(my_pack)):
     for kp in fc.keyframe_points:
         kp.interpolation = "LINEAR"
