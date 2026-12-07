@@ -9,7 +9,7 @@ while read K A B; do
   git fetch -q origin claude/hs-flight-part-$K 2>/dev/null || { echo "part $K: not yet"; continue; }
   git show FETCH_HEAD:blender/hostage_school/flight/out/partf_$K.mp4 > /tmp/partf_$K.mp4 2>/dev/null || { echo "part $K: no mp4"; continue; }
   T=/tmp/fl_part_$K; mkdir -p $T; find $T -name '*.png' -delete
-  ffmpeg -v error -i /tmp/partf_$K.mp4 -start_number $A $T/f_%04d.png
+  ffmpeg -nostdin -v error -i /tmp/partf_$K.mp4 -start_number $A $T/f_%04d.png
   for f in $T/*.png; do b=$(basename $f); [ -s frames/$b ] || mv $f frames/$b; done
   echo "part $K: frames $A-$B"
 done < parts.txt
