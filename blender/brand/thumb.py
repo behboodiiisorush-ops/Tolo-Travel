@@ -73,11 +73,12 @@ def thumb(src, out, series, title, hook="", badge="", focus=0.5, focus_y=0.5, zo
     # logo + series pill
     lg = Image.open(LOGO).convert("RGBA").resize((150, 150), Image.LANCZOS)
     im.paste(lg, (40, 46), lg)
-    f, b = _fit(d, series, 58, W - 380)
-    pw, ph = b[2] - b[0] + 70, b[3] - b[1] + 40
-    px0 = W - 40 - pw
-    d.rounded_rectangle((px0, 72, px0 + pw, 72 + ph), radius=ph // 2, fill=(250, 204, 21))
-    d.text((px0 + 35 - b[0], 72 + 20 - b[1]), series, font=f, fill=(15, 15, 15), direction="rtl", language="fa")
+    if series:                                       # no pill when the film has no series name
+        f, b = _fit(d, series, 58, W - 380)
+        pw, ph = b[2] - b[0] + 70, b[3] - b[1] + 40
+        px0 = W - 40 - pw
+        d.rounded_rectangle((px0, 72, px0 + pw, 72 + ph), radius=ph // 2, fill=(250, 204, 21))
+        d.text((px0 + 35 - b[0], 72 + 20 - b[1]), series, font=f, fill=(15, 15, 15), direction="rtl", language="fa")
     # badge, title, hook
     y = 1180
     if badge:

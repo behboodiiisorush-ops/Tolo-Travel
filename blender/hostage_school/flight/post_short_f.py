@@ -45,7 +45,7 @@ def wrap(d, text, size, width):
 
 def heading(img, t):
     if t < QUESTION[0]:
-        ImageDraw.Draw(img).text((VW // 2, PY - 90), "مدرسه‌ی گروگان‌ها — ویژه", font=font(58), fill=(255, 205, 205),
+        ImageDraw.Draw(img).text((VW // 2, PY - 90), "پرواز بی‌بازگشت", font=font(58), fill=(255, 205, 205),
                                  anchor="mm", direction="rtl", language="fa", stroke_width=5, stroke_fill=(0, 0, 0))
 
 

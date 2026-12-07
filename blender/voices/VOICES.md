@@ -24,3 +24,8 @@ First used in «دیوار ۲» (`blender/wall2/`). Sound effects: `eleven_text_
 | آرین (CHAR_001_ARIAN) | `yPRQMUW8csecd8blHFfA` | Danesh (same as the cast's Arian) | +1.5 |
 | لینا (CHAR_003_LINA) | `RBEKbcQ62sKk2tsmPsAU` | Sara — neutral young female | +3 |
 | دانیال (CHAR_002_DANIEL) | `4Uw730VKF274NsJJmpdv` | Farshad — young male | +2 |
+
+## «پرواز بی‌بازگشت» (`blender/hostage_school/flight`, `flight2`)
+| character | voice_id | ElevenLabs name |
+|---|---|---|
+| صدای بی‌سیم (radio, the island's unknown voice) | `tnompKAS8ugNkqgv0ie7` | صدای بی‌سیم (پرواز بی‌بازگشت) — designed 2026-12-07, calm eerie middle-aged male |
