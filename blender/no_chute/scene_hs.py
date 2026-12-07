@@ -192,9 +192,16 @@ SIT_Z = 0.08                      # the club seats are a little higher than the 
 
 # Arin (POV, his own head hidden)
 hold("arian", "sitting_idle", 0.0, 19.2, (*AR_SEAT, SIT_Z), 0, loop=True, speed=0.7)
-hold("arian", "sit_to_stand", 19.2, 20.9, (*AR_SEAT, SIT_Z), 0, blend=6, speed=1.3)      # after Kian has passed
-hold("arian", "breathing_idle", 20.9, 21.3, (*AR_STAND, 0), 95, loop=True, blend=6)
-go("arian", "walking", 21.3, 22.2, AR_STAND, (-0.05, -2.0))
+def turn_up(who, t0, t1, pos, f0, f1, z):          # stand up from the seat while turning (to the aisle / the door)
+    def place(i):
+        return (pos[0], pos[1], z), f0 + (f1 - f0) * seg(t0 + i / FPS, t0, t1)
+    mocap.apply(CH[who], clip("sit_to_stand"), start=fr(t0), length=fr(t1) - fr(t0), in_place=True, place=place,
+                blend=6, speed=1.3)
+
+
+turn_up("arian", 19.2, 20.9, AR_SEAT, 0, 130, SIT_Z)                 # after Kian has passed, turning to the door
+hold("arian", "breathing_idle", 20.9, 21.3, (*AR_SEAT, 0), 130, loop=True, blend=6)
+go("arian", "walking", 21.3, 22.2, AR_SEAT, (-0.05, -2.0))
 go("arian", "walking", 22.2, 23.3, (-0.05, -2.0), AR_DOOR, blend=0)
 hold("arian", "breathing_idle", 23.3, 28.3, (*AR_DOOR, 0), 90, loop=True, blend=6)
 hold("arian", "breathing_idle", 28.3, PUSH, (*AR_DOOR, 0), -80, loop=True, blend=8)     # turns to Kian
@@ -217,7 +224,7 @@ mocap.apply(CH["arian"], clip("getting_smashed"), start=fr(PUSH), length=fr(END 
 
 # Kian
 hold("kian", "sitting_talking", 0.0, 15.6, (*KI_SEAT, SIT_Z - 0.07), 180, src_from=float(os.environ.get("KSRC", "20.0")))
-hold("kian", "sit_to_stand", 15.6, 17.2, (*KI_SEAT, SIT_Z - 0.07), 180, blend=6, speed=1.3)
+turn_up("kian", 15.6, 17.2, KI_SEAT, 180, 95, SIT_Z - 0.07)        # gets up turning to the aisle, not into me
 go("kian", "walking", 17.2, 17.9, (0.3, 0.42), (-0.02, 0.0))            # into the aisle, past me
 go("kian", "walking", 17.9, 19.6, (-0.02, 0.0), KI_DOOR, blend=0, face=heading((-0.02, 0.0), KI_DOOR))
 hold("kian", "pointing", 19.6, 21.6, (*KI_DOOR, 0), heading(KI_DOOR, (-1.2, -2.9)), blend=5)       # «اینو ببین!»
