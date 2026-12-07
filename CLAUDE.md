@@ -20,6 +20,11 @@
 - Older cartoon (toon) films: `blender/school_pov/`, `blender/train_pov/` — workflow skill `/film-toon`.
 
 ## Rules the user set
+- **The video's name goes in the chat title.** Whenever a video is being made (or worked on) in a chat, set that
+  chat's title to the video's name, e.g. `🎬 واگن آخر ۶ — علامت` (it shows at the top of the screen, above
+  «Tolo Travel»). Do it as soon as work on a video starts and update it when the chat moves to another video.
+  Use the `set_session_title` tool on your own session (id from `get_session` with no id); if the tool refuses,
+  tell the user the exact title so they can rename the chat. Applies to every chat, from 2026-12-07 on.
 - No hijab on anyone. No flags, emblems, logos or anything that ties a shot to a real place.
 - The story never depends on the audience; a film may end with one question to the viewer.
 - The user records the voices (ElevenLabs); deliver a version without sound, and keep `talking=True`
