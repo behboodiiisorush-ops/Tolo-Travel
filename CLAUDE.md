@@ -27,6 +27,14 @@
 ## Rules the user set
 - No hijab on anyone. No flags, emblems, logos or anything that ties a shot to a real place.
 - The story never depends on the audience; a film may end with one question to the viewer.
+- **ONLY 27 VOICES (the user, 7 Dec 2026 — overrides every older voice rule below, all chats, all films):** every spoken
+  line uses only the 27 voices in `blender/voice_previews/VOICES.md` (young men: Arash, Amin.GS, Aramofen, Danesh,
+  Farshad, Irani, Meisam, amir, Aiden Azad; women: Sara, Rashnow, Amitis, Aylin, Bellina, Aida, Hengameh, Leili,
+  NadiaFarsi; older men: Mard, Javid, Kasra, MohammadHossein, Peyman, mohsen, Aidin Podcast, Omid, Amir Kiani).
+  No other voice or accent: no Wagon-Mom / Wagon-Rahim, no «خشن»/«معلم», Mitra, Najib, Aran, no designed voice.
+  Never spend credits on test lines to audition voices — send the free preview clips in `blender/voice_previews/`
+  ({boy,girl,man}/) and generate each final line once with the chosen voice.
+  Rough adult man (was Wagon-Rahim) = Javid TXoBVQ9S1J8PyUCOfL3s (used in «پیامِ کیان ۲»).
 - **Voices and sound effects always come from ElevenLabs** (the connected ElevenLabs MCP tools, `mcp__ElevenLabs__*`).
   **Only the Persian voices already in the user's ElevenLabs account** (`creative_list_voices`, languages=["fa"]):
   Aidin Podcast, Amin.GS, Amitis, Aramofen, Aran - Parsi, Arash, Danesh, Farshad, Hengameh, Javid, Mard, Mitra,
