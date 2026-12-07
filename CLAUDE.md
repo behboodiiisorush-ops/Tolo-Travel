@@ -33,6 +33,22 @@
   (offer a few styles as sample stills when starting something new).
 - No hijab on anyone. No flags, emblems, logos or anything that ties a shot to a real place.
 - The story never depends on the audience; a film may end with one question to the viewer.
+- **Voices and sound effects always come from ElevenLabs** (the connected ElevenLabs MCP tools, `mcp__ElevenLabs__*`):
+  Claude generates every spoken line **ONLY with the 27 voices in `blender/voice_previews/VOICES.md`** (user, 7 Dec 2026 —
+  the final, permanent list for every chat and every film): young men Arash, Amin.GS, Aramofen, Danesh, Farshad, Irani,
+  Meisam, amir, Aiden Azad; women Sara, Rashnow, Amitis, Aylin, Bellina, Aida, Hengameh, Leili, NadiaFarsi; older men Mard,
+  Javid, Kasra, MohammadHossein, Peyman, mohsen, Aidin Podcast, Omid, Amir Kiani. **No other voice and no other accent** —
+  not Wagon - Mom/Rahim, Hamid, Behdad, Sorena, Najib, Aran, Pahlevan…, «خشن», «معلم», Mitra, no designed/saved voice.
+  Take each voice_id from VOICES.md. The user picks the voice per character from the free previews there.
+  When redoing voices, only replace the audio on the existing film (fit each line to the old line's length). Films voiced otherwise get their lines regenerated with these voices (one fixed voice per
+  character, never a voice_id from memory) and every sound effect
+  (no synthesised numpy effects any more). Keep `talking=True` lip movement on the lines in `captions.py` and fit
+  captions + lips to the generated lengths. Also keep a version without sound. If the ElevenLabs tools are not
+  available in a chat, say so to the user instead of falling back silently.
+- **Save the user's ElevenLabs credits (user, 7 Dec):** never generate test/sample lines to audition voices. To let the user
+  choose a voice, send the free ElevenLabs preview clips (`preview_url` from `creative_list_voices`, kept in
+  `blender/voice_previews/`) or lines already generated for earlier films. Generate speech only for the final lines, once,
+  with the voice the user picked from the Persian voices in their account.
 - The user records the voices (ElevenLabs); deliver a version without sound, and keep `talking=True`
   lip movement on the lines in `captions.py` so their voices fit.
 - **Never make people's voices on your own** (no ElevenLabs / TTS generation of character voices unasked).
