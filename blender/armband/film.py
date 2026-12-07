@@ -561,7 +561,7 @@ CAM = [(0.0, AHEAD, 0.2), (1.6, H_("lena"), 0.3), (8.3, AHEAD, 0.25),
        (C.HIT - 0.15, Vector((1.5, 39.0, 1.0)), 0.6), (34.1, B_("lena"), 0.45), (35.8, H_("lena"), 0.35),
        (38.2, B_("lena", "calf_r"), 0.3), (40.2, P_(GROUND_BAND), 0.35), (42.4, H_("lena"), 0.3),
        (44.9, H_("lena"), 0.3), (47.5, AHEAD, 0.3), (50.0, Vector((0.0, 54.0, 1.8)), 0.25),
-       (52.4, H_("soldier"), 0.35), (55.4, "band", 0.35), (57.6, H_("soldier"), 0.35), (58.4, H_("lena"), 0.4),
+       (52.4, H_("soldier"), 0.35), (55.4, "show", 0.35), (57.6, H_("soldier"), 0.35), (58.4, H_("lena"), 0.4),
        (61.4, H_("lena"), 0.3), (64.4, H_("soldier"), 0.55), (67.7, H_("lena"), 0.45), (71.0, H_("soldier"), 0.4),
        (75.6, H_("lena"), 0.35), (77.8, "band", 0.3), (80.2, H_("lena"), 0.4), (82.6, "band", 0.35),
        (84.0, H_("soldier"), 0.5), (85.4, "band", 0.4), (87.0, H_("soldier"), 0.5), (88.4, "band", 0.45)]
@@ -575,6 +575,8 @@ def resolve(x):
             return my_eye()
         if x == "ice":
             return ICE.matrix_world.translation.copy()
+        if x == "show":                       # my raised left wrist, held out in front of me (a fixed point:
+            return my_eye() + body_fwd(ME) * 0.5 + Vector((0, 0, -0.3))   # following the hand made the view spin)
         if x == "band":
             return BAND["arian"].matrix_world.translation.copy()
     if callable(x):
