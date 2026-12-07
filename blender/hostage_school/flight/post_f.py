@@ -29,10 +29,45 @@ def titles(img, t):
         al = min(1.0, (t - a) / 0.5, (b - t) / 0.5)
         c = int(255 * al)
         d = ImageDraw.Draw(img)
-        d.text((W // 2, H - 250), TITLE, font=font(104), fill=(c, c, c), anchor="mm", direction="rtl", language="fa",
+        d.text((W // 2, H - 330), TITLE, font=font(104), fill=(c, c, c), anchor="mm", direction="rtl", language="fa",
                stroke_width=int(8 * al), stroke_fill=(0, 0, 0))
-        d.text((W // 2, H - 145), "مشهد ← تهران", font=font(46), fill=(c, int(c * 0.9), int(c * 0.75)),
-               anchor="mm", direction="rtl", language="fa", stroke_width=int(6 * al), stroke_fill=(0, 0, 0))
+
+
+MAXW = W - 140
+
+
+def chunks(text):
+    """Split a long line into pieces that fit one caption row (at sentence breaks, else at words)."""
+    f = font(60)
+    fits = lambda s: ImageDraw.Draw(Image.new("RGB", (8, 8))).textlength(s, font=f, direction="rtl", language="fa") <= MAXW
+    out = []
+    for part in [p.strip() for p in text.replace("... ", "...|").replace(". ", ".|").replace("! ", "!|").replace("؟ ", "؟|").split("|")]:
+        if not part:
+            continue
+        if out and fits(out[-1] + " " + part) and len(out[-1]) < 30:
+            out[-1] += " " + part
+            continue
+        cur = ""
+        for w in part.split():
+            if cur and not fits(cur + " " + w):
+                out.append(cur)
+                cur = w
+            else:
+                cur = (cur + " " + w).strip()
+        out.append(cur)
+    return out
+
+
+def caption(img, who, text, a, b, t):
+    """Show the piece of a long line that is being spoken now (time shared by character count)."""
+    cs = chunks(text)
+    tot = sum(len(c) for c in cs)
+    x, k = (t - a) / max(0.01, b - a) * tot, 0
+    for k, c in enumerate(cs):
+        x -= len(c)
+        if x < 0:
+            break
+    post1.caption(img, who, cs[k])
 
 
 def fisheye(frames=None):
@@ -87,7 +122,7 @@ def main():
         img.save(os.path.join(TMP, f"n_{i:04d}.jpg"), quality=93)
         for a, b, who, text, _ in LINES:
             if a <= t <= b and t < QUESTION[0]:
-                post1.caption(img, who, text)
+                caption(img, who, text, a, b, t)
         img.save(os.path.join(TMP, f"c_{i:04d}.jpg"), quality=93)
         if i % 300 == 0:
             print("post", i, "/", n, flush=True)
