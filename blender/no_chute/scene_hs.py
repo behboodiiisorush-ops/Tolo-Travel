@@ -191,10 +191,10 @@ GU_LUNGE = (-0.15, -2.0)
 SIT_Z = 0.08                      # the club seats are a little higher than the school chairs
 
 # Arin (POV, his own head hidden)
-hold("arian", "sitting_idle", 0.0, 16.6, (*AR_SEAT, SIT_Z), 0, loop=True, speed=0.7)
-hold("arian", "sit_to_stand", 16.6, 18.8, (*AR_SEAT, SIT_Z), 0, blend=6)
-hold("arian", "breathing_idle", 18.8, 21.0, (*AR_STAND, 0), 95, loop=True, blend=8)
-go("arian", "walking", 21.0, 22.2, AR_STAND, (-0.05, -2.0))
+hold("arian", "sitting_idle", 0.0, 19.2, (*AR_SEAT, SIT_Z), 0, loop=True, speed=0.7)
+hold("arian", "sit_to_stand", 19.2, 20.9, (*AR_SEAT, SIT_Z), 0, blend=6, speed=1.3)      # after Kian has passed
+hold("arian", "breathing_idle", 20.9, 21.3, (*AR_STAND, 0), 95, loop=True, blend=6)
+go("arian", "walking", 21.3, 22.2, AR_STAND, (-0.05, -2.0))
 go("arian", "walking", 22.2, 23.3, (-0.05, -2.0), AR_DOOR, blend=0)
 hold("arian", "breathing_idle", 23.3, 28.3, (*AR_DOOR, 0), 90, loop=True, blend=6)
 hold("arian", "breathing_idle", 28.3, PUSH, (*AR_DOOR, 0), -80, loop=True, blend=8)     # turns to Kian
@@ -348,13 +348,13 @@ for f in range(1, N + 1):
     eye = hw + Vector((0, 0, 0.1))
     d1 = target(k) - eye
     fwd = Vector((d1.x, d1.y, 0)).normalized()
-    eye = eye + fwd * 0.1
+    eye = eye + fwd * (0.1 + 0.15 * max(0.0, -d1.normalized().z))   # further forward when I look down
     follow = 1.0 if t >= PUSH - 0.1 else 0.4          # the push: the camera stays glued to the head
     eye_s = eye if eye_s is None else eye_s.lerp(eye, follow)
     if t >= PUSH:                                      # thrown out of the door, falling away, eyes on Kian
         if P_PUSH is None:
             P_PUSH = eye_s.copy()
-        eye_s = P_PUSH.lerp(Vector((-1.35, -2.6, 1.45)), seg(t, PUSH, EXIT)) + S.fall(max(0.0, t - EXIT) * 0.7)
+        eye_s = P_PUSH.lerp(Vector((-1.55, -2.6, 1.2)), seg(t, PUSH, EXIT)) + S.fall(max(0.0, t - EXIT) * 0.7)
     d1 = (target(k) - eye_s).normalized()
     if k > 0:
         d0 = (target(k - 1) - eye_s).normalized()
@@ -362,7 +362,7 @@ for f in range(1, N + 1):
     else:
         d = d1
     d_prev = d if d_prev is None else d_prev.lerp(d, 0.5).normalized()
-    dz = max(d_prev.z, -0.75)
+    dz = max(d_prev.z, -0.6)
     hz = Vector((d_prev.x, d_prev.y, 0)).normalized() * math.sqrt(1 - dz * dz)
     q = Vector((hz.x, hz.y, dz)).to_track_quat("-Z", "Y")
     wind = 0.0
