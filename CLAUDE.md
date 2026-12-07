@@ -59,10 +59,36 @@
   as the first ~1 s of every delivered version, so it is the first frame / thumbnail. Use
   `hook_cover(img, title, sub)` + `prepend_cover(mp4_in, cover_png, mp4_out, 1.0, sfx=<real ElevenLabs hit/whoosh>)`
   from `blender/brand/brand.py` (no re-render needed). Keep the title clear of the face/subject.
-- **Approved generated voices (the user, 5 Dec — «پناهگاه ۷»):** when Claude generates voices, use ElevenLabs
-  `eleven_v4` with Tehrani-accent voices, used as heard (no pitch shift): Me = "amir" `4COD2AbGomb4Znu8FPyr`,
+- **4-second hook first (the user, 7 Dec: «همیشه ۴ ثانیه هیجانیشو اول میاریم بعد کل ویدیو رو نشون میدیم»):** every
+  delivered version starts with the film's most exciting ~4 s (picture + its own sound) with the film's name big on it,
+  then the whole film from the start. This replaces the 1-s cover. Tool: `prepend_hook(mp4_in, t0, mp4_out, title, sub,
+  secs=4.0)` in `blender/brand/brand.py` (branch claude/great-newton-w2xf6z; example `blender/kian_msg/post.py`).
+- **Chat title (the user, 7 Dec):** while a chat is making a video, set the chat's title to «🎬 <video name>» with
+  set_session_title on its own session; update it when moving to another video.
+- **Approved generated voices (the user, 5 Dec — «پناهگاه ۷»):** Me = "amir" `4COD2AbGomb4Znu8FPyr`,
   Lena = "Sara" `RBEKbcQ62sKk2tsmPsAU` with `[childlike voice]`, Mom = "Sara" `[warmly]` (radio colour when on a radio),
-  Rescuer = "Meisam" `btWlswzMAoBbSI0PWhbz` `[tired] [deep voice]`. Emotion goes in English v4 tags.
+  Rescuer = "Meisam" `btWlswzMAoBbSI0PWhbz` `[tired] [deep voice]`. Emotion goes in English tags. No pitch shift.
+  (That film used eleven_v4; from 7 Dec the model is eleven_v3 + language_code "fa", see below.)
+- **ONLY these 27 ElevenLabs voices, for every spoken line in every film (the user, 7 Dec: «فقط از این ۲۷ صدا و صدای
+  دیگری با لهجه دیگه ای نباید باشه ... هیچ چتی نباید فراموش کنه»).** No other voice or accent (no Wagon-Mom/Rahim,
+  Hamid, Behdad, Sorena, Najib, Aran, Pahlevan…, «خشن», «معلم», Mitra, no designed/saved voice).
+  Young men: Arash `Mn0jJ3FC9Ijz7lQe8ELI` · Amin.GS `fvCP6Z9Dzulf2E6NsM8a` · Aramofen `QMSZ0tTD0GwA4wrqCGak` ·
+  Danesh `yPRQMUW8csecd8blHFfA` · Farshad `4Uw730VKF274NsJJmpdv` · Irani `zfBanOXcD2coG8ktbXsn` ·
+  Meisam `btWlswzMAoBbSI0PWhbz` · amir `4COD2AbGomb4Znu8FPyr` · Aiden Azad `o6QzhlF9KpsEhddrGT5H`.
+  Women: Sara `RBEKbcQ62sKk2tsmPsAU` · Rashnow `g36FEKq8A536osj4GuaD` · Amitis `C2wYIMnQQbFDm3qaosBN` ·
+  Aylin `zagI4JNTfBvHyoNxaZWj` · Bellina `KPTDcBBdae2ZX9Geppxb` · Aida `qGncbnqZ2F51o1JHj2RD` ·
+  Hengameh `9HVxKdwDzPJv4huwQfAt` · Leili `erDXAXYfyESLe4hXMyU3` · NadiaFarsi `G4jzGw3aUhKlAVnnIP7J`.
+  Older men: Mard `vJZ82xJdoy9JqX5RmoBD` · Javid `TXoBVQ9S1J8PyUCOfL3s` · Kasra `A61IUh0giTaWzZ84XQwV` ·
+  MohammadHossein `qIzr1Kq6CyeYNQkLnWy4` · Peyman `r1cYfgOxuf5xxbibU2hI` · mohsen `rexsZJO2OhnY5Ihuqj89` ·
+  Aidin Podcast `UTG6yGbLJfJMpcozj8a5` · Omid `HNH5V0ZmA13Vh84banZM` · Amir Kiani `BvhgbL75FdSNK8c7UVcs`.
+  **Never spend credits on test/sample lines to audition voices**: to let the user choose, send the free preview clips
+  in `blender/voice_previews/{boy,girl,man}/` (list: `blender/voice_previews/VOICES.md`). Generate each final line once.
+- **PERSIAN LOCK (the user, 7 Dec: «صدا رو روی فارسی قفل کن تا هیچ چتی اشتباه نکنه»):** every Persian line is made with
+  `model_id="eleven_v3"` and `model_parameters={"voice_id": <id>, "language_code": "fa"}` via `creative_update_node` on a
+  tts node + `creative_run_flow_nodes(..., generations_count=1)`. Never `eleven_multilingual_v2` (it has no "fa" and
+  gave Hindi/Spanish/Pashto/Arabic accents) and never `creative_generate_speech` for Persian lines. No pitch shift;
+  trim v3's trailing silence. Before delivery, faster-whisper language detection on each speaker's lines joined must
+  say "fa" (≥ 0.9); regenerate any non-Persian line before the user hears it.
 - Voice scripts (the user, 30 Nov — always): give ALL of one speaker's lines together in ONE copyable block, on a
   single line, in story order (one block per speaker).
 - Voice scripts: give each line in its own copyable block, per speaker. Put the delivery (how to say it)
