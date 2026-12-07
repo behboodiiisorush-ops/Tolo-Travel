@@ -162,7 +162,7 @@ def question_card(t):
 
 
 def encode(pattern, out, audio=None):
-    a = ["-i", audio, "-c:a", "aac", "-b:a", "192k", "-shortest"] if audio else []
+    a = ["-i", audio, "-af", "apad", "-c:a", "aac", "-b:a", "192k", "-shortest"] if audio else []
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", pattern] + a + ["-c:v", "libx264",
                     "-crf", "19", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], check=True)
     print(out)
