@@ -172,37 +172,43 @@ def encode(pattern, out, audio=None):
 HOLD_F = int(C.HOLD * FPS)
 
 
-def main():
-    shutil.rmtree(TMP, ignore_errors=True)
-    os.makedirs(TMP)
-    os.makedirs(OUT, exist_ok=True)
+def frame(i):
+    out = os.path.join(TMP, f"c_{i:05d}.jpg")
+    if os.path.exists(out) and os.path.getsize(out) > 1000:
+        return
+    t = i / FPS
     n_film = int(round(C.FILM_END * FPS)) + 1
-    n_all = int(C.END * FPS)
-    last = None
-    for i in range(n_all):
-        t = i / FPS
-        if i < n_film:
-            hold = i >= HOLD_F                  # the last shot: Mahsa stepping into the dark, held with a slow push-in
-            src = os.path.join(SRC, f"f_{min(i, HOLD_F) + 1:04d}.png")
-            if os.path.exists(src):
-                last = src
-            img = Image.open(last).convert("RGB").resize((W, H), Image.LANCZOS)
-            if hold:
-                z = 1.0 + 0.04 * (i - HOLD_F) / FPS
-                cw, ch_ = int(W / z), int(H / z)
-                img = img.crop(((W - cw) // 2, (H - ch_) // 2, (W + cw) // 2, (H + ch_) // 2)).resize((W, H), Image.LANCZOS)
-            img = fisheye(img)
-            fade = min(1.0, t / 0.4, (C.FILM_END - t) / 0.6)
-            if fade < 1:
-                img = Image.blend(Image.new("RGB", img.size), img, max(0.0, fade))
-            img = notification(img, t)
-            img = call_screen(img, t)
-            img = photo(img, t)
-            caption(img, t)
-        else:
-            img = question_card(t - C.FILM_END - 0.2)
-        img = brand.overlay(img, C.TITLE)
-        img.save(os.path.join(TMP, f"c_{i:05d}.jpg"), quality=92)
+    if i < n_film:
+        hold = i >= HOLD_F                  # the last shot: Mahsa stepping into the dark, held with a slow push-in
+        k = min(i, HOLD_F) + 1
+        while k > 1 and not os.path.exists(os.path.join(SRC, f"f_{k:04d}.png")):
+            k -= 1
+        img = Image.open(os.path.join(SRC, f"f_{k:04d}.png")).convert("RGB").resize((W, H), Image.LANCZOS)
+        if hold:
+            z = 1.0 + 0.04 * (i - HOLD_F) / FPS
+            cw, ch_ = int(W / z), int(H / z)
+            img = img.crop(((W - cw) // 2, (H - ch_) // 2, (W + cw) // 2, (H + ch_) // 2)).resize((W, H), Image.LANCZOS)
+        img = fisheye(img)
+        fade = min(1.0, t / 0.4, (C.FILM_END - t) / 0.6)
+        if fade < 1:
+            img = Image.blend(Image.new("RGB", img.size), img, max(0.0, fade))
+        img = notification(img, t)
+        img = call_screen(img, t)
+        img = photo(img, t)
+        caption(img, t)
+    else:
+        img = question_card(t - C.FILM_END - 0.2)
+    img = brand.overlay(img, C.TITLE)
+    img.save(out + ".tmp.jpg", quality=92)
+    os.replace(out + ".tmp.jpg", out)
+
+
+def main():
+    os.makedirs(TMP, exist_ok=True)         # resumable: frames already in post_tmp are kept
+    os.makedirs(OUT, exist_ok=True)
+    from multiprocessing import Pool
+    with Pool(os.cpu_count()) as pool:
+        pool.map(frame, range(int(C.END * FPS)), chunksize=8)
     body = {}
     body["silent"] = encode(os.path.join(TMP, "c_%05d.jpg"), os.path.join(OUT, "body_silent.mp4"))
     mix = os.path.join(OUT, "night_bus2_mix.wav")
