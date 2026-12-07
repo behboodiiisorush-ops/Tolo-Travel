@@ -83,11 +83,19 @@ for i, q in enumerate(tl["q"], 1):
     put(vo, V[f"q{i}"], q["qv"][0]); put(vo, V[f"a{i}"], q["av"][0])
 
 norm = "loudnorm=I=-18:TP=-2"
-whoosh = load(raw("whoosh"), f"{TRIM},{norm}")
-ding = load(raw("ding"), f"{TRIM},{norm}")
-pop = load(raw("pop"), f"{TRIM},{norm}")
-hit = load(raw("hit"), f"{TRIM},{norm}")
+def has(name):
+    try: raw(name); return True
+    except FileNotFoundError: return False
+def sfx(name):
+    return load(raw(name), f"{TRIM},{norm}") if has(name) else None
+whoosh, ding, hit = sfx("whoosh"), sfx("ding"), sfx("hit")
+pop = sfx("pop")
+# one ElevenLabs effect per action (episode 2 on); each falls back to the generic pop when an episode has none
+card, option, wrong = sfx("card"), sfx("option"), sfx("wrong")
+confetti, progress, nums, comment = sfx("confetti"), sfx("progress"), sfx("nums"), sfx("comment")
+fallback = pop if pop is not None else option
 tickfile = load(raw("tick"), TRIM)
+if len(tickfile) < SR // 20: tickfile = load(raw("tick"))       # a very short tick can be trimmed away entirely
 # cut one tick out of the ElevenLabs tick take: the loudest onset, 0.25 s long
 env = np.convolve(np.abs(tickfile), np.ones(240) / 240, "same")
 k = int(np.argmax(env)); k0 = max(0, k - int(0.02 * SR))
@@ -95,16 +103,27 @@ tick = tickfile[k0:k0 + int(0.25 * SR)].copy()
 tick *= np.linspace(1, 0, len(tick)) ** 0.5
 tick /= (np.abs(tick).max() + 1e-9)
 
-whoosh_peak = int(np.argmax(np.convolve(np.abs(whoosh), np.ones(2400) / 2400, "same"))) / SR
+def peak(x): return int(np.argmax(np.convolve(np.abs(x), np.ones(2400) / 2400, "same"))) / SR
+whoosh_peak = peak(whoosh)
+def put_opt(x, at, gain, alt=None):
+    if x is None: x = alt
+    if x is not None: put(fx, x, max(0.0, at), gain)
 put(fx, hit, 0.0, 0.9)
 for i, q in enumerate(tl["q"]):
     put(fx, whoosh, max(0, q["start"] + 0.2 - whoosh_peak), 0.8)       # whoosh peaks as the scene slides in
-    for o in q["opts"]: put(fx, pop, o, 0.35)
+    put_opt(card, q["start"] + 0.2, 0.55)                               # sign card bounces in
+    for o in q["opts"]: put_opt(option, o, 0.35, fallback)              # each option slides in
     step = (q["cd"][1] - q["cd"][0]) / 3
     for k in range(3): put(fx, tick, q["cd"][0] + k * step, 0.55 + 0.15 * k)
-    put(fx, ding, q["reveal"], 0.9)
+    put(fx, ding, q["reveal"], 0.9)                                     # correct answer turns green
+    put_opt(wrong, q["reveal"] + 0.08, 0.35)                            # wrong ones dim
+    put_opt(confetti, q["reveal"] + 0.02, 0.45)                         # confetti burst
+    put_opt(progress, q["reveal"] + 0.15, 0.35)                         # progress bar fills
 put(fx, whoosh, max(0, tl["outro"]["start"] + 0.2 - whoosh_peak), 0.8)
-for k in range(6): put(fx, pop, tl["outro"]["start"] + 0.9 + k * 0.18, 0.3)
+if nums is not None: put(fx, nums, tl["outro"]["start"] + 0.9, 0.4)    # the six number tiles pop in
+else:
+    for k in range(6): put(fx, fallback, tl["outro"]["start"] + 0.9 + k * 0.18, 0.3)
+put_opt(comment, tl["outro"]["start"] + 2.2, 0.5)                      # comment icon + "write it in the comments"
 
 music = load(raw("music"), "loudnorm=I=-20:TP=-3")
 if len(music) < N: music = np.tile(music, N // len(music) + 1)

@@ -31,10 +31,13 @@ Everything lives in `quiz/driving/`:
 
 ## 2. Sound from ElevenLabs (MCP)
 - One flow per episode: `creative_create_flow` ("Driving Quiz epNN"), store its id in `episode.json` → `elevenlabs_flow`.
-- Narrator: `creative_generate_speech`, model `eleven_v4`, voice **Arash – Clear, Confident Narrator**
-  `Mn0jJ3FC9Ijz7lQe8ELI` (same voice every episode). 12 lines: intro, q1..q5, a1..a5, outro — launch them in parallel.
-- SFX (`creative_generate_in_flow`, node_type `sfx`, model `eleven_text_to_sound_v3`): whoosh, tick (countdown clock tick),
-  ding (correct answer), pop (UI pop), hit (intro engine rev + boom). Music: node_type `music`, `eleven_music_v2_5`,
+- Narrator: `creative_generate_speech`, model `eleven_v4`. The user picked (ep02, from 5 samples, "هیجانی"):
+  **Meisam – Multilingual Persian** `btWlswzMAoBbSI0PWhbz` — use it every episode from ep02 on (ep01 used Arash
+  `Mn0jJ3FC9Ijz7lQe8ELI`). Write the lines excited: `[excited]`, `[dramatically]`, `[shouting]`. 12 lines: intro, q1..q5, a1..a5, outro — launch them in parallel.
+- SFX (`creative_generate_in_flow`, node_type `sfx`, model `eleven_text_to_sound_v3`) — user rule: one real ElevenLabs effect
+  per on-screen action. `build.py` places each file it finds: `hit` (intro slam), `whoosh` (scene change), `card` (sign card bounces in),
+  `option` (each option slides in), `tick` (one clock tick, used 3×), `ding` (correct answer), `wrong` (wrong ones dim),
+  `confetti`, `progress` (bar fills), `nums` (outro number tiles), `comment` (comment icon). ep02's set is in `episodes/ep02/audio/raw/`. Music: node_type `music`, `eleven_music_v2_5`,
   instrumental 60 s game-show bed. ep01's SFX/music in `episodes/ep01/audio/raw/` may be reused (copy them) to save credits.
 - Poll `creative_get_flow_run_status`, then `curl` each `content_url` into `episodes/epNN/audio/raw/`
   as `intro.mp3, q1.mp3 … a5.mp3, outro.mp3` and `whoosh_a.mp3, tick_a.mp3, ding_a.mp3, pop_a.mp3, hit_a.mp3, music_a.mp3`
@@ -67,6 +70,10 @@ node engine/render.js episodes/epNN --workers 4     # ~5–10 min → out/epNN_q
 - **Persian voice + German subtitles**: `episodes/epNN/episode.de-subs.json` = the Persian episode plus a `"subs"` block
   (intro, q[5], a[5], outro, options[5][4] in German). Compact layout, German under each option, subtitle box at the bottom.
   Uses the Persian timeline/mix: `node engine/render.js episodes/epNN --ep episode.de-subs.json --name epNN_fa_de-subs_quiz`.
+
+## Branding (user rule)
+Every video: channel logo top-left and the video name top-right. Set `"ui": {"videoTitle": "کوییز رانندگی", "videoSub": "قسمت N · <theme>"}`
+in episode.json; the logo is `blender/brand/agetobudi_logo_round.png`.
 
 ## Rules (from CLAUDE.md)
 No hijab, flags, emblems, logos, place names or real-country signs with text. The video may end with one question to the viewer.

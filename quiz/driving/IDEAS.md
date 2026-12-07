@@ -4,9 +4,6 @@ Pick from here (or invent new ones); when a topic is used, move it to USED_QUEST
 General rules that hold in most countries — nothing tied to one country's law, signs with text,
 flags or emblems. Each needs a visual the template can draw (add a new `visual` kind if needed).
 
-- blue circle sign = mandatory direction (باید این سمت بری)
-- red-border triangle = warning / danger ahead
-- yield sign (inverted triangle) = حق تقدم بده
 - solid white line in the middle = سبقت ممنوع / no crossing
 - broken white line = you may change lanes / overtake when safe
 - zebra crossing with a pedestrian waiting = بایست و راه بده
@@ -32,11 +29,10 @@ flags or emblems. Each needs a visual the template can draw (add a new `visual` 
 - engine temperature warning light
 - ABS: press the brake hard and keep it pressed
 - speed bump sign / uneven road warning
-- end of all restrictions sign (white circle with black diagonal stripes)
 - headlight flash from oncoming car: something ahead, slow down
 
 ## Themed episodes (one topic per episode, so no two look alike)
-- ep02 «فقط تابلوها»: triangle warning, blue mandatory circle, yield, end of restrictions, speed bump
+- ep02 «فقط تابلوها»: DONE (warning triangle, yield, blue mandatory right, no overtaking, end of restrictions)
 - ep03 «رانندگی در زمستان»: ice, fog lights, braking on snow, defrosting windows, tyres
 - ep04 «شب»: dazzle, high/low beam, tired driver, pedestrians in dark clothes, animals on the road
 - ep05 «تقاطع و دوربرگردان»: roundabout priority, green arrow, pedestrian crossing, school bus, railway crossing

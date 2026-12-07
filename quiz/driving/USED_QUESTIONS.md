@@ -12,3 +12,8 @@ After an episode is built, append its questions here.
 | ep01 | sign-no-entry | دایره‌ی قرمز با خط سفید وسطش؟ | ورود ممنوع |
 | ep01 | emergency-vehicle-behind | آمبولانس با آژیر پشت سرته. چی کار می‌کنی؟ | کنار می‌کشم و راه میدم |
 | ep01 | rain-following-distance | زیر بارون، فاصله با ماشین جلویی؟ | حداقل دو برابر |
+| ep02 | sign-warning-triangle | مثلث قرمز با علامت تعجب یعنی چی؟ | هشدار: جلوتر خطره |
+| ep02 | sign-yield | مثلث برعکس یعنی چی؟ | حق تقدم بده |
+| ep02 | sign-mandatory-right | دایره‌ی آبی با فلش سفید یعنی چی؟ | باید به راست بپیچی |
+| ep02 | sign-no-overtaking | دو تا ماشین توی دایره‌ی قرمز؟ | سبقت ممنوع |
+| ep02 | sign-end-of-restrictions | دایره‌ی سفید با خط‌های مورب سیاه؟ | پایان همه‌ی محدودیت‌ها |
