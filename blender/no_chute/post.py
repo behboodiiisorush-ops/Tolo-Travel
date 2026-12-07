@@ -1,5 +1,6 @@
 """Post for «بدون چتر»: fisheye + upscale to 1080x1920, then
-1 s hook cover + 4 s hook (story 45.3-49.3 s) + «چند دقیقه قبل…» + story (52 s) + question card that fades to black.
+the 4-s hook (the push, story HOOK) with the film's name big on it (brand.prepend_hook, the user's rule of 7 Dec)
++ «چند دقیقه قبل…» + the whole story + question card that fades to black.
 Logo top-left, the name top-right on every frame (brand.overlay).  Captions on story and hook frames.
 
     out/nochute_silent.mp4   captions, no sound
@@ -18,14 +19,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "brand"))
 from captions import LINES, END, TITLE, QUESTION  # noqa: E402
-from brand import overlay, hook_cover  # noqa: E402
+from brand import overlay, prepend_hook  # noqa: E402
 
 FRAMES = os.path.join(HERE, "frames")
 TMP, OUT = os.path.join(HERE, "post_tmp"), os.path.join(HERE, "out")
 FONT = os.path.join(HERE, "..", "fonts", "Vazirmatn-FD-ExtraBold.ttf")
 FPS, W, H = 24, 1080, 1920
 HOOK = (28.2, 32.2)
-COVER_T, COVER_SUB = 30.85, "پسرعموش… بدون چتر هلش داد"
+HOOK_SUB = "پسرعموش… بدون چتر هلش داد"
 CARD, BLACK = 4.0, 1.2
 FLASH = "چند دقیقه قبل…"
 SPEAKERS = {"Me": ("آرین", (40, 120, 210)), "Kian": ("کیان", (200, 140, 20)), "Guard": ("بادیگارد", (60, 60, 70)),
@@ -96,7 +97,7 @@ def encode(pattern, out, audio=None):
         cmd += ["-i", audio, "-c:a", "aac", "-b:a", "192k", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-shortest"]
     cmd += ["-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out]
     subprocess.run(cmd, check=True)
-    print(out)
+    return out
 
 
 def main():
@@ -114,18 +115,11 @@ def main():
     def frame(n):
         return Image.open(os.path.join(TMP, f"d_{n:04d}.png")).convert("RGB")
 
-    seq = [(None, "cover", i / FPS) for i in range(FPS)]
-    a = int(round(HOOK[0] * FPS)) + 1
-    seq += [(a + i, "hook", i / FPS) for i in range(int(round((HOOK[1] - HOOK[0]) * FPS)))]
-    seq += [(n, "story", (n - 1) / FPS) for n in range(1, n_story + 1)]
+    seq = [(n, "story", (n - 1) / FPS) for n in range(1, n_story + 1)]
     seq += [(None, "card", i / FPS) for i in range(int((CARD + BLACK) * FPS))]
-    cov = hook_cover(frame(int(COVER_T * FPS) + 1), TITLE, COVER_SUB)
-    cov.save(os.path.join(OUT, "nochute_cover.png"))
     last = frame(n_story)
     for i, (n, kind, t) in enumerate(seq):
-        if kind == "cover":
-            img = cov.copy()
-        elif kind == "card":
+        if kind == "card":
             img = card(last, t)
         else:
             img = frame(n)
@@ -136,11 +130,16 @@ def main():
         if kind in ("story", "hook"):
             caption(img, (n - 1) / FPS)
         img.save(os.path.join(TMP, f"c_{i:05d}.jpg"), quality=95)
-    encode(os.path.join(TMP, "c_%05d.jpg"), os.path.join(OUT, "nochute_silent.mp4"))
-    encode(os.path.join(TMP, "n_%05d.jpg"), os.path.join(OUT, "nochute_clean.mp4"))
-    for wav, mp4 in (("nochute_sfx.wav", "nochute_sfx.mp4"), ("nochute_voice.wav", "nochute.mp4")):
+    body = []
+    body.append((encode(os.path.join(TMP, "c_%05d.jpg"), os.path.join(TMP, "b_silent.mp4")), "nochute_silent.mp4"))
+    body.append((encode(os.path.join(TMP, "n_%05d.jpg"), os.path.join(TMP, "b_clean.mp4")), "nochute_clean.mp4"))
+    for wav, mp4 in (("nochute_story_sfx.wav", "nochute_sfx.mp4"), ("nochute_story_voice.wav", "nochute.mp4")):
         if os.path.exists(os.path.join(OUT, wav)):
-            encode(os.path.join(TMP, "c_%05d.jpg"), os.path.join(OUT, mp4), os.path.join(OUT, wav))
+            body.append((encode(os.path.join(TMP, "c_%05d.jpg"), os.path.join(TMP, "b_" + mp4),
+                                os.path.join(OUT, wav)), mp4))
+    for b, mp4 in body:                     # the push first (4 s, its own sound), then the whole film
+        prepend_hook(b, HOOK[0], os.path.join(OUT, mp4), TITLE, HOOK_SUB, secs=HOOK[1] - HOOK[0])
+        print(os.path.join(OUT, mp4))
     shutil.rmtree(TMP, ignore_errors=True)
 
 
