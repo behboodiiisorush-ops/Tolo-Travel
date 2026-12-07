@@ -88,7 +88,7 @@ S.box((0.75, 2.6, 1.02), (0.5, 1.25, 0.05), gold, "Bar top")
 NC = {
     "kian": dict(fa="کیان", desc="rich cousin: navy blazer, white shirt, beige chinos, white sneakers, gold watch",
                  gender=1.0, age=0.42, height=0.58, weight=0.48, skin=(0.92, 0.72, 0.58), hair=("short", (0.1, 0.07, 0.05)),
-                 clothes={"male_casualsuit04": (0.1, 0.14, 0.32), "culturalibre_sneakers": (0.96, 0.96, 0.94)}),
+                 clothes={"male_elegantsuit01": (0.1, 0.15, 0.36), "culturalibre_sneakers": (0.96, 0.96, 0.94)}),
     "guard": dict(fa="بادیگارد", desc="huge, buzz cut, black suit, dark sunglasses, earpiece",
                   gender=1.0, age=0.6, height=0.82, weight=0.95, skin=(0.74, 0.54, 0.42), hair=("short", (0.04, 0.035, 0.035)),
                   clothes={"male_elegantsuit01": (0.13, 0.13, 0.15), "culturalibre_male_boots": (0.03, 0.03, 0.03)}),
@@ -205,7 +205,8 @@ def ar_fall(i):
     tau = t - EXIT
     p = Vector((*AR_DOOR, 0.0))
     if t > PUSH:
-        p.x -= 0.9 * seg(t, PUSH, EXIT + 0.15)                 # out through the door
+        p.x -= 1.5 * seg(t, PUSH, EXIT + 0.2)                  # thrown out through the door
+        p.z += 0.15 * math.sin(math.pi * seg(t, PUSH, EXIT + 0.2))
     if tau > 0:
         p += S.fall(tau * 0.7)
     return (p.x, p.y, p.z), -80
@@ -301,6 +302,7 @@ LOOK = [
     (26.5, PACK_IN_HANDS, 0.4),           # «هنوز چترم رو نبستم!»
     (27.3, head_of("kian"), 0.6),         # «می‌دونم...»
     (PUSH - 0.4, bone_pt("kian", "spine_02"), 0.3),   # the push: his hands come at me
+    (PUSH + 0.05, head_of("kian"), 0.25),               # flying out: his smile in the doorway
 ]
 
 # packs and camera: one pass over the frames
