@@ -100,16 +100,16 @@ def fall(tau):
 
 
 def build_cabin():
-    cream = toon("Leather", (0.93, 0.86, 0.72), 0.15)
+    cream = toon("Leather", (0.9, 0.8, 0.62), 0.08)
     wood = toon("Walnut", (0.42, 0.24, 0.12), 0.12)
     gold = toon("Gold trim", (0.95, 0.75, 0.25), 0.35)
-    wall = toon("Cabin wall", (0.95, 0.93, 0.88), 0.15)
+    wall = toon("Cabin wall", (0.9, 0.87, 0.8), 0.06)
     carpet = toon("Cabin carpet", (0.35, 0.22, 0.3), 0.1)
     dark = toon("Cockpit dark", (0.12, 0.12, 0.14), 0.1)
     glass = glass_mat()
     box((0, 0.5, -0.05), (2.1, 10.5, 0.1), carpet, "Cabin floor")
     box((0, 0.5, 1.95), (2.1, 10.5, 0.1), wall, "Cabin ceiling")
-    box((0, 0.5, 1.88), (0.5, 9.0, 0.03), glow_mat("Ceiling light", (1.0, 0.92, 0.75), 1.6), "Ceiling light")
+    box((0, 0.5, 1.88), (0.5, 9.0, 0.03), glow_mat("Ceiling light", (1.0, 0.92, 0.75), 0.9), "Ceiling light")
     for sx in (-1, 1):
         x = sx * 1.02
         box((x, 0.5, 0.35), (0.06, 10.5, 0.7), wall, "Lower wall")
@@ -164,7 +164,7 @@ def build_cabin():
     lt = bpy.context.object
     lt.data.size, lt.data.size_y = 1.6, 8.0
     lt.data.shape = "RECTANGLE"
-    lt.data.energy = 140
+    lt.data.energy = 45
     lt.data.color = (1.0, 0.92, 0.8)
     return dict(door=door, seats=seats)
 
@@ -259,9 +259,9 @@ def make_kian():
 
 def make_guard():
     look = dict(skin=(0.72, 0.52, 0.4), top=(0.06, 0.06, 0.08), pants=(0.06, 0.06, 0.08), shoes=(0.02, 0.02, 0.02),
-                hair=(0.06, 0.05, 0.05), iris=(0.2, 0.15, 0.1), brow=1.5, width=1.45, belly=0.6,
+                hair=(0.06, 0.05, 0.05), iris=(0.2, 0.15, 0.1), brow=1.5, width=1.65, belly=0.8,
                 collar=(0.95, 0.95, 0.95), nose=(1.3, 1.2, 1.2), lid=0.4)
-    p = Person("Guard", 1.28, 0.2, look)
+    p = Person("Guard", 1.0, 0.2, look)
     R, hc, head = p.R, p.head_c, p.p["head"]
     # sunglasses + earpiece, bald head, beard shadow
     lens = toon("Sunglasses", (0.02, 0.02, 0.03), 0.3)
@@ -335,23 +335,25 @@ def build():
     shake = [(rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1)) for _ in range(F1 + 3)]
 
     seat_eye = (0.45, -0.85, 1.15)
-    CAM_POS = [(0, seat_eye), (16.3, seat_eye), (17.2, (0.3, -0.95, 1.55)), (21.0, (0.3, -0.95, 1.55)),
+    CAM_POS = [(0, seat_eye), (10.4, seat_eye), (11.0, (0.35, -0.8, 1.42)), (14.8, (0.35, -0.8, 1.42)),
+               (15.4, seat_eye), (16.3, seat_eye), (17.2, (0.3, -0.95, 1.55)), (21.0, (0.3, -0.95, 1.55)),
                (22.2, (-0.05, -2.0, 1.55)), (23.3, (-0.55, -2.6, 1.55)), (24.2, (-0.7, -2.6, 1.5)),
                (PUSH, (-0.7, -2.6, 1.5))]
-    CAM_YP = [(0, (0, -6)), (6.4, (0, -6)), (7.0, (6, 4)), (10.2, (6, 4)), (10.8, (-150, -4)),
-              (12.6, (-140, -8)), (13.6, (-110, -30)), (15.0, (-20, -48)), (16.3, (0, -40)), (17.6, (100, -4)),
+    CAM_YP = [(0, (0, -6)), (6.4, (0, -6)), (7.0, (6, 4)), (10.2, (6, 4)), (10.8, (178, -4)),
+              (12.6, (160, 6)), (13.6, (160, -2)), (14.3, (150, -30)), (15.0, (20, -48)), (16.3, (0, -40)), (17.6, (100, -4)),
               (19.5, (115, 0)), (21.0, (115, 0)), (22.2, (110, -6)), (23.3, (90, -10)), (24.2, (88, -52)),
               (26.2, (85, -55)), (26.8, (40, -35)), (27.6, (10, -6)), (PUSH, (8, -4))]
     KIAN = [(0, (0.45, 0.85, 0)), (17.0, (0.45, 0.85, 0)), (17.6, (0.05, 0.6, 0)), (19.0, (-0.45, -1.7, 0)), (PUSH, (-0.55, -1.95, 0)),
             (EXIT + 0.6, (-0.75, -2.45, 0)), (END, (-0.75, -2.45, 0))]
-    GUARD = [(0, (0.5, -2.35, 0)), (11.0, (0.5, -2.35, 0)), (11.6, (0.1, -2.0, 0)), (12.8, (0.05, -1.35, 0)),
-             (29.5, (0.05, -1.35, 0)), (31.0, (-0.45, -2.2, 0)), (END, (-0.5, -2.3, 0))]
+    GUARD = [(0, (0.5, -2.35, 0)), (11.0, (0.5, -2.35, 0)), (11.6, (0.1, -2.0, 0)), (12.8, (0.0, -1.65, 0)),
+             (15.0, (0.0, -1.65, 0)), (16.2, (0.6, -1.55, 0)), (29.6, (0.6, -1.55, 0)), (30.9, (-0.15, -1.55, 0)),
+             (END, (-0.25, -1.75, 0))]
 
     for f in range(F0, F1 + 1):
         t = (f - 1) / FPS
         world.location.y = -V * t
         world.keyframe_insert("location", frame=f)
-        keep_scale(ext, f, t >= EXIT)
+        keep_scale(ext, f, t >= EXIT + 0.25)
 
         # ---- cabin door: out 8 cm, then slides back along the fuselage
         u1, u2 = seg(t, DOOR_OPEN, DOOR_OPEN + 0.4), seg(t, DOOR_OPEN + 0.4, DOOR_OPEN + 1.3)
@@ -372,11 +374,11 @@ def build():
             amp = 3.0
         else:   # out of the door: falling back, still looking at Kian in the doorway (the push stays clear)
             p0 = Vector((-1.3, -2.6, 1.4))
-            pos = p0 + fall(tau)
+            pos = p0 + fall(tau * 0.7)
             yaw, pitch = look_angles(pos, kian.p["head"].matrix_world.translation)
-            yaw += 360 if yaw < 0 else 0
-            roll = 25 - 10 * tau
+            roll = 18 - 10 * tau
             amp = 1.4
+            pp = p0 + fall(tau) + Vector((0.6, -0.4, 0.5 + 0.8 * tau))    # the pack, slipping out of his hand
         sx_, sy_, sz_ = shake[f]
         cam.location = pos
         cam.rotation_euler = (D(90 + pitch + sx_ * amp), D(roll + sy_ * amp * 0.6), D(yaw + sz_ * amp))
@@ -402,13 +404,13 @@ def build():
                   reach=(lerp(10, 85, push), 0) if t > 28.4 and t < EXIT + 0.6 else None,
                   reach2=(lerp(10, 85, push), 0) if t > 28.4 and t < EXIT + 0.6 else None)
         gpos = track(GUARD, t)
-        gface = -90 if t < 11.0 else (180 if t < 29.5 else 90)
-        gwalk = 1.0 if (11.0 < t < 12.8 or 29.6 < t < 31.0) else 0.0
-        glook = (0, -10) if t < 10.5 else ((0, -25) if t < 15.0 else (0, 0))
+        gface = -90 if t < 11.0 else (0 if t < 15.0 else (90 if t < 29.5 else 150))
+        gwalk = 1.0 if (11.0 < t < 12.8 or 15.0 < t < 16.2 or 29.6 < t < 30.9) else 0.0
+        glook = (0, -10) if t < 10.5 else ((0, -30) if t < 15.0 else (0, -5))
         gsit = 1.0 - seg(t, 10.8, 11.3)
         lunge = seg(t, 30.4, 31.0)
         guard.pose(f, t, gpos, gface, run=0.6 * gwalk + 0.4 * lunge * (t < 31.2), run_rate=2.0, sit=gsit, seat_h=0.55,
-                   look=glook, worry=1.3 if t > 30.3 else 0.3,
+                   look=glook, worry=1.3 if t > 30.3 else 0.3, crouch=0.12 * (1 - gsit),
                    reach=(lerp(40, 100, lunge), -10) if 12.0 < t < 14.0 or t > 30.3 else None,
                    reach2=(100 * lunge, 10) if t > 30.3 else None)
         for i, pl in enumerate(pilots):
@@ -417,7 +419,7 @@ def build():
 
         # ---- packs
         bpy.context.view_layer.update()
-        kian_pack.location = kian.p["torso"].matrix_world @ Vector((0, -0.22, 0.86 * kian.s + 0.3 * kian.s))
+        kian_pack.location = kian.p["torso"].matrix_world @ Vector((0, -0.24, 0.32 * kian.s))
         kian_pack.rotation_euler = kian.p["root"].rotation_euler
         guard_pack.location = (0.75, -2.0, 0.6) if t < 11.0 else (0.75, -2.0, 0.6)
         if t < 13.8:
@@ -443,12 +445,8 @@ def build():
                 arms.set(f, "R", (0.3, -0.5, -0.42))
         elif t >= EXIT:          # arms flailing in the wind / reaching for the pack
             w = math.sin(t * 7.0)
-            if 6.4 < tau < 8.8:
-                arms.set(f, "R", world_to_cam(cam, pp))
-                arms.set(f, "L", (-0.45, 0.05 + 0.08 * w, -0.35))
-            else:
-                arms.set(f, "L", (-0.48, 0.05 + 0.1 * w, -0.32))
-                arms.set(f, "R", (0.48, 0.05 - 0.1 * w, -0.32))
+            arms.set(f, "L", (-0.42, -0.05 + 0.1 * w, -0.38))
+            arms.set(f, "R", (0.42, -0.05 - 0.1 * w, -0.38))
         else:
             arms.set(f, "L", (-0.3, -0.5, -0.4))
             arms.set(f, "R", (0.3, -0.5, -0.4))
