@@ -52,10 +52,10 @@
   language_code "fa" — the run fails, no charge; eleven_v3 accepts it, checked on «اتوبوس شب ۲»), then
   `creative_run_flow_nodes(flow_id, [node_id], generations_count=1)` (create the tts node once with
   `creative_add_flow_node`, or reuse an existing tts node of the film's flow). No pitch shift on these voices
-  (it also bends the accent). Before delivery run faster-whisper language detection on every speaker's lines joined
+  (it also bends the accent); trim v3's trailing silence. Before delivery run faster-whisper language detection on every speaker's lines joined
   together: each must come out `fa` (≥ 0.9); any line that is not Persian is regenerated (with `fa`) before the user hears it.
 - **Voices must be clear and easy to understand** (the user rejected «واگن آخر ۶» v1): for Persian use
-  `eleven_multilingual_v2` (much clearer than v3; put emotion in punctuation/wording since v2 ignores [tags]),
+  `eleven_v3` with `language_code "fa"` (PERSIAN LOCK above — multilingual_v2 cannot take "fa"; write emotion as [tags]),
   loudness-match every line (`loudnorm=I=-16`), pitch child voices gently with `formant=preserved` (≤ +3 st),
   duck music/effects to about −13 dB under every line, keep radio/phone colour light. Before delivery transcribe the
   final mix with faster-whisper (`HF_HUB_DISABLE_XET=1`, model small, language fa) and regenerate any line that
