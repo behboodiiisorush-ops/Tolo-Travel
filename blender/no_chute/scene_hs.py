@@ -120,7 +120,7 @@ def bone_obj(o, who, bone, loc, rot=(0, 0, 0)):
 # Kian's gold watch (left wrist) and his parachute on his back
 g = CH["kian"]
 watch_m = PP.toon_mat("Gold watch", (0.95, 0.75, 0.22), 0.45)
-bpy.ops.mesh.primitive_torus_add(major_radius=0.034, minor_radius=0.011, major_segments=24, minor_segments=8)
+bpy.ops.mesh.primitive_torus_add(major_radius=0.028, minor_radius=0.009, major_segments=24, minor_segments=8)
 watch = bpy.context.object
 watch.name = "Kian watch"
 watch.data.materials.append(watch_m)
@@ -216,7 +216,7 @@ mocap.apply(CH["arian"], clip("getting_smashed"), start=fr(PUSH), length=fr(END 
             place=ar_fall, blend=2, speed=1.2)
 
 # Kian
-hold("kian", "sitting_talking", 0.0, 16.9, (*KI_SEAT, SIT_Z - 0.07), 180, src_from=6.0)
+hold("kian", "sitting_talking", 0.0, 16.9, (*KI_SEAT, SIT_Z - 0.07), 180, src_from=float(os.environ.get("KSRC", "20.0")))
 hold("kian", "sit_to_stand", 16.9, 18.6, (*KI_SEAT, SIT_Z - 0.07), 180, blend=6, speed=1.3)
 go("kian", "walking", 18.6, 19.5, (0.15, 0.4), KI_DOOR)
 hold("kian", "pointing", 19.5, 21.6, (*KI_DOOR, 0), heading(KI_DOOR, (-1.2, -2.9)), blend=5)       # «اینو ببین!»
