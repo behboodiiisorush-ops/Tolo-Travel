@@ -1,8 +1,7 @@
 """Sound of «بدون چتر»: only real ElevenLabs sound effects (el/*.mp3), each placed on its moment.
 Effects are ducked ~13 dB under every line so the user's voices sit clearly on top.
     out/nochute_story_sfx.wav   story timeline (0 = first story frame) + question card
-    out/nochute_sfx.wav         delivered timeline: 1 s cover hit + 3 s hook + story + card
-    out/nochute_voice.wav       the same with the user's voices (voice/placed.json from voice.py), if present
+    out/nochute_story_voice.wav the same with the user's voices (voice/placed.json), story timeline; post.py puts the 4-s hook in front
 """
 import json
 import os
@@ -107,7 +106,6 @@ def main():
     s[i:] *= np.linspace(1.0, 0.0, len(s) - i)[:, None] ** 0.5      # the card: everything dies away to black
     s = duck(s, [(a, b) for a, b, *_ in LINES])
     write(os.path.join(OUT, "nochute_story_sfx.wav"), s.copy())
-    write(os.path.join(OUT, "nochute_sfx.wav"), deliver(s))
     pl = os.path.join(HERE, "voice", "placed.json")
     if os.path.exists(pl):
         v = np.zeros_like(s)
@@ -127,7 +125,7 @@ def main():
                 g = min(1.0, g0 / (np.sqrt(np.mean(s[a:a + c] ** 2)) * 4.5 + 1e-9))
                 env[a:a + c] = np.minimum(env[a:a + c], g)
         env = np.convolve(env, np.ones(4800) / 4800, mode="same")
-        write(os.path.join(OUT, "nochute_voice.wav"), deliver(s * env[:, None] + v))
+        write(os.path.join(OUT, "nochute_story_voice.wav"), s * env[:, None] + v)
 
 
 if __name__ == "__main__":
