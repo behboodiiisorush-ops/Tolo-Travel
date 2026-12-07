@@ -56,15 +56,15 @@
   Bellina KPTDcBBdae2ZX9Geppxb · Aida qGncbnqZ2F51o1JHj2RD · Hengameh 9HVxKdwDzPJv4huwQfAt · Leili erDXAXYfyESLe4hXMyU3 · NadiaFarsi G4jzGw3aUhKlAVnnIP7J.
   Older men: Mard vJZ82xJdoy9JqX5RmoBD · Javid TXoBVQ9S1J8PyUCOfL3s · Kasra A61IUh0giTaWzZ84XQwV · MohammadHossein qIzr1Kq6CyeYNQkLnWy4 ·
   Peyman r1cYfgOxuf5xxbibU2hI · mohsen rexsZJO2OhnY5Ihuqj89 · Aidin Podcast UTG6yGbLJfJMpcozj8a5 · Omid HNH5V0ZmA13Vh84banZM · Amir Kiani BvhgbL75FdSNK8c7UVcs.
-  ⚠ "Omid" is described by ElevenLabs as an *Afghan Dari* narrator, which the Persian Voice Enforcement rule below forbids —
-  do not use Omid until the user confirms (asked in the «بدل» chat, 7 Dec).
+  "Omid" is described by ElevenLabs as an Afghan Dari narrator; the user was told and said to keep it in the list
+  («بزار بمونه», 7 Dec), so Omid is allowed despite the accent rule below.
   Never spend credits on test lines to audition voices: send the free previews in `blender/voice_previews/{boy,girl,man}/`
   (list: `blender/voice_previews/VOICES.md`) and generate each final line once, with the voice the user picked.
 - **Persian Voice Enforcement (permanent, the user's rule since 2026-12-05):** every voice in every project
   (narration, dubbing, voice cloning, voice changer, any speech) is **Iranian Persian only, standard Tehrani accent**,
   natural and native, with no foreign trace. Never Afghan / Dari / Tajik / Pashto or any other country's Persian or
   accent. Pick only voices described as native Iranian/Tehrani Persian; reject any voice with a wrong accent
-  (e.g. "Omid - Afghan Dari Narrator", "Yamaa" (Pashto/Dari); "Najib - Cinematic Global" is not clearly Iranian,
+  (e.g. "Yamaa" (Pashto/Dari) — but "Omid" is allowed, the user kept it on 7 Dec; "Najib - Cinematic Global" is not clearly Iranian,
   so don't use it). Keep Iranian pronunciation in clones and changed voices; every word must be clear and complete,
   with no dropped syllables and no Arabic/Afghan/foreign pronunciation. This overrides every tool default. Never change
   the language or accent without the user's permission.
