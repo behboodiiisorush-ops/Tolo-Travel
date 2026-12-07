@@ -36,7 +36,7 @@ CALL = (32.0, 34.4)             # ringing, then the police answer
 CALL_BACK = (59.0, 60.8)        # the police call back
 PATROL = (49.0, 58.0)           # a real police car passes far away, its lights sweep the windows
 GET_OFF = (103.5, 112.0)        # we step off into the dark road
-# scary music sting when the police say none of it exists (ElevenLabs music/sfx), under the line, ducked ~-13 dB
-FEAR_MUSIC = (60.5, 76.0)
+# music: one ElevenLabs track re-cut by music.py (no new credits), ducked ~-13 dB under every line
+MUSIC = "sfx/music_full.wav"   # quiet mysterious bed all film, rises to a hit at 69.4 s (music.py)
 # kids' lines (v4, scared/whispered) — me_3 and me_4 kept from the clear neutral take (v4 take was garbled in whisper)
 QUESTION = "تو بودی خودت دنبالش می‌رفتی؟"
