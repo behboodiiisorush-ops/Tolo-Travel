@@ -554,7 +554,7 @@ for k, w in enumerate(CROWD):
 LOOK["pax0"] = [(0, None), (C.FIRE + 0.3, FIRST), (14.2, "me"), (17.4, None), (CROWD_TR["pax0"][2][0], H_("soldier"))]
 
 # ------------------------------------------------------------------ the camera (my eyes) + my hands
-CAM = [(0.0, AHEAD, 0.2), (1.6, H_("lena"), 0.3), (4.0, "ice", 0.3), (5.4, H_("lena"), 0.3), (8.3, AHEAD, 0.25),
+CAM = [(0.0, AHEAD, 0.2), (1.6, H_("lena"), 0.3), (8.3, AHEAD, 0.25),
        (C.WHISTLE, SKY, 0.35), (C.FIRE - 0.1, FIRST, 0.5), (11.0, H_("lena"), 0.45), (12.8, FIRST, 0.3),
        (14.6, H_("pax0"), 0.45), (18.1, H_("lena"), 0.4), (19.6, AHEAD, 0.35), (24.6, H_("lena"), 0.45),
        (26.6, AHEAD, 0.35), (30.0, H_("lena"), 0.4), (31.4, AHEAD, 0.35),
