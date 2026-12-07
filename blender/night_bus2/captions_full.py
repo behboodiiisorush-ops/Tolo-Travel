@@ -16,13 +16,13 @@ LINES = [
     (22.0, 25.08, "me", "گوشیِ کیانه... با چسب چسبوندنش.", "me_2.wav"),
     (25.4, 29.62, "mahsa", "یعنی از قبل اینجا گذاشتنش؟ قبل از اینکه ما سوار شیم؟", "mahsa_3.wav"),
     (30.0, 31.73, "me", "زنگ می‌زنم پلیس. پلیس واقعی.", "me_3.wav"),
-    (34.5, 35.32, "police", "پلیس، بفرمایید.", "police_1.wav"),
+    (34.5, 35.75, "police", "پلیس، بفرمایید.", "police_1.wav"),
     (37.0, 44.31, "me", "یه اتوبوس رو توی جاده نگه داشتن. لباس پلیس تنشون بود... ولی پلیس نبودن. مسافرها کنار یه درخت جا موندن.", "me_4.wav"),
-    (44.8, 47.87, "police", "آروم باشید. همون‌جا بمونید، گشت رو می‌فرستیم.", "police_2.wav"),
+    (44.8, 48.05, "police", "آروم باشید. همون‌جا بمونید، گشت رو می‌فرستیم.", "police_2.wav"),
     (52.0, 55.53, "mahsa", "دیدی؟ رد شدن... رفتن سمت درخت.", "mahsa_4.wav"),
-    (61.0, 69.47, "police", "ما اونجاییم. نه درختی هست، نه کسی. امشب هیچ گزارشی از این جاده نداشتیم... اصلاً همچین ایستی نبوده.", "police_3.wav"),
+    (61.0, 69.55, "police", "ما اونجاییم. نه درختی هست، نه کسی. امشب هیچ گزارشی از این جاده نداشتیم... اصلاً همچین ایستی نبوده.", "police_3.wav"),
     (69.87, 71.23, "me", "ولی ما دیدیمشون!", "me_5.wav"),
-    (71.5, 72.97, "police", "پسرم... برید خونه.", "police_4.wav"),
+    (71.5, 73.4, "police", "پسرم... برید خونه.", "police_4.wav"),
     (80.0, 81.51, "mahsa", "اون... فهمید.", "mahsa_5.wav"),
     (84.0, 86.58, "me", "گوشیِ کیان... یه عکس توشه.", "me_6.wav"),
     (91.5, 94.45, "mahsa", "این عکس ماست... از همین امشب.", "mahsa_6.wav"),
@@ -38,6 +38,7 @@ PATROL = (49.0, 58.0)           # a real police car passes far away, its lights 
 GET_OFF = (103.5, 112.0)        # we step off into the dark road
 # music: one ElevenLabs track re-cut by music.py (no new credits), ducked ~-13 dB under every line
 MUSIC = "sfx/music_full.wav"   # quiet mysterious bed all film, rises to a hit at 69.4 s (music.py)
+# police lines: eleven_v3 with language_code fa (Persian lock, 7 Dec)
 # kids' lines (v4, scared/whispered) — me_3 and me_4 kept from the clear neutral take (v4 take was garbled in whisper)
 QUESTION = "تو بودی خودت دنبالش می‌رفتی؟"
 
