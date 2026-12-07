@@ -36,8 +36,9 @@ voice, bg = np.zeros(N, np.float32), np.zeros(N, np.float32)
 for a, b, who, _, fn in C.LINES:
     p = os.path.normpath(os.path.join(HERE, "voices", fn))
     if who in ("police", "kian_rec"):
-        x = load(p, "silenceremove=start_periods=1:start_threshold=-45dB,loudnorm=I=-16:TP=-1.5," + PHONE)
-        put(voice, x, a, -1.0 if who == "police" else -3.0)
+        light = "highpass=f=220,lowpass=f=5000" if who == "kian_rec" else PHONE    # a phone speaker, kept clear
+        x = load(p, "silenceremove=start_periods=1:start_threshold=-45dB,loudnorm=I=-16:TP=-1.5," + light)
+        put(voice, x, a, -1.0 if who == "police" else 1.0)
     else:
         put(voice, load(p), a)
 
