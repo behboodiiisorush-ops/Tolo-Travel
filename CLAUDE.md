@@ -39,6 +39,16 @@
   (no synthesised numpy effects any more). Keep `talking=True` lip movement on the lines in `captions.py` and fit
   captions + lips to the generated lengths. Also keep a version without sound. If the ElevenLabs tools are not
   available in a chat, say so to the user instead of falling back silently.
+- **PERSIAN LOCK (the user, 7 Dec 2026 — every chat, every film, every spoken line):** every ElevenLabs speech line is
+  generated with `language_code: "fa"`. Without it, eleven_multilingual_v2 read our lines with a Hindi / Spanish /
+  Pashto / Arabic accent even with the allowed Persian voices («پیامِ کیان ۲», Whisper detected hi/es/ps/ar), and the
+  user rejected it. `creative_generate_speech` has no language field, so never use it for lines. Do this instead:
+  `creative_update_node(flow_id, node_id=<a tts node>, prompt=<line>, voice_id=<from VOICES.md>,
+  model_id="eleven_multilingual_v2", model_parameters={"voice_id": <id>, "language_code": "fa"})`, then
+  `creative_run_flow_nodes(flow_id, [node_id], generations_count=1)` (create the tts node once with
+  `creative_add_flow_node`, or reuse an existing tts node of the film's flow). No pitch shift on these voices
+  (it also bends the accent). Before delivery run faster-whisper language detection on every speaker's lines joined
+  together: each must come out `fa` (≥ 0.9); any line that is not Persian is regenerated (with `fa`) before the user hears it.
 - **Save the user's ElevenLabs credits (user, 7 Dec):** never generate test/sample lines to audition voices. To let the user
   choose a voice, send the free ElevenLabs preview clips (`preview_url` from `creative_list_voices`, kept in
   `blender/voice_previews/`) or lines already generated for earlier films. Generate speech only for the final lines, once,
