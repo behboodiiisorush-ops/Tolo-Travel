@@ -41,21 +41,23 @@
   captions + lips to the generated lengths. Also keep a version without sound. If the ElevenLabs tools are not
   available in a chat, say so to the user instead of falling back silently.
 - **Voices must be clear and easy to understand** (the user rejected «واگن آخر ۶» v1): for Persian use
-  `eleven_multilingual_v2` (much clearer than v3; put emotion in punctuation/wording since v2 ignores [tags]),
+  `eleven_v3` with `language_code: "fa"` (see PERSIAN LOCK; emotion via punctuation/wording and v3 [tags]),
+  trim v3's trailing silence/clicks,
   loudness-match every line (`loudnorm=I=-16`), pitch child voices gently with `formant=preserved` (≤ +3 st),
   duck music/effects to about −13 dB under every line, keep radio/phone colour light. Before delivery transcribe the
   final mix with faster-whisper (`HF_HUB_DISABLE_XET=1`, model small, language fa) and regenerate any line that
   comes out garbled; speech should sit ≥ 10 dB above the effects.
 - **PERSIAN LOCK (the user, 7 Dec 2026 — every chat, every film, every spoken line):** every ElevenLabs speech line is
-  generated with `language_code: "fa"`. Without it, eleven_multilingual_v2 read our lines with a Hindi / Spanish /
-  Pashto / Arabic accent even with the allowed Persian voices («پیامِ کیان ۲», Whisper detected hi/es/ps/ar), and the
-  user rejected it. `creative_generate_speech` has no language field, so never use it for lines. Do this instead:
+  generated with **`model_id="eleven_v3"` + `language_code: "fa"`**. eleven_multilingual_v2 does NOT support Persian
+  (its language_code list has no `fa`, the call fails) and read our lines with a Hindi / Spanish / Pashto / Arabic
+  accent even with the allowed Persian voices («پیامِ کیان ۲», Whisper detected hi/es/ps/ar); the user rejected it.
+  Never use eleven_multilingual_v2 for Persian lines. `creative_generate_speech` has no language field, so never use it for lines. Do this instead:
   `creative_update_node(flow_id, node_id=<a tts node>, prompt=<line>, voice_id=<from VOICES.md>,
-  model_id="eleven_multilingual_v2", model_parameters={"voice_id": <id>, "language_code": "fa"})`, then
+  model_id="eleven_v3", model_parameters={"voice_id": <id>, "language_code": "fa"})`, then
   `creative_run_flow_nodes(flow_id, [node_id], generations_count=1)` (create the tts node once with
   `creative_add_flow_node`, or reuse an existing tts node of the film's flow). No pitch shift on these voices
-  (it also bends the accent). **Note (7 Dec, tested):** `eleven_multilingual_v2` refuses `language_code "fa"` ("does not support language_code fa"); `eleven_v3` accepts it — use `model_id="eleven_v3"` with `language_code: "fa"` (v3 performs the [tags]). Before delivery run faster-whisper language detection on every speaker's lines joined
-  together: each must come out `fa` (≥ 0.9); any line that is not Persian is regenerated (with `fa`) before the user hears it.
+  (it also bends the accent). Before delivery run faster-whisper language detection on every speaker's lines joined
+  together: each must come out `fa` (≥ 0.9; a speaker whose only line is a name can't be judged — check its fa transcript); any line that is not Persian is regenerated (with `fa`) before the user hears it.
 - **Only these 27 ElevenLabs voices, ever (the user, 2026-12-07 — all chats, all films):** «همه از این به بعد باید از این
   صداها فقط استفاده کنند فقط از این ۲۷ صدا». No other voice, accent or designed/saved voice.
   Young men: Arash `Mn0jJ3FC9Ijz7lQe8ELI` · Amin.GS `fvCP6Z9Dzulf2E6NsM8a` · Aramofen `QMSZ0tTD0GwA4wrqCGak` ·
