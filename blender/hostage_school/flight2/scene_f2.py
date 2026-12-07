@@ -650,7 +650,35 @@ def move(who, clipname, t0, t1, a, b, z=0.0, f0=None, f1=None, speed=1.0, blend=
 
 CAB_YAW = math.degrees(CAB_ROT[2])
 FWD = CAB_YAW                                  # the plane's forward in world headings
-SITZ = -0.44                                   # the seated clip sits on cushions 0.44 up: on the sand use G + SITZ
+SITZ = 0.0                                     # the seated clip sits on a 0.44 m cushion: on the beach people sit on
+                                               # logs, rocks and suitcases from the plane, so their legs and knees show
+                                               # (the user, 2026-12-07: «اگه نشستن باید زانوهاشون دیده بشه»)
+C_LOGB = M("beach log", (0.45, 0.3, 0.18), 0.08)
+C_CASES = [M(f"suitcase {k}", c, 0.12) for k, c in enumerate(((0.62, 0.12, 0.12), (0.15, 0.3, 0.6), (0.2, 0.2, 0.22), (0.75, 0.55, 0.2)))]
+_ns = [0]
+
+
+def sand_seat(p, face, show_from=0.0):
+    """a seat 0.44 m high under someone sitting at p (pelvis spot) facing `face` degrees"""
+    k = _ns[0]
+    _ns[0] += 1
+    a = math.radians(face)
+    back = Vector((math.sin(a), -math.cos(a))) * 0.06          # the pelvis sits a little ahead of the seat centre
+    c = Vector(p[:2]) + back
+    if k % 3 == 0:
+        o = box((c.x, c.y, G + 0.2), (0.9, 0.42, 0.4), C_LOGB, "Beach log", rot=(0, 0, a), bevel=0.12)
+    elif k % 3 == 1:
+        o = box((c.x, c.y, G + 0.21), (0.55, 0.36, 0.42), C_CASES[k % 4], "Suitcase seat", rot=(0, 0, a), bevel=0.04)
+    else:
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1, location=(c.x, c.y, G + 0.12))
+        o = bpy.context.object
+        o.name = "Rock seat"
+        o.scale = (0.38, 0.34, 0.32)
+        o.data.materials.append(C_ROCK)
+    if show_from > 0:
+        visible(o, [(0, False), (show_from, True)])
+    return o
+
 
 
 def cpos(x, y):
@@ -688,6 +716,13 @@ N_SEAT = {"daniel": (FIRE.x - 1.1, FIRE.y - 2.0), "sara": (FIRE.x + 2.0, FIRE.y 
           "s4": (FIRE.x - 1.6, FIRE.y + 1.8), "captain": (FIRE.x + 1.3, FIRE.y + 1.4), "attendant": (FIRE.x + 2.3, FIRE.y + 0.2),
           "kaveh": (FIRE.x - 3.4, FIRE.y + 2.6)}
 B_EDGE = (X_EDGE - 2.6, -1.5)                 # Bardia at the water's edge
+sand_seat(B_CAPT, heading(B_CAPT, (-17.2, 3.6)))
+sand_seat(K_KAV, heading(K_KAV, K_ME))
+sand_seat(N_ME, heading(N_ME, FIRE), NIGHT)
+for _k, _p in N_SEAT.items():
+    if _k != "kaveh":
+        sand_seat(_p, heading(_p, FIRE), NIGHT)
+sand_seat(N_SEAT["kaveh"], heading(N_SEAT["kaveh"], FIRE), NIGHT)
 
 # --- Arian
 hold("arian", "sitting_idle", 0.0, S_SLIDE, cpos(AX, AY), FWD, loop=True, speed=0.5)
@@ -807,6 +842,7 @@ for i, k in enumerate(EXTRA):
         hold(k, "sitting_idle", 0.0, CUT1, cpos(x, y), FWD, loop=True, speed=0.6, src_from=0.7 * i)
     hold(k, "breathing_idle" if i % 2 else "looking_around", CUT1, CUT2, W3(EX_BEACH[k], G), heading(EX_BEACH[k], B_CAPT),
          loop=True, speed=0.5 + 0.1 * (i % 3), src_from=0.8 * i)
+    sand_seat(EX_FIRE[k], heading(EX_FIRE[k], FIRE), NIGHT)
     hold(k, "sitting_idle", CUT2, END + 0.2, W3(EX_FIRE[k], G + SITZ), heading(EX_FIRE[k], FIRE), loop=True, speed=0.5, src_from=0.5 * i)
 for ch in CH.values():
     if ch.rig.animation_data and ch.rig.animation_data.action:
@@ -1147,6 +1183,7 @@ for j in range(30):                               # night: sitting around the fi
     if abs(((math.degrees(a) - math.degrees(math.atan2(B_EDGE[1] - FIRE.y, B_EDGE[0] - FIRE.x)) + 180) % 360) - 180) < 28:
         continue                                  # keep the view to the water (Bardia) clear
     put(TPL_SIT, j + 3, (x, y, G + SITZ), heading((x, y), FIRE), [(0, False), (CUT2, True)])
+    sand_seat((x, y), heading((x, y), FIRE), NIGHT)
 for tpl in TPL_SIT + TPL_STAND:
     if tpl.name not in _used:
         tpl.hide_render = tpl.hide_viewport = True
