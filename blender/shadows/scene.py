@@ -156,8 +156,8 @@ ramp = wn.nodes.new("ShaderNodeValToRGB")
 wn.links.new(tc.outputs["Generated"], sep.inputs[0])
 wn.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
 el = ramp.color_ramp.elements
-el[0].position, el[0].color = 0.5, (0.32, 0.2, 0.32, 1)
-el[1].position, el[1].color = 0.62, (0.05, 0.07, 0.17, 1)
+el[0].position, el[0].color = 0.5, (0.11, 0.07, 0.13, 1)
+el[1].position, el[1].color = 0.6, (0.015, 0.02, 0.05, 1)
 wn.links.new(ramp.outputs["Color"], bg.inputs["Color"])
 bg.inputs["Strength"].default_value = 0.9
 moon = bpy.data.objects.new("Moon", bpy.data.lights.new("Moon", "SUN"))
@@ -285,7 +285,7 @@ mocap.apply(CH["lena"], clip("climbing_to_top"), start=fr(T_TOP), length=fr(T_UP
 top = pelvis("lena", T_UP_END)
 SEAT_FACE = 90.0                            # sitting on a crate, turned towards me
 hold("lena", "breathing_idle", T_UP_END, 29.3, (top.x, top.y, ROOF), 0.0, blend=6, loop=True)
-CRATE = Vector((top.x + 0.05, top.y + 0.45, ROOF))
+CRATE = Vector((top.x + 0.85, top.y + 0.55, ROOF))
 hold("lena", "sitting_idle", 29.3, END, CRATE, SEAT_FACE, blend=8, loop=True)
 seat_pz = pelvis("lena", 31.0).z
 crate = box((CRATE.x, CRATE.y, ROOF + (seat_pz - 0.07 - ROOF) / 2), (0.5, 0.4, seat_pz - 0.07 - ROOF),
@@ -360,9 +360,13 @@ for k in range(5):
 lead = P.cyl(ANCHOR + Vector((0, 0, 0.3)), COIL + Vector((0.15, 0.05, 0.05)), 0.022, ROPE_M, "Rope to coil")
 over = P.cyl(ANCHOR + Vector((0, 0, 0.3)), Vector((LW[0], 0.0, ROOF + 0.08)), 0.022, ROPE_M, "Rope over the edge")
 T_THROW = 16.35
-hang = P.cyl(Vector((LW[0], -0.06, ROOF + 0.08)), Vector((LW[0], -0.06, 0.05)), 0.024, ROPE_M, "Rope hanging")
-hang.data.transform(Matrix.Translation(Vector((0, 0, (ROOF + 0.03) / 2))))     # origin at the top
-hang.location = (LW[0], -0.06, ROOF + 0.08)
+_D = ROOF + 0.03
+bpy.ops.mesh.primitive_cylinder_add(radius=0.024, depth=_D, vertices=12, location=(LW[0], -0.06, ROOF + 0.08))
+hang = bpy.context.object
+hang.name = "Rope hanging"
+hang.data.transform(Matrix.Translation(Vector((0, 0, -_D / 2))))     # origin at the top, the rope hangs down
+hang.data.materials.append(ROPE_M)
+bpy.ops.object.shade_smooth()
 for o in coil + [lead]:
     visible(o, [(0, True), (T_THROW, False)])
 for o in (over, hang):
@@ -430,7 +434,8 @@ MANUAL = [   # (t, eye, target) while I am off my feet; my body is hidden then
 T_FALL, T_BACK = 28.6, 34.0
 LOOK2 = [
     (34.0, lambda f: Vector((0.4, -6.5, 0.2)), 0.8),            # the yard: empty
-    (35.6, lambda f: Vector((LW[0], -0.12, ROOF - 0.3)), 0.8),  # the rope, moving
+    (35.6, lambda f: Vector((LW[0], -0.12, 1.3)), 0.8),         # the rope down the wall, moving
+    (39.3, hd("climber", 0.0), 1.0),                            # ...its head comes up over the edge, at me
 ]
 ZOOM = [(0.0, 22.0), (35.6, 22.0), (36.6, 30.0), (38.6, 30.0), (40.0, 40.0), (END, 42.0)]
 
@@ -462,6 +467,7 @@ cam.data.sensor_width = 36
 cam.rotation_mode = "QUATERNION"
 _r = random.Random(7)
 eye_s = d_s = None
+EYES = {}
 for f in range(1, N + 1):
     t = (f - 1) / FPS
     sc.frame_set(f)
@@ -482,7 +488,12 @@ for f in range(1, N + 1):
         if T_TOP - 0.4 <= t < T_FALL:                      # pulling her up: her face, close
             d = (lena_h - hw).normalized()
         fwd = Vector((d.x, d.y, 0)).normalized()
-        eye = hw + Vector((0, 0, 0.07)) + fwd * 0.09
+        lean = seg(-d.z, 0.25, 0.75) * (0.0 if T_TOP - 0.6 <= t < T_FALL else 1.0)
+        eye = hw + Vector((0, 0, 0.07 - 0.18 * lean)) + fwd * (0.09 + 0.5 * lean)
+        if t >= 35.0:                                      # I step aside and lean over: the rope runs down the wall
+            u = seg(t, 35.0, 36.2)
+            eye = eye.lerp(Vector((-0.55, -0.12, ROOF + 1.25)), u)
+            d = d.lerp((tgt - eye).normalized(), u).normalized()
     else:
         k = max(i for i, m in enumerate(MANUAL) if m[0] <= t)
         a_, b_ = MANUAL[k], MANUAL[min(k + 1, len(MANUAL) - 1)]
@@ -494,6 +505,7 @@ for f in range(1, N + 1):
         tb = b_[2] if b_[2] is not None else (lena_h if b_[0] < T_BACK else Vector((0.4, -6.5, 0.2)))
         d = ((ta - eye).normalized()).lerp((tb - eye).normalized(), u).normalized()
     eye_s = eye if eye_s is None else eye_s.lerp(eye, 0.5)
+    EYES[f] = eye_s.copy()
     d_s = d if d_s is None else d_s.lerp(d, 0.55).normalized()
     q = d_s.to_track_quat("-Z", "Y")
     sx, sy = shake(t)
@@ -517,7 +529,7 @@ for a, b, who, text, key in LINES:
 lena = CH["lena"]
 for f in range(1, N + 1):
     t = (f - 1) / FPS
-    me = HEADS["arian"][f] + Vector((0, 0, 0.1))
+    me = EYES[f]
     if 9.4 <= t < 12.4:
         look = sum((HEADS[k][f] for k in ("s1", "s2", "s3")), Vector()) / 3
     elif 20.8 <= t < 22.6:
@@ -557,7 +569,7 @@ for o in CH["climber"].objects:
         visible(o, [(0, False), (T_CLIMB - 0.05, True)])
 for o in CH["arian"].objects:
     if o.type == "MESH":
-        visible(o, [(0, True), (T_FALL, False), (T_BACK - 0.05, True)])
+        visible(o, [(0, True), (T_FALL, False), (T_BACK - 0.05, True), (34.95, False)])
 stamp("faces + looks done")
 
 for c in CLIP.values():
@@ -571,7 +583,7 @@ json.dump({"throw": T_THROW, "rope_top": T_TOP, "up": T_UP_END, "fall": 29.2, "c
            "grab": 21.0, "run1": 8.4, "run2": 12.7, "wall": 14.9},
           open(os.path.join(HERE, "out", "events.json"), "w"), indent=1)
 sc.render.engine = "CYCLES"
-sc.cycles.samples = int(os.environ.get("SAMPLES", "16"))
+sc.cycles.samples = int(os.environ.get("SAMPLES", "14"))
 sc.cycles.use_denoising = True
 sc.cycles.max_bounces = 4
 sc.view_settings.view_transform = "Standard"
