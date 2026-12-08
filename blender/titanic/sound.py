@@ -100,7 +100,7 @@ def main():
     bed("flood", RT(C.DOOR) + 0.6, below, 0.7, fade=0.6, src=3.0)
     # the trapped crowd at the gate (muffled through the cabin door, then all around us)
     gate = SFX["gate_crowd"]
-        muff = lowpass(np.tile(gate, 3)[: int((RT(C.DOOR) + 0.6 - 5.0) * SR)], 700.0)
+    muff = lowpass(np.tile(gate, 3)[: int((RT(C.DOOR) + 0.6 - 5.0) * SR)], 700.0)
     put(muff * sm(0, 2.0, np.arange(len(muff)) / SR), 5.0, 0.6)
     bed("gate_crowd", RT(C.DOOR) + 0.6, below, 0.85, fade=0.4)
     bed("crowd_screams", RT(C.RUN), below, 0.35, fade=1.0, pan=0.2)
