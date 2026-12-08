@@ -434,7 +434,7 @@ for i, (t, a_, b_) in enumerate(FLARES):
     sc.collection.objects.link(li)
     li.location = b_
     li.data.color, li.data.shadow_soft_size = (1.0, 0.95, 0.85), 3.0
-    for tt, e in ((t + 1.6, 0.0), (t + 1.7, 2.5e6), (t + 3.5, 1.2e6), (t + 6.5, 0.0)):
+    for tt, e in ((t + 1.6, 0.0), (t + 1.7, 3.0e5), (t + 3.5, 1.4e5), (t + 6.5, 0.0)):
         li.data.energy = e
         li.data.keyframe_insert("energy", frame=fr(tt))
     for j in range(16):
