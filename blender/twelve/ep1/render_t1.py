@@ -2,7 +2,7 @@
     ../../cast/bpy.sh render_t1.py --still 12.5,36 -> test/r_<t>.png"""
 import bpy, sys, os
 HERE = os.path.dirname(os.path.abspath(__file__))
-bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, "t1.blend"))
+bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, os.environ.get("BLEND", "t1.blend")))
 sc = bpy.context.scene
 sc.render.use_persistent_data = False   # keeping data between frames turned hair into flat black shapes
 if "--still" in sys.argv:
