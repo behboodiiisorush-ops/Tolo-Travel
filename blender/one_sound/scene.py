@@ -446,8 +446,8 @@ def turn_hold(who, name, t0, t1, pos, f0, f1, tt=0.6, **kw):
 
 
 # ---- positions
-AR0, LE0 = (0.0, 0.0), (0.9, 0.35)
-AR1, LE1 = (0.0, -1.9), (0.9, -1.5)                  # after backing away
+AR0, LE0 = (0.0, 0.0), (-0.9, 0.35)
+AR1, LE1 = (0.0, -1.9), (-0.9, -1.5)                  # after backing away
 AR2 = (-0.4, -15.6)                                  # where I stop in the plaza
 LE2 = (1.05, -16.0)                                  # Lena at the bench, pulling the leash
 AR_IN = (-0.35, -21.55)                              # inside, behind the glass
@@ -466,8 +466,8 @@ go("arian", "walking", T_IN, T_IN + 1.1, AR2, AR_IN, speed=2.2, blend=3)
 turn_hold("arian", "breathing_idle", T_IN + 1.1, END2, AR_IN, 180, 0, tt=0.7, blend=5)
 
 # ---- Lena
-hold("lena", "breathing_idle", 0.0, T_PICK, (*LE0, 0), heading(LE0, (1.2, 1.9)), loop=True)
-hold("lena", "picking_up", T_PICK, T_PICK + 2.2, (*LE0, 0), heading(LE0, (1.2, 1.9)), src_from=0.6, speed=1.6, blend=4)
+hold("lena", "breathing_idle", 0.0, T_PICK, (*LE0, 0), heading(LE0, (-1.2, 1.9)), loop=True)
+hold("lena", "picking_up", T_PICK, T_PICK + 2.2, (*LE0, 0), heading(LE0, (-1.2, 1.9)), src_from=0.6, speed=1.6, blend=4)
 hold("lena", "pistol_walk", T_PICK + 2.2, T_BACK, (*LE0, 0), 0, loop=True, speed=0.12, blend=6)
 go("lena", "walking_backwards", T_BACK, T_RUN, LE0, LE1, face=0, speed=0.7, blend=4)
 go("lena", "pistol_walk", T_RUN, T_SLIP, LE1, LE2, speed=2.3, blend=3)
@@ -508,8 +508,8 @@ for k, who in enumerate(MONS):
     if who == "m5":                                   # the one on the hill at the start
         hold(who, "breathing_idle", 0.0, T_IN, (*HILL, 1.85), 185, loop=True, speed=0.25)
         hold(who, "breathing_idle", T_IN, ta - walk, (ax, ay, 0), heading((ax, ay), (sx, sy)), loop=True, speed=0.25)
-    else:
-        hold(who, "breathing_idle", 0.0, ta - walk, (ax, ay, 0), heading((ax, ay), (sx, sy)), loop=True, speed=0.25)
+    else:                                             # out of sight (below the ground) until it walks out of the fog
+        hold(who, "breathing_idle", 0.0, ta - walk, (ax, ay, -40), heading((ax, ay), (sx, sy)), loop=True, speed=0.25)
     go(who, "walking_2", ta - walk, ta, (ax, ay), (sx, sy), speed=0.55, blend=6)
     turn_hold(who, "breathing_idle", ta, T_WHIMPER + 0.3 + 0.15 * k, (sx, sy),
               heading((ax, ay), (sx, sy)), heading((sx, sy), (0.0, -20.2)) if k % 2 else face_dog, tt=1.5,
@@ -566,12 +566,9 @@ pb = box((0, 0, 0), (0.075, 0.155, 0.009), M("Phone body", (0.04, 0.04, 0.05), 0
 ps = plane((0, 0, 0.0052), (0.068, 0.142), img_mat("Phone alert", os.path.join(TEX, "phone_alert.png"), 1.2),
            "Phone screen")
 handm = M("My hand", (0.86, 0.64, 0.48), 0.12)
-hand = ball((0.0, -0.07, -0.012), 0.05, handm, "My hand", scale=(1.0, 0.8, 0.45))
-thumb = ball((0.034, -0.02, 0.006), 0.017, handm, "My thumb", scale=(0.8, 2.0, 0.8))
-for o in (pb, ps, hand, thumb):
+for o in (pb, ps):
     o.parent = phone
 outline(pb, 0.003)
-outline(hand, 0.004)
 a0, a1 = T_ALERT
 for t, y, vis in ((0, -0.4, False), (a0, -0.4, True), (a0 + 0.35, 0.0, True), (a1 - 0.35, 0.0, True),
                   (a1, -0.4, True), (a1 + 0.05, -0.4, False)):
@@ -592,6 +589,9 @@ hb.keyframe_insert("scale", frame=1)
 nb = arig.pose.bones["neck_01"]
 nb.scale = (0.2, 0.2, 0.2)
 nb.keyframe_insert("scale", frame=1)
+for o in ar.objects:                                       # POV: my own body never gets in the way of the lens
+    if o.type == "MESH":
+        o.hide_render = True
 
 
 def head_of(who, dz=0.1):
@@ -673,8 +673,8 @@ for f in range(1, N + 1):
     rh = bone_pt("lena", "hand_r")()
     if t < T_PICK + 0.9:                                   # on the ground, barking, then lifted
         lr = CH["lena"].rig.matrix_world.translation
-        p = Vector((1.2, 1.9, 0.0))
-        rz = math.radians(200)
+        p = Vector((-1.2, 1.9, 0.0))
+        rz = math.radians(160)
         if t > T_PICK + 0.5:
             p = p.lerp((lh + rh) / 2 + Vector((0, 0, -0.12)), seg(t, T_PICK + 0.5, T_PICK + 0.9))
         bark = 0.06 * max(0.0, math.sin(t * 18)) if t < 0.7 else 0.0
