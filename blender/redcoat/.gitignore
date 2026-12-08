@@ -1,0 +1,7 @@
+frames/
+test/
+redcoat.blend
+redcoat.blend1
+out/*.mp4
+out/*.wav
+post_tmp/
