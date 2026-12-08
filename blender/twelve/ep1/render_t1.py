@@ -4,6 +4,7 @@ import bpy, sys, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, "t1.blend"))
 sc = bpy.context.scene
+sc.render.use_persistent_data = False   # keeping data between frames turned hair into flat black shapes
 if "--still" in sys.argv:
     os.makedirs(os.path.join(HERE, "test"), exist_ok=True)
     for tt in [float(v) for v in sys.argv[sys.argv.index("--still") + 1].split(",")]:
