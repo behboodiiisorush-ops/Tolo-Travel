@@ -369,7 +369,7 @@ for k in range(170):
 P.plane(UAX * 1700, (3400, 26), M("river", (0.25, 0.5, 0.62), 0.2), rot=(0, 0, math.atan2(UAX.y, UAX.x)), name="River").location.z = VALLEY_Z + 0.3
 P.plane(UAX * 1700 + VAX * 70, (3400, 9), M("road", (0.3, 0.3, 0.32), 0.8), rot=(0, 0, math.atan2(UAX.y, UAX.x)), name="Road").location.z = VALLEY_Z + 0.35
 # the wave: a wall of brown water with white foam on top, rolling down the valley; flooded land behind it
-FLOODM = M("flood water", (0.38, 0.34, 0.26), 0.25)
+FLOODM = P.mat("flood water", (0.42, 0.33, 0.22), 0.2, emit=(0.42, 0.33, 0.22), strength=0.25)
 
 
 def wave_d(t):
@@ -396,6 +396,19 @@ for f in range(1, N + 1, 4):
     for o in (front, crest, flood):
         o.keyframe_insert("location", frame=f)
     flood.keyframe_insert("scale", index=0, frame=f)
+# foam and spray along the crest: big white puffs riding on the front (children of the front box)
+for k in range(48):
+    yl = -720 + 1440 * k / 47 + RND.uniform(-12, 12)
+    r = RND.uniform(16, 34)
+    o = P.sphere((0, 0, 0), 1.0, FOAM, "Wave foam", scale=(r * 1.3, r, r * 0.9))
+    o.parent = front
+    o.location = (-40 + RND.uniform(-10, 10), yl, 34 + RND.uniform(-6, 14))
+for k in range(30):
+    yl = RND.uniform(-700, 700)
+    r = RND.uniform(8, 18)
+    o = P.sphere((0, 0, 0), 1.0, FOAM, "Wave spray", scale=(r, r, r * 1.6))
+    o.parent = front
+    o.location = (-55 + RND.uniform(-15, 5), yl, 55 + RND.uniform(0, 30))
 for d, b1, b2 in HOUSES:                          # houses vanish under the water as the front passes
     t_gone = None
     for f in range(1, N + 1, 4):
@@ -640,8 +653,8 @@ L_KA = V(-5.1, 12.35, ROOF)
 L_MA = V(-6.1, 14.3, ROOF)
 R_ME = V(3.45, 12.6, ROOF)
 R_AR = V(3.2, 13.7, ROOF)
-R_MA = V(2.4, 14.7, ROOF)
-R_KA = V(3.2, 11.4, ROOF)
+R_MA = V(2.1, 11.9, ROOF)
+R_KA = V(3.3, 11.0, ROOF)
 DOOR_EXIT = V(HX1 + 0.6, (DY0 + DY1) / 2, ROOF)
 EAST = 270.0 - 360.0                             # facing +X
 VALLEY_PT = Vector((UAX.x * 1400, UAX.y * 1400, VALLEY_Z + 60))
@@ -686,7 +699,7 @@ stand_up(mh, LEAVE["mahsa"][0], seat_pos("mahsa"), blend=8)
 stand(mh, LEAVE["mahsa"][0] + STAND, LEAVE["mahsa"][1], seat_pos("mahsa"), 180.0)
 walk_path(mh, LEAVE["mahsa"][1], LEAVE["mahsa"][2], speed=WALK, t_stop=CUT)
 stand(mh, CUT, T_DOOR + 1.4, L_MA, heading(L_MA, L_AR), name="nervously_look_around")
-t_mh = walk_path(mh, T_DOOR + 1.4, [L_MA, V(HX1 - 0.4, 13.6, ROOF), DOOR_EXIT, V(2.0, 14.5, ROOF), R_MA], speed=1.9)
+t_mh = walk_path(mh, T_DOOR + 1.4, [L_MA, V(HX1 - 0.4, 13.6, ROOF), DOOR_EXIT, V(0.5, 12.6, ROOF), R_MA], speed=1.9)
 stand(mh, t_mh, T("11_mahsa_kian") - 0.3, R_MA, EAST, name="breathing_idle", speed=1.3)
 stand(mh, T("11_mahsa_kian") - 0.3, E("12_arian_gym") + 0.5, R_MA, heading(R_MA, R_ME), name="looking_around", blend=6)
 stand(mh, E("12_arian_gym") + 0.5, END + 0.5, R_MA, heading(R_MA, R_ME), name="nervously_look_around", blend=8)
