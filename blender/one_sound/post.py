@@ -1,6 +1,6 @@
 """Post for «فقط یک صدا»: fisheye + upscale to 1080x1920, then
 the 4-s hook (the whimper -> «اونا شنیدنش!», story HOOK) with the film's name big on it (brand.prepend_hook)
-+ «پارک — ساعت ۲۰:۱۳» + the whole story + the freeze on Lena with «آره / نه» buttons, «قسمت ۱» and the question.
++ «پارک — ساعت ۲۰:۱۳» + the whole story + the freeze on Lena with «قسمت ۱» and the question (no buttons: the user, 8 Dec).
 Logo top-left, the name top-right on every frame (brand.overlay).  Captions on story and hook frames.
 
     out/onesound_silent.mp4   captions, no sound
@@ -87,7 +87,7 @@ def button(d, cx, cy, text, col, a, pressed=0.0):
 
 
 def card(last, t):
-    """the freeze on Lena: «قسمت ۱», the question, and two buttons «آره» / «نه»; then black."""
+    """the freeze on Lena: «قسمت ۱» and the question; then black."""
     a = min(1.0, t / 0.6)
     img = Image.blend(last, Image.new("RGB", last.size, (0, 0, 0)), 0.45 * a)
     d = ImageDraw.Draw(img)
@@ -96,10 +96,6 @@ def card(last, t):
            direction="rtl", language="fa", stroke_width=6, stroke_fill=(0, 0, 0))
     d.text((W // 2, 1180), QUESTION, font=font(int(86 * (0.85 + 0.15 * a))), fill=(c, c, c), anchor="mm",
            direction="rtl", language="fa", stroke_width=8, stroke_fill=(0, 0, 0))
-    b = min(1.0, max(0.0, (t - 0.5) / 0.4))
-    if b > 0:
-        button(d, W // 2 + 230, 1420, "آره", (40, 170, 80), b)
-        button(d, W // 2 - 230, 1420, "نه", (200, 40, 50), b)
     overlay(img, TITLE)
     if t > CARD:
         img = Image.blend(img, Image.new("RGB", img.size, (0, 0, 0)), min(1.0, (t - CARD) / 0.5))
