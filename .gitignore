@@ -89,3 +89,4 @@ blender/night_bus2/post_tmp/
 blender/night_bus2/cast_bus2.blend
 blender/night_bus2/__pycache__/
 blender/stick3d/out/*.png
+blender/stick3d/out/anim_*/
