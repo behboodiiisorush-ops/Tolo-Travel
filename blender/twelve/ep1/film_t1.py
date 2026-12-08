@@ -554,7 +554,12 @@ MESHES = [o for o in bpy.data.objects if o.type in ("MESH", "CURVE") and o.paren
 for o in MESHES:
     o["vis"] = int(not o.hide_viewport)
     o.hide_viewport = True
-print("KEYING bodies", flush=True)
+import time
+_T0 = time.time()
+SLEEP = [o for o in bpy.data.objects if o.type != "ARMATURE" and not o.hide_viewport and o not in (glass, water)]
+for o in SLEEP:                                   # only the rigs (and the glass) are evaluated while keying
+    o.hide_viewport = True
+print("KEYING bodies", len(SLEEP), "objects asleep", flush=True)
 
 
 def V(x, y, z=0.0):
@@ -639,6 +644,7 @@ DOOR_EXIT = V(HX1 + 0.6, (DY0 + DY1) / 2, ROOF)
 EAST = 270.0 - 360.0                             # facing +X
 VALLEY_PT = Vector((UAX.x * 1400, UAX.y * 1400, VALLEY_Z + 60))
 
+print("STAGE # --- me", round(time.time() - _T0), flush=True)
 # --- me
 me = CH["me"]
 sit(me, 0.0, LEAVE["me"][0], seat_pos("me"))
@@ -650,6 +656,7 @@ t_rf = walk_path(me, T_OUT, [L_ME, V(HX1 - 0.4, 13.45, ROOF), DOOR_EXIT, V(2.0, 
 stand(me, t_rf, T_BACK, R_ME, EAST, name="breathing_idle", speed=1.4)
 walk_path(me, T_BACK, [R_ME, V(1.0, 13.3, ROOF), DOOR_EXIT, V(HX1 - 0.5, 13.45, ROOF), V(-5.3, 12.4, ROOF)], speed=2.4)
 
+print("STAGE # --- Arian:", round(time.time() - _T0), flush=True)
 # --- Arian: beside me; the glass; leaves; bangs the door, the extinguisher; the roof; «ده دقیقه»
 ar = CH["arian"]
 sit(ar, 0.0, LEAVE["arian"][0], seat_pos("arian"), facing=180 - 12)
@@ -699,6 +706,7 @@ stand(ka, T("15_kazemi_nobody") - 0.3, E("15_kazemi_nobody") + 0.4, R_KA, headin
 stand(ka, E("15_kazemi_nobody") + 0.4, END + 0.5, R_KA, heading(R_KA, R_AR), name="breathing_idle", blend=8, speed=1.3)
 HIDE["kazemi"] = [(0.0, False)]
 
+print("STAGE # --- the students on the roof", round(time.time() - _T0), flush=True)
 # --- the students on the roof: they come out of the door after us and stand along the east parapet
 ROOF_SPOTS = []
 for k in range(len(STUD)):
@@ -713,7 +721,7 @@ for k, w in enumerate(STUD):
     HIDE[w] = [(0.0, False), (min(LEAVE[w][1] + path_len(LEAVE[w][2]) / WALK, CUT), True), (t_in, False)]
 
 for o in MESHES:
-    o.hide_viewport = not o["vis"]
+    o.hide_viewport = True
 
 # extinguisher: off the wall into Arian's right hand
 ext_hand.parent = ar.rig
@@ -726,6 +734,7 @@ for o in ext_wall_parts:
 for o in ext_hand_parts:
     visible(o, [(0, False), (T_GRAB + 0.3, True), (T_DOOR + 1.0, False)])
 
+print("STAGE # ----------------------------", round(time.time() - _T0), flush=True)
 # ------------------------------------------------------------------ necks: heads turn to what people look at
 def neck_rig(ch):
     rig = ch.rig
@@ -824,15 +833,16 @@ for f in FR:
     u = seg(t, T_EAR - 0.4, T_EAR + 0.3) * (1 - seg(t, T_EAR_OFF - 0.3, T_EAR_OFF + 0.4))
     tgt_h.location = hold.lerp(ear, u)
     tgt_h.keyframe_insert("location", frame=f)
-for f in FR:
-    sc.frame_set(f)
-    hb = rig_me.pose.bones["hand_r"]
-    h0, h1 = rig_me.matrix_world @ hb.head, rig_me.matrix_world @ hb.tail
-    p = h1 + (h1 - h0).normalized() * 0.05 + Vector((0, 0, 0.03))
-    phone.location = p
-    phone.rotation_quaternion = (my_eye() - p).normalized().to_track_quat("-Y", "Z")
-    phone.keyframe_insert("location", frame=f)
-    phone.keyframe_insert("rotation_quaternion", frame=f)
+    if any(a_ - 0.5 <= t <= b_ + 0.5 for a_, b_ in PHONE_ON):
+        bpy.context.view_layer.update()
+        hb = rig_me.pose.bones["hand_r"]
+        h0, h1 = rig_me.matrix_world @ hb.head, rig_me.matrix_world @ hb.tail
+        p = h1 + (h1 - h0).normalized() * 0.05 + Vector((0, 0, 0.03))
+        phone.location = p
+        phone.rotation_quaternion = (my_eye() - p).normalized().to_track_quat("-Y", "Z")
+        phone.keyframe_insert("location", frame=f)
+        phone.keyframe_insert("rotation_quaternion", frame=f)
+print("phone done", flush=True)
 ph_vis = [(0, False)]
 for a, b in PHONE_ON:
     ph_vis += [(a, True), (b + 0.3, False)]
@@ -855,21 +865,22 @@ def resolve(x):
     return Vector(x)
 
 
-NECK = {}
+NECK, D_PREV = {}, {}
 for w, ch in CH.items():
-    if w == "me" or w not in LOOK:
-        continue
-    NECK[w] = tgt = neck_rig(ch)
-    d_prev = None
-    limit = 80
-    for f in FR:
-        t = tof(f)
-        t_now[0] = t
+    if w != "me" and w in LOOK:
+        NECK[w] = neck_rig(ch)
+for o in MESHES:
+    o.hide_viewport = True
+for f in FR:                                       # one pass over the frames for every neck
+    t = tof(f)
+    t_now[0] = t
+    sc.frame_set(f)
+    for w, tgt in NECK.items():
+        ch = CH[w]
         cur = None
         for a_, x in LOOK[w]:
             if t >= a_:
                 cur = x
-        sc.frame_set(f)
         hp = head_pos(ch)
         p = resolve(cur)
         bf = body_fwd(ch)
@@ -878,17 +889,21 @@ for w, ch in CH.items():
         if flat.length < 1e-4:
             flat = bf.copy()
         ang = bf.xy.angle_signed(flat.xy)
-        ang = max(-math.radians(limit), min(math.radians(limit), ang))
+        ang = max(-math.radians(80), min(math.radians(80), ang))
         c_, s_ = math.cos(-ang), math.sin(-ang)
         d = Vector((bf.x * c_ - bf.y * s_, bf.x * s_ + bf.y * c_, 0)).normalized()
         d.z = max(-0.5, min(0.4, want.normalized().z)) if p is not None else 0.0
-        d = d if d_prev is None else d_prev.lerp(d, 0.3).normalized()
-        d_prev = d
+        dp = D_PREV.get(w)
+        d = d if dp is None else dp.lerp(d, 0.3).normalized()
+        D_PREV[w] = d
         tgt.location = hp + d * 2.0
         tgt.keyframe_insert("location", frame=f)
+    if f % 240 == 0:
+        print("necks", f, "/", N, flush=True)
 for o in MESHES:
-    o.hide_viewport = not o["vis"]
+    o.hide_viewport = True
 
+print("STAGE # faces: worry", round(time.time() - _T0), flush=True)
 # faces: worry + the lips follow the real voices
 LS = lipsync.Voices(fps=FPS)
 for a, b, who, text, fn in LINES:
@@ -962,6 +977,7 @@ for o in me.objects:
 _md = me.body.modifiers.new("Hide my head", "MASK")
 _md.vertex_group, _md.invert_vertex_group, _md.threshold = "head", True, 0.35
 
+print("STAGE # ----------------------------", round(time.time() - _T0), flush=True)
 # ------------------------------------------------------------------ POV camera: snaps to a target and holds; lens zooms on the dam / the wave
 GLASS_LOOK = lambda: glass.matrix_world.translation + Vector((0, 0, 0.05))  # noqa: E731
 CAM = [(0.0, P_(BOARD_PT), 0.2), (0.9, H_("arian"), 0.45), (2.5, GLASS_LOOK, 0.4), (T_ALARM - 0.1, H_("arian"), 0.5),
@@ -1029,11 +1045,19 @@ for f in FR:
     cam.keyframe_insert("rotation_quaternion", frame=f)
     cam.data.keyframe_insert("lens", frame=f)
 for o in MESHES:
-    o.hide_viewport = not o["vis"]
+    o.hide_viewport = True
 for c in CLIP.values():
     bpy.data.objects.remove(c.arm)
 
 # ------------------------------------------------------------------ render settings, stills, save
+for o in SLEEP:
+    o.hide_viewport = False
+for o in MESHES:
+    o.hide_viewport = not o["vis"]
+for o in me.objects:
+    if o.hide_render and o is not me.body and not any(s_ in o.name.lower() for s_ in ("sweater", "trousers", "sneaker")):
+        o.hide_viewport = True
+print("STAGE wake", round(time.time() - _T0), flush=True)
 sc.frame_set(1)
 sc.render.engine = "CYCLES"
 sc.cycles.device = "CPU"
