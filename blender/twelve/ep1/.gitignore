@@ -9,3 +9,6 @@ post_tmp/
 parts/
 blend/
 voices_new/
+voices_user/*.f32
+voices_user/cut/
+voices_user/all.mp3
