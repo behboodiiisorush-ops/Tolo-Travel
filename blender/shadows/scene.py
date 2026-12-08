@@ -317,14 +317,33 @@ for k, (a, b, t0, t1) in zip(SHADOWS, PATHS):
          src_from=rnd.uniform(0, 2.0))
     SHOW.append((k, t0))
 stamp("shadows walking")
-# the shadow behind me: up over the back edge of the roof, out from behind the AC unit, slowly at my back
-T_BEHIND = 27.0
-BEHIND_PATH = ((-2.2, 5.0), (-0.95, 2.6), (0.1, 1.25))
-move("climber", "zombie_walk", T_BEHIND, 31.6, BEHIND_PATH[0], BEHIND_PATH[1], z=ROOF, speed=0.9)
-move("climber", "zombie_walk", 31.6, END - 1.2, BEHIND_PATH[1], BEHIND_PATH[2], z=ROOF, speed=0.75, blend=6)
-hold("climber", "zombie_attack", END - 1.2, END + 0.1, (BEHIND_PATH[2][0], BEHIND_PATH[2][1], ROOF),
-     heading(BEHIND_PATH[2], ME), blend=6)
+# the shadow behind me: it climbs up over the BACK edge of the roof (I see it come over), stands, walks at my back
+T_BEHIND = 27.2
+BACK_X = -0.5
+hold("climber", "climbing_to_top", T_BEHIND, T_BEHIND + 3.9, (BACK_X, 6.45, 0.0), 180.0)
+_c0 = pelvis("climber", T_BEHIND)
+_c1 = pelvis("climber", T_BEHIND + 3.9)
+CZB = ROOF - (_c1.z - _c0.z)                     # its ledge = the roof
+hold("climber", "climbing_to_top", T_BEHIND, T_BEHIND + 3.9, (BACK_X, 6.45, CZB), 180.0)
+_cr = CH["climber"].rig                          # (mocap keys the rig's place only on the first frame: hold it to the end)
+_cr.keyframe_insert("location", frame=fr(T_BEHIND + 3.9) - 1)
+_cr.keyframe_insert("rotation_euler", frame=fr(T_BEHIND + 3.9) - 1)
+_up = pelvis("climber", T_BEHIND + 3.9)
+UP_XY = (_up.x, _up.y)
+print("CLIMBER up at", tuple(round(v, 2) for v in _up), "CZB", round(CZB, 2), "c0", round(_c0.z, 2), "c1", round(_c1.z, 2))
+BEHIND_PATH = (UP_XY, (0.1, 1.3))
+move("climber", "zombie_walk", T_BEHIND + 3.9, END - 1.2, BEHIND_PATH[0], BEHIND_PATH[1], z=ROOF, speed=0.8, blend=8)
+hold("climber", "zombie_attack", END - 1.2, END + 0.1, (BEHIND_PATH[1][0], BEHIND_PATH[1][1], ROOF),
+     heading(BEHIND_PATH[1], ME), blend=6)
 hold("climber", "zombie_idle", 0.0, T_BEHIND - 0.05, (30, 30, 0), 0.0, loop=True)
+
+
+def behind_target(f):
+    """the back edge until its head comes over, then its head"""
+    h = head_w("climber", f, 0.0)
+    edge = Vector((BACK_X, 6.0, ROOF + 0.35))
+    return edge.lerp(h, seg(h.z, ROOF + 0.1, ROOF + 0.9))
+
 
 # my right arm: down to the rope coil, the throw; later down to Lena's hand and pull
 COIL = Vector((-0.38, 0.95, ROOF + 0.08))
@@ -428,11 +447,11 @@ LOOK = [   # (t, target(f), turn seconds)
     (19.4, mid_shadows(["s0", "s1", "s5"]), 0.6),               # they are at the wall
     (20.6, lambda f: bone_w("lena", "foot_l", f), 0.4),         # her foot — the hand
     (23.0, hd("lena"), 0.4),
-    (27.4, hd("climber"), 0.35),                                # a sound behind me: I turn — a shadow on the roof
-    (29.9, hd("lena"), 0.4),                                    # back to her, hanging from my hands
-    (32.0, hd("climber"), 0.3),                                 # closer
-    (33.6, hd("lena"), 0.3),
-    (35.0, hd("climber"), 0.25),                                # right behind me
+    (27.3, behind_target, 1.1),                                 # a sound behind me: I turn slowly over my shoulder...
+    (31.4, hd("lena"), 0.45),                                   # ...it is on the roof. Back to her, hanging
+    (33.0, hd("climber"), 0.4),                                 # it walks at me
+    (34.4, hd("lena"), 0.3),
+    (35.1, hd("climber"), 0.3),                                 # right behind me
 ]
 MANUAL = [   # (t, eye, target) while I am off my feet; my body is hidden then
     (28.6, None, None),
@@ -448,7 +467,19 @@ LOOK2 = [
     (35.6, lambda f: Vector((LW[0], -0.12, 1.3)), 0.8),         # the rope down the wall, moving
     (39.3, hd("climber", 0.0), 1.0),                            # ...its head comes up over the edge, at me
 ]
-ZOOM = [(0.0, 22.0), (34.8, 22.0), (END, 28.0)]
+ZOOM = [(0.0, 22.0), (28.4, 22.0), (30.6, 32.0), (31.3, 22.0), (34.8, 22.0), (END, 28.0)]
+
+
+def turn(d0, d1, u):
+    """a head turn: yaw and pitch move separately (a big turn goes over my right shoulder, never through my feet)"""
+    y0, y1 = math.atan2(d0.y, d0.x), math.atan2(d1.y, d1.x)
+    dy = (y1 - y0 + math.pi) % (2 * math.pi) - math.pi
+    if dy > math.radians(150):
+        dy -= 2 * math.pi                          # facing -y, my right shoulder is towards -x: the long way round
+    p0, p1 = math.asin(max(-1, min(1, d0.z))), math.asin(max(-1, min(1, d1.z)))
+    yw = y0 + dy * u
+    pt = p0 + (p1 - p0) * u + 0.25 * math.sin(math.pi * u) * (abs(dy) > math.radians(100))   # the head lifts as it turns
+    return Vector((math.cos(pt) * math.cos(yw), math.cos(pt) * math.sin(yw), math.sin(pt)))
 
 
 def lens_at(t):
@@ -460,7 +491,7 @@ def lens_at(t):
 
 def shake(t):
     sx = sy = 0.0
-    for t0, amp in ((T_THROW, 0.01), (21.0, 0.012), (T_SLIP, 0.035), (27.4, 0.012), (35.0, 0.015)):
+    for t0, amp in ((T_THROW, 0.01), (21.0, 0.012), (T_SLIP, 0.035), (28.0, 0.01), (35.1, 0.015)):
         if t0 <= t <= t0 + 1.0:
             a = amp * math.exp(-(t - t0) / 0.3)
             sx += a * math.sin(37 * t)
@@ -493,7 +524,7 @@ for f in range(1, N + 1):
         if k > 0 and L[k][2] > 0:
             d0 = (L[k - 1][1](f) - hw).normalized()
             d1 = (tgt - hw).normalized()
-            d = d0.lerp(d1, seg(t, L[k][0], L[k][0] + L[k][2])).normalized()
+            d = turn(d0, d1, seg(t, L[k][0], L[k][0] + L[k][2]))
         else:
             d = (tgt - hw).normalized()
         if T_TOP - 0.4 <= t < 27.4:                        # pulling her up: her face, close
