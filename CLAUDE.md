@@ -26,6 +26,9 @@
 ## Rules the user set
 - No hijab on anyone. No flags, emblems, logos or anything that ties a shot to a real place.
 - The story never depends on the audience; a film may end with one question to the viewer.
+- **8 Dec (again, «سایه‌ها»): «صداهارو خودم میسازم ... تو فقط متن های با هیجان بده جاهایی ک لازمه».** The user records
+  every voice himself again — this overrides the generated-voice rules below (ElevenLabs is for sound effects only).
+  Give him the lines with the excitement as English tags, build the film without voices, add his takes when they arrive.
 - **Never generate the characters' voices yourself (user rule, 30 Nov 2026: «صداها رو دیگه از خودت نساز خودم میسازم همیشه»).**
   No ElevenLabs/TTS speech for people. The user records every voice himself: give him the dialogue (one copyable
   block per speaker, English delivery tags in brackets) and build/deliver the film without voices until his take
