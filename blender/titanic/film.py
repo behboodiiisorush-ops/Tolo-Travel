@@ -124,8 +124,8 @@ ME = CH["arian"]                  # the camera is Arian's eyes: his head is neve
 for o in list(ME.objects):
     if o.type in ("MESH", "CURVE") and o is not ME.body and not any(s_ in o.name.lower() for s_ in ("sweater", "trousers", "sneaker")):
         bpy.data.objects.remove(o, do_unlink=True)
-for o in list(bpy.data.objects):            # my brows (surface-deformed to my masked head) would float in the air
-    if o.type == "MESH" and any(m.type == "SURFACE_DEFORM" and m.target == ME.body for m in o.modifiers):
+for o in list(bpy.data.objects):            # surface-deformed brows lose their bind and float near the origin
+    if o.type == "MESH" and any(m.type == "SURFACE_DEFORM" and m.target is not CH["lena"].body for m in o.modifiers):
         bpy.data.objects.remove(o, do_unlink=True)
 ME.objects = objects_of(ME.rig)
 _md = ME.body.modifiers.new("Hide my head", "MASK")
