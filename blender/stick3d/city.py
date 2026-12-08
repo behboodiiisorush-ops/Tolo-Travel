@@ -6,7 +6,8 @@ def material(name, col, rough=0.35, coat=0.3):
     b.inputs["Base Color"].default_value = col; b.inputs["Roughness"].default_value = rough
     b.inputs["Coat Weight"].default_value = coat
     return m
-def build(seed=4):
+def build(seed=4, shop_y=None):
+    """shop_y: a shop with an open door and an interior on Ash's side (x = -3) at that y"""
     random.seed(seed)
     sc = bpy.context.scene
     # ------------------------------------------------------------------ the city (daytime, no signs / flags / logos)
@@ -58,8 +59,36 @@ def build(seed=4):
         y = Y0
         while y < Y1:
             w_ = random.uniform(7, 12); h = random.choice([9, 12, 15, 18, 21])
-            b = box((xs + sgn * 6, y + w_ / 2, h / 2), (12, w_ - 0.3, h), facade(random.choice(COLS)), "bldg")
-            box((xs + sgn * 0.05, y + w_ / 2, 1.6), (0.25, w_ - 1.2, 3.2), material("shop", (0.1, 0.12, 0.14, 1), 0.15, 0.4))
+            fc = facade(random.choice(COLS)); yc = y + w_ / 2
+            if shop_y is not None and sgn < 0 and y + 1.5 < shop_y < y + w_ - 1.5:
+                SH = 3.4; ww = w_ - 0.3
+                box((xs - 9, yc, h / 2), (6, ww, h), fc, "bldg")                            # back half
+                box((xs - 3, yc, (h + SH) / 2), (6, ww, h - SH), fc, "bldg")               # floors above the shop
+                for e in (-1, 1): box((xs - 3, yc + e * (ww / 2 - 0.15), SH / 2), (6, 0.3, SH), fc, "bldg")
+                IN = material("shopwall", (0.85, 0.82, 0.74, 1), 0.8, 0)
+                box((xs - 5.95, yc, SH / 2), (0.1, ww - 0.6, SH), IN); box((xs - 3, yc, SH - 0.05), (6, ww - 0.6, 0.1), IN)
+                box((xs - 3, yc, 0.01), (6, ww - 0.6, 0.04), material("woodfloor", (0.45, 0.28, 0.14, 1), 0.5, 0.2))
+                GL = material("shopglass", (0.7, 0.8, 0.85, 1), 0.05, 0.0)
+                GL.node_tree.nodes["Principled BSDF"].inputs["Transmission Weight"].default_value = 0.92
+                d0, d1 = shop_y - 0.75, shop_y + 0.75; y0_, y1_ = yc - ww / 2 + 0.3, yc + ww / 2 - 0.3
+                FR = material("frame", (0.12, 0.12, 0.13, 1), 0.4, 0)
+                for a_, b_ in ((y0_, d0), (d1, y1_)):
+                    if b_ - a_ > 0.1:
+                        box((xs - 0.05, (a_ + b_) / 2, 1.55), (0.06, b_ - a_, 2.7), GL); box((xs - 0.05, (a_ + b_) / 2, 0.1), (0.15, b_ - a_, 0.2), FR)
+                box((xs - 0.05, shop_y, 2.85), (0.15, 1.6, 1.1), FR)                            # over the door
+                for e in (d0, d1): box((xs - 0.05, e, 1.2), (0.15, 0.08, 2.4), FR)
+                for k in range(3):                                                              # shelves with goods
+                    sy = y0_ + 0.8 + k * (y1_ - y0_ - 1.6) / 2
+                    box((xs - 5.5, sy, 1.0), (0.6, 1.6, 2.0), material("shelf", (0.55, 0.38, 0.2, 1), 0.6, 0))
+                    for j in range(4):
+                        box((xs - 5.15, sy - 0.6 + j * 0.4, 0.5 + (j % 3) * 0.55), (0.25, 0.3, 0.3),
+                            material("goods", random.choice([(0.8, 0.2, 0.1, 1), (0.1, 0.5, 0.8, 1), (0.9, 0.8, 0.2, 1), (0.2, 0.6, 0.3, 1)]), 0.5, 0))
+                box((xs - 2.2, y1_ - 0.9, 0.5), (1.4, 0.7, 1.0), material("counter", (0.3, 0.2, 0.12, 1), 0.5, 0.2))
+                bpy.ops.object.light_add(type="AREA", location=(xs - 3, yc, SH - 0.15)); L = bpy.context.object
+                L.data.energy, L.data.size, L.data.color = 350, 3, (1.0, 0.88, 0.7)
+            else:
+                b = box((xs + sgn * 6, yc, h / 2), (12, w_ - 0.3, h), fc, "bldg")
+                box((xs + sgn * 0.05, yc, 1.6), (0.25, w_ - 1.2, 3.2), material("shop", (0.1, 0.12, 0.14, 1), 0.15, 0.4))
             y += w_
     for y in range(Y0 + 4, Y1, 12):                                           # lamps and trees on Ash's side
         box((2.6, y, 2.5), (0.12, 0.12, 5), POLE); box((2.2, y, 5.0), (0.9, 0.12, 0.1), POLE)

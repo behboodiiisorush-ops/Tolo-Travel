@@ -32,16 +32,7 @@ sc.render.resolution_x, sc.render.resolution_y = 1600, 900
 sc.render.filepath = os.path.join(HERE, "out", "cast_lineup.png")
 bpy.ops.render.render(write_still=True); print("wrote", sc.render.filepath)
 
-from PIL import Image, ImageDraw, ImageFont
-from mathutils import Vector as V
+import json
 from bpy_extras.object_utils import world_to_camera_view
-img = Image.open(sc.render.filepath).convert("RGB"); d = ImageDraw.Draw(img)
-font = ImageFont.truetype(os.path.join(HERE, "..", "fonts", "Vazirmatn-FD-ExtraBold.ttf"), 40, layout_engine=ImageFont.Layout.RAQM)
-W, H = img.size
-for (ch, arm), n in zip(chars, names):
-    p = world_to_camera_view(sc, cam, V((ch.HEAD.matrix_world.translation.x, 0, 0.02)))
-    x = p.x * W; t = ashchar.NAMES_FA[n]
-    tw = d.textlength(t, font=font)
-    d.rounded_rectangle((x - tw / 2 - 14, H - 110, x + tw / 2 + 14, H - 52), 14, fill=(20, 20, 24))
-    d.text((x - tw / 2, H - 108), t, font=font, fill=(255, 255, 255))
-img.save(os.path.join(HERE, "out", "cast_names.png")); print("wrote names")
+xs = [world_to_camera_view(sc, cam, Vector((ch.HEAD.matrix_world.translation.x, 0, 0.02))).x for ch, _ in chars]
+json.dump({"names": [ashchar.NAMES_FA[n] for n in names], "x": xs}, open(os.path.join(HERE, "out", "cast_lineup.json"), "w"))

@@ -4,6 +4,7 @@ import bpy, math
 from mathutils import Vector, Matrix
 
 R = 0.07
+GROUND = {}
 _mats = {}
 def mat(name, col, rough=0.6, coat=0.0, metal=0.0):
     key = (name, tuple(col), rough, coat, metal)
@@ -14,6 +15,18 @@ def mat(name, col, rough=0.6, coat=0.0, metal=0.0):
     b.inputs["Coat Weight"].default_value = coat; b.inputs["Metallic"].default_value = metal
     _mats[key] = m; return m
 def skin(col): return mat("skin", col, 0.35, 0.3)
+def _ice():
+    m = bpy.data.materials.new("ice"); m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (0.75, 0.9, 1.0, 1); b.inputs["Roughness"].default_value = 0.12
+    b.inputs["Transmission Weight"].default_value = 0.55; b.inputs["Coat Weight"].default_value = 1.0
+    b.inputs["Emission Color"].default_value = (0.6, 0.85, 1.0, 1); b.inputs["Emission Strength"].default_value = 0.15
+    return m
+ICE = None
+def ice():
+    global ICE
+    if ICE is None: ICE = _ice()
+    return ICE
 
 def _sphere(r, m, name, seg=40):
     bpy.ops.mesh.primitive_uv_sphere_add(radius=r, segments=seg, ring_count=seg // 2)
@@ -53,7 +66,29 @@ class Character:
         if m is not None: self.fam(part, m)
         e = self.fams[part].elements.new(); e.type = "BALL"; e.stiffness = 2.0
         self.parts.append((e, a, None, R * r, 0, 0))
-    def wp(self, n): return self.arm.matrix_world @ self.bones[n].head
+    def wp(self, n): return (self.M if getattr(self, "M", None) is not None else self.arm.matrix_world) @ self.bones[n].head
+    def use(self, arm):
+        """switch to another clip's armature"""
+        self.arm = arm; self.bones = {pb.name.split(":")[-1]: pb for pb in arm.pose.bones}
+    def pose(self, arm, clip_t, pos, yaw=0.0, loop=True, mouth=0.25, blink=1.0):
+        """pose from <arm> at clip time clip_t (s), hips placed over pos (x, y), feet on the ground, facing yaw
+        (yaw 0 = the clip's own facing, -Y)."""
+        self.use(arm)
+        a0, a1 = arm.animation_data.action.frame_range
+        cf = a0 + (clip_t * 30.0) % (a1 - a0) if loop else min(a1, a0 + max(0.0, clip_t) * 30.0)
+        sc = bpy.context.scene; sc.frame_set(int(cf), subframe=cf - int(cf))
+        S = arm.matrix_world.to_3x3()
+        if not hasattr(arm, "_low"):
+            pass
+        low = GROUND.setdefault(arm.name, None)
+        if low is None:
+            sc.frame_set(int(a0)); bl = {pb.name.split(":")[-1]: pb for pb in arm.pose.bones}
+            low = min((arm.matrix_world @ bl[n].head).z for n in ("LeftToeBase", "RightToeBase")) - R * 1.3
+            GROUND[arm.name] = low; sc.frame_set(int(cf), subframe=cf - int(cf))
+        hip = arm.matrix_world @ self.bones["Hips"].head
+        self.M = (Matrix.Translation((pos[0], pos[1], -low)) @ Matrix.Rotation(yaw, 4, "Z") @
+                  Matrix.Translation((-hip.x, -hip.y, 0)) @ arm.matrix_world)
+        self.place(Vector((0, 0, 0)), mouth, blink)
 
     # ---------------------------------------------------------------- clothes
     def clothes(self, sp):
@@ -153,6 +188,16 @@ class Character:
             cm = mat("capm", sp["cap"], 0.7)
             cap((1.08, 0.7, 1.06), (0, 0.07, -0.03)).data.materials[0] = cm
             on(_sphere(0.1, cm, "brim"), (0, 0.105, 0.14), (1.0, 0.12, 0.9))
+
+    def all_objects(self):
+        obs = [bpy.data.objects[self.name + k] for k in self.fams] + [self.HEAD] + [o for _, o, _, _ in self.chest]
+        return obs + [o for o in self.face if o.name.startswith(("hair", "fringe", "beard", "brim", "hood"))]
+    def freeze(self, on=True):
+        if not hasattr(self, "_orig"):
+            self._orig = {o.name: [s_.material for s_ in o.material_slots] for o in self.all_objects()}
+        for o in self.all_objects():
+            for i, s_ in enumerate(o.material_slots):
+                s_.material = ice() if on else self._orig[o.name][i]
 
     # ---------------------------------------------------------------- pose
     def frame_of(self, up_from, up_to, off):
