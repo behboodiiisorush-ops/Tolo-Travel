@@ -1,0 +1,7 @@
+frames/
+test/
+post_tmp/
+__pycache__/
+cast_cp.blend
+out/*.wav
+*.log
