@@ -229,7 +229,7 @@ for yb in (3.6, 20.6):
 BUS = P.empty("Bus")
 BX0, BX1, BY0, BY1 = 1.45, 3.95, 5.0, 17.7      # door side x = BX0 faces the sidewalk; the front is +Y
 FZ, ROOF_Z = 0.9, 3.3
-WZ0, WZ1 = 1.4, 2.45                              # window band
+WZ0, WZ1 = 1.3, 2.68                              # window band
 DOOR_Y = (16.0, 17.0)
 BODY = M("bus body", (0.86, 0.87, 0.88), 0.35)
 STRIPE = M("bus stripe", (0.12, 0.16, 0.22), 0.35)
@@ -798,7 +798,7 @@ CAM = [(0.0, P_(TVP + Vector((0, 0, -0.05)))), (T("02_mom_hurry") - 0.5, H_("mom
        (T_MOM, lambda: head_pos(mom) + Vector((0, 0, -0.14))), (T_BLACK - 0.5, P_(V(1.0, 60.0, 2.0)))]
 SPEED = {"walk": 0.25}
 LENS = [(0.0, 16.0), (T_BLOCK - 0.5, 16.0), (T_BLOCK + 0.3, 20.0), (E("03_soldier_one"), 20.0), (E("03_soldier_one") + 0.6, 16.0),
-        (T_GO - 1.0, 16.0), (T_GLASS, 24.0), (T_LOOKBUS + 1.0, 24.0), (T_LOOKBUS + 2.5, 18.0), (T_POCKET, 16.0), (END, 16.0)]
+        (T_GO - 1.0, 16.0), (T_GLASS, 19.0), (T_LOOKBUS + 1.0, 19.0), (T_LOOKBUS + 2.5, 18.0), (T_POCKET, 16.0), (END, 16.0)]
 
 
 def lens_at(t):
