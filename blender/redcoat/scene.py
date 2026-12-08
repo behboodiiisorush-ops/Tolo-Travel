@@ -371,10 +371,10 @@ home_png = phone_png("home", [(90, "۲۱:۴۷", 60, (255, 255, 255)), (180, "پ�
 call_png = phone_png("call", [(220, "شماره ناشناس", 46, (255, 255, 255)), (300, "در حال تماس...", 30, (170, 180, 200)),
                               (600, "●", 90, (80, 220, 110))], (12, 14, 20))
 MY_SCR_M, MY_SCR_E = emit_mat("My phone screen", (1, 1, 1), 1.6, home_png)
-my_scr = plane((0, 0, 0.006), (0.066, 0.138), MY_SCR_M, rot=(0, 0, math.pi), name="My phone screen")
+my_scr = plane((0, 0, 0.006), (0.066, 0.138), MY_SCR_M, name="My phone screen")
 my_scr.parent = my_phone
 CALL_M, CALL_E = emit_mat("My phone call", (1, 1, 1), 1.8, call_png)
-my_call = plane((0, 0, 0.007), (0.066, 0.138), CALL_M, rot=(0, 0, math.pi), name="My phone call")
+my_call = plane((0, 0, 0.007), (0.066, 0.138), CALL_M, name="My phone call")
 my_call.parent = my_phone
 palm = P.sphere((0, -0.035, -0.022), 0.034, SKIN, "My palm", scale=(1.1, 1.3, 0.5))
 palm.parent = my_phone
@@ -405,13 +405,13 @@ def key_local(o, t, loc, rot):
 
 LOW = Vector((0.06, -0.9, -0.25))      # out of view (well below the frame)
 UP = Vector((0.05, -0.11, -0.36))      # in the lower part of the frame, tilted to me
-TILT = (math.radians(62), 0, math.radians(-8))
+TILT = (math.radians(-58), 0, math.radians(8))     # the screen faces me, its top away from me
 for t, pos in ((0.0, LOW), (T_CAFE - 0.01, LOW), (T_CAFE, UP), (T_STREET - 0.01, UP), (T_STREET, LOW), (25.0, LOW),
                (26.2, UP), (T_HOTEL - 0.01, UP), (T_HOTEL, LOW), (T_HALL + 4.6, LOW), (T_HALL + 5.4, UP + Vector((0, 0.03, 0.04)))):
     key_local(my_phone, t, pos, TILT)
 FOB_UP = Vector((0.08, -0.06, -0.3))
 for t, pos in ((0.0, LOW), (T_HOTEL + 2.6, LOW), (T_HOTEL + 3.2, FOB_UP), (T_PHONE - 0.01, FOB_UP), (T_PHONE, LOW)):
-    key_local(fob, t, pos, (math.radians(55), 0, math.radians(-12)))
+    key_local(fob, t, pos, (math.radians(-55), 0, math.radians(12)))
 interp(my_phone, "CONSTANT")
 interp(fob, "BEZIER")
 # the call on my phone, the dead fob, the phone on the bed
@@ -493,8 +493,8 @@ eye_path([(T_HOTEL, H0, (HX + 1.0, 10.0, 1.4), 24), (T_HOTEL + 2.4, H1, (HX - 0.
 K0, K1 = (KX + 0.0, 1.0, 1.6), (KX + 0.4, 8.2, 1.6)
 eye_path([(T_PHONE, K0, (KX + 0.0, 12.0, 1.5), 24), (T_HALL, K0, (KX + 0.0, 12.0, 1.5), 24),
           (T_HALL + 2.2, K1, (KX + 1.5, 9.3, 1.3), 24), (T_HALL + 3.8, K1, (KX + 3.6, 9.3, 0.8), 24),
-          (T_HALL + 6.0, K1, (KX + 3.9, 9.2, 0.6), 34), (T_HALL + 7.6, K1, (KX + 1.0, 8.4, 0.9), 26),
-          (END, K1, (KX + 1.0, 8.4, 0.95), 28)])
+          (T_HALL + 6.0, K1, (KX + 3.95, 9.2, 0.6), 34), (T_HALL + 8.0, K1, (KX + 4.0, 9.2, 0.55), 40),
+          (END, K1, (KX + 4.0, 9.2, 0.55), 44)])
 interp(cam, "LINEAR")
 interp(cam.data, "LINEAR")
 stamp("camera done")
