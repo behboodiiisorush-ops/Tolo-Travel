@@ -108,7 +108,7 @@ class Character:
             on(_sphere(0.045, W, "eye"), (sx * 0.058, 0.035, 0.135), (1, 1.25, 0.55))
             on(_sphere(0.022, K, "pupil"), (sx * 0.056, 0.03, 0.16), (1, 1.2, 0.5))
             on(_sphere(0.006, W, "glint"), (sx * 0.05, 0.042, 0.171))
-            on(_sphere(0.035, hm if sp.get("hair") != "bald" else K, "brow"), (sx * 0.06, 0.1, 0.135), (1.4, 0.24, 0.4), (0, 0, 0))
+            on(_sphere(0.035, hm if sp.get("hair") != "bald" else K, "brow"), (sx * 0.06, 0.115, 0.13), (1.4, 0.24, 0.4), (0, 0, 0))
         self.mouth = on(_sphere(0.045, mat("mouth", (0.12, 0.01, 0.01, 1), 0.5), "mouth"), (0, -0.062, 0.135), (1.15, 0.3, 0.45))
         bpy.ops.mesh.primitive_torus_add(major_radius=0.05, minor_radius=0.012, major_segments=40, minor_segments=10)
         self.lips = L = bpy.context.object; bpy.ops.object.shade_smooth()
@@ -183,16 +183,20 @@ class Character:
 
 CAST = {
     "ash":   dict(skin=(0.9, 0.16, 0.01, 1), top="tee", top_col=(0.05, 0.22, 0.6, 1), bottom="jeans", bottom_col=(0.05, 0.07, 0.12, 1), hair="bald"),
-    "navid": dict(skin=(0.1, 0.35, 0.85, 1), top="jacket", top_col=(0.12, 0.12, 0.14, 1), bottom="pants", bottom_col=(0.12, 0.12, 0.14, 1),
+    "ali": dict(skin=(0.1, 0.35, 0.85, 1), top="jacket", top_col=(0.12, 0.12, 0.14, 1), bottom="pants", bottom_col=(0.12, 0.12, 0.14, 1),
                   shoe_col=(0.05, 0.03, 0.02, 1), hair="short", tie=(0.6, 0.02, 0.03, 1)),
-    "sara":  dict(skin=(0.6, 0.2, 0.75, 1), top="dress", top_col=(0.95, 0.75, 0.1, 1), bottom=None, hair="ponytail",
+    "sakineh":  dict(skin=(0.6, 0.2, 0.75, 1), top="dress", top_col=(0.95, 0.75, 0.1, 1), bottom=None, hair="ponytail",
                   hair_col=(0.25, 0.08, 0.02, 1), shoe_col=(0.85, 0.15, 0.3, 1), lip=(0.8, 0.05, 0.25, 1)),
-    "kian":  dict(skin=(0.2, 0.7, 0.25, 1), top="hoodie", top_col=(0.95, 0.55, 0.05, 1), bottom="pants", bottom_col=(0.2, 0.2, 0.22, 1),
+    "mohsen":  dict(skin=(0.2, 0.7, 0.25, 1), top="hoodie", top_col=(0.95, 0.55, 0.05, 1), bottom="pants", bottom_col=(0.2, 0.2, 0.22, 1),
                   hair="spiky", hair_col=(0.05, 0.05, 0.05, 1)),
     "reza":  dict(skin=(0.95, 0.8, 0.1, 1), top="shirt", top_col=(0.92, 0.92, 0.9, 1), vest=(0.35, 0.2, 0.08, 1), bottom="pants",
                   bottom_col=(0.25, 0.22, 0.18, 1), shoe_col=(0.15, 0.08, 0.03, 1), hair="afro", hair_col=(0.06, 0.04, 0.03, 1)),
-    "mina":  dict(skin=(0.9, 0.35, 0.55, 1), top="leather", top_col=(0.04, 0.04, 0.045, 1), bottom="jeans", bottom_col=(0.2, 0.3, 0.55, 1),
-                  hair="long", hair_col=(0.55, 0.12, 0.05, 1), lip=(0.6, 0.02, 0.1, 1)),
-    "bahram": dict(skin=(0.1, 0.65, 0.65, 1), top="sweater", top_col=(0.55, 0.08, 0.1, 1), bottom="pants", bottom_col=(0.35, 0.33, 0.3, 1),
+    "kazem": dict(skin=(0.8, 0.08, 0.12, 1), top="leather", top_col=(0.3, 0.15, 0.06, 1), bottom="jeans", bottom_col=(0.08, 0.08, 0.1, 1),
+                  hair="quiff", hair_col=(0.03, 0.02, 0.02, 1), shoe_col=(0.05, 0.05, 0.05, 1)),
+    "soghra": dict(skin=(0.95, 0.45, 0.65, 1), top="leather", top_col=(0.04, 0.04, 0.045, 1), bottom="jeans", bottom_col=(0.2, 0.3, 0.55, 1),
+                   hair="long", hair_col=(0.55, 0.12, 0.05, 1), lip=(0.6, 0.02, 0.1, 1)),
+    "ghasem": dict(skin=(0.1, 0.65, 0.65, 1), top="sweater", top_col=(0.55, 0.08, 0.1, 1), bottom="pants", bottom_col=(0.35, 0.33, 0.3, 1),
                    hair="bald", beard=True, hair_col=(0.85, 0.85, 0.85, 1), glasses=True, shoe_col=(0.2, 0.12, 0.05, 1)),
 }
+
+NAMES_FA = {"ash": "Ash", "ali": "علی", "mohsen": "محسن", "reza": "رضا", "ghasem": "قاسم", "kazem": "کاظم", "sakineh": "سکینه", "soghra": "صغرا"}
