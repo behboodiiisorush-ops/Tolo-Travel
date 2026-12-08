@@ -89,8 +89,8 @@ def effects():
     put(b, fx("fallwind"), S["cross"] - 0.1, 0.9, length=S["land"] - S["cross"] + 0.1, fade=0.05)
     hit_at(b, fx("land"), S["land"], 1.0)
     bed(b, fx("amb", "lowpass=f=900"), S["land"] + 0.2, total - 0.3, 0.22)   # the city far above, muffled
-    put(b, fx("drone"), S["land"] + 0.8, 0.55, fade=1.0)
-    put(b, fx("drone"), S["land"] + 11.6, 0.45, fade=1.2)
+    put(b, fx("drone"), S["land"] + 0.8, 0.22, fade=1.0)
+    put(b, fx("drone"), S["land"] + 11.6, 0.3, fade=1.2)
     fade = np.ones(N, np.float32)
     nf = int(1.5 * SR)
     fade[-nf:] = np.linspace(1, 0, nf)
@@ -104,6 +104,7 @@ def voices():
         x = load(os.path.join(HERE, "clips", key + ".wav"), norm=False)
         if key in ("l3", "a4"):              # heard from the roof edge, 12 m up
             x = load(os.path.join(HERE, "clips", key + ".wav"), "aecho=0.8:0.5:60:0.25,highpass=f=150", norm=False)
+        x = x * (10 ** (-16 / 20) / max(1e-6, float(np.sqrt(np.mean(x ** 2)))))   # same loudness for every line
         put(b, x, a, 1.0, {"arian": 0.15, "leader": -0.15}.get(who, 0.0), fade=0.02)
         i, j = int((a - 0.15) * SR), int((a + len(x) / SR + 0.15) * SR)
         duck[max(0, i):j] = 10 ** (-13 / 20)
