@@ -15,9 +15,9 @@ SCRIPT = [   # (start, who, text, key, delivery)  — the user records every lin
     (21.3, "lena", "آرین! پامو گرفت!", "l3", "[screaming]"),
     (23.6, "arian", "دستمو بگیر... بیا بالا!", "a4", "[straining] [out of breath]"),
     (26.1, "lena", "آرین! پام لیز خورد... ولم نکن!", "l4", "[screaming] [crying]"),
-    (29.0, "arian", "یکی... یکی پشت سرمه.", "a5", "[whispers] [terrified]"),
-    (30.8, "lena", "آرین؟! دستمو ول نکن... خواهش می‌کنم!", "l5", "[crying] [begging]"),
-    (34.0, "arian", "اون داره میاد... محکم بگیر!", "a6", "[panicked] [breathing hard]"),
+    (29.4, "arian", "یکی... یکی پشت سرمه.", "a5", "[whispers] [terrified]"),
+    (31.55, "lena", "آرین؟! دستمو ول نکن... خواهش می‌کنم!", "l5", "[crying] [begging]"),
+    (35.0, "arian", "اون داره میاد... محکم بگیر!", "a6", "[panicked] [breathing hard]"),
 ]
 NAMES = {"arian": "آرین", "lena": "لنا"}
 TITLE = "سایه‌ها"
