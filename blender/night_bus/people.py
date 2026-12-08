@@ -47,6 +47,11 @@ _add("soldier", "سرباز", (0.27, 0.3, 0.18), (0.24, 0.26, 0.16), hair=("quif
      weight=0.6, muscle=0.7, shoes=(0.08, 0.07, 0.05), helmet=True)
 
 
+# «آخرین صندلی»: Mom (the cast's مامان: shoulder-length dark hair, no hijab, a warm cardigan)
+_add("mom", "مامان", (0.55, 0.32, 0.36), (0.18, 0.16, 0.2), hair=("wavy", (0.1, 0.05, 0.03)), gender=0.0,
+     height=0.48, weight=0.5, muscle=0.3, age=0.68, long_hair=True, shoes=(0.25, 0.15, 0.12))
+
+
 def add_glasses(ch):
     """Round black glasses: two rings, bridge and arms, bound to the head bone."""
     F = K.Head(ch)

@@ -122,3 +122,10 @@ blender/hostage_school/flight/post_tmp/
 blender/hostage_school/flight/out/*.wav
 blender/hostage_school/flight/out/f_*[!d].mp4
 blender/hostage_school/flight/flight_audio_check.mp3
+blender/last_seat/frames/
+blender/last_seat/test/
+blender/last_seat/out/
+blender/last_seat/*.blend
+blender/last_seat/*.blend1
+blender/last_seat/voices_raw/t09/
+blender/last_seat/test_log*.txt
