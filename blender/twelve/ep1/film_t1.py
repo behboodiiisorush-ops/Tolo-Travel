@@ -87,7 +87,7 @@ def M(name, rgb, rough=0.6):
 WALL = M("wall", (0.86, 0.84, 0.78))
 WALL2 = M("corridor wall", (0.74, 0.8, 0.82))
 FLOOR = M("floor", (0.56, 0.5, 0.42), 0.4)
-CEIL = M("ceiling", (0.93, 0.93, 0.9))
+CEIL = P.mat("ceiling", (0.93, 0.93, 0.9), 0.8, emit=(0.93, 0.93, 0.9), strength=0.35)
 DESK = M("desk", (0.72, 0.56, 0.36), 0.45)
 METAL = M("metal", (0.25, 0.27, 0.3), 0.35)
 CHAIR = M("chair", (0.2, 0.42, 0.62), 0.5)
@@ -99,7 +99,7 @@ ROOFM = M("roof", (0.5, 0.5, 0.52), 0.85)
 DOORM = M("steel door", (0.36, 0.4, 0.44), 0.4)
 RED = M("extinguisher", (0.75, 0.06, 0.05), 0.35)
 DARK = M("dark", (0.03, 0.03, 0.035), 0.9)
-LAMP = P.emit("ceiling lamp", (1.0, 0.98, 0.92), 6.0)
+LAMP = P.emit("ceiling lamp", (1.0, 0.98, 0.92), 1.6)
 
 
 def box(loc, size, m, name="Set", rot=(0, 0, 0), bevel=0.0):
@@ -133,7 +133,7 @@ for a, b in zip(ys[0::2], ys[1::2]):
 for a, b in WINS:
     for z in (SILL, HEAD):
         box((WX + 0.02, (a + b) / 2, z), (0.16, b - a + 0.08, 0.06), FRAME, "Window frame")
-    for y in (a, (a + b) / 2, b):
+    for y in (a, b):
         box((WX + 0.02, y, (SILL + HEAD) / 2), (0.16, 0.06, HEAD - SILL), FRAME, "Window frame")
     box((WX - 0.12, (a + b) / 2, SILL - 0.02), (0.3, b - a, 0.05), FRAME, "Sill")
 box((-0.5, 0.06, 1.55), (4.0, 0.04, 1.25), BOARD, "Whiteboard")
@@ -412,6 +412,8 @@ for k in range(70):
     s = RND.uniform(-240, 240)
     p = UAX * d + VAX * s
     if abs(p.x) < 14 and -10 < p.y < 22:
+        continue
+    if d < 90 and abs(s) < 60:                    # keep the view from the window and the roof clear
         continue
     z = ground_z(d)
     P.sphere((p.x, p.y, z + 4.0), 1.0, TREE, "Tree", scale=(3.0, 3.0, 4.5))
@@ -964,7 +966,7 @@ for f in FR:
     door_day.data.energy = 1400 * seg(t, T_DOOR, T_DOOR + 0.6)
     door_day.data.keyframe_insert("energy", frame=f)
     if lamp_e is not None:
-        lamp_e.default_value = 6.0 * flick
+        lamp_e.default_value = 1.6 * flick
         lamp_e.keyframe_insert("default_value", frame=f)
 
 # ------------------------------------------------------------------ me: no head in my own eyes
