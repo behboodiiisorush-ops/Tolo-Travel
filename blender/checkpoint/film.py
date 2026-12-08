@@ -552,7 +552,7 @@ for w, ev in HIDE.items():
 w_ = bpy.data.worlds.new("Night")
 sc.world = w_
 w_.color = (0.015, 0.018, 0.045)
-fill = P.area_light((0.0, -0.3, 1.3), (0.0, 1.0, 1.0), 12, 0.6, (0.5, 0.75, 0.9), name="Dash fill")
+fill = P.area_light((0.0, -0.3, 1.3), (0.0, 1.0, 1.0), 14, 0.6, (0.4, 0.55, 1.0), name="Dash fill")
 moon = bpy.data.objects.new("Moon", bpy.data.lights.new("Moon", "SUN"))
 sc.collection.objects.link(moon)
 moon.data.energy, moon.data.color = 0.7, (0.55, 0.62, 1.0)
