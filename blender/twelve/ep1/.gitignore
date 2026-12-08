@@ -7,3 +7,4 @@ out/*.wav
 voices_raw/
 post_tmp/
 parts/
+blend/
