@@ -7,12 +7,10 @@
 - Setup on a fresh machine: `blender/cast/setup.sh`, then run scripts with `blender/cast/bpy.sh script.py`.
 - Example of a full film built on the cast: `blender/last_bell_real/` (render in parts, `run_all.sh`).
 - The whole workflow is the project skill `/film-3d` (`.claude/skills/film-3d/SKILL.md`).
-- **Comic look + Mixamo motion (newest style, the user's favourite):** `blender/wall/` («دیوار») is the full example.
-  Cast with `cast.STYLE = cast.CARTOON`, cel shading + ink outlines from `blender/studio/toon_look.py`,
-  body motion from the Mixamo FBX clips in `blender/mocap/` via `blender/cast/mocap.py`
-  (read `blender/mocap/CLIPS.md` — clips are described by what they really show, not their file names).
-  EEVEE render with auto-restart (`chain.sh` + `render.py`), then `sound.py` and `post.py`.
-  Use this style for new episodes and series (e.g. «زنگ آخر») unless the user asks otherwise.
+- **BANNED (the user, 8 Dec 2026: «به این سبک ... دیگه ویدیو نسازن، این سبک ساختن رو حذف کنند»): the comic look**
+  (`cast.STYLE = cast.CARTOON`, cel shading + ink outlines from `blender/studio/toon_look.py`, as in `blender/wall` «دیوار»
+  and `blender/rooftop` «پشت بام»). Make no new video in that style; if a film was in it, ask the user which style to use.
+  Mixamo motion itself is still fine in the other styles (e.g. the «اتوبوس شب» style: `blender/night_bus`, `blender/twelve`).
 - **Project folder layout `blender/BLENDER_ANIMATION/`** (CHARACTERS, ENVIRONMENTS, ASSETS/Props|Materials|Effects,
   ANIMATIONS, SHORTS/Renders): every .blend there is rebuilt by `_build/build_all.sh` from `_build/lib.py`
   (props, sets, palette, puppets). New shorts: copy `_build/build_shorts.py`; render with `_build/render_shorts.sh`.
