@@ -119,10 +119,10 @@ def main():
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-start_number", "1",
                     "-i", os.path.join(FRAMES, "f_%04d.png"), "-frames:v", str(n_story),
                     "-vf", f"lenscorrection=k1=0.22:k2=0.05:i=bilinear,scale={int(W * 1.2)}:{int(H * 1.2)}:"
-                           f"flags=lanczos,crop={W}:{H}", os.path.join(TMP, "d_%04d.png")], check=True)
+                           f"flags=lanczos,crop={W}:{H}", "-q:v", "2", os.path.join(TMP, "d_%04d.jpg")], check=True)
 
     def frame(n):
-        return Image.open(os.path.join(TMP, f"d_{n:04d}.png")).convert("RGB")
+        return Image.open(os.path.join(TMP, f"d_{n:04d}.jpg")).convert("RGB")
 
     seq = [(n, "story", (n - 1) / FPS) for n in range(1, n_story + 1)]
     seq += [(None, "card", i / FPS) for i in range(int((CARD + BLACK) * FPS))]
@@ -132,6 +132,8 @@ def main():
             img = card(last, t)
         else:
             img = frame(n)
+            if n != n_story:                # free the disk as we go
+                os.remove(os.path.join(TMP, f"d_{n:04d}.jpg"))
             overlay(img, TITLE)
             if kind == "story":
                 flash(img, t)
