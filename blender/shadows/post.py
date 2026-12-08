@@ -18,10 +18,10 @@ FONT = os.path.join(HERE, "..", "fonts", "Vazirmatn-FD-ExtraBold.ttf")
 W, H = 1920, 1080
 VW, VH = 1080, 1920
 CARD = 5.0
-BLACK, FALL = 40.8, 29.2
+BLACK = END + 99.0         # no black: the last picture freezes under the question
 SRC, TMP, OUT = os.path.join(HERE, "frames"), os.path.join(HERE, "post_tmp"), os.path.join(HERE, "out")
 COL = {"arian": (140, 230, 140), "lena": (150, 200, 255)}
-HOOK_SUB = "سایه‌ها از هر طرف اومدن..."
+HOOK_SUB = "پاش لیز خورد... و یکی پشت سرمه"
 YY, XX = np.mgrid[0:H, 0:W]
 VIGN = np.clip(1.12 - 0.42 * (((XX - W / 2) / (W / 2)) ** 2 + ((YY - H / 2) / (H / 2)) ** 2), 0.5, 1.0)[..., None]
 
@@ -66,7 +66,7 @@ def frame(i, t):
     if t < 0.8:
         img = Image.blend(Image.new("RGB", img.size), img, seg(t, 0.0, 0.8))
     lid = 0.0
-    for t0, dur in ((FALL - 0.1, 0.5), (30.6, 0.35), (BLACK - 0.25, 0.25)):
+    for t0, dur in ():
         u = (t - t0) / dur
         if 0 <= u <= 1:
             lid = max(lid, 1 - abs(2 * u - 1) ** 1.5)
@@ -115,10 +115,13 @@ def card(img, k, size=78, top=None):
                direction="rtl", language="fa", stroke_width=9, stroke_fill=(0, 0, 0))
     y = top + len(ls) * int(size * 1.35) + int(size * 1.2)
     bw = min(560, Wd // 2 - 80)
-    for i, (label, col) in enumerate(((OPTIONS[0], (200, 140, 60)), (OPTIONS[1], (60, 130, 210)))):
+    for i, (label, col) in enumerate(((OPTIONS[0], (60, 130, 210)), (OPTIONS[1], (200, 50, 50)))):
         cx = Wd // 2 + (bw // 2 + 30) * (1 if i == 0 else -1)
         d.rounded_rectangle((cx - bw // 2, y - 70, cx + bw // 2, y + 70), radius=55, fill=col, outline=(255, 255, 255), width=7)
-        d.text((cx, y), label, font=font(62), fill=(255, 255, 255), anchor="mm", direction="rtl", language="fa")
+        fs = 62
+        while fs > 34 and d.textlength(label, font=font(fs), direction="rtl", language="fa") > bw - 50:
+            fs -= 2
+        d.text((cx, y), label, font=font(fs), fill=(255, 255, 255), anchor="mm", direction="rtl", language="fa")
     d.text((Wd // 2, y + 190), "جوابت رو کامنت کن", font=font(56), fill=(255, 230, 120), anchor="mm", direction="rtl",
            language="fa", stroke_width=7, stroke_fill=(0, 0, 0))
     return img

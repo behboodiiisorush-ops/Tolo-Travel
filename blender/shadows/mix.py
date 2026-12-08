@@ -1,4 +1,4 @@
-"""Sound of «سایه‌ها»: ElevenLabs voices (clips/, eleven_v3 fa) + ElevenLabs effects (fx/), placed on the film's events.
+"""Sound of «سایه‌ها»: the user's own voice takes (takes/<key>.wav, when they arrive) + ElevenLabs effects (fx/).
     python3 mix.py  ->  out/sfx.wav (effects only), out/voice.wav (voices + effects, effects ducked -13 dB under lines)"""
 import json, os, subprocess, sys
 import numpy as np
@@ -10,7 +10,7 @@ SR = 48000
 CARD = 5.0
 N = int((END + CARD) * SR)
 EV = json.load(open(os.path.join(OUT, "events.json")))
-BLACK = EV["black"]
+END_T = EV["end"]
 
 
 def load(path, af=None, norm=True):
@@ -74,22 +74,22 @@ def bed(buf, x, t0, t1, gain, pan=0.0, fade=1.5, ramp=None):
 def effects():
     b = np.zeros((N, 2), np.float32)
     bed(b, fx("amb"), 0.0, END + CARD, 0.45)                               # the empty yard at dusk
-    bed(b, fx("breath"), 0.2, BLACK, 0.3, fade=0.8)                         # my breathing, always there
-    bed(b, fx("breath"), EV["up"] - 0.4, EV["fall"] + 4.5, 0.45, fade=0.6)  # out of breath after pulling her up
-    bed(b, fx("shadows"), 6.8, 29.7, 0.75, fade=1.0, ramp=(0.25, 1.0))      # the whispers come closer
+    bed(b, fx("breath"), 0.2, END_T, 0.3, fade=0.8)                         # my breathing, always there
+    bed(b, fx("breath"), EV["slip"] - 1.0, END_T, 0.5, fade=0.6)            # straining, holding her
+    bed(b, fx("shadows"), 6.8, END_T, 0.75, fade=1.0, ramp=(0.25, 1.0))     # the whispers come closer
     bed(b, fx("shuffle"), 7.2, 21.0, 0.45, fade=1.5, ramp=(0.3, 1.0))
     put(b, fx("child_run"), EV["run1"], 0.55, 0.1, length=1.2, fade=0.15)
     put(b, fx("child_run"), EV["run2"], 0.6, 0.1, length=2.3, fade=0.2)
     put(b, fx("rope_throw"), EV["throw"] - 0.25, 0.9, 0.05, fade=0.05)
-    bed(b, fx("rope_creak"), EV["throw"] + 2.0, EV["rope_top"] + 0.6, 0.6, fade=0.3)
+    bed(b, fx("rope_creak"), EV["throw"] + 2.0, EV["slip"], 0.6, fade=0.3)
     hit_at(b, fx("grab"), EV["grab"], 1.0, -0.05)
-    hit_at(b, fx("fall_roof"), EV["fall"], 1.0)
-    bed(b, fx("rope_creak"), 35.6, BLACK, 0.7, fade=0.4, ramp=(0.4, 1.0))  # the rope moves again...
-    bed(b, fx("shadows"), 37.8, BLACK, 0.5, fade=0.8, ramp=(0.2, 1.0))
-    hit_at(b, fx("drone_hit"), BLACK, 1.0, last=False)                    # the drone rises into the hit at the cut
-    env = np.ones(N, np.float32)                                          # dead silence after the cut, the card is quiet
-    i0 = int((BLACK + 0.9) * SR)
-    env[i0:] = 0.25
+    hit_at(b, fx("slip"), EV["slip"] + 0.05, 1.0)                           # her foot slips: the drop, the jerk
+    bed(b, fx("behind"), EV["behind"] + 0.3, END_T, 0.85, fade=0.5, ramp=(0.35, 1.0))   # behind me, closer
+    put(b, fx("drone_hit"), END_T - 9.0, 0.7, length=9.0, fade=1.0)         # the drone rises under the end
+    hit_at(b, fx("drone_hit"), END_T, 1.0, last=False)                      # the hit as the picture freezes
+    env = np.ones(N, np.float32)                                          # the card is quiet
+    i0 = int((END_T + 1.2) * SR)
+    env[i0:] = 0.3
     return b * env[:, None]
 
 
@@ -97,9 +97,10 @@ def voices():
     b = np.zeros((N, 2), np.float32)
     duck = np.ones(N, np.float32)
     for a, e, who, _, key in LINES:
-        x = load(os.path.join(HERE, "clips", key + ".wav"), norm=False)
-        if who == "lena" and a < 20.0:                      # down in the yard: a little distance
-            x = load(os.path.join(HERE, "clips", key + ".wav"), "aecho=0.8:0.4:40:0.15", norm=False)
+        p = os.path.join(HERE, "takes", key + ".wav")      # the user's own recordings only
+        if not os.path.exists(p):
+            continue
+        x = load(p, "aecho=0.8:0.4:40:0.15" if who == "lena" and a < 20.0 else None, norm=False)
         x = x * (10 ** (-16 / 20) / max(1e-6, float(np.sqrt(np.mean(x ** 2)))))
         put(b, x, a, 1.0, {"lena": 0.1}.get(who, 0.0), fade=0.02)
         i, j = int((a - 0.15) * SR), int((a + len(x) / SR + 0.15) * SR)
@@ -126,7 +127,9 @@ if __name__ == "__main__":
     def db(x):
         return 20 * np.log10(max(1e-9, float(np.sqrt(np.mean(x ** 2)))))
     g, worst = 0.6, 99.0
-    for a, e, _, _, _ in LINES:
+    for a, e, _, _, key in LINES:
+        if not os.path.exists(os.path.join(HERE, "takes", key + ".wav")):
+            continue
         i, j = int(a * SR), int(e * SR)
         worst = min(worst, db(vo[i:j]) - db(fxd[i:j] * g))
     if worst < 12.0:
