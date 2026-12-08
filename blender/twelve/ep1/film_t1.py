@@ -653,8 +653,8 @@ L_KA = V(-5.1, 12.35, ROOF)
 L_MA = V(-6.1, 14.3, ROOF)
 R_ME = V(3.45, 12.6, ROOF)
 R_AR = V(3.2, 13.7, ROOF)
-R_MA = V(2.1, 11.9, ROOF)
-R_KA = V(3.3, 11.0, ROOF)
+R_MA = V(3.35, 11.55, ROOF)
+R_KA = V(3.0, 10.3, ROOF)
 DOOR_EXIT = V(HX1 + 0.6, (DY0 + DY1) / 2, ROOF)
 EAST = 270.0 - 360.0                             # facing +X
 VALLEY_PT = Vector((UAX.x * 1400, UAX.y * 1400, VALLEY_Z + 60))
@@ -1027,6 +1027,7 @@ sc.camera = cam
 cam.rotation_mode = "QUATERNION"
 cam.data.sensor_width, cam.data.clip_start, cam.data.clip_end = 36, 0.04, 9000.0
 d_prev = q_prev = eye_prev = None
+LOOKBACK = []
 for o in MESHES:
     o.hide_viewport = True
 for f in FR:
@@ -1049,6 +1050,8 @@ for f in FR:
     want = (tp - eye).normalized()
     d = want if d_prev is None or f == fr(CUT) else d_prev.lerp(want, sp).normalized()
     d_prev = d
+    bfm = body_fwd(me)
+    LOOKBACK.append((f, Vector((d.x, d.y, 0)).normalized().dot(bfm) < math.cos(math.radians(70)) if Vector((d.x, d.y, 0)).length > 1e-3 else False))
     cam.location = eye
     q = d.to_track_quat("-Z", "Y")
     if q_prev is not None and q_prev.dot(q) < 0:
@@ -1061,6 +1064,16 @@ for f in FR:
     cam.data.keyframe_insert("lens", frame=f)
 for o in MESHES:
     o.hide_viewport = True
+# looking back over my shoulder the camera would see my own neck from inside: hide my body on those frames
+prev_h = None
+for f, h in LOOKBACK:
+    if h != prev_h:
+        for o in me.objects:
+            if o.type in ("MESH", "CURVE") and (o is me.body or any(s_ in o.name.lower() for s_ in ("sweater", "trousers", "sneaker"))):
+                o.hide_render = h
+                o.keyframe_insert("hide_render", frame=f)
+        prev_h = h
+print("looking back on", sum(h for _, h in LOOKBACK), "frames", flush=True)
 for c in CLIP.values():
     bpy.data.objects.remove(c.arm)
 
