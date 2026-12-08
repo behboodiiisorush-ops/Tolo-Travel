@@ -1,6 +1,6 @@
-part 1  session_0195jcA5qbzD7vXsHBVcTWwC  claude/checkpoint-frames-1
-part 2  session_0195jcA5WptUBvNnqGrS4J5L  claude/checkpoint-frames-2
-part 3  session_0195jcA4HkYW5vzi7qbd5aXb  claude/checkpoint-frames-3
-part 4  this chat (local)
-part 5  session_0195jcA88V3UCaYiuwEmexyk  claude/checkpoint-frames-5
-part 6  session_0195jcA4MWmPjeEga8XLjtY3  claude/checkpoint-frames-6
+part 1  session_0195jcA4Hrjt7xM9PMk4Nwrt  claude/checkpoint2-frames-1
+part 2  session_0195jcA6BPcv4XbSFswhuPFk  claude/checkpoint2-frames-2
+part 3  session_0195jcA7tfb36k3gv2PFJj9q  claude/checkpoint2-frames-3
+part 4  this chat (local_chain.sh)
+part 5  session_0195jcA7XC1T6m1iNkebD5Dn  claude/checkpoint2-frames-5
+part 6  session_0195jcA7XGj9RUMe4pscUX6Q  claude/checkpoint2-frames-6

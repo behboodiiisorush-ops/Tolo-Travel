@@ -12,7 +12,10 @@ sc.cycles.use_denoising = True
 sc.cycles.max_bounces = 3
 sc.render.use_persistent_data = True
 os.makedirs(os.path.join(HERE, "frames"), exist_ok=True)
-for f in range(sc.frame_start, sc.frame_end + 1):
+rng = range(sc.frame_start, sc.frame_end + 1)
+if os.environ.get("REVERSE"):
+    rng = list(rng)[::-1][: int(os.environ.get("COUNT", "100000"))]
+for f in rng:
     out = os.path.join(HERE, "frames", f"f_{f:04d}.png")
     if os.path.exists(out) and os.path.getsize(out) > 0:
         continue
