@@ -1,5 +1,5 @@
 #!/bin/bash
-# collect the workers' frames (claude/shadows-frames-b..d) until all 491 odd frames 1..981 are here
+# collect the workers' frames (claude/shadows-frames-b..d) until all 444 odd frames 1..887 are here
 cd "$(dirname "$0")/../.."
 while true; do
   for x in b c d; do
@@ -8,6 +8,6 @@ while true; do
   done
   n=$(ls blender/shadows/frames/f_*.png 2>/dev/null | wc -l)
   echo "$(date +%H:%M) $n" >> /tmp/claude-0/shadows_collect.log
-  [ "$n" -ge 491 ] && { echo ALL_FRAMES >> /tmp/claude-0/shadows_collect.log; break; }
+  [ "$n" -ge 444 ] && { echo ALL_FRAMES >> /tmp/claude-0/shadows_collect.log; break; }
   sleep 180
 done

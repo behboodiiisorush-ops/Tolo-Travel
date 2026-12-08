@@ -280,17 +280,23 @@ def rope_place(i):
 
 mocap.apply(CH["lena"], clip("climbing_to_top"), start=fr(T_ROPE), length=fr(T_TOP) - fr(T_ROPE), src_from=0.55,
             speed=0.05, in_place=True, place=rope_place, blend=6)
-mocap.apply(CH["lena"], clip("climbing_to_top"), start=fr(T_TOP), length=fr(T_UP_END) - fr(T_TOP),
-            offset=(LW[0], LW[1], ZC), facing=0.0, src_from=0.9, blend=4)
-top = pelvis("lena", T_UP_END)
-SEAT_FACE = 90.0                            # sitting on a crate, turned towards me
-hold("lena", "breathing_idle", T_UP_END, 29.3, (top.x, top.y, ROOF), 0.0, blend=6, loop=True)
-CRATE = Vector((top.x + 0.85, top.y + 0.55, ROOF))
-hold("lena", "sitting_idle", 29.3, END, CRATE, SEAT_FACE, blend=8, loop=True)
-seat_pz = pelvis("lena", 31.0).z
-crate = box((CRATE.x, CRATE.y, ROOF + (seat_pz - 0.07 - ROOF) / 2), (0.5, 0.4, seat_pz - 0.07 - ROOF),
-            (0.55, 0.38, 0.2), "Crate", 0.12)
-print("LENA rise", round(RISE_FULL, 2), "ZC", round(ZC, 2), "top", tuple(round(v, 2) for v in top), "seat", round(seat_pz, 2))
+T_SLIP = 26.0                                # her foot slips off the wall: she hangs from my hands alone
+
+
+def hang_place(i):
+    t = T_TOP + i / FPS
+    if t < T_SLIP:                           # my pull: up a little
+        z = ZC + 0.12 * seg(t, T_TOP, T_SLIP - 0.1)
+    else:                                    # the drop, then dangling, a slow swing
+        z = ZC + 0.12 - 0.42 * seg(t, T_SLIP, T_SLIP + 0.22) + 0.05 * math.exp(-(t - T_SLIP - 0.22) / 0.4) * \
+            math.sin((t - T_SLIP) * 14) * (t > T_SLIP + 0.22)
+    sway = 0.05 * math.sin(t * 2.1) * seg(t, T_SLIP, T_SLIP + 1.0)
+    return (LW[0] + sway, LW[1] - 0.06 * seg(t, T_SLIP, T_SLIP + 0.3), z), 6.0 * math.sin(t * 1.7) * seg(t, T_SLIP, T_SLIP + 1.0)
+
+
+mocap.apply(CH["lena"], clip("climbing_to_top"), start=fr(T_TOP), length=fr(END) - fr(T_TOP) + 1, src_from=0.9,
+            speed=0.03, in_place=True, place=hang_place, blend=4)
+print("LENA rise", round(RISE_FULL, 2), "ZC", round(ZC, 2))
 stamp("lena done")
 
 # the shadows: from the gate, the trees, the corners — all walking at her; at the wall they claw up at her
@@ -307,18 +313,18 @@ PATHS = [   # start, end, t_start, t_arrive
 SHOW = []
 for k, (a, b, t0, t1) in zip(SHADOWS, PATHS):
     move(k, "zombie_walk", t0, t1, a, b, speed=1.25)
-    hold(k, "zombie_attack", t1, 29.5, (b[0], b[1], 0.0), heading(b, GOAL), blend=6, loop=True,
+    hold(k, "zombie_attack", t1, END, (b[0], b[1], 0.0), heading(b, GOAL), blend=6, loop=True,
          src_from=rnd.uniform(0, 2.0))
     SHOW.append((k, t0))
 stamp("shadows walking")
-# the last shadow: up the rope I forgot
-T_CLIMB = 38.0
-hold("climber", "climbing_to_top", T_CLIMB, END, (LW[0], LW[1], 0.0), 0.0)
-c0 = pelvis("climber", T_CLIMB)
-c1 = pelvis("climber", T_CLIMB + 3.9)
-CZ = ROOF - (c1.z - c0.z)
-hold("climber", "climbing_to_top", T_CLIMB, END, (LW[0], LW[1], CZ), 0.0)
-hold("climber", "zombie_idle", 0.0, T_CLIMB - 0.05, (30, 30, 0), 0.0, loop=True)
+# the shadow behind me: up over the back edge of the roof, out from behind the AC unit, slowly at my back
+T_BEHIND = 27.0
+BEHIND_PATH = ((-2.2, 5.0), (-0.95, 2.6), (0.1, 1.25))
+move("climber", "zombie_walk", T_BEHIND, 31.6, BEHIND_PATH[0], BEHIND_PATH[1], z=ROOF, speed=0.9)
+move("climber", "zombie_walk", 31.6, END - 1.2, BEHIND_PATH[1], BEHIND_PATH[2], z=ROOF, speed=0.75, blend=6)
+hold("climber", "zombie_attack", END - 1.2, END + 0.1, (BEHIND_PATH[2][0], BEHIND_PATH[2][1], ROOF),
+     heading(BEHIND_PATH[2], ME), blend=6)
+hold("climber", "zombie_idle", 0.0, T_BEHIND - 0.05, (30, 30, 0), 0.0, loop=True)
 
 # my right arm: down to the rope coil, the throw; later down to Lena's hand and pull
 COIL = Vector((-0.38, 0.95, ROOF + 0.08))
@@ -330,8 +336,8 @@ def wgt(a, b, c, d):
 
 reach(CH["arian"].rig, "r", fr(15.2), fr(16.7),
       lambda f: COIL if (f - 1) / FPS < 16.15 else Vector((0.55, -1.6, ROOF + 0.9)), wgt(15.2, 15.7, 16.45, 16.7))
-reach(CH["arian"].rig, "r", fr(23.7), fr(28.2), lambda f: bone_w("lena", "hand_r", f), wgt(23.7, 24.6, 27.6, 28.2))
-reach(CH["arian"].rig, "l", fr(24.6), fr(28.2), lambda f: bone_w("lena", "hand_l", f), wgt(24.6, 25.4, 27.6, 28.2))
+reach(CH["arian"].rig, "r", fr(23.7), fr(END), lambda f: bone_w("lena", "hand_r", f), wgt(23.7, 24.6, 99, 100))
+reach(CH["arian"].rig, "l", fr(24.6), fr(END), lambda f: bone_w("lena", "hand_l", f), wgt(24.6, 25.4, 99, 100))
 # a shadow's hand on her foot
 reach(CH["s0"].rig, "r", fr(20.6), fr(23.2), lambda f: bone_w("lena", "foot_l", f), wgt(20.6, 21.0, 22.7, 23.2))
 reach(CH["s5"].rig, "l", fr(21.0), fr(24.5), lambda f: bone_w("lena", "foot_r", f) + Vector((0, 0, -0.15)),
@@ -375,7 +381,7 @@ hang.rotation_mode = "XYZ"
 for t, s in ((T_THROW, 0.05), (T_THROW + 0.5, 1.0)):
     hang.scale = (1, 1, s)
     hang.keyframe_insert("scale", frame=fr(t))
-for t in [T_THROW + 0.5 + 0.1 * i for i in range(14)] + [35.6 + 0.15 * i for i in range(36)]:   # swing; later tugged
+for t in [T_THROW + 0.5 + 0.1 * i for i in range(14)]:   # swing; later tugged
     a = 0.08 * math.exp(-(t - T_THROW - 0.5) / 0.6) if t < 30 else 0.035 * math.sin(t * 13) * seg(t, 35.6, 36.4)
     hang.rotation_euler = (a * math.sin(t * 11), a, 0)
     hang.keyframe_insert("rotation_euler", frame=fr(t))
@@ -422,6 +428,11 @@ LOOK = [   # (t, target(f), turn seconds)
     (19.4, mid_shadows(["s0", "s1", "s5"]), 0.6),               # they are at the wall
     (20.6, lambda f: bone_w("lena", "foot_l", f), 0.4),         # her foot — the hand
     (23.0, hd("lena"), 0.4),
+    (27.4, hd("climber"), 0.35),                                # a sound behind me: I turn — a shadow on the roof
+    (29.9, hd("lena"), 0.4),                                    # back to her, hanging from my hands
+    (32.0, hd("climber"), 0.3),                                 # closer
+    (33.6, hd("lena"), 0.3),
+    (35.0, hd("climber"), 0.25),                                # right behind me
 ]
 MANUAL = [   # (t, eye, target) while I am off my feet; my body is hidden then
     (28.6, None, None),
@@ -431,13 +442,13 @@ MANUAL = [   # (t, eye, target) while I am off my feet; my body is hidden then
     (32.8, Vector((-0.5, 1.4, ROOF + 0.85)), None),
     (34.0, None, None),                                                            # back on my feet at the edge
 ]
-T_FALL, T_BACK = 28.6, 34.0
+T_FALL, T_BACK = 999.0, 999.0             # (no fall in this cut: I never leave the edge)
 LOOK2 = [
     (34.0, lambda f: Vector((0.4, -6.5, 0.2)), 0.8),            # the yard: empty
     (35.6, lambda f: Vector((LW[0], -0.12, 1.3)), 0.8),         # the rope down the wall, moving
     (39.3, hd("climber", 0.0), 1.0),                            # ...its head comes up over the edge, at me
 ]
-ZOOM = [(0.0, 22.0), (35.6, 22.0), (36.6, 30.0), (38.6, 30.0), (40.0, 40.0), (END, 42.0)]
+ZOOM = [(0.0, 22.0), (34.8, 22.0), (END, 28.0)]
 
 
 def lens_at(t):
@@ -449,7 +460,7 @@ def lens_at(t):
 
 def shake(t):
     sx = sy = 0.0
-    for t0, amp in ((T_THROW, 0.01), (21.0, 0.012), (25.2, 0.015), (29.2, 0.03), (40.6, 0.02)):
+    for t0, amp in ((T_THROW, 0.01), (21.0, 0.012), (T_SLIP, 0.035), (27.4, 0.012), (35.0, 0.015)):
         if t0 <= t <= t0 + 1.0:
             a = amp * math.exp(-(t - t0) / 0.3)
             sx += a * math.sin(37 * t)
@@ -485,15 +496,11 @@ for f in range(1, N + 1):
             d = d0.lerp(d1, seg(t, L[k][0], L[k][0] + L[k][2])).normalized()
         else:
             d = (tgt - hw).normalized()
-        if T_TOP - 0.4 <= t < T_FALL:                      # pulling her up: her face, close
+        if T_TOP - 0.4 <= t < 27.4:                        # pulling her up: her face, close
             d = (lena_h - hw).normalized()
         fwd = Vector((d.x, d.y, 0)).normalized()
         lean = seg(-d.z, 0.25, 0.75) * (0.0 if T_TOP - 0.6 <= t < T_FALL else 1.0)
         eye = hw + Vector((0, 0, 0.07 - 0.18 * lean)) + fwd * (0.09 + 0.5 * lean)
-        if t >= 35.0:                                      # I step aside and lean over: the rope runs down the wall
-            u = seg(t, 35.0, 36.2)
-            eye = eye.lerp(Vector((-0.55, -0.12, ROOF + 1.25)), u)
-            d = d.lerp((tgt - eye).normalized(), u).normalized()
     else:
         k = max(i for i, m in enumerate(MANUAL) if m[0] <= t)
         a_, b_ = MANUAL[k], MANUAL[min(k + 1, len(MANUAL) - 1)]
@@ -522,10 +529,11 @@ for o in (cam, cam.data):
 stamp("camera done")
 
 # ------------------------------------------------------------------ Lena's face: lips on her voice, eyes on me / on them
-LS = lipsync.Voices(fps=FPS)
+LS = lipsync.Voices(fps=FPS)                # lips on the user's own takes (takes/<key>.wav) when they exist
 for a, b, who, text, key in LINES:
-    if who == "lena":
-        LS.add("lena", os.path.join(HERE, "clips", key + ".wav"), a)
+    if who == "lena" and os.path.exists(os.path.join(HERE, "takes", key + ".wav")):
+        LS.add("lena", os.path.join(HERE, "takes", key + ".wav"), a)
+TAKES = os.path.exists(os.path.join(HERE, "takes", "l1.wav"))
 lena = CH["lena"]
 for f in range(1, N + 1):
     t = (f - 1) / FPS
@@ -538,7 +546,8 @@ for f in range(1, N + 1):
         look = me
     if t >= T_BACK - 1.0:
         look = me
-    lv = LS.level("lena", t)
+    lv = LS.level("lena", t) if TAKES else (0.6 + 0.4 * math.sin(t * 17) if any(a <= t <= b and w == "lena"
+                                                                         for a, b, w, _, _ in LINES) else 0.0)
     st = dict(t=t, seed=lena.seed, talking=lv if lv > 0.05 else False, look_at=look,
               worry=1.0, brows="worried")
     lena.face_pose(f, t, st)
@@ -563,13 +572,11 @@ for k in SHADOWS + ["climber"]:
 for k, t0 in SHOW:
     for o in CH[k].objects:
         if o.type == "MESH":
-            visible(o, [(0, False), (t0, True), (29.8, False)])
+            visible(o, [(0, False), (t0, True)])
 for o in CH["climber"].objects:
     if o.type == "MESH":
-        visible(o, [(0, False), (T_CLIMB - 0.05, True)])
-for o in CH["arian"].objects:
-    if o.type == "MESH":
-        visible(o, [(0, True), (T_FALL, False), (T_BACK - 0.05, True), (34.95, False)])
+        visible(o, [(0, False), (T_BEHIND - 0.05, True)])
+pass
 stamp("faces + looks done")
 
 for c in CLIP.values():
@@ -579,7 +586,7 @@ for o in bpy.data.objects:
         if m.type == "SUBSURF" and m.levels == 0 and m.render_levels > 0:
             m.render_levels = 0
 os.makedirs(os.path.join(HERE, "out"), exist_ok=True)
-json.dump({"throw": T_THROW, "rope_top": T_TOP, "up": T_UP_END, "fall": 29.2, "climb": T_CLIMB, "black": 40.8,
+json.dump({"throw": T_THROW, "rope_top": T_TOP, "slip": T_SLIP, "behind": T_BEHIND, "end": END,
            "grab": 21.0, "run1": 8.4, "run2": 12.7, "wall": 14.9},
           open(os.path.join(HERE, "out", "events.json"), "w"), indent=1)
 sc.render.engine = "CYCLES"

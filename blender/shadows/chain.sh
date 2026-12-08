@@ -2,7 +2,7 @@
 # build the scene once, then render odd frames A..B; restarts the renderer whenever Blender crashes
 cd "$(dirname "$0")"
 [ -f shadows.blend ] || ../cast/bpy.sh scene.py --save > /tmp/claude-0/shadows_build.log 2>&1
-A=${1:-1}; B=${2:-981}
+A=${1:-1}; B=${2:-887}
 mkdir -p frames
 for i in $(seq 1 300); do
   missing=0
