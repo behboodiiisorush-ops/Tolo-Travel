@@ -40,6 +40,8 @@ LINES_RAW = [
 END = 72.6
 
 _P = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "voice", "placed.json")
+if _os.path.exists(_P.replace("placed.json", "placed_audio.json")):   # the user's own take (8 Dec): real audio times
+    _P = _P.replace("placed.json", "placed_audio.json")
 LINES = LINES_RAW
 if _os.path.exists(_P):
     _pl = _json.load(open(_P))

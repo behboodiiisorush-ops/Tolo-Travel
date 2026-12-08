@@ -112,6 +112,8 @@ def main():
     s = duck(s, [(a, b) for a, b, *_ in LINES])
     write(os.path.join(OUT, "onesound_story_sfx.wav"), s.copy())
     pl = os.path.join(HERE, "voice", "placed.json")
+    if os.path.exists(pl.replace("placed.json", "placed_audio.json")):   # the user's own take: real audio times
+        pl = pl.replace("placed.json", "placed_audio.json")
     if os.path.exists(pl):
         v = np.zeros_like(s)
         for n, (st, en) in json.load(open(pl)).items():
