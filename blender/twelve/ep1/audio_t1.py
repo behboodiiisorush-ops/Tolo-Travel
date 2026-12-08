@@ -1,6 +1,6 @@
 """Sound for «۱۲ دقیقه» ep1: the ElevenLabs voices exactly as generated (loudness-matched only) + ElevenLabs effects
 on their beats, effects ducked under every line.   python3 audio_t1.py -> out/t1_mix.wav, out/t1_fx.wav, out/t1_voice.wav"""
-import os, sys
+import json, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -36,10 +36,12 @@ def bed(tr, x, t0, t1, g, xf=2.0, src_from=0.0, fade_in=1.0, fade_out=1.0):
 
 def voices(n):
     v = np.zeros(n, np.float32)
+    op = os.path.join(HERE, "voice_offsets.json")   # a take opening with a gasp starts that much before its slot
+    offs = json.load(open(op)) if os.path.exists(op) else {}
     for a, b, who, text, fn in LINES:
         x = decode(os.path.join(HERE, "voices", fn + ".mp3"), ["loudnorm=I=-16:TP=-1.5"])
         x = x / max(1e-4, np.sqrt((x ** 2).mean()) * 8)
-        add(v, x, a)
+        add(v, x, a - offs.get(fn, 0.0))
     return v
 
 
