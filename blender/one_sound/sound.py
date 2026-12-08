@@ -130,7 +130,11 @@ def main():
                 g = min(1.0, g0 / (np.sqrt(np.mean(s[a:a + c] ** 2)) * 4.5 + 1e-9))
                 env[a:a + c] = np.minimum(env[a:a + c], g)
         env = np.convolve(env, np.ones(4800) / 4800, mode="same")
-        write(os.path.join(OUT, "onesound_story_voice.wav"), s * env[:, None] + v)
+        fx = s * env[:, None]
+        for n, (st, en) in json.load(open(pl)).items():   # QC: speech over the effects, per line
+            i, j = int(st * SR), int(en * SR)
+            print(f"line {n}: {10 * np.log10(np.mean(v[i:j] ** 2) / (np.mean(fx[i:j] ** 2) + 1e-12)):5.1f} dB")
+        write(os.path.join(OUT, "onesound_story_voice.wav"), fx + v)
 
 
 if __name__ == "__main__":
