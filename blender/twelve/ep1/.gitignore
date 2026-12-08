@@ -1,0 +1,9 @@
+*.blend
+*.blend1
+test/
+frames/
+out/*.mp4
+out/*.wav
+voices_raw/
+post_tmp/
+parts/
