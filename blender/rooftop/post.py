@@ -91,7 +91,9 @@ def main():
     seq = os.path.join(TMP, "seq")
     os.makedirs(seq)
     for i in range(1, n_pic + 1):
-        os.symlink(os.path.join(SRC, f"f_{i - (1 - i % 2):04d}.png"), os.path.join(seq, f"s_{i:04d}.png"))
+        nm = f"f_{i - (1 - i % 2):04d}.png"
+        kick = os.path.join(HERE, "frames_kick", nm)          # the re-rendered taekwondo fight wins
+        os.symlink(kick if os.path.exists(kick) else os.path.join(SRC, nm), os.path.join(seq, f"s_{i:04d}.png"))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(seq, "s_%04d.png"),
                     "-frames:v", str(n_pic), "-vf", f"scale={W}:{H}:flags=lanczos,vignette=PI/6",
                     "-q:v", "2", os.path.join(TMP, "u_%04d.jpg")], check=True)
