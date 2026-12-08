@@ -1,6 +1,6 @@
 """Post for «فقط یک صدا»: fisheye + upscale to 1080x1920, then
 the 4-s hook (the whimper -> «اونا شنیدنش!», story HOOK) with the film's name big on it (brand.prepend_hook)
-+ «پارک — ساعت ۲۰:۱۳» + the whole story + the freeze on Lena with «قسمت ۱» and the question (no buttons: the user, 8 Dec).
++ «پارک — ساعت ۲۰:۱۳» + the whole story + the freeze on Lena with only the question (no buttons: the user, 8 Dec).
 Logo top-left, the name top-right on every frame (brand.overlay).  Captions on story and hook frames.
 
     out/onesound_silent.mp4   captions, no sound
@@ -87,13 +87,11 @@ def button(d, cx, cy, text, col, a, pressed=0.0):
 
 
 def card(last, t):
-    """the freeze on Lena: «قسمت ۱» and the question; then black."""
+    """the freeze on Lena: only the question (the user, 8 Dec); then black."""
     a = min(1.0, t / 0.6)
     img = Image.blend(last, Image.new("RGB", last.size, (0, 0, 0)), 0.45 * a)
     d = ImageDraw.Draw(img)
     c = int(255 * a)
-    d.text((W // 2, 300), "قسمت ۱", font=font(70), fill=(int(230 * a), int(60 * a), int(60 * a)), anchor="mm",
-           direction="rtl", language="fa", stroke_width=6, stroke_fill=(0, 0, 0))
     d.text((W // 2, 1180), QUESTION, font=font(int(86 * (0.85 + 0.15 * a))), fill=(c, c, c), anchor="mm",
            direction="rtl", language="fa", stroke_width=8, stroke_fill=(0, 0, 0))
     overlay(img, TITLE)
