@@ -90,6 +90,9 @@
   inside the line as ElevenLabs v3 audio tags in square brackets, in English, e.g. `[whispers]`, `[shouting]`,
   `[scared]`, `[sighs]` — ElevenLabs performs these and does not read them aloud. Never write the delivery
   as plain text, and never put Persian words in brackets.
+- **Every line is written and performed with excitement** (the user, 8 Dec — all films): strong v3 tags
+  ([panicked], [terrified], [crying], [shouting], [gasps], [breathless], [desperate]…), exclamations and broken
+  phrasing; where a scene must stay quiet, still keep the fear in it ([whispers] + an emotion tag) and say so.
 - Persian captions: Vazirmatn font in `blender/fonts/`, Pillow with raqm.
 - Always give times to the user in Berlin time (Europe/Berlin), not UTC.
 - When a film is finished (final mp4s made), tell the user with a push notification (PushNotification tool,
