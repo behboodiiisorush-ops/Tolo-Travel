@@ -7,12 +7,15 @@
 - Setup on a fresh machine: `blender/cast/setup.sh`, then run scripts with `blender/cast/bpy.sh script.py`.
 - Example of a full film built on the cast: `blender/last_bell_real/` (render in parts, `run_all.sh`).
 - The whole workflow is the project skill `/film-3d` (`.claude/skills/film-3d/SKILL.md`).
-- **Comic look + Mixamo motion (newest style, the user's favourite):** `blender/wall/` («دیوار») is the full example.
+- **BANNED (the user, 8 Dec — «این سبک ساختن رو حذف کنند»): no new video in the comic look** (`cast.STYLE = cast.CARTOON`
+  + cel shading / ink outlines from `studio/toon_look.py`, as in «دیوار» and «پشت بام»). If a film would use it, ask the
+  user which style to use instead. Old notes, kept only for reference:
+  ~~Comic look + Mixamo motion:~~ `blender/wall/` («دیوار») was the full example.
   Cast with `cast.STYLE = cast.CARTOON`, cel shading + ink outlines from `blender/studio/toon_look.py`,
   body motion from the Mixamo FBX clips in `blender/mocap/` via `blender/cast/mocap.py`
   (read `blender/mocap/CLIPS.md` — clips are described by what they really show, not their file names).
   EEVEE render with auto-restart (`chain.sh` + `render.py`), then `sound.py` and `post.py`.
-  Use this style for new episodes and series (e.g. «زنگ آخر») unless the user asks otherwise.
+  (No longer used for new episodes — see the ban above.)
 - **Mixamo library (the user keeps adding clips):** every new film uses the clips in `blender/mocap/` for body motion
   — read `CLIPS.md` first and pick the clip that really shows the action (sitting_talking, driving, pointing, crying,
   picking_up, falling_down, crawling, laying_idle, …). Pull the newest clips from `claude/great-newton-w2xf6z`
