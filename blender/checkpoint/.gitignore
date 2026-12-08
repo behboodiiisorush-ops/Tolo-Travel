@@ -5,3 +5,7 @@ __pycache__/
 cast_cp.blend
 out/*.wav
 *.log
+out/cp_voice.mp4
+out/cp_sfx.mp4
+out/cp_captions.mp4
+out/cp_clean.mp4

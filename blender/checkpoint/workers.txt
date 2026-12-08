@@ -4,3 +4,4 @@ part 3  session_0195jcA7tfb36k3gv2PFJj9q  claude/checkpoint2-frames-3
 part 4  this chat (local_chain.sh)
 part 5  session_0195jcA7XC1T6m1iNkebD5Dn  claude/checkpoint2-frames-5
 part 6  session_0195jcA7XGj9RUMe4pscUX6Q  claude/checkpoint2-frames-6
+part 4b session_0195jcA4seVicafMmjwWzpgE  claude/checkpoint2-frames-4b (frames 1152..993 backwards)
