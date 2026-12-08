@@ -129,7 +129,7 @@ for o in list(bpy.data.objects):            # surface-deformed brows lose their 
         bpy.data.objects.remove(o, do_unlink=True)
 ME.objects = objects_of(ME.rig)
 _md = ME.body.modifiers.new("Hide my head", "MASK")
-_md.vertex_group, _md.invert_vertex_group, _md.threshold = "head", True, 0.35
+_md.vertex_group, _md.invert_vertex_group, _md.threshold = "head", True, 0.05
 PAX = [f"pax{i}" for i in range(6)] + [f"crowd{i}" for i in range(4)]       # passengers (gate, then the deck)
 BAND_ = [f"crowd{i}" for i in range(4, 8)]                                   # the band on deck (black)
 A, L = CH["arian"], CH["lena"]
@@ -346,6 +346,10 @@ for k, w in enumerate(PAX):
 for k, w in enumerate(BAND_):                       # the band keeps playing by the deckhouse
     p = Vector((DX - 4.1, 5.0 + k * 0.9, 0))
     act(CH[w], 0.0, C.STORY_END + 0.5, "reloading", at(p), const(-90.0), src=k * 0.7)
+_p1 = CH["pax1"].rig                                 # pax1 steps aside so his head is not in my face at the boat
+for _f, _d in ((2380, (0, 0, 0)), (2440, (-1.3, -0.8, 0))):
+    _p1.delta_location = _d
+    _p1.keyframe_insert("delta_location", frame=_f)
 
 # ------------------------------------------------------------------ props in time
 def key_vis(o, t_on, t_off):
