@@ -16,6 +16,19 @@ Everything lives in `quiz/driving/`:
 - `IDEAS.md` — pool of fresh topics.
 - `episodes/epNN/` — one folder per episode (`episode.json`, `timeline.json`, `audio/`, `out/`).
 
+## THE FORMAT (user rules, from ep03 on — always)
+- **Questions = the German driving theory exam (Theorieprüfung / amtlicher Fragenkatalog).** Real exam topics and wording
+  (Vorfahrt, Geschwindigkeit, Promille, Rettungsgasse, Anhalteweg/Faustformeln, Probezeit, Verkehrszeichen …). Check every
+  answer against the official catalogue rules; give the German exam wording in `subs.q`.
+- **The intro says it out loud:** real questions from the German theory exam + this helps you learn German
+  (e.g. «سوال‌های واقعی امتحان تئوری رانندگی آلمان! هم رانندگی یاد بگیر، هم آلمانیت رو تقویت کن!»).
+- **Narrator: always Meisam** `btWlswzMAoBbSI0PWhbz` (eleven_v4), excited delivery. Each answer line ends with the German key term
+  spoken in German (Latin letters in the prompt, e.g. «به آلمانی: Rechts vor links!»).
+- **German translation on screen, like ep01's subtitle version:** put a `subs` block in `episode.json` (intro, q[5], a[5], outro,
+  options[5][4]) — German under every option + a German subtitle box for every spoken line. Example: `episodes/ep03/episode.json`.
+- Length: 60–75 s is fine (Shorts allow up to 3 min); pass `--duration` to build.py so the countdown stays ≥ 2 s.
+  Visual text inside SVGs (km/h, ‰, m) is forced LTR in the template.
+
 ## 1. Write the episode
 1. Next number = highest `episodes/epNN` + 1. Copy `episodes/ep01/episode.json` as the shape.
 2. Pick 5 questions not in `USED_QUESTIONS.md` (same sign/rule/situation counts as a repeat, whatever the wording).

@@ -1,0 +1,153 @@
+{
+  "id": "ep03",
+  "theme": "سوال‌های امتحان تئوری آلمان",
+  "title": "کوییز رانندگی",
+  "subtitle": "سوال‌های امتحان تئوری آلمان",
+  "ui": {
+    "videoTitle": "کوییز رانندگی",
+    "videoSub": "قسمت ۳ · امتحان تئوری آلمان",
+    "badge": "+ ترجمه‌ی آلمانی"
+  },
+  "voice": {
+    "provider": "elevenlabs",
+    "voice_id": "btWlswzMAoBbSI0PWhbz",
+    "name": "Meisam - Multilingual Persian",
+    "model": "eleven_v4"
+  },
+  "elevenlabs_flow": "CdqPwAgCK8J4MIrhitFl",
+  "intro": {
+    "say": "[excited] سوال‌های واقعی امتحان تئوری رانندگی آلمان! [dramatically] هم رانندگی یاد بگیر، هم آلمانیت رو تقویت کن!"
+  },
+  "questions": [
+    {
+      "id": "de-rechts-vor-links",
+      "visual": "intersection_rvl",
+      "text": "تقاطع بدون تابلو و چراغ: حق تقدم با کیه؟",
+      "say_q": "[excited] سوال اول! تقاطع بدون تابلو و بدون چراغ… حق تقدم با کیه؟",
+      "options": [
+        "ماشینی که از چپ میاد",
+        "ماشینی که از راست میاد",
+        "ماشین بزرگ‌تر",
+        "اونی که زودتر رسیده"
+      ],
+      "answer": 1,
+      "explain": "Rechts vor links",
+      "say_a": "[excited] با ماشینی که از راست میاد! به آلمانی: Rechts vor links!"
+    },
+    {
+      "id": "de-innerorts-50",
+      "visual": "speedometer_50",
+      "text": "داخل شهر، حداکثر سرعت ماشین سواری؟",
+      "say_q": "[curious] سوال دوم! داخل شهر، حداکثر سرعت ماشین سواری چقدره؟",
+      "options": [
+        "۳۰ کیلومتر",
+        "۶۰ کیلومتر",
+        "۵۰ کیلومتر",
+        "۷۰ کیلومتر"
+      ],
+      "answer": 2,
+      "explain": "innerorts 50 km/h",
+      "say_a": "[excited] پنجاه کیلومتر در ساعت! به آلمانی: innerorts fünfzig!"
+    },
+    {
+      "id": "de-probezeit-0-promille",
+      "visual": "alcohol_zero",
+      "text": "راننده‌ی تازه‌کار در دوره‌ی آزمایشی: حد مجاز الکل؟",
+      "say_q": "[dramatically] سوال سوم! راننده‌ی تازه‌کار توی دوره‌ی آزمایشی… حد مجاز الکل چقدره؟",
+      "options": [
+        "۰٫۰ در هزار",
+        "۰٫۳ در هزار",
+        "۰٫۵ در هزار",
+        "۰٫۸ در هزار"
+      ],
+      "answer": 0,
+      "explain": "0,0 Promille",
+      "say_a": "[excited] صفر! حتی یه قطره هم نه! به آلمانی: null Promille!"
+    },
+    {
+      "id": "de-rettungsgasse-3-lanes",
+      "visual": "rettungsgasse",
+      "text": "اتوبان سه‌بانده، ترافیک: راه امداد کجا؟",
+      "say_q": "[serious] سوال چهارم! اتوبان سه‌بانده، ترافیک سنگین… راه امداد رو کجا باز می‌کنی؟",
+      "options": [
+        "همه برن شانه‌ی جاده",
+        "بین خط راست و وسط",
+        "وسط جاده بایستن",
+        "بین خط چپ و وسط"
+      ],
+      "answer": 3,
+      "explain": "Rettungsgasse",
+      "say_a": "[excited] بین خط چپ و خط وسط! به آلمانی: Rettungsgasse!"
+    },
+    {
+      "id": "de-reaktionsweg-50",
+      "visual": "reaction_distance",
+      "text": "با سرعت ۵۰، مسافت واکنش طبق فرمول؟",
+      "say_q": "[dramatically] سوال آخر، سخت‌ترینش! با سرعت پنجاه، مسافت واکنش طبق فرمول چقدره؟",
+      "options": [
+        "۵ متر",
+        "۲۵ متر",
+        "۱۵ متر",
+        "۵۰ متر"
+      ],
+      "answer": 2,
+      "explain": "(۵۰ ÷ ۱۰) × ۳ = ۱۵ متر",
+      "say_a": "[excited] پونزده متر! پنجاه تقسیم بر ده، ضربدر سه. به آلمانی: Reaktionsweg!"
+    }
+  ],
+  "outro": {
+    "text": "چند تا رو درست گفتی؟",
+    "sub": "عددش رو تو کامنت بنویس",
+    "say": "[excited] خب… چند تا رو درست گفتی؟ [shouting] عددش رو تو کامنت بنویس!"
+  },
+  "subs": {
+    "intro": "Echte Fragen aus der deutschen Theorieprüfung – lerne Fahren und Deutsch zugleich!",
+    "q": [
+      "An einer Kreuzung ohne Verkehrszeichen und Ampel: Wer hat Vorfahrt?",
+      "Wie schnell dürfen Sie mit einem Pkw innerhalb geschlossener Ortschaften höchstens fahren?",
+      "Welche Promillegrenze gilt für Fahranfänger in der Probezeit?",
+      "Autobahn mit drei Fahrstreifen, Stau: Wo bilden Sie die Rettungsgasse?",
+      "Wie lang ist der Reaktionsweg bei 50 km/h nach der Faustformel?"
+    ],
+    "a": [
+      "Wer von rechts kommt – „rechts vor links“.",
+      "50 km/h – „innerorts 50“.",
+      "0,0 Promille – absolutes Alkoholverbot.",
+      "Zwischen dem linken und dem mittleren Fahrstreifen.",
+      "15 Meter: (50 : 10) × 3 = 15 m."
+    ],
+    "outro": "Wie viele hattest du richtig? Schreib die Zahl in die Kommentare!",
+    "options": [
+      [
+        "Wer von links kommt",
+        "Wer von rechts kommt",
+        "Das größere Fahrzeug",
+        "Wer zuerst da war"
+      ],
+      [
+        "30 km/h",
+        "60 km/h",
+        "50 km/h",
+        "70 km/h"
+      ],
+      [
+        "0,0 Promille",
+        "0,3 Promille",
+        "0,5 Promille",
+        "0,8 Promille"
+      ],
+      [
+        "Alle auf den Seitenstreifen",
+        "Zwischen rechts und Mitte",
+        "In der Mitte anhalten",
+        "Zwischen links und Mitte"
+      ],
+      [
+        "5 Meter",
+        "25 Meter",
+        "15 Meter",
+        "50 Meter"
+      ]
+    ]
+  }
+}

@@ -25,6 +25,7 @@ canvas { position: absolute; inset: 0; }
   border: 3px solid rgba(255,255,255,.22); box-shadow: 0 30px 80px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.25);
   display: flex; align-items: center; justify-content: center; overflow: hidden; }
 #card svg { width: 520px; height: 520px; }
+#vis svg text { direction: ltr; unicode-bidi: isolate; }
 #shine { position: absolute; top: -50%; width: 160px; height: 200%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transform: rotate(20deg); }
 /* timer */
 #timer { position: absolute; left: 150px; top: 270px; width: 190px; height: 190px; }
@@ -179,6 +180,57 @@ function visual(kind, lt){
   }
   const pole = (y=400) => `<rect x="248" y="${y}" width="24" height="${520-y}" fill="#9aa3b5"/>`;
   const wob = Math.sin(lt*2.2)*2.5;
+  if(kind==='intersection_rvl'){
+    // top-down crossroads, no signs: our car from the bottom, another car arriving from the right
+    const k = Math.min(1, lt/2.2), cx = 600 - 230*eOut(k);
+    return `<svg viewBox="0 0 520 520"><rect width="520" height="520" fill="#3a8f4a"/>
+      <rect x="185" y="0" width="150" height="520" fill="#3a3f52"/><rect x="0" y="185" width="520" height="150" fill="#3a3f52"/>
+      ${[0,1,2,3,4].map(i=>`<rect x="257" y="${i*40-10}" width="6" height="22" fill="#fff" opacity=".7"/><rect x="257" y="${350+i*40}" width="6" height="22" fill="#fff" opacity=".7"/><rect x="${i*40-10}" y="257" width="22" height="6" fill="#fff" opacity=".7"/><rect x="${350+i*40}" y="257" width="22" height="6" fill="#fff" opacity=".7"/>`).join('')}
+      <g transform="translate(300,${420 - 40*eOut(k)})"><rect x="-26" y="-44" width="52" height="88" rx="14" fill="#3b8bff"/><rect x="-19" y="-30" width="38" height="22" rx="5" fill="#cfe8ff"/></g>
+      <g transform="translate(${cx},222) rotate(-90)"><rect x="-26" y="-44" width="52" height="88" rx="14" fill="#ff5a36"/><rect x="-19" y="-30" width="38" height="22" rx="5" fill="#ffe0d6"/></g>
+      <text x="260" y="140" text-anchor="middle" font-size="90" fill="#ffd24a" font-family="V" opacity="${.5+.5*Math.sin(lt*5)}">${QMARK}</text></svg>`;
+  }
+  if(kind==='speedometer_50'){
+    const v = 50*eOut(Math.min(1, lt/1.6)) + Math.sin(lt*7)*1.5, a = (-210 + v/140*240) * Math.PI/180;
+    let ticks=''; for(let i=0;i<=14;i++){ const t=(-210+i*240/14)*Math.PI/180, r1=i%2?188:176;
+      ticks+=`<line x1="${260+r1*Math.cos(t)}" y1="${270+r1*Math.sin(t)}" x2="${260+205*Math.cos(t)}" y2="${270+205*Math.sin(t)}" stroke="#fff" stroke-width="${i%2?4:7}"/>`;
+      if(i%2===0) ticks+=`<text x="${260+148*Math.cos(t)}" y="${282+148*Math.sin(t)}" text-anchor="middle" font-size="30" fill="#cfd6ea" font-family="M,sans-serif">${i*10}</text>`; }
+    return `<svg viewBox="0 0 520 520"><circle cx="260" cy="270" r="230" fill="#141a2e" stroke="#3a4260" stroke-width="10"/>${ticks}
+      <line x1="260" y1="270" x2="${260+170*Math.cos(a)}" y2="${270+170*Math.sin(a)}" stroke="#ff3b4f" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="260" cy="270" r="20" fill="#ff3b4f"/><text x="260" y="420" text-anchor="middle" font-size="44" fill="#ffd24a" font-family="M,sans-serif">km/h ?</text></svg>`;
+  }
+  if(kind==='alcohol_zero'){
+    let b=''; const r=rnd(5); for(let i=0;i<10;i++){ const x=150+r()*110, y=440-((lt*80+r()*300)%260); b+=`<circle cx="${x}" cy="${y}" r="${4+r()*6}" fill="#fff" opacity=".6"/>`; }
+    const pulse = 1+0.06*Math.sin(lt*6);
+    return `<svg viewBox="0 0 520 520"><path d="M120 150 L290 150 L270 460 L140 460 Z" fill="#ffc21a" opacity=".85"/>
+      <path d="M115 120 L295 120 L292 160 L118 160 Z" fill="#fff"/>${b}
+      <path d="M120 120 L290 120 L268 460 L142 460 Z" fill="none" stroke="#e6ecff" stroke-width="10" stroke-linejoin="round"/>
+      <g transform="translate(395,270) scale(${pulse})"><circle r="110" fill="#ff3b4f"/><circle r="92" fill="#141a2e"/>
+      <text y="22" text-anchor="middle" font-size="64" fill="#fff" font-family="M,sans-serif">‰ ?</text></g></svg>`;
+  }
+  if(kind==='rettungsgasse'){
+    const lane = x => [0,1,2,3,4,5].map(i=>`<rect x="${x}" y="${((i*95 + lt*30)%570)-50}" width="8" height="45" fill="#fff" opacity=".75"/>`).join('');
+    const car = (x,y,c) => `<g transform="translate(${x},${y})"><rect x="-30" y="-48" width="60" height="96" rx="15" fill="${c}"/><rect x="-22" y="-34" width="44" height="24" rx="5" fill="#dfe8ff"/></g>`;
+    const ph = Math.floor(lt*6)%2, ay = 600 - ((lt*70)%120);
+    return `<svg viewBox="0 0 520 520"><rect width="520" height="520" fill="#3a8f4a"/><rect x="60" y="0" width="400" height="520" fill="#3a3f52"/>
+      <rect x="60" y="0" width="8" height="520" fill="#fff"/><rect x="452" y="0" width="8" height="520" fill="#fff"/>${lane(192)}${lane(322)}
+      ${car(127,90,'#ffffff')}${car(127,230,'#3b8bff')}${car(127,370,'#ffc21a')}
+      ${car(257,150,'#ff5a36')}${car(257,290,'#9aa3b5')}${car(390,110,'#22d3c5')}${car(390,250,'#b06bff')}${car(390,390,'#ff3b4f')}
+      <g transform="translate(260,${Math.min(560, ay)})"><rect x="-32" y="-50" width="64" height="100" rx="12" fill="#fff"/><rect x="-32" y="-8" width="64" height="12" fill="#ff3b4f"/>
+      <rect x="-20" y="-56" width="40" height="12" rx="4" fill="${ph?'#2a6bff':'#7fb0ff'}"/></g>
+      <text x="260" y="70" text-anchor="middle" font-size="80" fill="#ffd24a" font-family="V" opacity="${.5+.5*Math.sin(lt*5)}">${QMARK}</text></svg>`;
+  }
+  if(kind==='reaction_distance'){
+    const k = Math.min(1, lt/2.4), x = 70 + 300*k;
+    return `<svg viewBox="0 0 520 520"><rect y="330" width="520" height="190" fill="#3a3f52"/>
+      ${[0,1,2,3,4,5].map(i=>`<rect x="${i*100-((lt*120)%100)}" y="420" width="55" height="10" fill="#fff" opacity=".7"/>`).join('')}
+      ${carSide(x,330,0.75,'#3b8bff',true)}
+      <line x1="70" y1="250" x2="${Math.max(80,x)}" y2="250" stroke="#ffc21a" stroke-width="8"/><circle cx="70" cy="250" r="12" fill="#ffc21a"/>
+      <text x="260" y="200" text-anchor="middle" font-size="58" fill="#fff" font-family="M,sans-serif">50 km/h</text>
+      <g transform="translate(430,110)"><circle r="58" fill="#fff"/><circle r="48" fill="#141a2e"/>
+      <line x1="0" y1="0" x2="${40*Math.sin(lt*4)}" y2="${-40*Math.cos(lt*4)}" stroke="#ff3b4f" stroke-width="6" stroke-linecap="round"/><rect x="-10" y="-74" width="20" height="14" rx="3" fill="#fff"/></g>
+      <text x="${(70+x)/2}" y="300" text-anchor="middle" font-size="54" fill="#ffd24a" font-family="V">${QMARK} m</text></svg>`;
+  }
   if(kind==='sign_warning'){
     const pulse = 0.5+0.5*Math.sin(lt*6);
     return `<svg viewBox="0 0 520 520">${pole(380)}<g transform="rotate(${wob} 260 230)">

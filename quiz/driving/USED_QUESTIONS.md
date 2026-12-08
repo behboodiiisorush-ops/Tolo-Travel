@@ -17,3 +17,8 @@ After an episode is built, append its questions here.
 | ep02 | sign-mandatory-right | دایره‌ی آبی با فلش سفید یعنی چی؟ | باید به راست بپیچی |
 | ep02 | sign-no-overtaking | دو تا ماشین توی دایره‌ی قرمز؟ | سبقت ممنوع |
 | ep02 | sign-end-of-restrictions | دایره‌ی سفید با خط‌های مورب سیاه؟ | پایان همه‌ی محدودیت‌ها |
+| ep03 | de-rechts-vor-links | تقاطع بدون تابلو و چراغ: حق تقدم با کیه؟ | ماشینی که از راست میاد (Rechts vor links) |
+| ep03 | de-innerorts-50 | داخل شهر، حداکثر سرعت ماشین سواری؟ | ۵۰ کیلومتر (innerorts 50) |
+| ep03 | de-probezeit-0-promille | راننده‌ی تازه‌کار در دوره‌ی آزمایشی: حد مجاز الکل؟ | ۰٫۰ در هزار |
+| ep03 | de-rettungsgasse-3-lanes | اتوبان سه‌بانده، ترافیک: راه امداد کجا؟ | بین خط چپ و وسط |
+| ep03 | de-reaktionsweg-50 | با سرعت ۵۰، مسافت واکنش طبق فرمول؟ | ۱۵ متر |

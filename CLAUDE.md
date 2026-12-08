@@ -22,6 +22,8 @@
 - When the user says **Quiz** (or کوییز): make the next 60 s driving-quiz Short — skill `/quiz`, folder `quiz/driving/`.
   5 new questions every time: check `quiz/driving/USED_QUESTIONS.md`, never repeat a topic, and add the new ones after.
   Narrator, sound effects and music come from ElevenLabs (MCP); motion graphics from `quiz/driving/engine/`.
+  User rules (from ep03): questions from the German theory exam; the intro says so and that it helps to learn German;
+  narrator always Meisam (`btWlswzMAoBbSI0PWhbz`); German translation under every option + German subtitles (`subs` block).
 
 ## Rules the user set
 - No hijab on anyone. No flags, emblems, logos or anything that ties a shot to a real place.
