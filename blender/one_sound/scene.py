@@ -572,8 +572,8 @@ outline(pb, 0.003)
 a0, a1 = T_ALERT
 for t, y, vis in ((0, -0.4, False), (a0, -0.4, True), (a0 + 0.35, 0.0, True), (a1 - 0.35, 0.0, True),
                   (a1, -0.4, True), (a1 + 0.05, -0.4, False)):
-    phone.location = (0.035, -0.06 + y, -0.27)
-    phone.rotation_euler = (math.radians(12), 0, math.radians(-4))
+    phone.location = (0.012, -0.045 + y, -0.24)
+    phone.rotation_euler = (math.radians(8), 0, math.radians(-2))
     s = 1.0 if vis else 0.001
     phone.scale = (s, s, s)
     phone.keyframe_insert("location", frame=fr(t))
@@ -777,7 +777,7 @@ def look_target(who, f, t):
             return head_of("m5")()
         if T_SLIP - 0.2 < t < T_PULL:
             return DOG_PT()
-        if T_KNEEL - 1.5 < t < T_TURN or (L(24) - 0.3 < t):
+        if T_KNEEL - 1.5 < t < T_TURN or (L(24) - 0.3 < t < L(25) - 0.2):
             return DOG_PT()
         return me
     if who == "guard":
