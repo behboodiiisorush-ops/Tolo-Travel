@@ -5,3 +5,5 @@ e session_0195jcA4hcjhY18svtcJ4CKv 577-720
 f session_0195jcA7Mxth4e7mhV2rc6Yj 721-864
 g session_0195jcA4eyjqnsxtYzbe9x88 865-1008
 # branches claude/roof-frames-b..g ; local 1-144
+h session_0195jcA6uGXooB8KuaRVvWpX kick 425-489
+i session_0195jcA3jhy9igUqdbAsqozj 79-143

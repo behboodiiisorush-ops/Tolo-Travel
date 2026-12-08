@@ -2,7 +2,7 @@
 # collect the workers' frames (frames/ and the re-rendered fight in frames_kick/) until everything is here
 cd "$(dirname "$0")/../.."
 while true; do
-  for x in b c d e f g; do
+  for x in b c d e f g h i; do
     timeout 300 git fetch -q origin claude/roof-frames-$x 2>/dev/null && \
       git archive FETCH_HEAD blender/rooftop 2>/dev/null | tar -x -k --wildcards 'blender/rooftop/frames*/*.png' 2>/dev/null
   done
