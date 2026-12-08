@@ -94,8 +94,11 @@ def question_card(t):
     d = ImageDraw.Draw(img)
     u = max(0.0, min(1.0, t / 0.8))
     c = int(255 * u)
-    fa(d, (W // 2, H // 2 - 40), C.QUESTION, font(86), (c, c, c), anchor="mm", stroke_width=6, stroke_fill=(0, 0, 0))
-    fa(d, (W // 2, H // 2 + 90), TITLE, font(48), (int(235 * u), int(235 * u), int(225 * u)), anchor="mm")
+    lines = [x.strip() for x in C.QUESTION.replace(". ", ".\n").split("\n")]
+    for i, ln in enumerate(lines):                       # one sentence per line, so it fits the frame
+        y = H // 2 - 40 + (i - (len(lines) - 1) / 2) * 120
+        fa(d, (W // 2, int(y)), ln, font(80), (c, c, c), anchor="mm", stroke_width=6, stroke_fill=(0, 0, 0))
+    fa(d, (W // 2, H // 2 + 80 + 90 * (len(lines) - 1)), TITLE, font(48), (int(235 * u), int(235 * u), int(225 * u)), anchor="mm")
     return img
 
 
