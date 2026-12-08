@@ -1,4 +1,5 @@
-"""«پشت بام» — a night rooftop. Comic look (EEVEE cel shading + ink outlines) on the cast, bodies driven by Mixamo.
+"""«پشت بام» — a night rooftop. Realistic cast look (EEVEE, AgX, soft night light), bodies driven by Mixamo.
+(The comic look was banned by the user on 8 Dec.)
 
 Me and Arian look over the city; three men burst out of the stair door; I fight and knock all three down; then
 Arian walks up and pushes me over the parapet.  From the alley we see them at the edge: «تموم شد... مُرد.»
@@ -22,8 +23,8 @@ import props as P         # noqa: E402
 import toon_look as T     # noqa: E402
 from captions import LINES, END, speaking  # noqa: E402
 
-cast.STYLE = LK.STYLE
-LK.CLOTHES.pop("me", None)            # this film: «من» in his navy hoodie (the cast colour)
+cast.STYLE = None                     # realistic faces (no cartoon targets)
+LK.CLOTHES.pop("me", None)
 LK.SKIN.update({"arian": (0.76, 0.46, 0.31), "leader": (0.68, 0.42, 0.28), "thug1": (0.74, 0.47, 0.33),
                 "thug2": (0.64, 0.4, 0.27)})
 LK.IRIS.update({"arian": (0.12, 0.07, 0.03), "leader": (0.1, 0.06, 0.03), "thug1": (0.12, 0.08, 0.04),
@@ -167,8 +168,8 @@ sc.world = w
 w.color = (0.02, 0.025, 0.05)
 w.use_nodes = True
 _bg = w.node_tree.nodes.get("Background")
-_bg.inputs[0].default_value = (0.015, 0.02, 0.05, 1)
-_bg.inputs[1].default_value = 1.0
+_bg.inputs[0].default_value = (0.006, 0.009, 0.025, 1)
+_bg.inputs[1].default_value = 0.35
 
 # ------------------------------------------------------------------ cast
 THUG = dict(gender=1.0, age=0.5, height=0.6, weight=0.55, muscle=0.7, skin="young_caucasian_male",
@@ -191,8 +192,6 @@ for k in ("me", "arian", "leader", "thug1", "thug2"):
         ch = cast._build(k, DEFS[k], "hero")
     else:
         ch = cast.spawn(k)
-    T.register(ch, k, realistic=True)
-    LK.before(ch, k)
     CH[k] = ch
 CLIP = {}
 DIRTY = set()
@@ -540,15 +539,16 @@ json.dump({"door": 7.3, "hit1": HIT1, "hit2": HIT2, "hit3": HIT3, "fall1": HIT1 
 # ------------------------------------------------------------------ look
 sc.frame_set(1)
 sync()
-T.toonify(sc, samples=int(os.environ.get("SAMPLES", "8")))
-LK.after()
-for attr, v in (("use_raytracing", False), ("shadow_ray_count", 1), ("shadow_step_count", 2)):
+sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in [e.identifier for e in
+    bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items] else "BLENDER_EEVEE"
+sc.eevee.taa_render_samples = int(os.environ.get("SAMPLES", "24"))
+for attr, v in (("use_raytracing", True), ("use_shadows", True), ("shadow_ray_count", 2), ("shadow_step_count", 6),
+                ("use_gtao", True), ("use_bloom", True), ("bloom_intensity", 0.04)):
     if hasattr(sc.eevee, attr):
         setattr(sc.eevee, attr, v)
-sc.render.dither_intensity = 0.0
-inked = [o for o in bpy.data.objects if o.type == "MESH" and not any(
-    k in o.name.lower() for k in ("high-poly", "lash", "brow", "teeth", "tongue", "window", "bulb", "tower", "floor"))]
-T.ink(inked, 0.005)
+sc.view_settings.view_transform = "AgX"
+sc.view_settings.look = "AgX - Medium High Contrast"
+sc.view_settings.exposure = float(os.environ.get("EXPO", "1.0"))
 sc.render.resolution_x, sc.render.resolution_y = 540, 960
 sc.render.film_transparent = False
 

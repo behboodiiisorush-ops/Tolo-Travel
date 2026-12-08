@@ -15,7 +15,9 @@ from brand import overlay as brand, CHANNEL, prepend_hook  # noqa: E402
 FONT = os.path.join(HERE, "..", "fonts", "Vazirmatn-FD-ExtraBold.ttf")
 FPS, W, H = 24, 1080, 1920
 CARD = 6.0
-SRC = os.path.join(HERE, "frames")
+FR = os.environ.get("FR", "frames_real")          # realistic re-make (comic look banned 8 Dec)
+SRC = os.path.join(HERE, FR)
+TAG = "roof_real" if FR == "frames_real" else "roof"
 TMP, OUT = os.path.join(HERE, "post_tmp"), os.path.join(HERE, "out")
 COL = {"me": (40, 90, 200), "arian": (60, 150, 80), "leader": (190, 35, 40)}
 HOOK_SUB = "دوستم هلم داد..."
@@ -92,8 +94,8 @@ def main():
     os.makedirs(seq)
     for i in range(1, n_pic + 1):
         nm = f"f_{i - (1 - i % 2):04d}.png"
-        kick = os.path.join(HERE, "frames_kick", nm)          # the re-rendered taekwondo fight wins
-        os.symlink(kick if os.path.exists(kick) else os.path.join(SRC, nm), os.path.join(seq, f"s_{i:04d}.png"))
+        kick = os.path.join(HERE, "frames_kick", nm)          # (old comic film only) the re-rendered fight wins
+        os.symlink(kick if FR == "frames" and os.path.exists(kick) else os.path.join(SRC, nm), os.path.join(seq, f"s_{i:04d}.png"))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(seq, "s_%04d.png"),
                     "-frames:v", str(n_pic), "-vf", f"scale={W}:{H}:flags=lanczos,vignette=PI/6",
                     "-q:v", "2", os.path.join(TMP, "u_%04d.jpg")], check=True)
@@ -121,8 +123,8 @@ def main():
         raw[v] = os.path.join(TMP, f"raw_{v}.mp4")
         encode(os.path.join(TMP, f"{pat}_%04d.jpg"), raw[v], a)
     for v, p in raw.items():                   # the 4-second hook in front (user rule, 7 Dec)
-        prepend_hook(p, HOOK_T0, os.path.join(OUT, f"roof_{v}.mp4"), TITLE, HOOK_SUB, secs=4.0)
-        print(os.path.join(OUT, f"roof_{v}.mp4"))
+        prepend_hook(p, HOOK_T0, os.path.join(OUT, f"{TAG}_{v}.mp4"), TITLE, HOOK_SUB, secs=4.0)
+        print(os.path.join(OUT, f"{TAG}_{v}.mp4"))
     shutil.rmtree(TMP, ignore_errors=True)
 
 
