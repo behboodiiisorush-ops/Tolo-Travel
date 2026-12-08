@@ -234,6 +234,27 @@ def walk(who, t0, t1, p0, p1, clip_name="walking"):
     DIRTY.add(who)
 
 
+def toward(a, b, d):
+    """a moved d metres towards b (the step into a kick)"""
+    v = Vector((b[0] - a[0], b[1] - a[1]))
+    v.normalize()
+    return (a[0] + v.x * d, a[1] + v.y * d)
+
+
+def guard_step(t0, t1, opp, t_hit, step):
+    """«من» in the guard stance facing `opp`; he skips in by `step` metres for the kick that lands at t_hit"""
+    fac = face_to(ME, opp)
+    n = fr(t1) - fr(t0)
+    near = toward(ME, opp, step)
+
+    def place(j):
+        t = t0 + j / FPS
+        u = seg(t, t_hit - 0.42, t_hit - 0.12) * (1 - seg(t, t_hit + 0.4, t_hit + 0.75))
+        return (ME[0] + (near[0] - ME[0]) * u, ME[1] + (near[1] - ME[1]) * u, 0.0), fac
+    MC.apply(CH["me"], clip("cross_punch"), start=fr(t0), length=n, speed=0.04, place=place)
+    DIRTY.add("me")
+
+
 # positions (x, y) on the roof
 ME = (0.0, 2.9)
 AR0 = (1.1, 3.0)
@@ -258,15 +279,15 @@ act("arian", "terrified", 12.2, 25.0, (3.0, 2.2), face_to((3.0, 2.2), ME), src_f
 act("leader", "breathing_idle", 10.6, 16.6, (LD[0] - 0.9, LD[1] - 1.6), face_to((LD[0] - 0.9, LD[1] - 1.6), ME))
 # ---- fight 1 (12.0-14.5): thug 1 swings, I hit him with a straight punch
 act("thug1", "cross_punch", 11.8, 12.9, (T1[0], T1[1] - 0.55), face_to(T1, ME))
-act("me", "cross_punch", 12.3, 14.4, ME, face_to(ME, T1))
+guard_step(12.3, 14.4, T1, 13.458, 0.6)       # taekwondo guard; a skip-step in for the kick
 # ---- fight 2 (14.4-17.0): thug 2 comes from behind along the parapet; I turn and hammer him
 walk("thug2", 12.6, 14.6, (2.2, 3.3), T2)
 act("thug2", "zombie_attack", 14.6, 15.3, T2, face_to(T2, ME))
-act("me", "punching_bag", 14.7, 17.0, ME, face_to(ME, T2))
+guard_step(14.4, 17.0, T2, 15.833, 0.7)
 # ---- fight 3 (16.6-20.0): the leader charges, I knock him down
 walk("leader", 16.6, 17.5, (LD[0] - 0.9, LD[1] - 1.6), LD, "zombie_run")
 act("leader", "zombie_attack", 17.5, 18.2, LD, face_to(LD, ME))
-act("me", "cross_punch", 17.7, 20.2, ME, face_to(ME, LD))
+guard_step(17.0, 20.2, LD, 18.875, 0.35)
 sync()
 
 
@@ -285,9 +306,7 @@ def peak_reach(who, t0, t1, target):
     return best[1]
 
 
-HIT1 = peak_reach("me", 12.3, 14.4, T1)
-HIT2 = peak_reach("me", 14.9, 16.0, T2)
-HIT3 = peak_reach("me", 17.7, 20.2, LD)
+HIT1, HIT2, HIT3 = 13.458, 15.833, 18.875      # the frames the kicks land (the rendered reactions are keyed to these)
 print("HITS", round(HIT1, 2), round(HIT2, 2), round(HIT3, 2))
 # the men react on the frame my fist lands (getting_smashed: the blow lands ~0.35 s into the clip)
 act("thug1", "getting_smashed", HIT1 - 0.35, END, T1, face_to(T1, ME))
@@ -343,6 +362,70 @@ for f in range(fr(27.2), N + 1):
     rig.delta_location = (drop.x * u, drop.y * min(1.0, u * 1.6), drop.z * u * u)
     rig.keyframe_insert("delta_location", frame=f)
 T_LAND = t_cross + T_FALL
+
+# ---- taekwondo kicks (the user is a taekwondo fighter): the legs are keyed by hand on top of the guard stance.
+# Bone-local X: thigh -X raises the leg forward, calf +X bends the knee; spine_01 -X leans back.
+from mathutils import Quaternion, Euler
+
+
+def qx(deg, z=0.0):
+    return Euler((math.radians(deg), 0.0, math.radians(z)), "XYZ").to_quaternion()
+
+
+def kick(t_hit, side, target):
+    """chamber (knee up) -> snap the leg out so the foot lands on `target` (x, y, z) at t_hit -> rechamber -> down.
+    The guard stance turns the hips, so the leg's aim (pitch + turn about the hip) is searched for."""
+    rig_ = CH["me"].rig
+    pbs = rig_.pose.bones
+    th, ca, sp = pbs["thigh_" + side], pbs["calf_" + side], pbs["spine_01"]
+    for b_ in (th, ca, sp):
+        b_.rotation_mode = "QUATERNION"
+    sc.frame_set(fr(t_hit))
+    tgt = Vector(target)
+    # aim the thigh straight at the target: world rotation from the bone's identity pose -> bone local
+    base = {b_.name: b_.rotation_quaternion.copy() for b_ in (th, ca, sp)}
+    sp.rotation_quaternion = qx(-14)
+    ca.rotation_quaternion = qx(4)
+    th.rotation_quaternion = Quaternion()
+    bpy.context.view_layer.update()
+    Mw = (rig_.matrix_world @ th.matrix).to_quaternion()
+    hip = rig_.matrix_world @ th.head
+    cur = Mw @ Vector((0, 1, 0))
+    want = (tgt - hip).normalized()
+    q_kick = Mw.inverted() @ cur.rotation_difference(want) @ Mw
+    th.rotation_quaternion = q_kick
+    bpy.context.view_layer.update()
+    miss = ((rig_.matrix_world @ pbs["foot_" + side].tail) - tgt).length
+    for b_ in (th, ca, sp):
+        b_.rotation_quaternion = base[b_.name]
+    q_ch = Quaternion().slerp(q_kick, 0.75)          # chamber: knee lifted most of the way, shin folded
+    best = (miss, 0.0, 0.0)
+    keys = [(-0.42, 0.0, (Quaternion(), 0, 0)), (-0.2, 1.0, (q_ch, 115, -4)), (0.0, 1.0, (q_kick, 4, -14)),
+            (0.12, 1.0, (q_kick, 10, -14)), (0.32, 1.0, (q_ch, 115, -6)), (0.55, 0.0, (Quaternion(), 0, 0))]
+    f0, f1 = fr(t_hit + keys[0][0]), fr(t_hit + keys[-1][0])
+    for f in range(f0, f1 + 1):
+        dt = (f - 1) / FPS - t_hit
+        for (a, wa, pa), (b, wb, pb_) in zip(keys, keys[1:]):
+            if a <= dt <= b:
+                u = seg(dt, a, b)
+                w_ = wa + (wb - wa) * u
+                p = [pa[0].slerp(pb_[0], u), pa[1] + (pb_[1] - pa[1]) * u, pa[2] + (pb_[2] - pa[2]) * u]
+                break
+        sc.frame_set(f)
+        for bone, q in ((th, p[0]), (ca, qx(p[1])), (sp, qx(p[2]))):
+            cur = bone.rotation_quaternion.copy()
+            bone.rotation_quaternion = cur.slerp(q, w_)
+            bone.keyframe_insert("rotation_quaternion", frame=f)
+    sc.frame_set(fr(t_hit))
+    foot = rig_.matrix_world @ pbs["foot_" + side].tail
+    hip = rig_.matrix_world @ th.head
+    print("HIP", tuple(round(v, 2) for v in hip), "to target", round((hip - tgt).length, 2), "leg", round((rig_.matrix_world @ pbs["foot_" + side].tail - hip).length, 2))
+    print("KICK", t_hit, side, "miss", round(best[0], 2), tuple(round(v, 2) for v in foot))
+
+
+kick(HIT1, "r", (T1[0], T1[1], 1.15))      # ap chagi into thug 1's chest
+kick(HIT2, "r", (T2[0], T2[1], 1.5))       # a high kick to thug 2's head
+kick(HIT3, "l", (LD[0], LD[1], 1.35))      # the leader, with the left leg
 
 # ---- faces, lips and visibility
 WORRY = {"me": [(0, 0.2), (7.3, 1.4), (12.0, 0.9), (20.2, 1.2), (26.0, 0.6), (27.4, 2.0), (39.6, 1.8)],
@@ -402,8 +485,8 @@ SHOTS = [
     (4.0, 7.4, (0.5, 5.4, 1.55), (0.55, 5.2, 1.55), (0.55, 2.95, 1.45), (0.55, 2.95, 1.45), 30),  # from the air
     (7.4, 10.5, (0.6, 3.6, 1.65), (0.5, 3.5, 1.6), (-2.8, -2.4, 1.2), (-2.0, -1.2, 1.15), 22),    # the door
     (10.5, 12.0, (-1.3, 0.9, 1.6), (-1.2, 1.0, 1.6), (0.0, 2.9, 1.5), (0.0, 2.9, 1.5), 30),        # «برو عقب»
-    (12.0, 14.4, (2.9, 1.3, 1.35), (2.7, 1.45, 1.35), (0.05, 2.35, 1.1), (0.05, 2.25, 1.0), 22),  # fight 1
-    (14.4, 17.0, (-2.3, 1.7, 1.5), (-2.1, 1.9, 1.45), (0.5, 3.2, 1.1), (0.55, 3.3, 0.9), 22),     # fight 2
+    (12.0, 14.4, (1.4, 5.0, 2.1), (1.3, 4.8, 2.0), (0.05, 2.25, 1.05), (0.05, 2.15, 1.0), 22),   # fight 1 (side)
+    (14.4, 17.0, (0.6, 5.6, 1.35), (0.65, 5.4, 1.3), (0.75, 3.35, 1.1), (0.75, 3.35, 0.95), 22),  # fight 2 (side)
     (17.0, 20.2, (2.0, 0.3, 1.3), (1.8, 0.45, 1.3), (-0.4, 2.4, 1.0), (-0.5, 2.3, 0.8), 22),      # fight 3
     (20.2, 23.3, (-1.7, 0.7, 0.55), (-1.6, 0.8, 0.6), (0.0, 2.9, 1.5), (0.0, 2.9, 1.55), 24),     # I breathe
     (23.3, 25.8, (0.3, 1.3, 1.1), (0.25, 1.35, 1.05), (-0.8, 2.0, 0.45), (-0.8, 2.0, 0.5), 30),   # the leader laughs
