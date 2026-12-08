@@ -177,7 +177,7 @@ def deck():
     # outside the ship: everything here tilts as the bow goes down (the deck stays level for the camera)
     root = P.empty("Outside", (X, 27.0, 0.0))
     sea = P.box((X, 27.0, -18.0), (6000.0, 6000.0, 0.1), M["sea"], "Sea")
-    hull = P.box((X + 0.5, 27.0, -9.0), (15.0, 300.0, 18.0), M["hullside"], "Ship side")
+    hull = P.box((X + 0.5, 27.0, -9.6), (15.0, 300.0, 18.0), M["hullside"], "Ship side")   # top just under the deck
     stars = []
     for i in range(260):
         az, el = rnd.uniform(0, 2 * math.pi), rnd.uniform(0.05, 1.3)

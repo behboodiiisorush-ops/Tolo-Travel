@@ -121,7 +121,7 @@ def main():
             if last is None:
                 continue
             img = fisheye(Image.open(last).convert("RGB").resize((W, H), Image.LANCZOS))
-            fade = min(1.0, t / 0.4, 1.0 if abs(t - C.CUT) > 0.35 else abs(t - C.CUT) / 0.35)
+            fade = min(1.0, t / 0.4, 1.0 if abs(t - C.real(C.CUT)) > 0.35 else abs(t - C.real(C.CUT)) / 0.35)
             if fade < 1:
                 img = Image.blend(Image.new("RGB", img.size), img, max(0.0, fade))
             title(img, t)
@@ -147,7 +147,7 @@ def main():
             os.remove(tmp)
 
 
-HOOK_T0 = 105.2
+HOOK_T0 = 114.0
 
 if __name__ == "__main__":
     main()

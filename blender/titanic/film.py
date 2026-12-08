@@ -33,11 +33,13 @@ DX = S.DX
 
 
 def fr(t):
-    return int(round(t * FPS)) + 1
+    """story time -> frame (the timeline is stretched to the voice takes: captions.real)"""
+    return int(round(C.real(t) * FPS)) + 1
 
 
 def tof(f):
-    return (f - 1) / FPS
+    """frame -> story time"""
+    return C.story((f - 1) / FPS)
 
 
 def seg(t, a, b):
@@ -163,12 +165,12 @@ A_TRACK = [(0.0, SEAT_A), (C.STAND + 1.6, SEAT_A), (C.STAND + 2.4, (-0.8, -2.3))
            (C.CUT, (6.6, 6.2)),
            # the boat deck
            (C.CUT + 0.001, (DX - 4.3, 0.0)), (58.5, (DX - 2.2, 1.8)), (65.4, (DX - 2.2, 1.8)), (72.0, (DX + 2.6, 17.5)),
-           (76.0, (DX + 3.0, 18.3)), (92.0, (DX + 3.0, 18.3)), (93.4, (DX + 4.0, 20.2)), (C.FILM_END + 1, (DX + 4.0, 20.2))]
+           (76.0, (DX + 3.0, 18.3)), (92.0, (DX + 3.0, 18.3)), (93.4, (DX + 4.0, 20.2)), (C.STORY_END + 1, (DX + 4.0, 20.2))]
 L_TRACK = [(0.0, SEAT_L), (15.8, SEAT_L), (17.2, (0.55, -1.15)), (27.0, (0.55, -1.15)), (28.2, (0.25, -0.5)),
            (28.9, (0.4, 1.0)), (C.GATE, (0.25, 15.0)), (45.6, (0.25, 15.0)), (51.6, (0.55, 7.3)), (52.8, (1.4, 6.3)),
            (C.CUT, (5.2, 6.3)),
            (C.CUT + 0.001, (DX - 4.8, 0.5)), (58.8, (DX - 1.9, 2.9)), (65.8, (DX - 1.9, 2.9)), (72.4, (DX + 2.3, 18.8)),
-           (88.4, (DX + 2.3, 18.8)), (90.4, (DX + 5.0, 21.2)), (C.FILM_END + 1, (DX + 5.0, 21.2))]
+           (88.4, (DX + 2.3, 18.8)), (90.4, (DX + 5.0, 21.2)), (C.STORY_END + 1, (DX + 5.0, 21.2))]
 OFFICER = Vector((DX + 5.5, 22.7, 0))
 CREW = Vector((0.1, 17.1, 0))
 
@@ -289,7 +291,7 @@ act(A, 58.5, 65.4, "breathing_idle", apos, const(-20.0), blend=8)
 act(A, 65.4, 72.0, "walking", apos, af, blend=6)
 act(A, 72.0, 92.0, "breathing_idle", apos, lambda t: face_to(apos(t), OFFICER), blend=8)
 act(A, 92.0, 93.4, "walking", apos, af, blend=6)
-act(A, 93.4, C.FILM_END + 0.5, "breathing_idle", apos, lambda t: face_to(apos(t), lpos(t)), blend=8)
+act(A, 93.4, C.STORY_END + 0.5, "breathing_idle", apos, lambda t: face_to(apos(t), lpos(t)), blend=8)
 
 # --- Lena: on her bunk, up to the door, the vest, run with me, the gate, the water, the stairs; the deck, the boat
 act(L, 0.0, 13.5, "sitting_idle", lpos, const(90.0), src=1.0)
@@ -301,7 +303,7 @@ act(L, C.VESTS, 27.0, "reloading", lpos, lambda t: face_to(lpos(t), apos(t)), bl
 act(L, 27.0, C.RUN, "walking", lpos, lf, blend=6)
 act(L, C.RUN, C.GATE + 0.4, "jog_in_circle", lpos, lf, blend=6, src=0.3)
 act(L, C.GATE + 0.4, 45.6, "terrified", lpos, lambda t: face_to(lpos(t), apos(t)) if t > 41.0 else 0.0, blend=8, src=2.0)
-act(L, 45.6, C.CUT + 0.5, "walking_2", lpos, lf, blend=8)
+act(L, 45.6, C.CUT + 0.5, "walking", lpos, lf, blend=8, speed=0.8)
 act(L, C.CUT, 58.8, "walking", lpos, lf, blend=2)
 act(L, 58.8, 65.8, "nervously_look_around", lpos, lambda t: face_to(lpos(t), apos(t)), blend=8)
 act(L, 65.8, 72.4, "walking", lpos, lf, blend=6)
@@ -310,20 +312,20 @@ act(L, 77.6, 80.4, "pointing", lpos, const(-60.0), loop=False, blend=6, src=0.0)
 act(L, 80.4, 88.4, "nervously_look_around", lpos, lambda t: face_to(lpos(t), apos(t)), blend=8, src=1.0)
 act(L, 88.4, 90.4, "walking", lpos, lf, blend=6)
 act(L, 90.4, 97.9, "breathing_idle", lpos, lambda t: face_to(lpos(t), apos(t)), blend=8)
-act(L, 97.9, C.FILM_END + 0.5, "crying", lpos, lambda t: face_to(lpos(t), apos(t)), blend=10, src=0.0)
+act(L, 97.9, C.STORY_END + 0.5, "crying", lpos, lambda t: face_to(lpos(t), apos(t)), blend=10, src=0.0)
 
 # --- the crewman behind the gate, the officer at the boat
 CR, OF = CH["crew"], CH["officer"]
 act(CR, 0.0, 37.6, "breathing_idle", at(CREW), const(180.0))
 act(CR, 37.6, 40.0, "dismissing_gesture", at(CREW), const(180.0), loop=False, blend=6, src=0.0)
-act(CR, 40.0, C.FILM_END + 0.5, "looking_around", at(CREW), const(180.0), blend=8, src=0.0)
+act(CR, 40.0, C.STORY_END + 0.5, "looking_around", at(CREW), const(180.0), blend=8, src=0.0)
 act(OF, 0.0, 86.8, "looking_around", at(OFFICER), const(95.0))
 act(OF, 86.8, 89.9, "hands_forward_gesture", at(OFFICER), const(95.0), loop=False, blend=8, src=0.0)
 act(OF, 89.9, 93.6, "breathing_idle", at(OFFICER), lambda t: face_to(OFFICER, lpos(t)), blend=8)
 act(OF, 93.6, 96.7, "hands_forward_gesture", at(OFFICER), lambda t: face_to(OFFICER, apos(t)), loop=False, blend=6, src=0.0)
 act(OF, 96.7, 110.0, "breathing_idle", at(OFFICER), lambda t: face_to(OFFICER, apos(t)), blend=8)
 act(OF, 110.0, 112.3, "dismissing_gesture", at(OFFICER), lambda t: face_to(OFFICER, apos(t)), loop=False, blend=6, src=0.0)
-act(OF, 112.3, C.FILM_END + 0.5, "breathing_idle", at(OFFICER), lambda t: face_to(OFFICER, apos(t)), blend=8)
+act(OF, 112.3, C.STORY_END + 0.5, "breathing_idle", at(OFFICER), lambda t: face_to(OFFICER, apos(t)), blend=8)
 
 # --- passengers: at the locked gate below, then on the boat deck around the lifeboat
 GATE_SPOTS = [(-0.95, 15.6), (-0.6, 15.65), (0.62, 15.65), (0.95, 15.55), (-0.9, 15.05), (0.92, 15.0),
@@ -338,12 +340,12 @@ for k, w in enumerate(PAX):
     ch = CH[w]
     g, d = Vector((*GATE_SPOTS[k], 0)), Vector((*DECK_SPOTS[k], 0))
     act(ch, 0.0, C.CUT, GATE_ACTS[k], at(g), const(RND.uniform(-12, 12)), src=RND.uniform(0, 3))
-    act(ch, C.CUT, C.FILM_END + 0.5, DECK_ACTS[k], at(d),
+    act(ch, C.CUT, C.STORY_END + 0.5, DECK_ACTS[k], at(d),
         const(face_to(d, OFFICER) + RND.uniform(-25, 25) if w != "pax0" else face_to(d, OFFICER)), blend=2,
         src=RND.uniform(0, 3))
 for k, w in enumerate(BAND_):                       # the band keeps playing by the deckhouse
     p = Vector((DX - 4.1, 5.0 + k * 0.9, 0))
-    act(CH[w], 0.0, C.FILM_END + 0.5, "reloading", at(p), const(-90.0), src=k * 0.7)
+    act(CH[w], 0.0, C.STORY_END + 0.5, "reloading", at(p), const(-90.0), src=k * 0.7)
 
 # ------------------------------------------------------------------ props in time
 def key_vis(o, t_on, t_off):
@@ -379,7 +381,7 @@ for o in SET["vests_bunk"]:
     key_vis(o, -1.0, C.VESTS + 0.4)
 for w, parts in VEST.items():
     for o in parts:
-        key_vis(o, C.VESTS + 0.3, C.FILM_END + 2)
+        key_vis(o, C.VESTS + 0.3, C.STORY_END + 2)
         for tt, s_ in ((C.VESTS + 0.3, 0.4), (C.VESTS + 1.1, 1.0)):
             o.scale = (s_, s_, s_)
             o.keyframe_insert("scale", frame=fr(tt))
@@ -415,7 +417,7 @@ for k, li in enumerate(SET["lamps"]):
 
 # outside: the bow goes down (sea, stars and the far ship turn about the deck), distress rockets
 out_ = SET["outside"]
-for tt, a_ in ((0.0, 0.0), (C.TILT0, 0.0), (C.FILM_END + 1, 7.0)):
+for tt, a_ in ((0.0, 0.0), (C.TILT0, 0.0), (C.STORY_END + 1, 7.0)):
     out_.rotation_euler = (math.radians(a_), 0, 0)
     out_.keyframe_insert("rotation_euler", frame=max(1, fr(tt)))
 flare_m = P.emit("Rocket", (1.0, 0.95, 0.85), 80.0)
@@ -592,7 +594,7 @@ for f in range(LIVE0, F1 + 1):
         hz = Vector((want.x, want.y, 0))
         hz = hz.normalized() if hz.length > 1e-4 else Vector((0, 1, 0))
         want = (hz * math.sqrt(1 - low * low) + Vector((0, 0, low))).normalized()
-    if abs(t - C.CUT) < 0.5 / FPS or d_prev is None:
+    if f == fr(C.CUT) or d_prev is None:
         d = want
     else:
         d = d_prev.lerp(want, sp).normalized()
@@ -654,7 +656,7 @@ for w in ("lena", "officer", "crew") + tuple(f"pax{i}" for i in range(6)):
         for a_, x in WORRY.get(w, [(0, 0.6), (C.CRASH, 1.6)]):
             if t >= a_:
                 v = x
-        st = dict(t=t, seed=ch.seed, worry=v, talking=C.speaking(SPEAK.get(w, "-"), t), zombie=0.0)
+        st = dict(t=t, seed=ch.seed, worry=v, talking=C.speaking(SPEAK.get(w, "-"), (f - 1) / FPS), zombie=0.0)
         for kname, val in anim.face(st).items():
             if kname in ch.keys:
                 ch._put(sk, f'key_blocks["{kname}"].value', 0, f, max(0.0, min(1.0, val)))
