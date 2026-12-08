@@ -377,21 +377,21 @@ def wave_d(t):
     if t < T_BREAK + 3.0:
         return DAM_D + 100
     u = t - (T_BREAK + 3.0)
-    return DAM_D - 30 - 13.5 * u
+    return DAM_D - 30 - 1600.0 * (1.0 - math.exp(-u / 30.0))      # fast at first, then spreading out
 
 
-front = box((0, 0, 0), (60.0, 1500.0, 46.0), FLOODM, "Wave front", rot=(0, 0, math.atan2(UAX.y, UAX.x)), bevel=6.0)
-crest = box((0, 0, 0), (34.0, 1500.0, 12.0), FOAM, "Wave crest", rot=(0, 0, math.atan2(UAX.y, UAX.x)), bevel=4.0)
-flood = box((0, 0, 0), (1.0, 1500.0, 30.0), FLOODM, "Flood behind", rot=(0, 0, math.atan2(UAX.y, UAX.x)))
+front = box((0, 0, 0), (90.0, 1500.0, 85.0), FLOODM, "Wave front", rot=(0, 0, math.atan2(UAX.y, UAX.x)), bevel=6.0)
+crest = box((0, 0, 0), (60.0, 1500.0, 26.0), FOAM, "Wave crest", rot=(0, 0, math.atan2(UAX.y, UAX.x)), bevel=4.0)
+flood = box((0, 0, 0), (1.0, 1500.0, 50.0), FLOODM, "Flood behind", rot=(0, 0, math.atan2(UAX.y, UAX.x)))
 for f in range(1, N + 1, 4):
     t = tof(f)
     d = wave_d(t)
     c = UAX * d
-    front.location = (c.x, c.y, VALLEY_Z + 18)
-    crest.location = (c.x - UAX.x * 8, c.y - UAX.y * 8, VALLEY_Z + 40 + 3 * math.sin(t * 3))
+    front.location = (c.x, c.y, VALLEY_Z + 38)
+    crest.location = (c.x - UAX.x * 14, c.y - UAX.y * 14, VALLEY_Z + 80 + 4 * math.sin(t * 3))
     L_ = max(1.0, DAM_D - d)
     m_ = UAX * (d + L_ / 2)
-    flood.location = (m_.x, m_.y, VALLEY_Z + 12)
+    flood.location = (m_.x, m_.y, VALLEY_Z + 25)
     flood.scale.x = L_
     for o in (front, crest, flood):
         o.keyframe_insert("location", frame=f)
@@ -511,11 +511,11 @@ def path_len(pts):
     return sum((q - p).length for p, q in zip(pts, pts[1:]))
 
 
-def walk_path(ch, t0, pts, speed=1.4, name="walking", blend=6, clip_speed=1.25):
+def walk_path(ch, t0, pts, speed=1.4, name="walking", blend=6, clip_speed=1.25, t_stop=None):
     pts = [Vector(p) for p in pts]
     L = path_len(pts)
     t1 = t0 + L / speed
-    o = span(t0, t1 + 0.1)
+    o = span(t0, min(t1 + 0.1, t_stop - 1.0 / FPS) if t_stop else t1 + 0.1)
     if not o:
         return t1
     a, b = o
@@ -547,7 +547,7 @@ def stand(ch, t0, t1, pos, facing, name="breathing_idle", blend=6, loop=True, sp
         return
     a, b = o
     mocap.apply(ch, clip(name), start=a, length=b - a + 1, offset=tuple(pos), facing=facing, src_from=src,
-                loop=loop, blend=blend, speed=speed)
+                loop=loop, blend=blend, speed=speed, in_place=True)
 
 
 HIDE = {}
@@ -630,7 +630,7 @@ for w in STUD:
     sit(ch, 0.0, t_st, seat_pos(w))
     stand_up(ch, t_st, seat_pos(w), blend=8)
     stand(ch, t_st + STAND, t_wk, seat_pos(w), 180.0, blend=6)
-    t_arr = walk_path(ch, t_wk, pts, speed=WALK)
+    t_arr = walk_path(ch, t_wk, pts, speed=WALK, t_stop=CUT)
     HIDE[w] = [(0.0, False), (min(t_arr, CUT), True)]
 
 # --- the landing and the roof: marks
@@ -652,7 +652,7 @@ me = CH["me"]
 sit(me, 0.0, LEAVE["me"][0], seat_pos("me"))
 stand_up(me, LEAVE["me"][0], seat_pos("me"), blend=8)
 stand(me, LEAVE["me"][0] + STAND, LEAVE["me"][1], seat_pos("me"), 180.0)
-walk_path(me, LEAVE["me"][1], me_pts, speed=WALK)
+walk_path(me, LEAVE["me"][1], me_pts, speed=WALK, t_stop=CUT)
 stand(me, CUT, T_OUT, L_ME, heading(L_ME, L_AR), name="breathing_idle", speed=1.6)
 t_rf = walk_path(me, T_OUT, [L_ME, V(HX1 - 0.4, 13.45, ROOF), DOOR_EXIT, V(2.0, 12.9, ROOF), R_ME], speed=2.0)
 stand(me, t_rf, T_BACK, R_ME, EAST, name="breathing_idle", speed=1.4)
@@ -664,7 +664,7 @@ ar = CH["arian"]
 sit(ar, 0.0, LEAVE["arian"][0], seat_pos("arian"), facing=180 - 12)
 stand_up(ar, LEAVE["arian"][0], seat_pos("arian"), blend=8)
 stand(ar, LEAVE["arian"][0] + STAND, LEAVE["arian"][1], seat_pos("arian"), 180.0)
-walk_path(ar, LEAVE["arian"][1], LEAVE["arian"][2], speed=WALK)
+walk_path(ar, LEAVE["arian"][1], LEAVE["arian"][2], speed=WALK, t_stop=CUT)
 stand(ar, CUT, T("06_arian_locked") - 0.2, L_AR, EAST, name="punching_bag", speed=0.9)
 stand(ar, T("06_arian_locked") - 0.2, T_GRAB - 0.4, L_AR, heading(L_AR, L_ME), name="breathing_idle", blend=8, speed=1.5)
 stand(ar, T_GRAB - 0.4, T_GRAB + 0.9, L_AR, 0.0, name="picking_up", blend=8, speed=1.6, loop=False, src=1.0)
@@ -684,7 +684,7 @@ sit(mh, 0.0, T("04_mahsa_roof") - 0.5, seat_pos("mahsa"))
 sit(mh, T("04_mahsa_roof") - 0.5, LEAVE["mahsa"][0], seat_pos("mahsa"), facing=60.0, name="sitting_talking", blend=8)
 stand_up(mh, LEAVE["mahsa"][0], seat_pos("mahsa"), blend=8)
 stand(mh, LEAVE["mahsa"][0] + STAND, LEAVE["mahsa"][1], seat_pos("mahsa"), 180.0)
-walk_path(mh, LEAVE["mahsa"][1], LEAVE["mahsa"][2], speed=WALK)
+walk_path(mh, LEAVE["mahsa"][1], LEAVE["mahsa"][2], speed=WALK, t_stop=CUT)
 stand(mh, CUT, T_DOOR + 1.4, L_MA, heading(L_MA, L_AR), name="nervously_look_around")
 t_mh = walk_path(mh, T_DOOR + 1.4, [L_MA, V(HX1 - 0.4, 13.6, ROOF), DOOR_EXIT, V(2.0, 14.5, ROOF), R_MA], speed=1.9)
 stand(mh, t_mh, T("11_mahsa_kian") - 0.3, R_MA, EAST, name="breathing_idle", speed=1.3)
@@ -700,7 +700,7 @@ stand(ka, T("03_kazemi_roof") - 0.3, E("05_kazemi_run") + 0.3, K0, 0.0, name="ha
 K_DOOR = V(-3.3, 5.6)
 t_k = walk_path(ka, E("05_kazemi_run") + 0.3, [K0, V(-3.0, 1.4), K_DOOR], speed=1.6)
 stand(ka, t_k, LEAVE["me"][1] + 4.0, K_DOOR, heading(K_DOOR, (1.0, 4.0)), name="hands_forward_gesture", blend=6, src=0.5)
-walk_path(ka, LEAVE["me"][1] + 4.0, [K_DOOR, DOOR_IN, DOOR_OUT, V(CX, 9.0), CORR_N], speed=WALK)
+walk_path(ka, LEAVE["me"][1] + 4.0, [K_DOOR, DOOR_IN, DOOR_OUT, V(CX, 9.0), CORR_N], speed=WALK, t_stop=CUT)
 stand(ka, CUT, T_DOOR + 2.0, L_KA, heading(L_KA, L_AR), name="breathing_idle", speed=1.8)
 t_ka = walk_path(ka, T_DOOR + 2.0, [L_KA, V(HX1 - 0.4, 13.3, ROOF), DOOR_EXIT, V(2.0, 11.8, ROOF), R_KA], speed=1.8)
 stand(ka, t_ka, T("15_kazemi_nobody") - 0.3, R_KA, EAST, name="breathing_idle", speed=1.2)
@@ -781,7 +781,7 @@ def P_(v):
 
 WINDOW = V(WX, 4.0, 1.6)
 DAM_PT = Vector((face_c.x, face_c.y, VALLEY_Z + DAM_H * 0.55))
-WAVE_PT = lambda: Vector((UAX.x * wave_d(t_now[0]) - UAX.x * 20, UAX.y * wave_d(t_now[0]) - UAX.y * 20, VALLEY_Z + 36))  # noqa: E731
+WAVE_PT = lambda: Vector((UAX.x * wave_d(t_now[0]) - UAX.x * 20, UAX.y * wave_d(t_now[0]) - UAX.y * 20, VALLEY_Z + 60))  # noqa: E731
 t_now = [0.0]
 BOARD_PT = V(-0.5, 0.0, 1.5)
 LOOK = {
@@ -963,7 +963,7 @@ for f in FR:
     for l_ in class_l:
         l_.data.energy = 140 * flick
         l_.data.keyframe_insert("energy", frame=f)
-    door_day.data.energy = 1400 * seg(t, T_DOOR, T_DOOR + 0.6)
+    door_day.data.energy = 300 * seg(t, T_DOOR, T_DOOR + 0.6) * (1 - seg(t, T_OUT + 2.0, T_OUT + 3.0))
     door_day.data.keyframe_insert("energy", frame=f)
     if lamp_e is not None:
         lamp_e.default_value = 1.6 * flick
@@ -996,7 +996,7 @@ CAM = [(0.0, P_(BOARD_PT), 0.2), (0.9, H_("arian"), 0.45), (2.5, GLASS_LOOK, 0.4
        (T("15_kazemi_nobody") - 0.2, H_("kazemi"), 0.5), (T("16_arian_go") - 0.4, H_("arian"), 0.5),
        (T_BACK + 0.2, "walk", 0.25)]
 LENS = [(0.0, 14.0), (T_CRACK - 0.9, 14.0), (T_CRACK - 0.2, 70.0), (T("03_kazemi_roof") - 0.8, 70.0),
-        (T("03_kazemi_roof") - 0.2, 14.0), (T_WAVE, 14.0), (T_WAVE + 0.8, 30.0), (T("10_kazemi_closer"), 30.0),
+        (T("03_kazemi_roof") - 0.2, 14.0), (T_WAVE, 14.0), (T_WAVE + 0.8, 40.0), (T("10_kazemi_closer"), 40.0),
         (T("10_kazemi_closer") + 0.5, 14.0), (E("10_kazemi_closer") + 0.2, 14.0), (E("10_kazemi_closer") + 0.8, 26.0),
         (T("11_mahsa_kian") - 0.3, 26.0), (T("11_mahsa_kian") + 0.2, 14.0), (END, 14.0)]
 
