@@ -1,0 +1,9 @@
+frames/
+frames_*/
+test/
+shadows.blend
+shadows.blend1
+out/*.mp4
+out/*.wav
+out/test_*
+post_tmp/
