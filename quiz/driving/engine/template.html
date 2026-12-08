@@ -89,12 +89,20 @@ body.subs #sub { display: flex; }
   background: rgba(5,8,20,.78); padding: 14px 28px; border-radius: 22px; border: 2px solid rgba(255,255,255,.14); }
 /* ---- channel branding (logo top-left, video name top-right) ---- */
 #logo { position: absolute; left: 34px; top: 34px; width: 150px; height: 150px; border-radius: 50%;
-  box-shadow: 0 6px 24px rgba(0,0,0,.55); display: none; }
+  box-shadow: 0 6px 24px rgba(0,0,0,.55); display: none; transform-origin: 50% 50%; }
+#logoglow { position: absolute; left: 22px; top: 22px; width: 174px; height: 174px; border-radius: 50%; display: none;
+  border: 5px solid #ffd24a; box-shadow: 0 0 30px rgba(255,210,74,.9); pointer-events: none; }
+body.branded #logoglow { display: block; }
 #vtitle { position: absolute; right: 36px; top: 46px; max-width: 760px; text-align: right; direction: rtl; display: none;
   font-size: 56px; line-height: 1.15; color: #fff; -webkit-text-stroke: 2px rgba(0,0,0,.85); paint-order: stroke fill;
   text-shadow: 0 4px 16px rgba(0,0,0,.6); }
 #vtitle small { display: block; font-size: 34px; color: #ffd24a; -webkit-text-stroke: 1px rgba(0,0,0,.8); }
 body.branded #logo, body.branded #vtitle { display: block; }
+#footer { position: absolute; left: 0; right: 0; bottom: 34px; display: none; justify-content: center; }
+#footer div { direction: rtl; font-size: 36px; padding: 10px 30px; border-radius: 30px; color: #fff;
+  background: rgba(5,8,20,.82); border: 2px solid rgba(255,210,74,.75); box-shadow: 0 6px 20px rgba(0,0,0,.5); }
+#footer b { color: #ffd24a; }
+body.footed #footer { display: flex; }
 body.branded #brand { display: none; }
 body.branded #hdr { top: 205px; gap: 16px; }
 body.branded #card { top: 345px; }
@@ -125,8 +133,10 @@ body.branded #timer { top: 285px; }
     <div id="osub"><svg id="oicon" viewBox="0 0 100 100"><path d="M14 20 h72 a8 8 0 0 1 8 8 v40 a8 8 0 0 1 -8 8 h-40 l-18 16 v-16 h-14 a8 8 0 0 1 -8 -8 v-40 a8 8 0 0 1 8 -8z" fill="#ffc21a"/><circle cx="32" cy="48" r="6" fill="#1a1100"/><circle cx="50" cy="48" r="6" fill="#1a1100"/><circle cx="68" cy="48" r="6" fill="#1a1100"/></svg><span></span></div>
   </div>
   <div id="hdr"><div id="brand">کوییز رانندگی</div><div id="prog"></div><div id="qnum"></div></div>
-  <img id="logo" src="../../../blender/brand/agetobudi_logo_round.png">
+  <div id="logoglow"></div>
+  <img id="logo" src="../brand/logo_round.png">
   <div id="vtitle"></div>
+  <div id="footer"><div></div></div>
   <div id="sub"><div></div></div>
   <canvas id="fx" width="1080" height="1920"></canvas>
   <div id="vig"></div>
@@ -391,6 +401,8 @@ function init(ep, tl){
     FA = d => String(d); LET = ['A','B','C','D']; QMARK = '?';
   }
   if(EP.subs) document.body.classList.add('subs');
+  if(ui.logo) $('logo').src = ui.logo;
+  if(ui.footer){ document.body.classList.add('footed'); $('footer').firstChild.innerHTML = ui.footer; }
   if(ui.videoTitle){ document.body.classList.add('branded');
     $('vtitle').innerHTML = ui.videoTitle + (ui.videoSub ? `<small>${ui.videoSub}</small>` : ''); }
   if(ui.brand) $('brand').textContent = ui.brand;
@@ -538,6 +550,14 @@ function renderAt(t){
     if(cur && cur[1]){ sd.firstChild.textContent = cur[1]; const k = lin(t, cur[0]-0.05, cur[0]+0.2);
       sd.style.opacity = k * (1 - lin(t, TL.duration-0.5, TL.duration-0.2)); sd.style.transform = `translateY(${(1-eOut(k))*20}px)`; }
     else sd.style.opacity = 0;
+  }
+  // moving channel logo: breathing + sway, a full spin every 7 s, pulsing glow ring
+  if(document.body.classList.contains('branded')){
+    const ph = (t % 7) / 7, spin = ph < 0.12 ? eInOut(ph / 0.12) * 360 : 0;
+    const pop = ph < 0.12 ? Math.sin(ph / 0.12 * Math.PI) * 0.12 : 0;
+    $('logo').style.transform = `perspective(600px) rotateY(${spin}deg) rotate(${Math.sin(t*1.6)*6}deg) scale(${1 + 0.05*Math.sin(t*2.6) + pop})`;
+    const g = 0.5 + 0.5*Math.sin(t*3.2);
+    $('logoglow').style.opacity = 0.25 + 0.6*g; $('logoglow').style.transform = `scale(${0.96 + 0.08*g})`;
   }
   const r = rnd(Math.floor(t*30)+1);
   $('stage').style.transform = shake>0.2 ? `translate(${(r()-.5)*shake}px, ${(r()-.5)*shake}px)` : 'none';

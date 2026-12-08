@@ -84,9 +84,11 @@ node engine/render.js episodes/epNN --workers 4     # ~5–10 min → out/epNN_q
   (intro, q[5], a[5], outro, options[5][4] in German). Compact layout, German under each option, subtitle box at the bottom.
   Uses the Persian timeline/mix: `node engine/render.js episodes/epNN --ep episode.de-subs.json --name epNN_fa_de-subs_quiz`.
 
-## Branding (user rule)
-Every video: channel logo top-left and the video name top-right. Set `"ui": {"videoTitle": "کوییز رانندگی", "videoSub": "قسمت N · <theme>"}`
-in episode.json; the logo is `blender/brand/agetobudi_logo_round.png`.
+## Branding (user rule) — this channel only
+Read `quiz/driving/brand/BRAND.md`. Channel «یادگیری گواهینامه با Quiz» (@گواهینامه), logo `quiz/driving/brand/logo_round.png`
+(moving, top-left), channel name top-right with the episode line under it, and the channel line at the bottom:
+`"ui": {"videoTitle": "یادگیری گواهینامه با Quiz", "videoSub": "قسمت N · <theme>", "footer": "یادگیری گواهینامه با Quiz · <b>@گواهینامه</b>"}`.
+Never the Agetobudi logo on a quiz.
 
 ## Rules (from CLAUDE.md)
 No hijab, flags, emblems, logos, place names or real-country signs with text. The video may end with one question to the viewer.

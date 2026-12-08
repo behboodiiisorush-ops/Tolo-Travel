@@ -4,9 +4,10 @@
   "title": "کوییز رانندگی",
   "subtitle": "قسمت ۲ — فقط تابلوها!",
   "ui": {
-    "videoTitle": "کوییز رانندگی",
+    "videoTitle": "یادگیری گواهینامه با Quiz",
     "videoSub": "قسمت ۲ · فقط تابلوها",
-    "badge": "فقط تابلوها!"
+    "badge": "فقط تابلوها!",
+    "footer": "یادگیری گواهینامه با Quiz · <b>@گواهینامه</b>"
   },
   "voice": {
     "provider": "elevenlabs",
