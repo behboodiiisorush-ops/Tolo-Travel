@@ -28,6 +28,13 @@
 - Older cartoon (toon) films: `blender/school_pov/`, `blender/train_pov/` — workflow skill `/film-toon`.
 
 ## Rules the user set
+- **VOICES = THE USER RECORDS THEM (the user, 9 Dec 2026, permanent, every chat, every film — «صداها رو بده خودم با احساس و
+  بهتر ظبط کنم هر نفر یک سطر هیچ وقت یادت نره به همه بگو»).** Claude does NOT generate character speech with ElevenLabs
+  any more (this overrides the 27-voice / PERSIAN LOCK / «بدل» generated-voice rules below, which now apply only if the user
+  explicitly asks for a generated voice again). For every film give the user the dialogue: **one copyable block per
+  speaker, all of that speaker's lines on ONE line, in story order**, each line with English delivery tags in brackets
+  (e.g. `[whispers] [scared]`) and separated by ` | `. Build the film without voices (or with placeholder timings) and
+  use his recordings as they are when they arrive (cut, loudnorm, fit captions + lips). Sound effects still come from ElevenLabs.
 - No hijab on anyone. No flags, emblems, logos or anything that ties a shot to a real place.
 - The story never depends on the audience; a film may end with one question to the viewer.
 - **Voices and sound effects always come from ElevenLabs** (the connected ElevenLabs MCP tools, `mcp__ElevenLabs__*`):
