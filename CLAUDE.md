@@ -33,7 +33,7 @@
 - **TRIAL (the user, 2026-12-09 — every chat, every new film, for a few test days): long film first, then 3 Shorts on
   3 days that lead to it.** «ویدیو ها رو به صورت لانگ میسازیم تا مخاطب شرت رو بگیریم ... چند روز امتحانی این کارو انجام میدیم».
   Make the film as the long 16:9 video (the main product). Then cut three vertical Shorts from it, each ending with
-  `cliffhanger_end()` (rule above), published one per day:
+  `cliffhanger_end()` (see the Short + long version rule), published one per day:
   · **Day 1** — a mysterious scene from the start of the story; the viewer can't tell what has happened.
   · **Day 2** — an exciting scene from the middle; something happens that raises a new question.
   · **Day 3** — the scariest scene of the story, without giving away the ending.
