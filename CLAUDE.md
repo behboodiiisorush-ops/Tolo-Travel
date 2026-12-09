@@ -32,6 +32,12 @@
 ## Rules the user set
 - No hijab on anyone. No flags, emblems, logos or anything that ties a shot to a real place.
 - The story never depends on the audience; a film may end with one question to the viewer.
+- **THE USER RECORDS EVERY VOICE HIMSELF (the user, 9 Dec 2026 — all chats, all films; overrides the generated-voice,
+  27-voice and PERSIAN LOCK rules below):** «صداها رو بده خودم با احساس و بهتر ظبط کنم هر نفر یک سطر هیچ وقت یادت نره به همه بگو».
+  Never generate character voices with ElevenLabs. Give him the dialogue: one copyable block per speaker, all of that
+  speaker's lines on ONE line in story order, English delivery tags in [ ] (e.g. [whispers] [scared]), lines separated
+  by " | ". Build the film without voices until his recording arrives, then cut it (Whisper word times) and use it as it
+  is (loudness matching only), e.g. `blender/twelve/ep1/fit_user.py`. Sound effects still come from ElevenLabs.
 - **Voices and sound effects always come from ElevenLabs** (the connected ElevenLabs MCP tools, `mcp__ElevenLabs__*`):
   Claude generates every spoken line (one fixed voice per character — designed once with `creative_design_voice` +
   `creative_save_designed_voice` and reused across films, never a voice_id from memory) and every sound effect
