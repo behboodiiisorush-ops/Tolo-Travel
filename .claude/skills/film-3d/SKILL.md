@@ -32,7 +32,8 @@ Copy the structure of `blender/last_bell_real/` (the reference film):
   `cast.spawn_extra("student"|"passerby", i)` / `zombie=1.0`.
 - Animate per frame with `ch.animate(f, t, pos, facing, walk|run|sit|crouch|shamble, arms=..., look=..., worry=..., talking=...)`
   and call `ch.flush()` after the loop. `talking=True` during that character's caption lines.
-- POV camera = من (yaw 0 = +Y, 90 = -X; same convention as `facing`).
+- POV camera = من (yaw 0 = +Y, 90 = -X; same convention as `facing`). Like a normal camera at my eyes (user rule
+  2026-12-09): no fisheye in post, natural lens about 24–35 mm, never a very wide 14–18 mm lens.
 - Render: Cycles, 540x960, 12 samples + denoise, AgX; post upscales to 1080x1920.
 
 ## 3. Check before the long render

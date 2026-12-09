@@ -1,7 +1,7 @@
 # «مدرسه‌ی گروگان‌ها» (THE HOSTAGE SCHOOL) — Character Bible
 
 > **POV (the user, 2026-11-29): «باید pov باشه … نفس نفس‌های آرین هم باشه»** — the series is filmed through Arian's eyes
-> (head hidden, camera in his head, fisheye in post, his own close breathing from ElevenLabs effects; others look into the lens).
+> (head hidden, camera in his head, NO fisheye (user rule 2026-12-09: POV like a normal camera, natural lens), his own close breathing from ElevenLabs effects; others look into the lens).
 > Example: `ep1/scene1c.py`, `ep1/audio1c.py`, `ep1/post1c.py`.
 
 Built on the «واگن آخر» puppets (`blender/puppets`, MakeHuman body + rig, so every Mixamo clip works), defined in

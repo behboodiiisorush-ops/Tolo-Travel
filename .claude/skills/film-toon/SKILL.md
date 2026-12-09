@@ -1,6 +1,6 @@
 ---
 name: film-toon
-description: Make a cartoon (toon-shaded) POV short film in Blender, the style of the first episodes «واگن آخر» (blender/train_pov) and the cartoon «زنگ آخر» (blender/school_pov) — puppet characters, Freestyle outlines, fisheye POV, Persian captions, synthesised sound effects, the user's ElevenLabs voices. Use when the user runs /film-toon or asks for a film "به روش قسمت اول / کارتونی / مثل واگن آخر".
+description: Make a cartoon (toon-shaded) POV short film in Blender, the style of the first episodes «واگن آخر» (blender/train_pov) and the cartoon «زنگ آخر» (blender/school_pov) — puppet characters, Freestyle outlines, POV (no fisheye any more: user rule 2026-12-09), Persian captions, synthesised sound effects, the user's ElevenLabs voices. Use when the user runs /film-toon or asks for a film "به روش قسمت اول / کارتونی / مثل واگن آخر".
 ---
 
 # Cartoon POV film (the first-episode style)
@@ -18,7 +18,7 @@ For realistic films with the permanent human cast use `/film-3d` instead.
 - `blender/train_pov/` — «واگن آخر» (70 s): `common.py` (toon materials, primitives, `Person` puppets with
   pivot empties, `POVArms`, render settings), `part_station.py` + `part_wagon.py` (one script per set,
   global frame numbers), `captions.py`, `make_textures.py` (phone/TV screens with Persian text),
-  `sfx.py` (numpy-synthesised effects), `post.py` (fisheye, upscale, captions, card),
+  `sfx.py` (numpy-synthesised effects), `post.py` (upscale, captions, card — leave out its old fisheye: the user, 2026-12-09, wants POV like a normal camera),
   `cut_voices.py` + `voice_fx.py` + `mix_voices.py` (the user's voices), `run_all.sh`.
 - `blender/school_pov/` — the cartoon «زنگ آخر» (75 s + 5 s card), one `scene.py` with all sets side by side.
 
