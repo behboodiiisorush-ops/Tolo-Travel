@@ -1,6 +1,6 @@
-# The daytime city street used by the Ash films (no signs, flags or logos).
-# Realistic shapes: cars with curved bodies, glass, wheels and lights; buildings with framed windows,
-# sills, balconies, shopfronts with awnings, cornices and pitched roofs.
+# The daytime Iranian city street used by the Ash films: Persian shop signs and street plates (made-up names),
+# brick and travertine facades with window guards and balconies, flat roofs with coolers and water tanks,
+# a water channel (جوی) along the kerb, plane trees, Iranian-looking cars with made-up plates, mountains in the north.
 import bpy, bmesh, math, random
 from mathutils import Matrix
 
@@ -16,6 +16,100 @@ def material(name, col, rough=0.35, coat=0.3, metal=0.0, emit=0.0, trans=0.0):
 
 def _link(o):
     bpy.context.scene.collection.objects.link(o); return o
+
+import os
+SIGNS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "signs")
+_imgmats = {}
+def img_material(fn, emit=0.0, rough=0.45):
+    key = (fn, emit)
+    if key in _imgmats: return _imgmats[key]
+    m = bpy.data.materials.new("img_" + fn); m.use_nodes = True; nt = m.node_tree
+    bs = nt.nodes["Principled BSDF"]; bs.inputs["Roughness"].default_value = rough
+    tx = nt.nodes.new("ShaderNodeTexImage"); tx.image = bpy.data.images.load(os.path.join(SIGNS, fn + ".png"), check_existing=True)
+    nt.links.new(tx.outputs["Color"], bs.inputs["Base Color"])
+    if emit:
+        nt.links.new(tx.outputs["Color"], bs.inputs["Emission Color"]); bs.inputs["Emission Strength"].default_value = emit
+    _imgmats[key] = m; return m
+
+def img_plane(fn, c, n, w, h, emit=0.0, name="sign"):
+    """a picture (a sign) w x h centred at c, facing the outward normal n (a unit axis vector), readable from the front"""
+    from mathutils import Vector
+    n = Vector(n); up = Vector((0, 0, 1)); r = (-n).cross(up).normalized(); c = Vector(c)
+    me = bpy.data.meshes.new(name); bm = bmesh.new(); uv = bm.loops.layers.uv.new()
+    vs = [bm.verts.new(c + r * (a * w / 2) + up * (b * h / 2)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    f = bm.faces.new(vs)
+    for lp, (a, b) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): lp[uv].uv = (a, b)
+    bm.to_mesh(me); bm.free()
+    o = _link(bpy.data.objects.new(name, me)); me.materials.append(img_material(fn, emit)); return o
+
+def tex_material(name, c1, c2, mortar, scale=4.0, bw=0.25, rh=0.065, msize=0.006, rough=0.85):
+    """brick / stone facade in world-like coordinates (X+Y along the wall, Z up)"""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree
+    bs = nt.nodes["Principled BSDF"]; bs.inputs["Roughness"].default_value = rough
+    tc = nt.nodes.new("ShaderNodeTexCoord"); br = nt.nodes.new("ShaderNodeTexBrick")
+    br.inputs["Scale"].default_value = scale; br.inputs["Brick Width"].default_value = bw; br.inputs["Row Height"].default_value = rh
+    br.inputs["Mortar Size"].default_value = msize; br.inputs["Color1"].default_value = c1; br.inputs["Color2"].default_value = c2
+    br.inputs["Mortar"].default_value = mortar
+    sp = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Object"], sp.inputs[0])
+    ad = nt.nodes.new("ShaderNodeMath"); ad.operation = "ADD"; nt.links.new(sp.outputs["X"], ad.inputs[0]); nt.links.new(sp.outputs["Y"], ad.inputs[1])
+    cb = nt.nodes.new("ShaderNodeCombineXYZ"); nt.links.new(ad.outputs[0], cb.inputs["X"]); nt.links.new(sp.outputs["Z"], cb.inputs["Y"])
+    nt.links.new(cb.outputs[0], br.inputs["Vector"]); nt.links.new(br.outputs["Color"], bs.inputs["Base Color"])
+    return m
+
+def ridged_material(name, col):
+    """a rolling steel shop shutter (کرکره): horizontal ribs"""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree
+    bs = nt.nodes["Principled BSDF"]; bs.inputs["Roughness"].default_value = 0.45; bs.inputs["Metallic"].default_value = 0.7
+    tc = nt.nodes.new("ShaderNodeTexCoord"); wv = nt.nodes.new("ShaderNodeTexWave"); wv.wave_type = "BANDS"; wv.bands_direction = "Z"
+    wv.inputs["Scale"].default_value = 1.2
+    nt.links.new(tc.outputs["Object"], wv.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB"); ramp.color_ramp.elements[0].color = tuple(c * 0.55 for c in col[:3]) + (1,)
+    ramp.color_ramp.elements[1].color = col
+    nt.links.new(wv.outputs["Fac"], ramp.inputs[0]); nt.links.new(ramp.outputs[0], bs.inputs["Base Color"])
+    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.4
+    nt.links.new(wv.outputs["Fac"], bump.inputs["Height"]); nt.links.new(bump.outputs["Normal"], bs.inputs["Normal"])
+    return m
+
+def joined(parts, name):
+    bpy.ops.object.select_all(action="DESELECT")
+    for p in parts: p.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]; bpy.ops.object.join(); o = bpy.context.object; o.name = name; return o
+
+_proto = {}
+def rooftop_protos():
+    """the things on every Iranian flat roof: evaporative coolers, water tanks, a stair head (خرپشته)"""
+    if _proto: return _proto
+    MET = material("cooler", (0.72, 0.73, 0.72, 1), 0.5, 0.1, 0.4); DK = material("louvre", (0.25, 0.26, 0.26, 1), 0.7, 0)
+    p = [box((0, 0, 0.5), (1.0, 1.0, 1.0), MET, "cooler", 0.02)]
+    for k in range(6): p.append(box((0.51, 0, 0.18 + k * 0.13), (0.03, 0.85, 0.05), DK, "louvre"))
+    for k in range(6): p.append(box((0, 0.51, 0.18 + k * 0.13), (0.85, 0.03, 0.05), DK, "louvre"))
+    p.append(box((-0.2, 0, 1.08), (0.35, 0.35, 0.16), MET, "fanbox"))
+    p.append(box((-0.85, 0, 1.0), (1.3, 0.4, 0.3), MET, "duct"))
+    c = joined(p, "proto_cooler"); _proto["cooler"] = c
+    TK = material("tank", (0.15, 0.35, 0.65, 1), 0.4, 0.3)
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.55, depth=1.3, vertices=24, location=(0, 0, 0.75)); t = bpy.context.object
+    t.data.materials.append(TK); bpy.ops.object.shade_smooth()
+    st = material("stand", (0.2, 0.2, 0.21, 1), 0.5, 0, 0.6); legs = [t]
+    for a in (-0.35, 0.35):
+        for b in (-0.35, 0.35): legs.append(box((a, b, 0.05), (0.06, 0.06, 0.1), st, "leg"))
+    _proto["tank"] = joined(legs, "proto_tank")
+    W = material("stairhead", (0.78, 0.74, 0.66, 1), 0.85, 0); D = material("stairdoor", (0.3, 0.33, 0.36, 1), 0.5, 0, 0.6)
+    s_ = [box((0, 0, 1.25), (2.6, 3.2, 2.5), W, "stairhead"), box((0, 0, 2.55), (2.8, 3.4, 0.12), W, "lip"),
+          box((1.31, 0.6, 1.0), (0.05, 0.9, 2.0), D, "door")]
+    _proto["stair"] = joined(s_, "proto_stair")
+    for o in _proto.values(): o.location = (0, 0, -100)
+    return _proto
+
+def put(proto_name, loc, rz=0.0):
+    pr = rooftop_protos()[proto_name]
+    o = _link(bpy.data.objects.new(proto_name, pr.data)); o.location = loc; o.rotation_euler = (0, 0, rz); return o
+
+def rooftop(cx, cy, sx, sy, h, rnd):
+    """props on a flat roof centred at (cx, cy) of size sx x sy at height h"""
+    put("stair", (cx + rnd.uniform(-sx, sx) * 0.25, cy + rnd.uniform(-sy, sy) * 0.25, h), rnd.choice([0, math.pi / 2, math.pi]))
+    for k in range(rnd.randint(1, 3)):
+        put("cooler", (cx + rnd.uniform(-sx, sx) * 0.38, cy + rnd.uniform(-sy, sy) * 0.38, h), rnd.uniform(0, 6.3))
+    if rnd.random() < 0.7: put("tank", (cx + rnd.uniform(-sx, sx) * 0.38, cy + rnd.uniform(-sy, sy) * 0.38, h))
 
 def box(loc, size, mat_, name="box", bevel=0.0):
     bpy.ops.mesh.primitive_cube_add(size=1, location=loc); o = bpy.context.object
@@ -52,10 +146,14 @@ CAR_TYPES = {
               [(1.08, .9), (1.75, 1.36), (2.95, 1.39), (3.6, .95)], 1.8, (0.85, 3.5), .34),
     "hatch": ([(0, .32), (0, .62), (.12, .78), (.95, .9), (3.75, .98), (3.85, .92), (3.85, .32), (3.3, .24), (.6, .24)],
               [(.98, .9), (1.6, 1.4), (3.5, 1.44), (3.8, 1.0)], 1.74, (0.78, 3.12), .33),
+    "boxy":  ([(0, .34), (0, .7), (.05, .8), (1.0, .86), (3.6, .88), (4.42, .86), (4.47, .74), (4.47, .34), (3.8, .26), (.66, .26)],
+              [(1.05, .86), (1.55, 1.34), (3.2, 1.36), (3.65, .88)], 1.66, (0.85, 3.5), .31),
+    "small": ([(0, .32), (0, .64), (.08, .76), (.85, .84), (3.4, .9), (3.9, .86), (3.95, .72), (3.95, .32), (3.35, .24), (.6, .24)],
+              [(.9, .84), (1.4, 1.32), (2.95, 1.36), (3.45, .9)], 1.62, (0.75, 3.2), .3),
     "suv":   ([(0, .42), (0, .78), (.12, .96), (.95, 1.08), (4.3, 1.12), (4.55, 1.05), (4.6, .85), (4.6, .42), (3.95, .34), (.7, .34)],
               [(.98, 1.08), (1.6, 1.72), (4.3, 1.74), (4.52, 1.1)], 1.92, (0.9, 3.7), .4),
 }
-def car(x, y, col, kind="sedan", flip=False, seed=0):
+def car(x, y, col, kind="sedan", flip=False, seed=0, taxi=False):
     body_pts, glass_pts, w, (wa, wb), r = CAR_TYPES[kind]
     paint = material("carpaint", col, 0.18, 1.0, 0.35)
     glass = material("carglass", (0.1, 0.14, 0.18, 1), 0.03, 1.0)
@@ -123,6 +221,14 @@ def car(x, y, col, kind="sedan", flip=False, seed=0):
             bpy.ops.mesh.primitive_cylinder_add(radius=r * 0.12, depth=0.04, vertices=16, rotation=(0, math.pi / 2, 0),
                                                 location=(sx * (w / 2 + 0.02), wu, r - 0.05))
             bpy.context.object.data.materials.append(chrome); parts.append(bpy.context.object)
+    zp = body_pts[1][1] - 0.18                                      # number plates (made-up digits, no badges)
+    parts.append(img_plane("carplate", (0, -0.03, zp), (0, -1, 0), 0.52, 0.115, name="plate"))
+    parts.append(img_plane("carplate", (0, length + 0.03, zp), (0, 1, 0), 0.52, 0.115, name="plate"))
+    if taxi:
+        ts = box((0, (glass_pts[1][0] + glass_pts[2][0]) / 2, glass_pts[1][1] + 0.12), (0.45, 0.16, 0.14), material("taxibox", (0.95, 0.8, 0.1, 1), 0.4, 0.3), "taxisign")
+        parts.append(ts)
+        for d_ in (-1, 1): parts.append(img_plane("taxi", (0, (glass_pts[1][0] + glass_pts[2][0]) / 2 + d_ * 0.085, glass_pts[1][1] + 0.12),
+                                                  (0, d_, 0), 0.4, 0.12, name="taxitext"))
     # wheel arches: dark shadows on the body around the wheels
     # join and place
     bpy.ops.object.select_all(action="DESELECT")
@@ -138,50 +244,87 @@ def car(x, y, col, kind="sedan", flip=False, seed=0):
     return o
 
 # ------------------------------------------------------------------ buildings
-def window_grid(xf, n, y0, cols, z0, rows, dx=2.4, dz=3.2, wmat=None, fmat=None, smat=None, glass=None, balcony=None):
-    """a grid of framed windows on a facade at x = xf whose outward normal is n (+1 / -1)"""
+def window_grid(xf, n, y0, cols, z0, rows, dx=2.4, dz=3.2, wmat=None, fmat=None, smat=None, glass=None, balcony=None, grille=None):
+    """a grid of framed windows on a facade at x = xf whose outward normal is n (+1 / -1); grille = steel guard bars (حفاظ)"""
     parts = []
     W, H = 1.15, 1.6
-    cx, cz = 0.0, 0.0
     parts.append(box((xf + n * 0.03, y0, z0), (0.04, W, H), glass, "pane"))
     parts.append(box((xf + n * 0.06, y0, z0), (0.05, 0.06, H), fmat, "mullion"))
+    parts.append(box((xf + n * 0.06, y0, z0 + H * 0.22), (0.05, W, 0.05), fmat, "transom"))
     for dy in (-W / 2, W / 2): parts.append(box((xf + n * 0.07, y0 + dy, z0), (0.1, 0.1, H + 0.1), fmat, "frame"))
     parts.append(box((xf + n * 0.07, y0, z0 + H / 2), (0.1, W + 0.1, 0.1), fmat, "frame"))
     parts.append(box((xf + n * 0.11, y0, z0 - H / 2 - 0.05), (0.2, W + 0.3, 0.08), smat, "sill"))
     parts.append(box((xf + n * 0.05, y0, z0 + H / 2 + 0.16), (0.08, W + 0.36, 0.14), smat, "lintel"))
+    if grille is not None and balcony is None:
+        for k in range(6): parts.append(box((xf + n * 0.16, y0 - W / 2 + 0.08 + k * (W - 0.16) / 5, z0), (0.025, 0.025, H), grille, "bar"))
+        for zz in (-H / 2 + 0.05, 0.0, H / 2 - 0.05): parts.append(box((xf + n * 0.16, y0, z0 + zz), (0.03, W, 0.03), grille, "bar"))
     if balcony is not None:
         parts.append(box((xf + n * 0.55, y0, z0 - H / 2 - 0.12), (1.1, W + 0.9, 0.14), smat, "balcony"))
-        parts.append(box((xf + n * 1.08, y0, z0 - H / 2 + 0.4), (0.04, W + 0.9, 0.9), balcony, "rail"))
-        for e in (-1, 1): parts.append(box((xf + n * 0.58, y0 + e * (W + 0.9) / 2, z0 - H / 2 + 0.4), (1.05, 0.04, 0.9), balcony, "rail"))
-        parts.append(box((xf + n * 1.08, y0, z0 - H / 2 + 0.86), (0.07, W + 0.95, 0.05), fmat, "handrail"))
-    bpy.ops.object.select_all(action="DESELECT")
-    for p in parts: p.select_set(True)
-    bpy.context.view_layer.objects.active = parts[0]; bpy.ops.object.join(); o = bpy.context.object; o.name = "windows"
+        if balcony == "wall":                      # a solid stone parapet, very common in Iranian blocks
+            parts.append(box((xf + n * 1.06, y0, z0 - H / 2 + 0.38), (0.1, W + 0.9, 0.85), smat, "parapet"))
+            for e in (-1, 1): parts.append(box((xf + n * 0.58, y0 + e * (W + 0.9) / 2, z0 - H / 2 + 0.38), (1.0, 0.1, 0.85), smat, "parapet"))
+        else:
+            for k in range(12):
+                parts.append(box((xf + n * 1.08, y0 - (W + 0.8) / 2 + k * (W + 0.8) / 11, z0 - H / 2 + 0.4), (0.025, 0.025, 0.85), balcony, "rail"))
+            for e in (-1, 1): parts.append(box((xf + n * 0.58, y0 + e * (W + 0.9) / 2, z0 - H / 2 + 0.4), (1.05, 0.03, 0.85), balcony, "rail"))
+            parts.append(box((xf + n * 1.08, y0, z0 - H / 2 + 0.84), (0.06, W + 0.95, 0.05), balcony, "handrail"))
+    o = joined(parts, "windows")
     a = o.modifiers.new("cols", "ARRAY"); a.count = cols; a.use_relative_offset = False; a.use_constant_offset = True
     a.constant_offset_displace = (0, dx, 0)
     b = o.modifiers.new("rows", "ARRAY"); b.count = rows; b.use_relative_offset = False; b.use_constant_offset = True
     b.constant_offset_displace = (0, 0, dz)
     return o
 
+SHOP_SIGNS = ["shop_bread", "shop_pharm", "shop_sweet", "shop_book", "shop_fruit", "shop_barber", "shop_mobile", "shop_cafe",
+              "shop_nuts", "shop_clean", "shop_kebab"]
+_sign_i = [0]; _plate_i = [0]
 def storefront(xf, n, yc, w, awning_col, glass, fmat):
-    """ground floor: big shop windows, a door, an awning (no signs)"""
-    box((xf + n * 0.04, yc, 1.45), (0.05, w - 1.4, 2.5), glass, "shopglass")
-    box((xf + n * 0.08, yc, 0.15), (0.12, w - 1.3, 0.3), fmat, "shopbase")
-    box((xf + n * 0.08, yc, 2.75), (0.14, w - 1.3, 0.14), fmat, "shoptop")
-    for k in range(1, 4): box((xf + n * 0.08, yc - (w - 1.4) / 2 + k * (w - 1.4) / 4, 1.45), (0.1, 0.08, 2.6), fmat, "shopmull")
+    """ground floor: the building's entrance door with its number, then a shop with a Persian sign board, glass,
+    a half-rolled steel shutter (کرکره) and an awning"""
+    ed = yc - n * (w / 2 - 0.9)                                   # entrance at one end
+    DOOR = material("entrance", random.choice([(0.18, 0.2, 0.22, 1), (0.35, 0.22, 0.12, 1), (0.1, 0.25, 0.3, 1)]), 0.45, 0.2, 0.6)
+    box((xf + n * 0.05, ed, 1.15), (0.08, 1.1, 2.3), DOOR, "entrance", 0.01)
+    box((xf + n * 0.1, ed, 1.6), (0.03, 0.8, 0.9), glass, "entrglass")
+    box((xf + n * 0.08, ed, 2.42), (0.12, 1.4, 0.14), fmat, "entrtop")
+    box((xf + n * 0.22, ed, 2.62), (0.4, 1.6, 0.06), fmat, "canopy")
+    img_plane(f"plate_{_plate_i[0] % 12}", (xf + n * 0.11, ed + n * 0.85, 2.05), (n, 0, 0), 0.3, 0.2); _plate_i[0] += 1
+    sw = w - 2.2; sc_ = yc + n * 1.0                               # the shop
+    box((xf + n * 0.04, sc_, 1.3), (0.05, sw - 0.3, 2.2), glass, "shopglass")
+    box((xf + n * 0.08, sc_, 0.15), (0.12, sw - 0.2, 0.3), fmat, "shopbase")
+    for k in range(1, 3): box((xf + n * 0.08, sc_ - (sw - 0.3) / 2 + k * (sw - 0.3) / 3, 1.3), (0.1, 0.08, 2.3), fmat, "shopmull")
+    SHUT = ridged_material("shutter", (0.62, 0.64, 0.66, 1))
+    drop = random.choice([0.35, 0.6, 0.9])
+    box((xf + n * 0.14, sc_, 2.7 - drop / 2), (0.06, sw - 0.1, drop), SHUT, "shutter")
+    box((xf + n * 0.2, sc_, 2.78), (0.3, sw, 0.26), SHUT, "shutterbox")
+    img_plane(SHOP_SIGNS[_sign_i[0] % len(SHOP_SIGNS)], (xf + n * 0.13, sc_, 3.85), (n, 0, 0), min(sw, 4.4), min(sw, 4.4) * 0.225,
+              emit=0.15); _sign_i[0] += 1
+    box((xf + n * 0.07, sc_, 3.85), (0.1, min(sw, 4.4) + 0.12, min(sw, 4.4) * 0.225 + 0.12), fmat, "signframe")
     aw = material("awning", awning_col, 0.8, 0)
-    o = box((xf + n * 0.75, yc, 3.05), (1.5, w - 1.2, 0.06), aw, "awning")
-    o.rotation_euler = (0, n * math.radians(16), 0)
-    box((xf + n * 1.5, yc, 2.82), (0.03, w - 1.2, 0.3), aw, "valance")
+    o = box((xf + n * 0.6, sc_, 3.08), (1.2, sw, 0.05), aw, "awning")
+    o.rotation_euler = (0, n * math.radians(14), 0)
+
+def facade_material():
+    k = random.random()
+    if k < 0.4:   # yellow-brown Iranian facade brick (آجر نما)
+        c = random.choice([(0.72, 0.5, 0.3, 1), (0.78, 0.58, 0.36, 1), (0.66, 0.42, 0.26, 1)])
+        return tex_material("brick", c, tuple(x * 0.9 for x in c[:3]) + (1,), (0.85, 0.82, 0.75, 1)), \
+               material("stonetrim", (0.88, 0.84, 0.74, 1), 0.7, 0)
+    if k < 0.8:   # travertine / stone slabs (سنگ تراورتن)
+        c = random.choice([(0.88, 0.83, 0.71, 1), (0.84, 0.78, 0.66, 1), (0.9, 0.88, 0.82, 1)])
+        return tex_material("stone", c, tuple(x * 0.95 for x in c[:3]) + (1,), tuple(x * 0.82 for x in c[:3]) + (1,),
+                            scale=1.0, bw=0.6, rh=0.4, msize=0.008, rough=0.6), \
+               material("darktrim", random.choice([(0.35, 0.3, 0.26, 1), (0.6, 0.55, 0.48, 1)]), 0.6, 0)
+    c = random.choice([(0.72, 0.72, 0.7, 1), (0.8, 0.76, 0.68, 1)])          # cement render, a little worn
+    return material("cement", c, 0.9, 0), material("trim", tuple(min(1, x * 1.12) for x in c[:3]) + (1,), 0.7, 0)
 
 def building(xs, sgn, y, w_, h, wall_col, shop_y=None):
     n = -sgn                                    # outward normal of the facade (toward the street)
     yc = y + w_ / 2; ww = w_ - 0.3
-    WALL = material("wall", wall_col, 0.85, 0)
-    TRIM = material("trim", tuple(min(1, c * 1.18) for c in wall_col[:3]) + (1,), 0.7, 0)
-    FR = material("winframe", random.choice([(0.92, 0.92, 0.9, 1), (0.15, 0.15, 0.16, 1), (0.35, 0.22, 0.12, 1)]), 0.5, 0.1)
+    WALL, TRIM = facade_material()
+    FR = material("winframe", random.choice([(0.92, 0.92, 0.9, 1), (0.55, 0.56, 0.58, 1), (0.35, 0.22, 0.12, 1)]), 0.4, 0.1, 0.3)
     GLASS = material("winglass", (0.06, 0.09, 0.13, 1), 0.04, 1.0, 0.3)
-    RAIL = material("rail", (0.75, 0.85, 0.9, 1), 0.05, 0.3, trans=0.85)
+    RAIL = material("rail", (0.12, 0.12, 0.13, 1), 0.4, 0.1, 0.7)
+    GR = material("grille", random.choice([(0.15, 0.15, 0.16, 1), (0.85, 0.85, 0.83, 1)]), 0.45, 0, 0.6)
     is_shop = shop_y is not None and sgn < 0 and y + 1.5 < shop_y < y + w_ - 1.5
     SH = 3.4
     if is_shop:
@@ -190,29 +333,16 @@ def building(xs, sgn, y, w_, h, wall_col, shop_y=None):
         for e in (-1, 1): box((xs - 3, yc + e * (ww / 2 - 0.15), SH / 2), (6, 0.3, SH), WALL, "bldg")
     else:
         box((xs + sgn * 6, yc, h / 2), (12, ww, h), WALL, "bldg")
-    # pilasters at the corners, a band over the ground floor, a cornice on top
     for e in (-1, 1): box((xs + n * 0.06, yc + e * (ww / 2 - 0.2), h / 2), (0.14, 0.4, h), TRIM, "pilaster")
     box((xs + n * 0.1, yc, SH + 0.1), (0.2, ww, 0.25), TRIM, "band")
     box((xs + n * 0.15, yc, h - 0.15), (0.32, ww + 0.1, 0.3), TRIM, "cornice")
-    box((xs + sgn * 6, yc, h + 0.4), (12.1, ww, 0.8), WALL, "parapet") if h > 9 else None
-    if h <= 9:                                                              # a pitched roof on low houses
-        ROOF = material("rooftiles", (0.45, 0.16, 0.08, 1), 0.7, 0)
-        me = bpy.data.meshes.new("roof"); bm = bmesh.new()
-        x0, x1 = xs - 0.4 * sgn * -1 * -1, xs + sgn * 12.3
-        lo, hi = min(xs + n * 0.4, x1), max(xs + n * 0.4, x1); mid = (lo + hi) / 2
-        vs = []
-        for yy in (yc - ww / 2 - 0.3, yc + ww / 2 + 0.3):
-            vs.append([bm.verts.new((lo, yy, h)), bm.verts.new((mid, yy, h + 3.2)), bm.verts.new((hi, yy, h))])
-        bm.faces.new(vs[0][::-1]); bm.faces.new(vs[1])
-        for i in range(3):
-            j = (i + 1) % 3; bm.faces.new((vs[0][i], vs[0][j], vs[1][j], vs[1][i]))
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
-        _link(bpy.data.objects.new("roof", me)); me.materials.append(ROOF)
-    # upper floor windows
+    for e in (-1, 1): box((xs + sgn * 6, yc + e * (ww / 2 - 0.1), h + 0.45), (12, 0.2, 0.9), TRIM, "parapet")   # flat roof, low wall
+    box((xs + sgn * 0.1, yc, h + 0.45), (0.2, ww, 0.9), TRIM, "parapet"); box((xs + sgn * 11.9, yc, h + 0.45), (0.2, ww, 0.9), TRIM, "parapet")
+    rooftop(xs + sgn * 6, yc, 10, ww - 1, h, random.Random(int(y * 10) + int(xs)))
     cols = max(1, int((ww - 1.0) // 2.4)); rows = max(1, int((h - SH - 1.2) // 3.2))
     y0 = yc - (cols - 1) * 2.4 / 2
-    bal = RAIL if random.random() < 0.45 else None
-    window_grid(xs, n, y0, cols, SH + 1.9, rows, wmat=WALL, fmat=FR, smat=TRIM, glass=GLASS, balcony=bal)
+    bal = random.choice([None, RAIL, "wall"]) if random.random() < 0.6 else None
+    window_grid(xs, n, y0, cols, SH + 1.9, rows, wmat=WALL, fmat=FR, smat=TRIM, glass=GLASS, balcony=bal, grille=GR)
     if not is_shop:
         storefront(xs, n, yc, ww, random.choice([(0.6, 0.1, 0.08, 1), (0.1, 0.35, 0.2, 1), (0.12, 0.2, 0.45, 1),
                                                 (0.75, 0.55, 0.15, 1), (0.25, 0.25, 0.27, 1)]), GLASS, FR)
@@ -250,8 +380,7 @@ def build(seed=4, shop_y=None):
     for xs, sgn in ((-3.0, -1), (23.5, 1)):
         y = Y0
         while y < Y1:
-            w_ = random.uniform(7, 12); h = random.choice([8, 12, 15, 18, 21]) + 0.0
-            if h == 8: h = 7.0
+            w_ = random.uniform(7, 12); h = random.choice([10.5, 13.5, 16.5, 16.5, 19.5])
             is_shop = building(xs, sgn, y, w_, h, random.choice(COLS), shop_y)
             if is_shop:
                 yc = y + w_ / 2; ww = w_ - 0.3; SH = 3.4
@@ -300,6 +429,9 @@ def build(seed=4, shop_y=None):
                 for e in (d0, d1): box((xs - 0.05, e, 1.2), (0.15, 0.08, 2.4), FR)
                 aw = material("awning", (0.75, 0.1, 0.08, 1), 0.8, 0)
                 a = box((xs + 0.75, yc, 3.3), (1.5, ww - 1.2, 0.06), aw, "awning"); a.rotation_euler = (0, math.radians(16), 0)
+                img_plane("shop_super", (xs + 0.13, yc, 3.98), (1, 0, 0), min(ww - 1.0, 5.0), min(ww - 1.0, 5.0) * 0.225, emit=0.2)
+                box((xs + 0.07, yc, 3.98), (0.1, min(ww - 1.0, 5.0) + 0.12, min(ww - 1.0, 5.0) * 0.225 + 0.12), FR, "signframe")
+                box((xs + 0.2, yc, 3.55), (0.3, ww - 0.8, 0.26), ridged_material("shutter", (0.62, 0.64, 0.66, 1)), "shutterbox")
                 for k in range(3):                                                              # shelves with goods
                     sy = y0_ + 0.8 + k * (y1_ - y0_ - 1.6) / 2
                     box((xs - 5.5, sy, 1.0), (0.6, 1.6, 2.0), material("shelf", (0.55, 0.38, 0.2, 1), 0.6, 0))
@@ -310,21 +442,32 @@ def build(seed=4, shop_y=None):
                 bpy.ops.object.light_add(type="AREA", location=(xs - 3, yc, SH - 0.15)); L = bpy.context.object
                 L.data.energy, L.data.size, L.data.color = 350, 3, (1.0, 0.88, 0.7)
             y += w_
+    WATER = material("jubwater", (0.05, 0.07, 0.07, 1), 0.05, 0.6)
+    CONC = material("jubconc", (0.6, 0.59, 0.56, 1), 0.9, 0)
+    box((2.8, (Y0 + Y1) / 2, -0.02), (0.36, Y1 - Y0, 0.02), WATER, "jube")                 # جوی آب along the kerb
+    for e in (2.58, 3.02): box((e, (Y0 + Y1) / 2, 0.015), (0.08, Y1 - Y0, 0.06), CONC, "jubeedge")
+    for y in range(Y0 + 8, Y1, 18): box((2.8, y, 0.03), (0.42, 1.2, 0.06), CONC, "jubebridge")   # little slabs to cross it
+    for (yy, fn) in ((-9.0, "street_main"), (16.0, "street_alley")):
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.04, depth=2.9, location=(2.45, yy, 1.45)); bpy.context.object.data.materials.append(POLE)
+        img_plane(fn, (2.49, yy, 2.62), (1, 0, 0), 0.9, 0.3); img_plane(fn, (2.41, yy, 2.62), (-1, 0, 0), 0.9, 0.3)
+    BARK = material("bark_plane", (0.55, 0.5, 0.42, 1), 0.85, 0)                         # pale plane-tree (چنار) bark
     for y in range(Y0 + 4, Y1, 12):                                           # lamps and trees on Ash's side
         bpy.ops.mesh.primitive_cylinder_add(radius=0.07, depth=5, location=(2.6, y, 2.5)); bpy.context.object.data.materials.append(POLE)
         box((2.25, y, 5.0), (0.8, 0.08, 0.08), POLE, bevel=0.02)
         box((1.85, y, 4.92), (0.45, 0.22, 0.1), material("lamp", (1, 0.95, 0.8, 1), 0.3, 0), bevel=0.03)
         ty = y + 6
-        bpy.ops.mesh.primitive_cylinder_add(radius=0.11, depth=2.8, location=(2.4, ty, 1.4)); bpy.context.object.data.materials.append(BARK)
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.16, depth=4.0, location=(2.35, ty, 2.0)); bpy.context.object.data.materials.append(BARK)
         for k in range(4):                                                    # a leafy crown of several blobs
-            bpy.ops.mesh.primitive_ico_sphere_add(radius=random.uniform(0.8, 1.1), subdivisions=3,
-                                                  location=(2.4 + random.uniform(-0.5, 0.5), ty + random.uniform(-0.5, 0.5), 3.3 + random.uniform(-0.2, 0.6)))
+            bpy.ops.mesh.primitive_ico_sphere_add(radius=random.uniform(1.0, 1.4), subdivisions=3,
+                                                  location=(2.3 + random.uniform(-0.7, 0.7), ty + random.uniform(-0.9, 0.9), 4.4 + random.uniform(-0.3, 1.0)))
             t_ = bpy.context.object; t_.data.materials.append(LEAF); bpy.ops.object.shade_smooth()
             d = t_.modifiers.new("d", "DISPLACE"); tx = bpy.data.textures.new("leafn", "CLOUDS"); tx.noise_scale = 0.4; d.texture = tx; d.strength = 0.25
-    CARCOL = [(0.6, 0.05, 0.05, 1), (0.85, 0.85, 0.85, 1), (0.1, 0.25, 0.45, 1), (0.15, 0.15, 0.15, 1), (0.55, 0.57, 0.6, 1),
-              (0.9, 0.9, 0.92, 1)]
+    CARCOL = [(0.9, 0.9, 0.92, 1), (0.9, 0.9, 0.92, 1), (0.88, 0.88, 0.86, 1), (0.55, 0.57, 0.6, 1), (0.12, 0.12, 0.13, 1),
+              (0.45, 0.08, 0.06, 1), (0.2, 0.28, 0.4, 1)]
+    TAXI = (0.95, 0.72, 0.05, 1)
     for i, y in enumerate(range(Y0 + 7, Y1, 13)):
-        car(4.4, y + random.uniform(-2, 2), random.choice(CARCOL), random.choice(list(CAR_TYPES)), flip=False, seed=i)
+        car(4.4, y + random.uniform(-2, 2), TAXI if i == 2 else random.choice(CARCOL), random.choice(list(CAR_TYPES)), flip=False, seed=i,
+            taxi=(i == 2))
     for i, y in enumerate(range(Y0 + 2, Y1, 17)):
         car(16.0, y, random.choice(CARCOL), random.choice(list(CAR_TYPES)), flip=True, seed=i)
 
@@ -356,8 +499,8 @@ def skyline(seed=7, keep=(-16, 32, -64, 28)):
         nt.links.new(cb.outputs[0], br.inputs["Vector"]); nt.links.new(br.outputs["Color"], bs.inputs["Base Color"])
         br.inputs["Mortar Size"].default_value = 0.22
         return m
-    MATS = [winmat(c) for c in [(0.75, 0.62, 0.48, 1), (0.62, 0.42, 0.33, 1), (0.82, 0.8, 0.74, 1), (0.55, 0.6, 0.62, 1),
-                                 (0.85, 0.75, 0.6, 1), (0.7, 0.55, 0.42, 1)]]
+    MATS = [winmat(c) for c in [(0.78, 0.6, 0.4, 1), (0.7, 0.5, 0.32, 1), (0.88, 0.83, 0.71, 1), (0.84, 0.78, 0.66, 1),
+                                 (0.9, 0.88, 0.82, 1), (0.74, 0.72, 0.68, 1)]]
     ROOF = material("roof_far", (0.35, 0.33, 0.31, 1), 0.8, 0)
     LEAF = material("leaf_far", (0.13, 0.33, 0.1, 1), 0.85, 0)
     for bx in range(-260, 280, 52):
@@ -376,3 +519,35 @@ def skyline(seed=7, keep=(-16, 32, -64, 28)):
                     c = (bx - 10 + i * 20, by - 10 + j * 20, h / 2)
                     box(c, (w, d, h), random.choice(MATS), "far")
                     box((c[0], c[1], h + 0.25), (w + 0.4, d + 0.4, 0.5), ROOF, "farroof")
+                    rooftop(c[0], c[1], w, d, h + 0.5, random.Random(bx * 1000 + by * 7 + i * 2 + j))
+    mountains()
+
+def mountains():
+    """a snowy mountain range on the northern horizon (like the mountains above many Iranian cities)"""
+    me = bpy.data.meshes.new("mountains"); bm = bmesh.new()
+    NX, NY = 120, 24; X0, X1, Y0_, Y1_ = -2200, 2200, 1150, 1700
+    rnd = random.Random(3); ph = [rnd.uniform(0, 6.3) for _ in range(6)]
+    grid = []
+    for j in range(NY + 1):
+        row = []
+        for i in range(NX + 1):
+            x = X0 + (X1 - X0) * i / NX; yy = Y0_ + (Y1_ - Y0_) * j / NY; v = j / NY
+            ridge = (0.55 + 0.25 * math.sin(x / 310 + ph[0]) + 0.15 * math.sin(x / 97 + ph[1]) + 0.08 * math.sin(x / 41 + ph[2]))
+            z = 430 * ridge * math.sin(math.pi * min(1, v * 1.3)) ** 0.8 + 18 * math.sin(x / 23 + yy / 31 + ph[3]) * v - 20
+            row.append(bm.verts.new((x, yy, z)))
+        grid.append(row)
+    for j in range(NY):
+        for i in range(NX): bm.faces.new((grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]))
+    bm.to_mesh(me); bm.free(); o = _link(bpy.data.objects.new("mountains", me))
+    for p_ in me.polygons: p_.use_smooth = True
+    m = bpy.data.materials.new("mountain"); m.use_nodes = True; nt = m.node_tree; bs = nt.nodes["Principled BSDF"]
+    bs.inputs["Roughness"].default_value = 0.9
+    geo = nt.nodes.new("ShaderNodeNewGeometry"); sp = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(geo.outputs["Position"], sp.inputs[0])
+    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 0.02; nt.links.new(geo.outputs["Position"], nz.inputs["Vector"])
+    mp = nt.nodes.new("ShaderNodeMath"); mp.operation = "MULTIPLY_ADD"; mp.inputs[1].default_value = 90; nt.links.new(nz.outputs["Fac"], mp.inputs[0])
+    nt.links.new(sp.outputs["Z"], mp.inputs[2])
+    ramp = nt.nodes.new("ShaderNodeMapRange"); ramp.inputs["From Min"].default_value = 250; ramp.inputs["From Max"].default_value = 300
+    nt.links.new(mp.outputs[0], ramp.inputs["Value"])
+    mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.inputs[6].default_value = (0.38, 0.36, 0.38, 1); mix.inputs[7].default_value = (0.92, 0.94, 0.98, 1)
+    nt.links.new(ramp.outputs[0], mix.inputs[0]); nt.links.new(mix.outputs[2], bs.inputs["Base Color"])
+    me.materials.append(m)
