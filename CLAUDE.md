@@ -30,6 +30,13 @@
   on that computer, or the computer attached to the chat with Remote Control. Ask for his first story when he comes back to it.
 
 ## Rules the user set
+- **VOICES = THE USER RECORDS THEM (the user, 9 Dec 2026, permanent, every chat, every film — «صداها رو بده خودم با احساس و
+  بهتر ظبط کنم هر نفر یک سطر هیچ وقت یادت نره به همه بگو»).** Claude does NOT generate character speech with ElevenLabs
+  any more (this overrides the 27-voice / PERSIAN LOCK / «بدل» generated-voice rules below, which now apply only if the user
+  explicitly asks for a generated voice again). For every film give the user the dialogue: **one copyable block per
+  speaker, all of that speaker's lines on ONE line, in story order**, each line with English delivery tags in brackets
+  (e.g. `[whispers] [scared]`) and separated by ` | `. Build the film without voices (or with placeholder timings) and
+  use his recordings as they are when they arrive (cut, loudnorm, fit captions + lips). Sound effects still come from ElevenLabs.
 - No hijab on anyone. No flags, emblems, logos or anything that ties a shot to a real place.
 - The story never depends on the audience; a film may end with one question to the viewer.
 - **Human voices: the user records them himself (rule since 2026-11-30, to save ElevenLabs credits).**
