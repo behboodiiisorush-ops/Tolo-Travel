@@ -42,7 +42,15 @@ class Character:
         S = self.seg
         for sd in ("Left", "Right"):
             S("body", sd + "Arm", sd + "ForeArm", 1.15); S("body", sd + "ForeArm", sd + "Hand", 0.95)
-            self.ball("body", sd + "Hand", 1.35)
+            if spec.get("detail"):                     # a palm and real fingers (thumb + 3, the Mixamo rig)
+                self.fam("hands", sk); hb = self.fams["hands"]; hb.resolution = 0.008; hb.render_resolution = 0.004
+                S("hands", sd + "Hand", sd + "HandMiddle1", 0.62); S("hands", sd + "Hand", sd + "HandIndex1", 0.55)
+                S("hands", sd + "Hand", sd + "HandRing1", 0.55)
+                for f in ("Thumb", "Index", "Middle", "Ring"):
+                    for k in (1, 2, 3):
+                        S("hands", sd + "Hand" + f + str(k), sd + "Hand" + f + str(k + 1), 0.2 if f != "Thumb" else 0.23)
+            else:
+                self.ball("body", sd + "Hand", 1.35)
             S("body", sd + "UpLeg", sd + "Leg", 1.3); S("body", sd + "Leg", sd + "Foot", 1.0)
             S("body", sd + "Shoulder", sd + "Arm", 1.35); S("body", "Hips", sd + "UpLeg", 1.42)
         for a, b, r in [("Hips", "Spine1", 1.6), ("Spine1", "Spine2", 1.9), ("Spine2", "Neck", 1.55), ("Neck", "Head", 1.6)]:
@@ -144,6 +152,17 @@ class Character:
             on(_sphere(0.022, K, "pupil"), (sx * 0.056, 0.03, 0.16), (1, 1.2, 0.5))
             on(_sphere(0.006, W, "glint"), (sx * 0.05, 0.042, 0.171))
             on(_sphere(0.035, hm if sp.get("hair") != "bald" else K, "brow"), (sx * 0.06, 0.115, 0.13), (1.4, 0.24, 0.4), (0, 0, 0))
+        if sp.get("detail"):
+            on(_sphere(0.028, self.skin, "nose"), (0, -0.012, 0.158), (0.75, 1.0, 0.8))
+            for sx in (-1, 1):
+                on(_sphere(0.034, self.skin, "ear"), (sx * 0.158, 0.005, 0.0), (0.38, 1.15, 0.75))
+                lid = on(_sphere(0.047, self.skin, "lid"), (sx * 0.058, 0.035, 0.137), (1.06, 1.3, 0.6))
+                self.lids = getattr(self, "lids", []) + [(lid, sx)]
+                on(_sphere(0.024, mat("blush", tuple(min(1, c * 1.25) for c in sp["skin"][:3]) + (1,), 0.5), "cheek"),
+                   (sx * 0.085, -0.035, 0.118), (1.2, 0.8, 0.4))
+                tear = on(_sphere(0.008, mat("tear", (0.6, 0.85, 1.0, 1), 0.02, 0.8), "tear"), (sx * 0.06, -0.01, 0.15), (0.8, 1.3, 0.8))
+                self.tears = getattr(self, "tears", []) + [(tear, sx)]
+            on(_sphere(0.03, mat("teeth", (0.97, 0.96, 0.92, 1), 0.3, 0.3), "teeth"), (0, -0.05, 0.141), (1.3, 0.25, 0.35))
         self.mouth = on(_sphere(0.045, mat("mouth", (0.12, 0.01, 0.01, 1), 0.5), "mouth"), (0, -0.062, 0.135), (1.15, 0.3, 0.45))
         bpy.ops.mesh.primitive_torus_add(major_radius=0.05, minor_radius=0.012, major_segments=40, minor_segments=10)
         self.lips = L = bpy.context.object; bpy.ops.object.shade_smooth()
@@ -191,7 +210,7 @@ class Character:
 
     def all_objects(self):
         obs = [bpy.data.objects[self.name + k] for k in self.fams] + [self.HEAD] + [o for _, o, _, _ in self.chest]
-        return obs + [o for o in self.face if o.name.startswith(("hair", "fringe", "beard", "brim", "hood"))]
+        return obs + [o for o in self.face if o.name.startswith(("hair", "fringe", "beard", "brim", "hood", "nose", "ear", "lid", "cheek"))]
     def freeze(self, on=True):
         if not hasattr(self, "_orig"):
             self._orig = {o.name: [s_.material for s_ in o.material_slots] for o in self.all_objects()}
@@ -222,6 +241,22 @@ class Character:
         for _, o, loc, sc in self.chest:
             o.matrix_world = Matrix.Translation(base + cm @ Vector(loc)) @ cm.to_4x4() @ Matrix.Diagonal((*sc, 1))
         self.mouth.scale = (1.15, 0.2 + 0.55 * mouth, 0.45); self.lips.scale = (1.1, 0.3 + 0.7 * mouth, 1)
+        if getattr(self, "lids", None):                 # detailed face: eyelids close, brows and tears show feelings
+            ex = getattr(self, "expr", {})
+            wor, cry, tt = ex.get("worry", 0.0), ex.get("cry", 0.0), ex.get("t", 0.0)
+            shut = max(1 - blink, ex.get("squint", 0.0))
+            for lid, sx in self.lids:
+                lid.location.y = 0.035 + 0.05 * (1 - shut) - 0.004 * wor; lid.scale.y = 1.3 * (0.35 + 0.65 * shut)
+                lid.location.y = 0.035 + (0.032 * (1 - shut)); lid.location.z = 0.137 - 0.012 * (1 - shut)
+            for o in self.face:
+                if o.name.startswith("brow"):
+                    sx = 1 if o.location.x > 0 else -1
+                    o.rotation_euler = (0, 0, -sx * 0.45 * wor); o.location.y = 0.115 + 0.012 * wor
+            for tear, sx in getattr(self, "tears", []):
+                ph = (tt * 0.6 + (0.5 if sx > 0 else 0.0)) % 1.0
+                tear.hide_render = cry < 0.5
+                tear.location = (sx * 0.06, -0.01 - 0.09 * ph, 0.15 - 0.03 * ph)
+            return
         for o in self.face:
             if o.name.startswith("eye"): o.scale.y = 1.25 * blink
             elif o.name.startswith("pupil"): o.scale.y = 1.2 * blink
