@@ -26,6 +26,10 @@
 ## Rules the user set
 - No hijab on anyone. No flags, emblems, logos or anything that ties a shot to a real place.
 - The story never depends on the audience; a film may end with one question to the viewer.
+- **9 Dec — permanent, all chats («صداها رو بده خودم با احساس و بهتر ظبط کنم هر نفر یک سطر هیچ وقت یادت نره به همه بگو»):**
+  never generate character voices. For every film give the user one copyable block per speaker: all of that speaker's
+  lines on ONE line in story order, English delivery tags in brackets, lines separated by " | ". Build without voices,
+  then use his recording as it is. Sound effects still come from ElevenLabs. Overrides the 27-voice / PERSIAN LOCK rules.
 - **8 Dec (again, «سایه‌ها»): «صداهارو خودم میسازم ... تو فقط متن های با هیجان بده جاهایی ک لازمه».** The user records
   every voice himself again — this overrides the generated-voice rules below (ElevenLabs is for sound effects only).
   Give him the lines with the excitement as English tags, build the film without voices, add his takes when they arrive.
