@@ -62,6 +62,8 @@ for i, (sc, s) in enumerate(zip(story["scenes"], scenes)):
         put(fx, E["option"], T0 + .17 * d, .45); put(fx, E["ding"], T0 + .17 * d + .35, .55)
         put(fx, E["option"], T0 + .48 * d, .45); put(fx, E["card"], T0 + .68 * d, .4); put(fx, E["option"], T0 + .76 * d, .45)
     if ty == "plan": put(fx, E["progress"], T0 + .2 * d, .45); put(fx, E["confetti"], T0 + .87 * d, .5)
+    if ty == "dont": put(fx, E["wrong"], T0 + .3, .5); put(fx, E["vs"], T0 + .5 * d, .55); put(fx, E["vs"], T0 + .72 * d, .55)
+    if ty == "patience": put(fx, E["card"], T0 + .5 * d, .4); put(fx, E["progress"], T0 + .75 * d, .5); put(fx, E["ding"], T0 + d - .6, .45)
     if ty == "cta": put(fx, E["wrong"], T0 + .3 * d, .5); put(fx, E["ding"], T0 + .45 * d, .6); put(fx, E["rocket"], T0 + .78 * d, .8); put(fx, E["confetti"], T0 + .8 * d, .5)
     if ty == "outro": put(fx, E["card"], T0 + .1, .4); put(fx, E["comment"], T0 + .9, .6)
 mus = load(sorted(glob.glob(f"{RAW}/music_*.mp3"))[0], "loudnorm=I=-20:TP=-3")

@@ -4,20 +4,86 @@
   "sub": "شورت یا ویدیوی بلند؟",
   "logo": "assets/agetobudi_logo.png",
   "stats_img": "assets/stats_card.png",
-  "channel": {"name": "Agetobudi", "handle": "@agetobudi1", "tagline": "داستان‌های POV", "start": ""},
-  "stats": {"subs": 1300, "views": 227994, "hours": 2061, "shorts": 21, "period": "۲۸ روز · تا ۲۷ نوامبر"},
-  "voice": {"provider": "elevenlabs", "voice_id": "btWlswzMAoBbSI0PWhbz", "name": "Meisam", "model": "eleven_v4"},
+  "channel": {
+    "name": "Agetobudi",
+    "handle": "@agetobudi1",
+    "tagline": "داستان‌های POV",
+    "start": ""
+  },
+  "stats": {
+    "subs": 1300,
+    "views": 227994,
+    "hours": 2061,
+    "shorts": 21,
+    "period": "۲۸ روز · تا ۲۷ نوامبر"
+  },
+  "voice": {
+    "provider": "elevenlabs",
+    "voice_id": "btWlswzMAoBbSI0PWhbz",
+    "name": "Meisam",
+    "model": "eleven_v4"
+  },
   "elevenlabs_flow": "y4pX7JYTF58ImJyFEuyB",
   "scenes": [
-    {"type": "hook",         "accent": "#ffb020", "say": "[excited] می‌خوای از یوتیوب درآمد دلاری داشته باشی؟ [dramatically] پس همین الان شروع کن!"},
-    {"type": "channel",      "accent": "#ff3b4f", "say": "[excited] این کانال، کمتر از یک ماه پیش، از صفر شروع شد."},
-    {"type": "stats",        "accent": "#22e07a", "say": "[excited] فقط با بیست و یک تا شورت… هزار و سیصد سابسکرایبر! [dramatically] و بیشتر از دویست و بیست هزار بازدید!"},
-    {"type": "versus",       "accent": "#b06bff", "say": "[curious] ولی درآمد یوتیوب از کجا میاد؟ دو راه داره: شورت… و ویدیوی بلند."},
-    {"type": "shorts_money", "accent": "#3b8bff", "say": "[serious] شورت‌ها خیلی سریع دیده می‌شن، ولی درآمدشون کمه… معمولاً چند سنت برای هر هزار بازدید."},
-    {"type": "long_money",   "accent": "#ff8a1a", "say": "[excited] ویدیوی بلند درآمد خیلی بیشتری داره… گاهی چند دلار برای هر هزار بازدید!"},
-    {"type": "requirements", "accent": "#22d3c5", "say": "[serious] برای کسب درآمد، هزار سابسکرایبر لازمه… و یا چهار هزار ساعت تماشای ویدیوی بلند، یا ده میلیون بازدید شورت."},
-    {"type": "plan",         "accent": "#ffd24a", "say": "[excited] پس نقشه اینه: اول با شورت مخاطب جذب کن… [dramatically] بعد با ویدیوی بلند پول دربیار!"},
-    {"type": "cta",          "accent": "#ff3b4f", "say": "[dramatically] بهترین زمان برای شروع، دیروز بود… [excited] دومین زمان خوب، همین امروزه! [shouting] همین الان شروع کن!"},
-    {"type": "outro",        "accent": "#b06bff", "say": "[excited] تو اولین ویدیوت رو کی می‌سازی؟ تو کامنت بنویس!"}
+    {
+      "type": "hook",
+      "accent": "#ffb020",
+      "say": "[excited] می‌خوای از یوتیوب درآمد دلاری داشته باشی؟ [dramatically] پس همین الان شروع کن!"
+    },
+    {
+      "type": "channel",
+      "accent": "#ff3b4f",
+      "say": "[excited] این کانال، کمتر از یک ماه پیش، از صفر شروع شد."
+    },
+    {
+      "type": "stats",
+      "accent": "#22e07a",
+      "say": "[excited] فقط با بیست و یک تا شورت… هزار و سیصد سابسکرایبر! [dramatically] و بیشتر از دویست و بیست هزار بازدید!"
+    },
+    {
+      "type": "versus",
+      "accent": "#b06bff",
+      "say": "[curious] ولی درآمد یوتیوب از کجا میاد؟ دو راه داره: شورت… و ویدیوی بلند."
+    },
+    {
+      "type": "shorts_money",
+      "accent": "#3b8bff",
+      "say": "[serious] شورت‌ها خیلی سریع دیده می‌شن، ولی درآمدشون کمه… معمولاً چند سنت برای هر هزار بازدید."
+    },
+    {
+      "type": "long_money",
+      "accent": "#ff8a1a",
+      "say": "[excited] ویدیوی بلند درآمد خیلی بیشتری داره… گاهی چند دلار برای هر هزار بازدید!"
+    },
+    {
+      "type": "requirements",
+      "accent": "#22d3c5",
+      "say": "[serious] برای کسب درآمد، هزار سابسکرایبر لازمه… و یا چهار هزار ساعت تماشای ویدیوی بلند، یا ده میلیون بازدید شورت."
+    },
+    {
+      "type": "plan",
+      "accent": "#ffd24a",
+      "say": "[excited] پس نقشه اینه: اول با شورت مخاطب جذب کن… [dramatically] بعد با ویدیوی بلند پول دربیار!"
+    },
+    {
+      "type": "dont",
+      "accent": "#ff3b4f",
+      "say": "[serious] یه نکته‌ی خیلی مهم: اگه وسط راه ویو و لایک کم گرفتی… [dramatically] ویدیوهات رو پاک نکن، و سبکت رو عوض نکن!"
+    },
+    {
+      "type": "patience",
+      "accent": "#22e07a",
+      "say": "[serious] چون یوتیوب گیج می‌شه و نمی‌دونه کانالت رو به کی پیشنهاد بده. [excited] یه مسیر رو دنبال کن… و صبر داشته باش!"
+    },
+    {
+      "type": "cta",
+      "accent": "#ff3b4f",
+      "say": "[dramatically] بهترین زمان برای شروع، دیروز بود… [excited] دومین زمان خوب، همین امروزه! [shouting] همین الان شروع کن!"
+    },
+    {
+      "type": "outro",
+      "accent": "#b06bff",
+      "say": "[excited] تو اولین ویدیوت رو کی می‌سازی؟ تو کامنت بنویس!"
+    }
   ]
 }

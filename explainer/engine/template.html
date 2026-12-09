@@ -259,6 +259,51 @@ R.plan = (el, lt, p, dur) => {
   return {};
 };
 
+R.dont = (el, lt, p, dur) => {
+  // beat 1: a views chart that drops; beat 2: trash can crossed out; beat 3: style switch crossed out
+  let pts=''; for(let i=0;i<=20;i++){ const x=110+i*43, y=620 - 260*Math.exp(-i/5) + (i>12?Math.sin(i)*10:0); pts+=`${i?'L':'M'}${x} ${y} `; }
+  const no = `<svg class="abs" style="left:0;top:0" width="300" height="300" viewBox="0 0 300 300"><circle cx="150" cy="150" r="130" fill="none" stroke="#ff3b4f" stroke-width="26"/><path d="M58 58 L242 242" stroke="#ff3b4f" stroke-width="26" stroke-linecap="round"/></svg>`;
+  H(el, `<div id="d0" class="abs card" style="left:90px;right:90px;top:300px;height:520px">
+           <svg width="900" height="520" viewBox="0 0 900 520" style="position:absolute;left:0;top:0">
+             <path id="dl" d="${pts}" transform="translate(-60,-160)" fill="none" stroke="#ff3b4f" stroke-width="12" stroke-linecap="round" stroke-dasharray="1500" stroke-dashoffset="1500"/></svg>
+           <div class="abs" style="right:40px;top:30px;font-size:54px">ویو و لایک کم؟ 😟</div></div>
+         <div id="d1" class="abs" style="left:110px;top:900px;width:400px;text-align:center"><div style="position:relative;width:300px;height:300px;margin:0 auto">
+           <div style="font-size:200px;line-height:300px">🗑️</div>${no}</div><div style="font-size:64px;color:#ff6b7a">پاک نکن!</div></div>
+         <div id="d2" class="abs" style="left:570px;top:900px;width:400px;text-align:center"><div style="position:relative;width:300px;height:300px;margin:0 auto">
+           <div style="font-size:150px;line-height:300px">🔀</div>${no}</div><div style="font-size:60px;color:#ff6b7a">سبک رو عوض نکن!</div></div>`);
+  const a=lin(lt,0,.4), b=lin(lt,.5*dur,.5*dur+.35), c=lin(lt,.72*dur,.72*dur+.35);
+  $('d0').style.cssText += `;opacity:${a};transform:scale(${(.7+.3*eBack(a))*(1-.08*b)}) translateY(${-b*60}px)`;
+  $('dl').setAttribute('stroke-dashoffset', 1500*(1-eOut(lin(lt,.2,.4*dur))));
+  $('d1').style.cssText += `;opacity:${b};transform:scale(${b>0?1.8-.8*eBack(b):0}) rotate(${Math.sin(lt*7)*3}deg)`;
+  $('d2').style.cssText += `;opacity:${c};transform:scale(${c>0?1.8-.8*eBack(c):0}) rotate(${-Math.sin(lt*7)*3}deg)`;
+  return { shake: (b>0&&b<1? 18*(1-b):0) + (c>0&&c<1? 18*(1-c):0) };
+};
+
+R.patience = (el, lt, p, dur) => {
+  // beat 1: confused algorithm; beat 2: one straight road; beat 3: hourglass + rising chart
+  let q=''; const rq=rnd(4); for(let i=0;i<7;i++){ const ang=i/7*6.28+lt*1.5, rr=210+20*Math.sin(lt*3+i);
+    q+=`<div class="abs" style="left:${540+Math.cos(ang)*rr-30}px;top:${560+Math.sin(ang)*rr-40}px;font-size:${60+rq()*40}px;color:#ffd24a">؟</div>`; }
+  let up=''; for(let i=0;i<=24;i++){ const x=40+i*34, y=330 - 290*Math.pow(i/24,2.2) + Math.sin(i*1.7)*10; up+=`${i?'L':'M'}${x} ${y} `; }
+  H(el, `<div id="pa" class="abs" style="left:0;top:0;width:1080px;height:1000px"><div class="abs" style="left:390px;top:420px;font-size:280px">🤖</div><div id="pq">${q}</div></div>
+         <div id="pb" class="abs center" style="top:330px">
+           <svg width="700" height="520" viewBox="0 0 700 520"><path d="M250 520 L330 0 L370 0 L450 520 Z" fill="#3a3f52"/>
+             ${[0,1,2,3,4,5].map(i=>`<rect x="345" y="${((i*90+lt*160)%540)-20}" width="10" height="44" fill="#ffd24a"/>`).join('')}
+             <path d="M350 30 l-40 60 h80 z" fill="#22e07a"/></svg>
+           <div style="font-size:70px;margin-top:10px">یک مسیر</div></div>
+         <div id="pc" class="abs" style="left:70px;right:70px;top:330px;height:820px">
+           <div class="abs" style="left:20px;top:0;font-size:220px;transform:rotate(${Math.floor(lt*1.2)%2?180:0}deg)">⏳</div>
+           <div class="abs" style="right:10px;top:60px;font-size:90px" ><span class="gold big" style="font-size:120px">صبر</span></div>
+           <div class="abs card" style="left:0;right:0;top:330px;height:420px">
+             <svg width="940" height="420" viewBox="0 0 940 420"><path id="pup" d="${up}" fill="none" stroke="#22e07a" stroke-width="14" stroke-linecap="round" stroke-dasharray="1400" stroke-dashoffset="1400"/></svg>
+             <div class="abs num" style="right:30px;top:20px;font-size:70px;color:#22e07a">↗</div></div></div>`);
+  const a=lin(lt,0,.3), b=lin(lt,.5*dur,.5*dur+.35), c=lin(lt,.75*dur,.75*dur+.35);
+  $('pa').style.cssText += `;opacity:${a*(1-b)};transform:rotate(${Math.sin(lt*5)*4}deg) scale(${1-.3*b})`;
+  $('pb').style.cssText += `;opacity:${b*(1-c)};transform:translateY(${(1-eOut(b))*400}px) scale(${1-.3*c})`;
+  $('pc').style.cssText += `;opacity:${c};transform:scale(${c>0?.7+.3*eBack(c):0})`;
+  $('pup').setAttribute('stroke-dashoffset', 1400*(1-eOut(lin(lt,.78*dur,dur-.2))));
+  return {};
+};
+
 R.cta = (el, lt, p, dur) => {
   H(el, `<div id="c1" class="abs center" style="top:420px"><div class="big" style="font-size:100px">دیروز</div></div>
          <svg id="cx" class="abs" style="left:290px;top:420px" width="500" height="150"><path d="M20 120 L480 30" stroke="#ff3b4f" stroke-width="22" stroke-linecap="round" stroke-dasharray="520" stroke-dashoffset="520"/></svg>
