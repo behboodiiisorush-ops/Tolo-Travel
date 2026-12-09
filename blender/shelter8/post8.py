@@ -56,7 +56,7 @@ def caption(img, st):
             y = int(H * 0.72)
             name, col = SPEAKERS[who]
             rows = text.split("\n")
-            fz = font(int(76 * (0.85 + 0.15 * k)))
+            fz = font(int(60 * (0.85 + 0.15 * k)))
             pill(d, W // 2, y - 105 - 48 * (len(rows) - 1), name, col)
             d.multiline_text((W // 2, y), "\n".join(rows), font=fz, fill=(255, 255, 255), anchor="mm", align="center",
                              direction="rtl", language="fa", stroke_width=9, stroke_fill=(15, 15, 15))
@@ -75,7 +75,7 @@ def card(last, t):
     img = Image.blend(last, Image.new("RGB", last.size, (0, 0, 0)), 0.45 * a)
     d = ImageDraw.Draw(img)
     c = int(255 * a)
-    d.multiline_text((W // 2, 1180), QUESTION, font=font(int(78 * (0.85 + 0.15 * a))), fill=(c, c, c), anchor="mm",
+    d.multiline_text((W // 2, 1180), QUESTION, font=font(int(62 * (0.85 + 0.15 * a))), fill=(c, c, c), anchor="mm",
                      align="center", direction="rtl", language="fa", stroke_width=8, stroke_fill=(0, 0, 0))
     overlay(img, TITLE)
     if t > CARD:
