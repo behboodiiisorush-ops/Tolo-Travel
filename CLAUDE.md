@@ -138,6 +138,11 @@
   Each Short gets its own hook, thumbnail and branding; deliver all three with the long video, labelled «روز ۱/۲/۳», and
   remind the user to set each Short's «Related video» to the long one. It's a trial: the user will judge the results
   after a few days — don't drop the other rules.
+  **Three different hooks (the user, 9 Dec — strategy):** «سه شورت را با سه قلاب متفاوت بساز؛ مثلاً یکی معمایی، یکی
+  ترسناک و یکی احساسی». The three Shorts must not feel alike: one **mystery** hook (a riddle, something unexplained),
+  one **scary** hook (the scream / the creature / the jump), one **emotional** hook (a sister crying, a goodbye, a
+  sacrifice). Pick the scene, the hook sub-line and the thumbnail text of each Short to fit its kind, and name the kind
+  when delivering (e.g. «روز ۱ — معمایی»).
 - Persian captions: Vazirmatn font in `blender/fonts/`, Pillow with raqm.
 - Always give times to the user in Berlin time (Europe/Berlin), not UTC.
 - When a film is finished (final mp4s made), tell the user with a push notification (PushNotification tool,
