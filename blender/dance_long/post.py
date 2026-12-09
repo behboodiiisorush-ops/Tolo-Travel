@@ -189,7 +189,7 @@ def encode(pattern, out, aud=None):
     cmd = ["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", pattern]
     if aud:
         cmd += ["-i", aud, "-c:a", "aac", "-b:a", "192k", "-shortest"]
-    cmd += ["-c:v", "libx264", "-crf", "19", "-preset", "medium", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out]
+    cmd += ["-c:v", "libx264", "-b:v", "10M", "-maxrate", "12M", "-bufsize", "20M", "-preset", "medium", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out]
     subprocess.run(cmd, check=True)
     print(out, flush=True)
 
@@ -277,6 +277,14 @@ def main():
         out = os.path.join(OUT, f"tab_raghs_short_{name}.mp4")
         cliffhanger_end(hooked, dur - 0.1, out, sub="ویدیوی کاملش لینکِ پایینِ صفحه‌ست")
         print(out, flush=True)
+    # YouTube wants a higher bitrate (the user, 10 Dec): re-encode every delivered file at ~10 Mbit/s
+    for fn in os.listdir(OUT):
+        if fn.startswith("tab_raghs_") and fn.endswith(".mp4"):
+            p, tmp = os.path.join(OUT, fn), os.path.join(TMP, "hq_" + fn)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", p, "-c:v", "libx264", "-b:v", "10M", "-minrate", "8M",
+                            "-maxrate", "12M", "-bufsize", "20M", "-preset", "medium", "-pix_fmt", "yuv420p",
+                            "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", tmp], check=True)
+            shutil.move(tmp, p)
     shutil.rmtree(TMP, ignore_errors=True)
 
 
