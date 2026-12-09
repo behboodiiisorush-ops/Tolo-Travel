@@ -118,6 +118,27 @@
   inside the line as ElevenLabs v3 audio tags in square brackets, in English, e.g. `[whispers]`, `[shouting]`,
   `[scared]`, `[sighs]` — ElevenLabs performs these and does not read them aloud. Never write the delivery
   as plain text, and never put Persian words in brackets.
+- **Short + long version = the Short is the trailer (the user, 2026-12-09 — every chat, every film that gets both):**
+  «توی هر ویدیو جای جذابش رو قطع کنی تا بیننده بره سراغ ویدیو لانگ و بگی که ادامش رو اینجا کلیک تا بتونی ببینی».
+  Cut the Short right at its most exciting moment (the question stays open, the answer is only in the long video) and
+  end it with `cliffhanger_end(short_mp4, t_cut, out_mp4)` from `blender/brand/brand.py`: the frame freezes ~3.5 s with
+  «ادامه‌اش رو اینجا ببین» and a yellow arrow bobbing towards YouTube's related-video link bottom-left (under the channel
+  name). Tell the user, with the delivery, to set that Short's «Related video» to the long video when uploading.
+- **TRIAL (the user, 2026-12-09 — every chat, every new film, for a few test days): long film first, then 3 Shorts on
+  3 days that lead to it.** «ویدیو ها رو به صورت لانگ میسازیم تا مخاطب شرت رو بگیریم ... چند روز امتحانی این کارو انجام میدیم».
+  Make the film as the long 16:9 video (the main product). Then cut three vertical Shorts from it, each ending with
+  `cliffhanger_end()` (rule above), published one per day:
+  · **Day 1** — a mysterious scene from the start of the story; the viewer can't tell what has happened.
+  · **Day 2** — an exciting scene from the middle; something happens that raises a new question.
+  · **Day 3** — the scariest scene of the story, without giving away the ending.
+  Each Short gets its own hook, thumbnail and branding; deliver all three with the long video, labelled «روز ۱/۲/۳», and
+  remind the user to set each Short's «Related video» to the long one. It's a trial: the user will judge the results
+  after a few days — don't drop the other rules.
+  **Three different hooks (the user, 9 Dec — strategy):** «سه شورت را با سه قلاب متفاوت بساز؛ مثلاً یکی معمایی، یکی
+  ترسناک و یکی احساسی». The three Shorts must not feel alike: one **mystery** hook (a riddle, something unexplained),
+  one **scary** hook (the scream / the creature / the jump), one **emotional** hook (a sister crying, a goodbye, a
+  sacrifice). Pick the scene, the hook sub-line and the thumbnail text of each Short to fit its kind, and name the kind
+  when delivering (e.g. «روز ۱ — معمایی»).
 - Persian captions: Vazirmatn font in `blender/fonts/`, Pillow with raqm.
 - Always give times to the user in Berlin time (Europe/Berlin), not UTC.
 - **Always a vertical Short too** (the user, 2026-12-02: «همیشه وقتی حتی تا دو دقیقه هم هست شرت بساز»): every film up to
