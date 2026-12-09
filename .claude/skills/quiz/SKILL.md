@@ -84,10 +84,12 @@ node engine/render.js episodes/epNN --workers 4     # ~5–10 min → out/epNN_q
   (intro, q[5], a[5], outro, options[5][4] in German). Compact layout, German under each option, subtitle box at the bottom.
   Uses the Persian timeline/mix: `node engine/render.js episodes/epNN --ep episode.de-subs.json --name epNN_fa_de-subs_quiz`.
 
-## German-only quiz (when the user asks «فقط آلمانی» / nur Deutsch)
-Everything in German: `"lang": "de"` + German `ui` (see `episodes/ep05_de/episode.json`), German theory-exam questions,
-no Persian on screen except the channel name/footer. Narrator: the native German voice **Henry** `LMwgkTZL66bLQfT9Y7py`
-(eleven_v4, excited). Number it after the last episode with a `_de` suffix (ep05_de). Same channel branding.
+## German-only quiz (user rule: when the user says «آلمانی» / German)
+**Every text on screen is German, and the channel name is NOT in it** (no Persian anywhere): `"lang": "de"`, German `ui`
+with `videoTitle: "Führerschein-Quiz"`, `videoSub: "Teil N · Theorieprüfung"`, **no `footer`**. The moving logo stays
+(it is German). German theory-exam questions. Narrator: native German voice **Henry** `LMwgkTZL66bLQfT9Y7py`
+(eleven_v4, excited). Folder `episodes/epNN_de/`. Example: `episodes/ep05_de/`.
+Only when the user says «فارسی» (Persian) make the Persian format with the channel name + footer (ep03/ep04 style).
 
 ## Branding (user rule) — this channel only
 Read `quiz/driving/brand/BRAND.md`. Channel «یادگیری گواهینامه با Quiz» (@گواهینامه), logo `quiz/driving/brand/logo_round.png`

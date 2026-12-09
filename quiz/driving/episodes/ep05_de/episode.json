@@ -11,9 +11,8 @@
     "title1Size": 124,
     "title2Size": 230,
     "qnum": "Frage {n} von {m}",
-    "videoTitle": "یادگیری گواهینامه با Quiz",
-    "videoSub": "Teil 5 · nur auf Deutsch",
-    "footer": "یادگیری گواهینامه با Quiz · <b>@گواهینامه</b>"
+    "videoTitle": "Führerschein-Quiz",
+    "videoSub": "Teil 5 · Theorieprüfung"
   },
   "voice": {
     "provider": "elevenlabs",

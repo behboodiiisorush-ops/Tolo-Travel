@@ -7,3 +7,5 @@
   - the logo top-left, **always moving**: breathing + sway, a full spin every 7 s, pulsing gold glow ring (template does it)
   - `footer`: «یادگیری گواهینامه با Quiz · <b>@گواهینامه</b>» — the channel line at the bottom of the video
 - The «داستان‌های POV — Agetobudi» logo in `blender/brand/` is for the story films only, never for the quiz.
+
+- German-only quiz videos: NO channel name and no footer (all text German); only the moving logo. Persian videos: as above.
