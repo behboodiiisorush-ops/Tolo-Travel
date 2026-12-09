@@ -26,6 +26,23 @@
 ## Rules the user set
 - No hijab on anyone. No flags, emblems, logos or anything that ties a shot to a real place.
 - The story never depends on the audience; a film may end with one question to the viewer.
+- **ASK THE COUNTRY FIRST + REAL-WORLD DETAIL (the user, 9 Dec 2026 — permanent, every chat, every film made from now on,
+  including films still rendering; not the finished old ones).** When the user asks for a film, first ask him which
+  country it takes place in, then build everything the way that country really looks:
+  - **Writing and streets:** signs, shop names and street text in that country's language and script (Iran → Persian,
+    Iranian alleys and houses; Afghanistan → Dari/Pashto, Afghan streets; China → Chinese; Germany → German, German
+    streets and houses; USA → English, American houses and skyscrapers; and so on for any country). No flags, emblems
+    or anything that ties the film to a political or religious group. The no-hijab rule still applies.
+  - **No placeholder shapes:** never plain boxes or triangles for anything. Buildings need real facades, windows,
+    doors, balconies and street clutter; sky and weather are believable.
+  - **Cars:** real car shapes (bodies, wheels, lights, mirrors) like the cars of that country, but with made-up names
+    and badges (no real brand logos).
+  - **People:** different faces, bodies, hair and clothes that fit the place. No two people look the same.
+  - **POV («از چشم من»):** everything in order and natural. Hands hold the phone correctly and objects are
+    held, opened and used the right way.
+  - **"3D" film («سه‌بعدی بساز»):** the camera moves freely. It orbits, looks from above and below, flies over and
+    zooms into the important places of the city, and cuts to the face of whoever is speaking. Use many varied shots,
+    not one static view.
 - **9 Dec — permanent, all chats («صداها رو بده خودم با احساس و بهتر ظبط کنم هر نفر یک سطر هیچ وقت یادت نره به همه بگو»):**
   never generate character voices. For every film give the user one copyable block per speaker: all of that speaker's
   lines on ONE line in story order, English delivery tags in brackets, lines separated by " | ". Build without voices,
