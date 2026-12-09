@@ -12,7 +12,7 @@ for clip in ["breathing_idle", "hands_forward_gesture"]:
         if o.type == "MESH": bpy.data.objects.remove(o)
     ARM[clip] = next(o for o in new if o.type == "ARMATURE")
 ash = dict(ashchar.CAST["ash"], detail=True)
-machi = dict(skin=(0.7, 0.62, 0.95, 1), top="dress", top_col=(0.04, 0.3, 0.15, 1), bottom=None, hair="long",
+machi = dict(skin=(0.62, 0.34, 0.18, 1), top="dress", top_col=(0.04, 0.3, 0.15, 1), bottom=None, hair="long",
              hair_col=(0.03, 0.02, 0.02, 1), shoe_col=(0.1, 0.05, 0.03, 1), lip=(0.6, 0.05, 0.15, 1), detail=True)
 A = ashchar.Character(ARM["breathing_idle"], ash, "ash"); Mc = ashchar.Character(ARM["breathing_idle"], machi, "machi")
 bpy.ops.mesh.primitive_plane_add(size=20); fl = bpy.context.object

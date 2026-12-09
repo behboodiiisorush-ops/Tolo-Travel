@@ -246,12 +246,13 @@ class Character:
             wor, cry, tt = ex.get("worry", 0.0), ex.get("cry", 0.0), ex.get("t", 0.0)
             shut = max(1 - blink, ex.get("squint", 0.0))
             for lid, sx in self.lids:
-                lid.location.y = 0.035 + 0.05 * (1 - shut) - 0.004 * wor; lid.scale.y = 1.3 * (0.35 + 0.65 * shut)
-                lid.location.y = 0.035 + (0.032 * (1 - shut)); lid.location.z = 0.137 - 0.012 * (1 - shut)
+                lid.hide_render = shut < 0.05
+                lid.scale.y = 1.3 * (0.3 + 0.7 * shut)
+                lid.location.y = 0.035 + 0.04 * (1 - shut); lid.location.z = 0.137 - 0.03 * (1 - shut)
             for o in self.face:
                 if o.name.startswith("brow"):
                     sx = 1 if o.location.x > 0 else -1
-                    o.rotation_euler = (0, 0, -sx * 0.45 * wor); o.location.y = 0.115 + 0.012 * wor
+                    o.rotation_euler = (0, 0, -sx * 0.3 * wor); o.location.y = 0.105 + 0.008 * wor; o.location.z = 0.112
             for tear, sx in getattr(self, "tears", []):
                 ph = (tt * 0.6 + (0.5 if sx > 0 else 0.0)) % 1.0
                 tear.hide_render = cry < 0.5

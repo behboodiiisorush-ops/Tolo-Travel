@@ -30,7 +30,7 @@ assert "woodfloor" in bpy.data.materials, "no shop at S"
 
 CH = {n: ashchar.Character(ARM["walking"], ashchar.CAST[n], n) for n in ashchar.CAST}
 # Machi (ماچی), the woman hiding in the shop (no hijab)
-ZAN = dict(skin=(0.7, 0.62, 0.95, 1), top="dress", top_col=(0.04, 0.3, 0.15, 1), bottom=None, hair="long",
+ZAN = dict(skin=(0.62, 0.34, 0.18, 1), top="dress", top_col=(0.04, 0.3, 0.15, 1), bottom=None, hair="long",
            hair_col=(0.03, 0.02, 0.02, 1), shoe_col=(0.1, 0.05, 0.03, 1), lip=(0.6, 0.05, 0.15, 1))
 CH["zan"] = ashchar.Character(ARM["walking"], ZAN, "zan")
 ZW = (-7.2, S + 1.0); ZYAW = 1.14                      # where she stands, facing Ash
