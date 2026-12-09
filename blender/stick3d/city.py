@@ -362,9 +362,6 @@ def skyline(seed=7, keep=(-16, 32, -64, 28)):
         for by in range(-300, 260, 52):
             if keep[0] - 40 < bx < keep[1] + 20 and keep[2] - 40 < by < keep[3] + 20: continue
             box((bx, by, -0.05), (42, 42, 0.12), PAVE, "block")
-            for k in range(4):                                           # cars parked along the block
-                car(bx - 23 + (k % 2) * 46, by + random.uniform(-15, 15), random.choice([(0.6, 0.05, 0.05, 1), (0.85, 0.85, 0.85, 1),
-                    (0.1, 0.25, 0.45, 1), (0.15, 0.15, 0.15, 1)]), random.choice(list(CAR_TYPES)), flip=k % 2 == 1, seed=k) if random.random() < 0.3 else None
             if random.random() < 0.12:                                   # a small park
                 for k in range(6):
                     bpy.ops.mesh.primitive_ico_sphere_add(radius=random.uniform(3, 5), subdivisions=2,
