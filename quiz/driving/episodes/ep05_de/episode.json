@@ -1,0 +1,110 @@
+{
+  "id": "ep05_de",
+  "lang": "de",
+  "theme": "nur Deutsch",
+  "subtitle": "Echte Fragen aus der Theorieprüfung",
+  "ui": {
+    "brand": "Führerschein-Quiz",
+    "badge": "Nur auf Deutsch!",
+    "title1": "Führerschein",
+    "title2": "QUIZ",
+    "title1Size": 124,
+    "title2Size": 230,
+    "qnum": "Frage {n} von {m}",
+    "videoTitle": "یادگیری گواهینامه با Quiz",
+    "videoSub": "Teil 5 · nur auf Deutsch",
+    "footer": "یادگیری گواهینامه با Quiz · <b>@گواهینامه</b>"
+  },
+  "voice": {
+    "provider": "elevenlabs",
+    "voice_id": "LMwgkTZL66bLQfT9Y7py",
+    "name": "Henry the high-energy hire",
+    "model": "eleven_v4"
+  },
+  "elevenlabs_flow": "Do9xY39aDjAQS1Rt30Sd",
+  "intro": {
+    "say": "[excited] Führerschein-Quiz auf Deutsch! Echte Fragen aus der Theorieprüfung. [dramatically] Schaffst du alle fünf?"
+  },
+  "questions": [
+    {
+      "id": "de-zebrastreifen",
+      "visual": "zebra_crossing",
+      "text": "Ein Fußgänger will über den Zebrastreifen. Was tun Sie?",
+      "say_q": "[excited] Frage eins! Ein Fußgänger will über den Zebrastreifen. Was machst du?",
+      "options": [
+        "Hupen und weiterfahren",
+        "Anhalten und ihn gehen lassen",
+        "Schneller fahren",
+        "Lichthupe geben"
+      ],
+      "answer": 1,
+      "explain": "Am Zebrastreifen hat der Fußgänger Vorrang.",
+      "say_a": "[excited] Anhalten und ihn gehen lassen! Am Zebrastreifen hat der Fußgänger Vorrang."
+    },
+    {
+      "id": "de-halber-tacho",
+      "visual": "following_distance",
+      "text": "Welcher Sicherheitsabstand gilt außerorts mindestens?",
+      "say_q": "[curious] Frage zwei! Wie viel Sicherheitsabstand brauchst du außerorts?",
+      "options": [
+        "Halber Tacho in Metern",
+        "Ein Viertel Tacho",
+        "Ganzer Tacho",
+        "Immer 10 Meter"
+      ],
+      "answer": 0,
+      "explain": "Halber Tacho: bei 100 km/h = 50 m",
+      "say_a": "[excited] Halber Tacho! Bei hundert Kilometern pro Stunde also fünfzig Meter."
+    },
+    {
+      "id": "de-richtgeschwindigkeit-130",
+      "visual": "speedometer_130",
+      "text": "Wie hoch ist die Richtgeschwindigkeit auf der Autobahn?",
+      "say_q": "[excited] Frage drei! Wie hoch ist die Richtgeschwindigkeit auf der Autobahn?",
+      "options": [
+        "100 km/h",
+        "120 km/h",
+        "130 km/h",
+        "150 km/h"
+      ],
+      "answer": 2,
+      "explain": "130 km/h – Empfehlung, kein Limit",
+      "say_a": "[excited] Hundertdreißig Kilometer pro Stunde! Das ist eine Empfehlung, kein Limit."
+    },
+    {
+      "id": "de-handy-motor-aus",
+      "visual": "phone_wheel",
+      "text": "Wann dürfen Sie als Fahrer das Handy in die Hand nehmen?",
+      "say_q": "[serious] Frage vier! Wann darfst du als Fahrer das Handy in die Hand nehmen?",
+      "options": [
+        "Beim Warten an der Ampel",
+        "Wenn das Auto steht und der Motor aus ist",
+        "Bei langsamer Fahrt",
+        "Im Stau"
+      ],
+      "answer": 1,
+      "explain": "Start-Stopp zählt nicht!",
+      "say_a": "[excited] Nur wenn das Auto steht und der Motor aus ist! Start-Stopp zählt nicht."
+    },
+    {
+      "id": "de-anhalteweg-50",
+      "visual": "braking_distance",
+      "text": "Wie lang ist der Anhalteweg bei 50 km/h (Faustformel)?",
+      "say_q": "[dramatically] Letzte Frage, die schwerste! Wie lang ist der Anhalteweg bei fünfzig Kilometern pro Stunde?",
+      "options": [
+        "25 Meter",
+        "15 Meter",
+        "50 Meter",
+        "40 Meter"
+      ],
+      "answer": 3,
+      "explain": "15 m Reaktionsweg + 25 m Bremsweg = 40 m",
+      "say_a": "[excited] Vierzig Meter! Fünfzehn Meter Reaktionsweg plus fünfundzwanzig Meter Bremsweg."
+    }
+  ],
+  "outro": {
+    "text": "Wie viele hattest du richtig?",
+    "sub": "Schreib deine Zahl in die Kommentare",
+    "say": "[excited] Na, wie viele hattest du richtig? [shouting] Schreib deine Zahl in die Kommentare!"
+  }
+}

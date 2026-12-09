@@ -27,3 +27,8 @@ After an episode is built, append its questions here.
 | ep04 | de-kindersitz-12-150 | بچه‌ها تا کی باید صندلی کودک داشته باشن؟ | تا ۱۲ سال یا قد ۱۵۰ |
 | ep04 | de-warndreieck-autobahn-200 | خرابی در اتوبان: مثلث خطر چقدر عقب‌تر؟ | حدود ۲۰۰ متر |
 | ep04 | de-bremsweg-50 | با سرعت ۵۰، مسافت ترمز طبق فرمول؟ | ۲۵ متر |
+| ep05_de | de-zebrastreifen | (DE) Ein Fußgänger will über den Zebrastreifen. Was tun Sie? | Anhalten und ihn gehen lassen |
+| ep05_de | de-halber-tacho | (DE) Welcher Sicherheitsabstand gilt außerorts mindestens? | Halber Tacho in Metern |
+| ep05_de | de-richtgeschwindigkeit-130 | (DE) Richtgeschwindigkeit auf der Autobahn? | 130 km/h |
+| ep05_de | de-handy-motor-aus | (DE) Wann dürfen Sie als Fahrer das Handy in die Hand nehmen? | Auto steht und Motor ist aus |
+| ep05_de | de-anhalteweg-50 | (DE) Anhalteweg bei 50 km/h (Faustformel)? | 40 Meter |
