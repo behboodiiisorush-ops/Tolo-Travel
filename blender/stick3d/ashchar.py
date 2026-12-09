@@ -18,9 +18,9 @@ def skin(col): return mat("skin", col, 0.35, 0.3)
 def _ice():
     m = bpy.data.materials.new("ice"); m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value = (0.75, 0.9, 1.0, 1); b.inputs["Roughness"].default_value = 0.12
+    b.inputs["Base Color"].default_value = (0.45, 0.75, 1.0, 1); b.inputs["Roughness"].default_value = 0.12
     b.inputs["Transmission Weight"].default_value = 0.55; b.inputs["Coat Weight"].default_value = 1.0
-    b.inputs["Emission Color"].default_value = (0.6, 0.85, 1.0, 1); b.inputs["Emission Strength"].default_value = 0.15
+    b.inputs["Emission Color"].default_value = (0.35, 0.7, 1.0, 1); b.inputs["Emission Strength"].default_value = 0.25
     return m
 ICE = None
 def ice():

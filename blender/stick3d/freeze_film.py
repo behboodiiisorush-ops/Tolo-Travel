@@ -29,8 +29,12 @@ assert "woodfloor" in bpy.data.materials, "no shop at S"
 CH = {n: ashchar.Character(ARM["walking"], ashchar.CAST[n], n) for n in ashchar.CAST}
 # lying / falling clips: the Mixamo floor is the same as in the walking clip
 ashchar.Character.pose(CH["ash"], ARM["walking"], 0, (0, 0))
-for c in ("falling_down", "laying_breathless"):
-    ashchar.GROUND[ARM[c].name] = ashchar.GROUND[ARM["walking"].name]
+ashchar.GROUND[ARM["falling_down"].name] = ashchar.GROUND[ARM["walking"].name]
+def _lying_low(arm):
+    a0 = arm.animation_data.action.frame_range[0]; sc.frame_set(int(a0))
+    bl = {pb.name.split(":")[-1]: pb for pb in arm.pose.bones}
+    return min((arm.matrix_world @ bl[n].head).z for n in ("Hips", "Spine", "Spine1", "Spine2")) - ashchar.R * 1.9
+ashchar.GROUND[ARM["laying_breathless"].name] = _lying_low(ARM["laying_breathless"])
 
 # ------------------------------------------------------------------ the phone
 def phone_tex(name):
@@ -163,12 +167,12 @@ def shot_of(t):
 def camera(t):
     a, b, k = shot_of(t); u = (t - a) / (b - a); AY = ash_y(t)
     if k == "A": look((0.45, AY - 3.4 + 0.3 * u, 1.45), (0, AY, 1.2), 28)
-    elif k == "B": look((4.2 - 0.6 * u, AY - 9.5, 6.8 - 0.8 * u), (-0.3, AY + 2.5, 0.8), 22)
+    elif k == "B": look((-1.4 + 0.5 * u, AY - 9.5, 7.2 - 0.8 * u), (0.2, AY + 2.5, 0.8), 22)
     elif k == "C": look((1.25 - 0.2 * u, AY - 2.3 + 0.4 * u, 1.55), (-0.05, AY, 1.25), 32)
     elif k == "D":
-        p = PHONE.matrix_world.translation
-        dist = 0.62 - 0.22 * smooth(0, 1, u)
-        look((p.x + 0.18 * dist / 0.6, p.y + 0.78 * dist, p.z + 0.62 * dist), (p.x, p.y, p.z), 32)
+        M = PHONE.matrix_world; p = M.translation; R3 = M.to_3x3().normalized()
+        dist = 0.40 - 0.12 * smooth(0, 1, u)               # Ash's own eyes, moving closer to the screen
+        CAM.matrix_world = Matrix.Translation(p + R3.col[2] * dist) @ R3.to_4x4(); CAM.data.lens = 30
     elif k == "E": look((0.35, S - 3.3 + 0.5 * u, 1.4), (0, S + 3, 1.25), 26)
     elif k == "F": look((2.3, S - 4.8, 1.6), (-2.4 + 0.4 * (1 - u), S + 0.3, 1.0), 26)
     else: look((-7.5, S - 2.2, 1.7), (-1.5, S + 3.2, 0.75), 22)
