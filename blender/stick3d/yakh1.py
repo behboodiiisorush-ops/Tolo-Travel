@@ -299,9 +299,9 @@ WORLD_BG = sc.world.node_tree.nodes["Background"]
 
 def lights(t):
     if t < DARK: SHOPL.data.energy = 350 * (1.0 if t < KNOCK - 1 else 0.7 + 0.3 * abs(math.sin(t * 31) * math.sin(t * 7)))
-    else: SHOPL.data.energy = 350 * (0.6 * (1 - smooth(DARK, DARK + 0.8, t)) * abs(math.sin(t * 40))) + 30 * smooth(DARK + 0.5, DARK + 1.2, t)
-    FILL.data.energy = 220 * smooth(DARK, DARK + 1.0, t)            # cold daylight through the frosted glass
-    sc.view_settings.exposure = 1.1 * smooth(DARK, DARK + 1.5, t)
+    else: SHOPL.data.energy = 350 * (0.6 * (1 - smooth(DARK, DARK + 0.8, t)) * abs(math.sin(t * 40))) + 12 * smooth(DARK + 0.5, DARK + 1.2, t)
+    FILL.data.energy = 110 * smooth(DARK, DARK + 1.0, t)            # cold daylight through the frosted glass
+    sc.view_settings.exposure = 0.35 * smooth(DARK, DARK + 1.5, t)
     BLIGHT.data.energy = 0 if t < OPEN else 90 * (0.6 + 0.4 * abs(math.sin(t * 17) * math.sin(t * 4.3)))
     SUN.data.energy = 4.0 * (1 - 0.55 * smooth(WAVE0, WAVE0 + 15, t))       # the sky goes grey as the cold comes
     WORLD_BG.inputs[1].default_value = 0.9 * (1 - 0.45 * smooth(WAVE0, WAVE0 + 15, t))
@@ -409,7 +409,7 @@ shot(DARK + 4, DARK + 8, lambda u, t: look(head("machi") + V(-0.4, -1.2, 0.2), b
 shot(DARK + 8, CRAWL, lambda u, t: look(V(-4.5, S + 2.4, 1.6), V(-6.5, S + 1.3, 0.9), 30))
 shot(CRAWL, CRAWL + 5, lambda u, t: look(V(-5.0, S + 2.6, 0.5), head("ash"), 30))
 shot(CRAWL + 5, OPEN - 6, lambda u, t: look(V(-4.0, S - 0.6, 1.8), V(-6.3, S + 1.6, 0.4), 26))
-shot(OPEN - 6, OPEN - 2.2, lambda u, t: look(head("ash") + V(0.6, -0.5, 0.1), head("ash"), 45))
+shot(OPEN - 6, OPEN - 2.2, lambda u, t: look(head("ash") + V(0.5, 0.75, 0.1), head("ash"), 45))
 shot(OPEN - 2.2, OPEN + 0.3, lambda u, t: look(bone("ash", "RightHand") + V(0.4, -0.4, 0.3), V(-6.4, S + 2.0, 0.05), 40))
 shot(OPEN + 0.3, OPEN + 4, lambda u, t: look(V(-5.4, S + 4.8, 1.1), V(-6.3, S + 2.2, 0.6), 30))
 shot(OPEN + 4, HAND - 2, lambda u, t: look(V(-6.4 + 0.1 * u, S + 1.7, 1.5 - 0.3 * u), V(-6.4, S + 3.6, -2.4), 26))

@@ -338,7 +338,9 @@ def skyline(seed=7, keep=(-16, 32, -64, 28)):
     """the rest of the city for aerial shots: blocks of houses around the main street (cheap boxes with window rows)"""
     random.seed(seed)
     GR = material("ground_far", (0.08, 0.08, 0.085, 1), 0.9, 0)                  # asphalt between the blocks
-    box((8, -20, -0.15), (700, 700, 0.1), GR, "ground_far")
+    hx0, hx1, hy0, hy1 = -10.0, -2.0, -6.0, 8.0                                   # leave the shop's basement open
+    for (a, b, c, d) in ((-342, hx0, -370, 330), (hx1, 358, -370, 330), (hx0, hx1, -370, hy0), (hx0, hx1, hy1, 330)):
+        box(((a + b) / 2, (c + d) / 2, -0.15), (b - a, d - c, 0.1), GR, "ground_far")
     PAVE = material("pave_far", (0.55, 0.53, 0.5, 1), 0.85, 0)
     def winmat(col):
         m = bpy.data.materials.new("facade_far"); m.use_nodes = True; nt = m.node_tree
