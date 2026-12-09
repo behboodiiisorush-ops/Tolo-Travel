@@ -4,18 +4,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from captions import LINES  # noqa: E402
 GAP = 0.5
-EXTRA = {"radio1": 0.3,        # the hook: the radio crackles in the dark bus at once
-         "lena1": 0.3, "n1": 0.6, "resc1": 0.5, "resc2": 0.0, "me1": 0.3,
-         "n2": 0.5,            # he pushes up his sleeve: the scar of a white band, number one
-         "resc3": 0.6,
-         "radio2": 1.2,        # the radio again
-         "n3": 1.0,            # the engine dies; one headlight
-         "resc4": 0.5, "n4": 1.4,       # out of the dark they come
-         "lena2": 0.6, "n5": 0.8,
-         "n6": 0.8,            # she stands in front of them and pushes them back
-         "lena3": 1.0, "n7": 0.6,
-         "resc5": 1.2,         # the engine catches
-         "lena4": 1.2}
+EXTRA = {"n1": 0.6,            # the bus on the dark road; the engine coughs
+         "resc1": 0.5, "resc2": 0.7,   # we roll in under the dead canopy
+         "resc3": 0.3,
+         "n2": 1.8,            # he walks out with the can
+         "lena1": 2.2,         # the hose, the crickets ... then silence
+         "n3": 0.8, "lena2": 0.7,      # the eyes; Lena bangs on the glass
+         "me1": 0.3, "n4": 0.2,        # I jump into the driver's seat; every switch
+         "n5": 1.0,            # the beam; the scream
+         "resc4": 0.6,
+         "n6": 2.2,            # driving again; his glove
+         "lena3": 0.5, "resc5": 0.4, "n7": 0.6, "n8": 0.6}
 
 
 def dur(k, text):
