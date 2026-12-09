@@ -3,3 +3,5 @@ frames/
 post_tmp/
 *.blend
 *.blend1
+out/*.wav
+out/test_*

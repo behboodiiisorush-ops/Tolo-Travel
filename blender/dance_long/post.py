@@ -30,9 +30,21 @@ CLUNK = E["a11"] + 0.25
 OPEN = CLUNK + 2.2
 COLD = (T["g06"] - 0.6, E["k06"] + 0.5)          # the cold open of the long video
 FLASH = 2.6                                       # «یک ساعت قبل...»
-SHORT_SEGS = [(T["d02"] - 1.0, E["d02"] + 0.8), (T["l03"] - 0.2, E["a04"] + 0.3), (T["g02"] - 1.2, E["y02"] + 0.4),
-              (T["p01"] - 2.2, E["l04"] + 0.3), (T["k02"] - 0.6, E["m11"] + 0.3), (T["l07"] - 0.2, E["l07"] + 0.3),
-              (T["k05"] - 0.2, CLUNK + 1.5), (OPEN - 0.5, E["k06"] + 0.15)]
+# three Shorts (the user's trial rule, 9 Dec): day 1 mystery (start), day 2 scary (middle), day 3 emotional (the climax,
+# without the ending). Each: segments of the film, the hook = (segment index, seconds into it), hook sub-line.
+SHORTS = {
+    "day1_mystery": dict(segs=[(T["a03"] - 3.5, E["a03"] + 0.3), (T["d01"] - 0.5, E["d01"] + 0.3),
+                               (T["d02"] - 1.5, E["d02"] + 1.0), (T["l03"] - 0.2, E["l03"] + 0.2)],
+                         hook=(2, 1.2), sub="چرا داره می‌رقصه؟… دستاش خونیه!"),
+    "day2_scary": dict(segs=[(T["y01"] - 0.3, E["y01"]), (T["g02"] - 1.5, E["y02"] + 0.6),
+                             (T["p01"] - 2.2, E["p01"] + 0.2), (T["m06"] - 0.1, E["l04"] + 0.3),
+                             (T["y03"] - 0.1, E["y04"] + 1.2)],
+                       hook=(1, 0.4), sub="گازش گرفت… و این تازه اولشه"),
+    "day3_emotional": dict(segs=[(T["k02"] - 0.6, E["m11"] + 0.3), (T["l07"] - 0.2, E["m13"] + 0.2),
+                                 (T["k05"] - 0.2, CLUNK + 1.5), (OPEN - 0.5, E["k06"] + 0.1),
+                                 (T["m16"] - 0.1, E["l08"] + 0.1)],
+                           hook=(4, 0.0), sub="فقط یکی رو می‌تونی نجات بدی…"),
+}
 YY, XX = np.mgrid[0:H, 0:W]
 VIGN = np.clip(1.12 - 0.4 * (((XX - W / 2) / (W / 2)) ** 2 + ((YY - H / 2) / (H / 2)) ** 2), 0.55, 1.0)[..., None]
 
@@ -217,15 +229,14 @@ def build_long(test=None):
     return seq
 
 
-def build_short(test=None):
-    seq = [t for a, b in SHORT_SEGS for t in np.arange(a, b, 1 / FPS)]
-    idx = test or range(len(seq))
-    for n in idx:
+def build_short(name, test=None):
+    seq = [t for a, b in SHORTS[name]["segs"] for t in np.arange(a, b, 1 / FPS)]
+    for n in (test or range(len(seq))):
         t = seq[n]
         v = vertical(frame_at(t))
         caption(v, t, PY + PH + 170, 62, VW - 110)
         overlay(v, TITLE)
-        v.save(os.path.join(TMP, f"s_{n:05d}.jpg"), quality=92)
+        v.save(os.path.join(TMP, f"{name}_{n:05d}.jpg"), quality=92)
     return seq
 
 
@@ -235,10 +246,11 @@ def main():
     os.makedirs(TMP)
     os.makedirs(OUT, exist_ok=True)
     seq = build_long(test)
-    sseq = build_short([i for i in test if i < 1000] if test else None)
+    for name in SHORTS:
+        build_short(name, [i for i in test if i < 600] if test else None)
     if test:
         for i in test:
-            for p in (f"lc_{i:05d}.jpg", f"s_{i:05d}.jpg"):
+            for p in [f"lc_{i:05d}.jpg"] + [f"{nm}_{i:05d}.jpg" for nm in SHORTS]:
                 if os.path.exists(os.path.join(TMP, p)):
                     shutil.copy(os.path.join(TMP, p), os.path.join(OUT, "test_" + p))
         return
@@ -248,21 +260,23 @@ def main():
     pad[:len(fl)] += fl
     long_a = np.concatenate([cut(voice, *COLD), pad, voice[:int((END + CARD_SECONDS) * SR)]])
     write_wav(os.path.join(TMP, "long.wav"), long_a)
-    short_a = np.concatenate([cut(voice, a, b) for a, b in SHORT_SEGS])
-    write_wav(os.path.join(TMP, "short.wav"), short_a)
     encode(os.path.join(TMP, "lc_%05d.jpg"), os.path.join(OUT, "tab_raghs_long.mp4"), os.path.join(TMP, "long.wav"))
     encode(os.path.join(TMP, "ln_%05d.jpg"), os.path.join(OUT, "tab_raghs_long_nocaptions.mp4"),
            os.path.join(TMP, "long.wav"))
-    raw = os.path.join(TMP, "short_raw.mp4")
-    encode(os.path.join(TMP, "s_%05d.jpg"), raw, os.path.join(TMP, "short.wav"))
-    hooked = os.path.join(TMP, "short_hook.mp4")
-    seg_start = sum(b - a for a, b in SHORT_SEGS[:-1])
-    prepend_hook(raw, seg_start + (T["g06"] - (OPEN - 0.5)) - 0.3, hooked, TITLE, "فقط یکی رو می‌تونی بکشی…", secs=4.0)
-    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", hooked],
-                               capture_output=True, text=True).stdout)
-    cliffhanger_end(hooked, dur - 0.1, os.path.join(OUT, "tab_raghs_short.mp4"),
-                    sub="ویدیوی کاملش لینکِ پایینِ صفحه‌ست")
-    print(os.path.join(OUT, "tab_raghs_short.mp4"))
+    for name, sh in SHORTS.items():
+        segs = sh["segs"]
+        write_wav(os.path.join(TMP, name + ".wav"), np.concatenate([cut(voice, a, b) for a, b in segs]))
+        raw = os.path.join(TMP, name + "_raw.mp4")
+        encode(os.path.join(TMP, name + "_%05d.jpg"), raw, os.path.join(TMP, name + ".wav"))
+        k, off = sh["hook"]
+        t0 = sum(b - a for a, b in segs[:k]) + off
+        hooked = os.path.join(TMP, name + "_hook.mp4")
+        prepend_hook(raw, t0, hooked, TITLE, sh["sub"], secs=4.0)
+        dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                    hooked], capture_output=True, text=True).stdout)
+        out = os.path.join(OUT, f"tab_raghs_short_{name}.mp4")
+        cliffhanger_end(hooked, dur - 0.1, out, sub="ویدیوی کاملش لینکِ پایینِ صفحه‌ست")
+        print(out, flush=True)
     shutil.rmtree(TMP, ignore_errors=True)
 
 
