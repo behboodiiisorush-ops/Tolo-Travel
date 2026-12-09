@@ -79,7 +79,7 @@ T_DIE = at("resc1")                          # he takes his foot off; we roll in
 T_STOP = at("resc2", 1)                      # stopped under the canopy, engine off
 T_OUT = at("resc3", 1) + 0.2                 # he gets up and walks out
 T_DOOR = T_OUT + 1.6                         # at the door
-T_PUMP = T_DOOR + 2.6                        # at the pump
+T_PUMP = T_DOOR + 4.6                        # at the pump
 T_HUSH = at("lena1") - 0.6                   # the crickets stop
 T_RISE = at("n3") + 1.0                      # the eyes open; the creature rises
 T_LENA = at("lena2") - 0.7                   # Lena runs to the front
@@ -112,24 +112,24 @@ def Wt(t, u, v, z):
 
 
 # ================================================================== the petrol station
-PUMP = Vector((X_STOP - 4.4, BUS_Y + 2.4, 0))          # front right of the stopped bus
-STAND = Vector((X_STOP - 5.15, BUS_Y + 2.15, 0))        # where he stands filling, facing the pump (+X)
+PUMP = Vector((X_STOP - 8.0, BUS_Y + 2.2, 0))          # front right of the stopped bus
+STAND = Vector((X_STOP - 8.75, BUS_Y + 1.95, 0))        # where he stands filling, facing the pump (+X)
 
 
 def station():
     """canopy on four posts, two rusty pumps, one flickering lamp, a dark kiosk; no signs or text"""
-    con = toon("Concrete", (0.36, 0.35, 0.34), 0.05)
+    con = toon("Concrete", (0.62, 0.6, 0.57), 0.08)
     rust = toon("Pump rust", (0.42, 0.2, 0.12), 0.05)
     paint = toon("Pump paint", (0.62, 0.6, 0.55), 0.1)
     dark = toon("Station dark", (0.06, 0.06, 0.07), 0.02)
     canopy_m = toon("Canopy", (0.78, 0.76, 0.72), 0.1)
-    cx, cy = X_STOP - 4.0, BUS_Y + 1.4
-    box((cx, cy, 0.03), (14, 11, 0.06), con, "Forecourt")
-    box((cx, cy, 4.75), (12, 8.5, 0.5), canopy_m, "Canopy", bevel=0.05)
-    box((cx, cy, 4.48), (11.6, 8.1, 0.04), toon("Canopy under", (0.5, 0.49, 0.47), 0.05), "Canopy under")
-    for dx in (-4.5, 4.5):
+    cx, cy = X_STOP - 9.5, BUS_Y + 1.4
+    box((cx + 2, cy, 0.03), (16, 11, 0.06), con, "Forecourt")
+    box((cx, cy, 4.35), (12, 8.5, 0.5), canopy_m, "Canopy", bevel=0.05)
+    box((cx, cy, 4.08), (11.6, 8.1, 0.04), toon("Canopy under", (0.5, 0.49, 0.47), 0.05), "Canopy under")
+    for dx in (-4.3, 4.3):
         for dy in (-3.4, 3.4):
-            box((cx + dx, cy + dy, 2.3), (0.35, 0.35, 4.6), con, "Canopy post")
+            box((cx + dx, cy + dy, 2.1), (0.35, 0.35, 4.2), con, "Canopy post")
     pumps = []
     for k, dx in enumerate((0.0, -3.2)):
         p = PUMP + Vector((dx, 0, 0))
@@ -141,16 +141,16 @@ def station():
         pumps.append(p)
     hose = rod(PUMP + Vector((-0.25, -0.1, 1.2)), STAND + Vector((0.35, 0.05, 0.95)), 0.03, dark, "Pump hose")
     # the kiosk behind, dark, one broken window
-    kx, ky = X_STOP - 6.0, BUS_Y + 8.2
+    kx, ky = X_STOP - 10.0, BUS_Y + 8.2
     box((kx, ky, 1.6), (6.0, 3.2, 3.2), toon("Kiosk wall", (0.45, 0.42, 0.38), 0.05), "Kiosk", bevel=0.05)
     box((kx + 1.0, ky - 1.62, 1.6), (2.4, 0.05, 1.2), dark, "Kiosk window")
     box((kx - 1.8, ky - 1.62, 1.1), (0.9, 0.05, 2.1), dark, "Kiosk door")
     # the flickering lamp under the canopy
     lamp_m = glow_mat("Canopy lamp", (0.75, 0.95, 1.0), 6.0)
-    box((cx - 1.5, cy + 0.8, 4.44), (1.4, 0.25, 0.05), lamp_m, "Canopy lamp")
-    bpy.ops.object.light_add(type="AREA", location=(cx - 1.5, cy + 0.8, 4.35))
+    box((cx - 1.5, cy + 0.8, 4.04), (1.4, 0.25, 0.05), lamp_m, "Canopy lamp")
+    bpy.ops.object.light_add(type="AREA", location=(cx - 1.5, cy + 0.8, 3.95))
     lt = bpy.context.object
-    lt.data.energy = 180
+    lt.data.energy = 900
     lt.data.size = 1.2
     lt.data.color = (0.75, 0.92, 1.0)
     return lamp_m, lt, hose
@@ -171,16 +171,18 @@ def scratch(person):
     red = toon("Scratch red", (0.55, 0.02, 0.03), 0.2)
     vein = toon("Dark vein", (0.08, 0.05, 0.12), 0.0)
     el = person.p["elbowR"]
-    objs = [person.add(ball(hp + Vector((0, 0.05 * s, 0.0)), 0.06 * s, skin, "torn glove skin",
-                            scale=(1.0, 0.5, 1.1)), el)]
+    r = 0.065 * s ** 0.5 * 1.35                     # the hand ball's radius (Person)
+    c = hp + Vector((0, 0, -0.04 * s))
+    objs = [person.add(ball(c + Vector((0, 0.6 * r, 0.1 * r)), 0.62 * r, skin, "torn glove skin",
+                            scale=(1.0, 0.45, 1.0)), el)]
     for k in range(3):
-        a = hp + Vector((-0.035 * s + 0.03 * s * k, 0.085 * s, 0.04 * s))
-        objs.append(person.add(rod(a, a + Vector((0.015 * s, 0.0, -0.09 * s)), 0.006 * s, red, "scratch"), el))
+        a = c + Vector((-0.3 * r + 0.3 * r * k, 0.86 * r, 0.45 * r))
+        objs.append(person.add(rod(a, a + Vector((0.1 * r, 0.0, -0.7 * r)), 0.045 * r, red, "scratch"), el))
     rnd = random.Random(5)
-    for k in range(7):
-        a = hp + Vector((rnd.uniform(-0.04, 0.04) * s, 0.07 * s, rnd.uniform(-0.02, 0.05) * s))
-        b = a + Vector((rnd.uniform(-0.03, 0.03) * s, 0.0, rnd.uniform(0.08, 0.2) * s))
-        objs.append(person.add(rod(a, b, 0.0045 * s, vein, "dark vein"), el))
+    for k in range(6):
+        a = c + Vector((rnd.uniform(-0.35, 0.35) * r, 0.84 * r, rnd.uniform(-0.3, 0.2) * r))
+        b = a + Vector((rnd.uniform(-0.15, 0.15) * r, 0.0, rnd.uniform(0.25, 0.45) * r))
+        objs.append(person.add(rod(a, b, 0.035 * r, vein, "dark vein"), el))
     return objs
 
 
@@ -216,6 +218,9 @@ def build():
     ground_and_road()
     eyes = forest()
     lamp_m, lamp_l, hose = station()
+    for o in [o for o in bpy.data.objects if o.name.startswith("Pine")]:     # clear the trees off the station
+        if X_STOP - 22 < o.location.x < X_STOP + 4 and o.location.y < BUS_Y + 13:
+            o.location.z = -100
     BUSR, leaves, bus_lights, bus_beam = bus()
     hl_mats = []
     for o in [o for o in BUSR.children if o.name.startswith("Bus headlight")]:
@@ -240,8 +245,8 @@ def build():
                   seat=T_SEAT, go=T_GO)
 
     # the creature: rises out of the ground behind him, creeps up, screams in the beam, runs into the dark
-    B0 = Vector((X_STOP - 11.5, BUS_Y + 3.4, 0))
-    B1 = Vector((X_STOP - 7.4, BUS_Y + 2.5, 0))
+    B0 = Vector((X_STOP - 16.0, BUS_Y + 3.6, 0))
+    B1 = Vector((X_STOP - 11.0, BUS_Y + 2.4, 0))
     B2 = Vector((X_STOP - 30, BUS_Y + 16, 0))
 
     # his walk: driver's seat -> door -> down the step -> the pump; back the same way, running
@@ -288,7 +293,7 @@ def build():
         # the canopy lamp flickers; dies when the creature rises
         fl = (0.15 if math.sin(t * 31) * math.sin(t * 7.3) > 0.55 else 1.0) * (1 - seg(t, T_RISE - 0.3, T_RISE + 0.2))
         fl = max(fl, 0.0)
-        lamp_l.data.energy = 180 * fl
+        lamp_l.data.energy = 900 * fl
         lamp_l.data.keyframe_insert("energy", frame=f)
         lamp_m.node_tree.nodes["Emission"].inputs["Strength"].default_value = 6.0 * fl
         lamp_m.node_tree.nodes["Emission"].inputs["Strength"].keyframe_insert("default_value", frame=f)
@@ -304,7 +309,7 @@ def build():
             keys = [(T_OUT, Wt(t, seat_u[0], seat_u[1], FLOOR)), (T_OUT + 0.8, Wt(t, 1.0, 0.1, FLOOR)),
                     (T_DOOR, Wt(t, door_in[0], door_in[1], FLOOR)), (T_DOOR + 0.8, door_out),
                     (T_PUMP, STAND)]
-            back = [(T_BACK, STAND), (T_BACK + 1.9, door_out), (T_IN, Wt(t, door_in[0], door_in[1], FLOOR)),
+            back = [(T_BACK, STAND), (T_BACK + 2.2, door_out), (T_IN, Wt(t, door_in[0], door_in[1], FLOOR)),
                     (T_IN + 0.5, Wt(t, 1.0, 0.1, FLOOR)), (T_SEAT, Wt(t, seat_u[0], seat_u[1], FLOOR))]
             ks = back if t >= T_BACK else keys
             p = path(t, ks)
@@ -323,7 +328,7 @@ def build():
         # ---------------- Lena: by the window, the band in her fist; runs to the glass and bangs; back by me
         seat_l = Wt(t, 3.05, 1.0, FLOOR - 0.05)
         glass = Wt(t, 0.55, 0.55, FLOOR)
-        side = Wt(t, 2.2, 0.55, FLOOR)
+        side = Wt(t, 2.9, 1.0, FLOOR)
         if t < T_LENA:
             lena.pose(f, t, seat_l, facing=90, sit=1.0, seat_h=0.45, lean=0, hug=0.3,
                       reach2=(lerp(30, 70, win(t, at("lena1"), at("lena1", 1) + 0.5, 0.4)), -15),
@@ -360,7 +365,7 @@ def build():
         # ---------------- the camera (my eyes)
         seat_c = Wt(t, 3.25, 0.5, EYE_SIT)
         drv_c = Wt(t, 1.4, -0.55, EYE_SIT + 0.05)
-        stand_c = Wt(t, 2.1, -0.1, EYE_STAND)
+        stand_c = Wt(t, 2.4, 0.45, EYE_STAND)
         k_drv = seg(t, T_ME, T_ME + 1.0)
         k_out = seg(t, T_BACK + 1.2, T_BACK + 2.2)
         pos = seat_c.lerp(drv_c, ease(k_drv)).lerp(stand_c, ease(k_out))
@@ -389,7 +394,7 @@ def build():
         lens += 30 * win(t, T_RISE + 0.2, at("lena2") - 0.5, 0.6)                    # the eyes behind him
         lens += 8 * win(t, T_LIGHT, T_FLEE + 1.2, 0.3)
         lens += 40 * win(t, at("n6"), at("n6", 1) + 0.3, 0.5)                        # the torn glove
-        lens += 46 * win(t, at("n7") + 0.4, at("n8", 1) - 0.6, 0.6)                  # the dark veins
+        lens += 70 * win(t, at("n7") + 0.4, at("n8", 1) - 0.6, 0.6)                  # the dark veins
         cam.data.lens = lens
         cam.data.keyframe_insert("lens", frame=f)
         mov = running and not (T_STOP <= t < T_SEAT)
