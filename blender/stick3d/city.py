@@ -348,6 +348,58 @@ def building(xs, sgn, y, w_, h, wall_col, shop_y=None):
                                                 (0.75, 0.55, 0.15, 1), (0.25, 0.25, 0.27, 1)]), GLASS, FR)
     return is_shop
 
+def shop_interior(xs, y0_, y1_):
+    """a small Iranian supermarket: metal shelving with bottles, cans and packs, a lit drinks fridge, a counter with a till"""
+    rnd = random.Random(11)
+    SHELF = material("shelf", (0.82, 0.82, 0.8, 1), 0.45, 0, 0.5); BACK = material("shelfback", (0.6, 0.62, 0.64, 1), 0.6, 0, 0.3)
+    PACKS = [material("pack", c, 0.45, 0.1) for c in [(0.85, 0.15, 0.1, 1), (0.1, 0.45, 0.8, 1), (0.95, 0.8, 0.15, 1), (0.2, 0.6, 0.3, 1),
+                                                       (0.95, 0.95, 0.92, 1), (0.6, 0.25, 0.6, 1), (0.95, 0.5, 0.1, 1)]]
+    BOT = [material("bottle", c, 0.08, 0.6, 0, trans=0.4) for c in [(0.2, 0.6, 0.25, 1), (0.9, 0.9, 0.95, 1), (0.6, 0.15, 0.1, 1)]]
+    CAN = material("can", (0.7, 0.72, 0.74, 1), 0.25, 0.2, 0.9)
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.04, depth=0.28, vertices=12, location=(0, 0, 0.14)); b = bpy.context.object
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.015, depth=0.06, vertices=8, location=(0, 0, 0.31)); nk = bpy.context.object
+    bot = joined([b, nk], "proto_bottle"); bot.data.materials.clear(); bot.data.materials.append(BOT[0]); bpy.ops.object.shade_smooth()
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.033, depth=0.12, vertices=12, location=(0, 0, 0.06)); can = bpy.context.object
+    can.data.materials.append(CAN); bpy.ops.object.shade_smooth()
+    pk = box((0, 0, 0.11), (0.12, 0.06, 0.22), PACKS[0], "pack", 0.004)
+    for o in (bot, can, pk): o.location.z -= 100
+    def inst(src, loc, mat):
+        o = _link(bpy.data.objects.new(src.name, src.data)); o.location = loc
+        o.material_slots[0].link = "OBJECT"; o.material_slots[0].material = mat; return o
+    units = [(y0_ + 1.0 + k * (y1_ - y0_ - 2.0) / 2) for k in range(3)]
+    for k, sy in enumerate(units):
+        if k == 2:                                            # the drinks fridge
+            FR_ = material("fridge", (0.9, 0.9, 0.9, 1), 0.3, 0.2, 0.3)
+            box((xs - 5.55, sy, 1.0), (0.6, 1.3, 2.0), FR_, "fridge", 0.02)
+            box((xs - 5.22, sy, 1.05), (0.04, 1.1, 1.7), material("fridgeglass", (0.8, 0.9, 0.95, 1), 0.03, 0, trans=0.9), "fridgeglass")
+            box((xs - 5.22, sy, 1.98), (0.05, 1.2, 0.12), material("fridgelight", (0.85, 0.95, 1.0, 1), 0.3, 0, emit=3.0), "fridgetop")
+            for lv in range(4):
+                z = 0.3 + lv * 0.42; box((xs - 5.5, sy, z - 0.01), (0.5, 1.1, 0.02), SHELF, "rack")
+                for j in range(9): inst(can if lv % 2 else bot, (xs - 5.4, sy - 0.48 + j * 0.12, z), BOT[(j + lv) % 3] if lv % 2 == 0 else CAN)
+            continue
+        box((xs - 5.8, sy, 1.0), (0.05, 1.6, 2.0), BACK, "shelfback")
+        for e in (-0.78, 0.78): box((xs - 5.55, sy + e, 1.0), (0.5, 0.04, 2.0), SHELF, "upright")
+        for lv in range(5):
+            z = 0.12 + lv * 0.42; box((xs - 5.55, sy, z - 0.015), (0.5, 1.56, 0.03), SHELF, "shelfboard")
+            box((xs - 5.31, sy, z + 0.02), (0.02, 1.56, 0.05), PACKS[(lv + k) % 7], "pricestrip")
+            if lv == 4: continue
+            kind = rnd.choice(["pack", "pack", "bottle", "can"])
+            j = 0; yy = sy - 0.7
+            while yy < sy + 0.7:
+                for d_ in (0.0, -0.14):
+                    if kind == "pack": inst(pk, (xs - 5.42 + d_, yy, z), PACKS[(j // 3 + lv + k) % 7])
+                    elif kind == "bottle": inst(bot, (xs - 5.42 + d_, yy, z), BOT[(j // 4) % 3])
+                    else: inst(can, (xs - 5.42 + d_, yy, z), CAN)
+                yy += 0.135 if kind == "pack" else 0.1; j += 1
+    WOOD = material("counter", (0.3, 0.2, 0.12, 1), 0.5, 0.2)                # the counter with a till, scales and sweets
+    box((xs - 2.2, y1_ - 0.9, 0.5), (1.4, 0.7, 1.0), WOOD, "counter", 0.01)
+    box((xs - 2.2, y1_ - 0.9, 1.02), (1.5, 0.8, 0.04), material("countertop", (0.85, 0.84, 0.8, 1), 0.3, 0.3), "countertop")
+    box((xs - 2.5, y1_ - 0.95, 1.12), (0.35, 0.3, 0.16), material("till", (0.12, 0.12, 0.13, 1), 0.4, 0.2), "till", 0.01)
+    box((xs - 2.5, y1_ - 1.0, 1.3), (0.04, 0.26, 0.18), material("tillscreen", (0.3, 0.6, 0.9, 1), 0.2, 0, emit=1.5), "tillscreen")
+    for j in range(4):
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.08, depth=0.16, vertices=16, location=(xs - 1.9 + j * 0.0, y1_ - 1.15 + j * 0.17, 1.12))
+        bpy.context.object.data.materials.append(material("jar", (0.9, 0.95, 1.0, 1), 0.05, 0, trans=0.85))
+
 def build(seed=4, shop_y=None):
     """shop_y: a shop with an open door and an interior on Ash's side (x = -3) at that y"""
     random.seed(seed)
@@ -429,16 +481,10 @@ def build(seed=4, shop_y=None):
                 for e in (d0, d1): box((xs - 0.05, e, 1.2), (0.15, 0.08, 2.4), FR)
                 aw = material("awning", (0.75, 0.1, 0.08, 1), 0.8, 0)
                 a = box((xs + 0.75, yc, 3.3), (1.5, ww - 1.2, 0.06), aw, "awning"); a.rotation_euler = (0, math.radians(16), 0)
-                img_plane("shop_super", (xs + 0.13, yc, 3.98), (1, 0, 0), min(ww - 1.0, 5.0), min(ww - 1.0, 5.0) * 0.225, emit=0.2)
-                box((xs + 0.07, yc, 3.98), (0.1, min(ww - 1.0, 5.0) + 0.12, min(ww - 1.0, 5.0) * 0.225 + 0.12), FR, "signframe")
+                img_plane("shop_super", (xs + 0.13, yc, 4.08), (1, 0, 0), 3.8, 0.855, emit=0.2)
+                box((xs + 0.07, yc, 4.08), (0.1, 3.92, 0.97), FR, "signframe")
                 box((xs + 0.2, yc, 3.55), (0.3, ww - 0.8, 0.26), ridged_material("shutter", (0.62, 0.64, 0.66, 1)), "shutterbox")
-                for k in range(3):                                                              # shelves with goods
-                    sy = y0_ + 0.8 + k * (y1_ - y0_ - 1.6) / 2
-                    box((xs - 5.5, sy, 1.0), (0.6, 1.6, 2.0), material("shelf", (0.55, 0.38, 0.2, 1), 0.6, 0))
-                    for j in range(4):
-                        box((xs - 5.15, sy - 0.6 + j * 0.4, 0.5 + (j % 3) * 0.55), (0.25, 0.3, 0.3),
-                            material("goods", random.choice([(0.8, 0.2, 0.1, 1), (0.1, 0.5, 0.8, 1), (0.9, 0.8, 0.2, 1), (0.2, 0.6, 0.3, 1)]), 0.5, 0))
-                box((xs - 2.2, y1_ - 0.9, 0.5), (1.4, 0.7, 1.0), material("counter", (0.3, 0.2, 0.12, 1), 0.5, 0.2))
+                shop_interior(xs, y0_, y1_)
                 bpy.ops.object.light_add(type="AREA", location=(xs - 3, yc, SH - 0.15)); L = bpy.context.object
                 L.data.energy, L.data.size, L.data.color = 350, 3, (1.0, 0.88, 0.7)
             y += w_
