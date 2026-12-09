@@ -131,6 +131,13 @@
   end it with `cliffhanger_end(short_mp4, t_cut, out_mp4)` from `blender/brand/brand.py`: the frame freezes ~3.5 s with
   «ادامه‌اش رو اینجا ببین» and a yellow arrow bobbing towards YouTube's related-video link bottom-left (under the channel
   name). Tell the user, with the delivery, to set that Short's «Related video» to the long video when uploading.
+- **TRIAL (the user, 9 Dec — every chat, a few days): long film first + 3 Shorts on 3 days** («ما از این به بعد اینجوری
+  میسازیم ویدیو ها رو به صورت لانگ میسازیم تا مخاطب شرت رو بگیریم»). Make the long 16:9 film (the main product), then
+  cut 3 vertical Shorts from it, one published per day, each with its own hook + branding and ending with
+  `cliffhanger_end()`: day 1 a mysterious scene from the start, day 2 an exciting scene from the middle, day 3 the
+  scariest scene without the ending. The three hooks must differ in kind (the user: «سه شورت را با سه قلاب متفاوت
+  بساز؛ یکی معمایی، یکی ترسناک و یکی احساسی»): one mystery, one scary, one emotional; name the kind at delivery
+  («روز ۱ — معمایی») and remind the user to set each Short's «Related video» to the long one.
 - Persian captions: Vazirmatn font in `blender/fonts/`, Pillow with raqm.
 - Always give times to the user in Berlin time (Europe/Berlin), not UTC.
 - When a film is finished (final mp4s made), tell the user with a push notification (PushNotification tool,
