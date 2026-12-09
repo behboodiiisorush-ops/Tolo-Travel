@@ -3,3 +3,4 @@ test/
 post_tmp/
 *.blend
 *.blend1
+test_*.jpg
