@@ -58,7 +58,7 @@ put(S, fx["hit"], C.FILM_END - 0.3, db(-10))
 V = np.zeros(N, np.float32)
 duck = np.zeros(N, np.float32)
 for a, b, who, text, f in C.LINES:
-    x = load(os.path.join(HERE, "vt", f + ".wav"))
+    x = load(os.path.join(HERE, getattr(C, "VDIR", "vt"), f + ".wav"))
     g = db(-1.5) if who != "me" else db(-0.5)
     put(V, x, a, g)
     i0, i1 = int((a - 0.15) * SR), int((a + len(x) / SR + 0.15) * SR)
