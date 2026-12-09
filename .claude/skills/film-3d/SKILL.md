@@ -61,6 +61,8 @@ Speed: ~12–20 s per frame on 4 CPUs (an 80 s film ≈ 7–9 h).
   give each character a pitch (rubberband, formants preserved), phone/TV/loudspeaker colour where needed,
   place lines on their caption times without overlaps (`voice.py`), duck the effects under the dialogue.
   Tell the user which lines were missing from their recording.
+- A film with a Short and a long version: the Short stops at the cliffhanger and ends with
+  `cliffhanger_end()` from `blender/brand/brand.py` (arrow to the related-video link); remind the user to set it.
 - Send the mp4s with SendUserFile and commit + push everything except frames/vendor.
 
 ## 6. Stylized studio films (cartoon heads on MakeHuman bodies) — `blender/studio/`
