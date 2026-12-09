@@ -28,6 +28,7 @@ from world import *  # noqa: F401,F403,E402
 from world import ROAD_Y, BUS_Y, BUS_HW, FLOOR, N, FPS, X_STOP  # noqa: E402
 from pcommon import *  # noqa: F401,F403,E402
 from captions import END, KEY_OF  # noqa: E402
+import iran8 as IR  # noqa: E402
 
 random.seed(8)
 AWAY = Vector((0, -500, 0))
@@ -116,46 +117,6 @@ PUMP = Vector((X_STOP - 8.0, BUS_Y + 2.2, 0))          # front right of the stop
 STAND = Vector((X_STOP - 8.75, BUS_Y + 1.95, 0))        # where he stands filling, facing the pump (+X)
 
 
-def station():
-    """canopy on four posts, two rusty pumps, one flickering lamp, a dark kiosk; no signs or text"""
-    con = toon("Concrete", (0.62, 0.6, 0.57), 0.08)
-    rust = toon("Pump rust", (0.42, 0.2, 0.12), 0.05)
-    paint = toon("Pump paint", (0.62, 0.6, 0.55), 0.1)
-    dark = toon("Station dark", (0.06, 0.06, 0.07), 0.02)
-    canopy_m = toon("Canopy", (0.78, 0.76, 0.72), 0.1)
-    cx, cy = X_STOP - 9.5, BUS_Y + 1.4
-    box((cx + 2, cy, 0.03), (16, 11, 0.06), con, "Forecourt")
-    box((cx, cy, 4.35), (12, 8.5, 0.5), canopy_m, "Canopy", bevel=0.05)
-    box((cx, cy, 4.08), (11.6, 8.1, 0.04), toon("Canopy under", (0.5, 0.49, 0.47), 0.05), "Canopy under")
-    for dx in (-4.3, 4.3):
-        for dy in (-3.4, 3.4):
-            box((cx + dx, cy + dy, 2.1), (0.35, 0.35, 4.2), con, "Canopy post")
-    pumps = []
-    for k, dx in enumerate((0.0, -3.2)):
-        p = PUMP + Vector((dx, 0, 0))
-        box((p.x, p.y, 0.15), (1.4, 0.8, 0.3), con, "Pump island")
-        box((p.x, p.y, 1.0), (0.55, 0.45, 1.4), paint if k == 0 else rust, "Pump", bevel=0.04)
-        box((p.x - 0.29, p.y, 1.35), (0.02, 0.32, 0.22), toon("Pump screen", (0.08, 0.1, 0.09), 0.3), "Pump screen")
-        for s in (-1, 1):
-            box((p.x + 0.0, p.y + s * 0.24, 0.6), (0.4, 0.04, 0.5), rust, "Pump rust patch")
-        pumps.append(p)
-    hose = rod(PUMP + Vector((-0.25, -0.1, 1.2)), STAND + Vector((0.35, 0.05, 0.95)), 0.03, dark, "Pump hose")
-    # the kiosk behind, dark, one broken window
-    kx, ky = X_STOP - 10.0, BUS_Y + 8.2
-    box((kx, ky, 1.6), (6.0, 3.2, 3.2), toon("Kiosk wall", (0.45, 0.42, 0.38), 0.05), "Kiosk", bevel=0.05)
-    box((kx + 1.0, ky - 1.62, 1.6), (2.4, 0.05, 1.2), dark, "Kiosk window")
-    box((kx - 1.8, ky - 1.62, 1.1), (0.9, 0.05, 2.1), dark, "Kiosk door")
-    # the flickering lamp under the canopy
-    lamp_m = glow_mat("Canopy lamp", (0.75, 0.95, 1.0), 6.0)
-    box((cx - 1.5, cy + 0.8, 4.04), (1.4, 0.25, 0.05), lamp_m, "Canopy lamp")
-    bpy.ops.object.light_add(type="AREA", location=(cx - 1.5, cy + 0.8, 3.95))
-    lt = bpy.context.object
-    lt.data.energy = 900
-    lt.data.size = 1.2
-    lt.data.color = (0.75, 0.92, 1.0)
-    return lamp_m, lt, hose
-
-
 def fuel_can(person):
     m = toon("Fuel can", (0.75, 0.1, 0.07), 0.15)
     hp = person.hand_world("L")
@@ -216,11 +177,16 @@ def build():
 
     print("build: world", flush=True)
     ground_and_road()
-    eyes = forest()
-    lamp_m, lamp_l, hose = station()
-    for o in [o for o in bpy.data.objects if o.name.startswith("Pine")]:     # clear the trees off the station
-        if X_STOP - 22 < o.location.x < X_STOP + 4 and o.location.y < BUS_Y + 13:
-            o.location.z = -100
+    IR.forest(ROAD_Y, X_STOP - 260, X_STOP + 130,
+              lambda x, y: X_STOP - 24 < x < X_STOP + 5 and ROAD_Y < y < BUS_Y + 14)
+    lamp_m, lamp_l, hose = IR.station(X_STOP, BUS_Y, PUMP, STAND)
+    IR.guard_rail(X_STOP - 250, X_STOP + 130, ROAD_Y - 4.4)
+    IR.guard_rail(X_STOP + 6, X_STOP + 130, ROAD_Y + 4.4)
+    IR.guard_rail(X_STOP - 250, X_STOP - 25, ROAD_Y + 4.4)
+    IR.road_sign("sign_station.png", (X_STOP + 45, ROAD_Y + 5.0), 1.6, 0.8, 2.4, D(90), alpha=False)
+    IR.road_sign("sign_warning.png", (X_STOP + 80, ROAD_Y + 5.0), 1.1, 1.1, 2.0, D(90))
+    IR.road_sign("sign_60.png", (X_STOP - 40, ROAD_Y + 5.0), 0.9, 0.9, 2.2, D(90))
+    IR.sedan(Vector((X_STOP - 16.5, BUS_Y + 5.2, 0)), 25)
     BUSR, leaves, bus_lights, bus_beam = bus()
     hl_mats = []
     for o in [o for o in BUSR.children if o.name.startswith("Bus headlight")]:
@@ -239,7 +205,6 @@ def build():
     show_at(can, [(T_OUT, T_BACK + 0.3)])
     show_at([hose], [(T_PUMP - 0.3, T_BACK)])
     show_at(marks, [(T_IN, END + 2)])
-    show_at(eyes, [])
     events = dict(cough=T_COUGH, die=T_DIE, stop=T_STOP, out=T_OUT, door=T_DOOR, pump=T_PUMP, hush=T_HUSH,
                   rise=T_RISE, lena=T_LENA, me=T_ME, light=T_LIGHT, flee=T_FLEE, back=T_BACK, inside=T_IN,
                   seat=T_SEAT, go=T_GO)
