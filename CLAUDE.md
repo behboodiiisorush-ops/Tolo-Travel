@@ -7,12 +7,15 @@
 - Setup on a fresh machine: `blender/cast/setup.sh`, then run scripts with `blender/cast/bpy.sh script.py`.
 - Example of a full film built on the cast: `blender/last_bell_real/` (render in parts, `run_all.sh`).
 - The whole workflow is the project skill `/film-3d` (`.claude/skills/film-3d/SKILL.md`).
-- **Comic look + Mixamo motion (newest style, the user's favourite):** `blender/wall/` («دیوار») is the full example.
+- **BANNED (the user, 8 Dec — «این سبک ساختن رو حذف کنند»): no new video in the comic look** (`cast.STYLE = cast.CARTOON`
+  + cel shading / ink outlines from `studio/toon_look.py`, as in «دیوار» and «پشت بام»). If a film would use it, ask the
+  user which style to use instead. Old notes, kept only for reference:
+  ~~Comic look + Mixamo motion:~~ `blender/wall/` («دیوار») was the full example.
   Cast with `cast.STYLE = cast.CARTOON`, cel shading + ink outlines from `blender/studio/toon_look.py`,
   body motion from the Mixamo FBX clips in `blender/mocap/` via `blender/cast/mocap.py`
   (read `blender/mocap/CLIPS.md` — clips are described by what they really show, not their file names).
   EEVEE render with auto-restart (`chain.sh` + `render.py`), then `sound.py` and `post.py`.
-  Use this style for new episodes and series (e.g. «زنگ آخر») unless the user asks otherwise.
+  (No longer used for new episodes — see the ban above.)
 - **Mixamo library (the user keeps adding clips):** every new film uses the clips in `blender/mocap/` for body motion
   — read `CLIPS.md` first and pick the clip that really shows the action (sitting_talking, driving, pointing, crying,
   picking_up, falling_down, crawling, laying_idle, …). Pull the newest clips from `claude/great-newton-w2xf6z`
@@ -25,6 +28,30 @@
 - Older cartoon (toon) films: `blender/school_pov/`, `blender/train_pov/` — workflow skill `/film-toon`.
 
 ## Rules the user set
+- **ASK THE COUNTRY FIRST + REAL-WORLD DETAIL (the user, 9 Dec 2026 — permanent, every chat, every film made from now on,
+  including films still rendering; not the finished old ones).** When the user asks for a film, first ask him which
+  country it takes place in, then build everything the way that country really looks:
+  - **Writing and streets:** signs, shop names and street text in that country's language and script (Iran → Persian,
+    Iranian alleys and houses; Afghanistan → Dari/Pashto, Afghan streets; China → Chinese; Germany → German, German
+    streets and houses; USA → English, American houses and skyscrapers; and so on for any country). No flags, emblems
+    or anything that ties the film to a political or religious group. The no-hijab rule still applies.
+  - **No placeholder shapes:** never plain boxes or triangles for anything. Buildings need real facades, windows,
+    doors, balconies and street clutter; sky and weather are believable.
+  - **Cars:** real car shapes (bodies, wheels, lights, mirrors) like the cars of that country, but with made-up names
+    and badges (no real brand logos).
+  - **People:** different faces, bodies, hair and clothes that fit the place. No two people look the same.
+  - **POV («از چشم من»):** everything in order and natural. Hands hold the phone correctly and objects are
+    held, opened and used the right way.
+  - **"3D" film («سه‌بعدی بساز»):** the camera moves freely. It orbits, looks from above and below, flies over and
+    zooms into the important places of the city, and cuts to the face of whoever is speaking. Use many varied shots,
+    not one static view.
+- **VOICES = THE USER RECORDS THEM (the user, 9 Dec 2026, permanent, every chat, every film — «صداها رو بده خودم با احساس و
+  بهتر ظبط کنم هر نفر یک سطر هیچ وقت یادت نره به همه بگو»).** Claude does NOT generate character speech with ElevenLabs
+  any more (this overrides the 27-voice / PERSIAN LOCK / «بدل» generated-voice rules below, which now apply only if the user
+  explicitly asks for a generated voice again). For every film give the user the dialogue: **one copyable block per
+  speaker, all of that speaker's lines on ONE line, in story order**, each line with English delivery tags in brackets
+  (e.g. `[whispers] [scared]`) and separated by ` | `. Build the film without voices (or with placeholder timings) and
+  use his recordings as they are when they arrive (cut, loudnorm, fit captions + lips). Sound effects still come from ElevenLabs.
 - No hijab on anyone. No flags, emblems, logos or anything that ties a shot to a real place.
 - The story never depends on the audience; a film may end with one question to the viewer.
 - **Voices and sound effects always come from ElevenLabs** (the connected ElevenLabs MCP tools, `mcp__ElevenLabs__*`):
@@ -39,23 +66,24 @@
   (no synthesised numpy effects any more). Keep `talking=True` lip movement on the lines in `captions.py` and fit
   captions + lips to the generated lengths. Also keep a version without sound. If the ElevenLabs tools are not
   available in a chat, say so to the user instead of falling back silently.
+- **PERSIAN LOCK (the user, 7 Dec 2026 — every chat, every film, every spoken line):** every ElevenLabs speech line is
+  generated with **`model_id="eleven_v3"` + `language_code: "fa"`**. eleven_multilingual_v2 does NOT support Persian
+  (its language_code list has no `fa`, the call fails) and read our lines with a Hindi / Spanish / Pashto / Arabic
+  accent even with the allowed Persian voices («پیامِ کیان ۲», Whisper detected hi/es/ps/ar); the user rejected it.
+  Never use eleven_multilingual_v2 for Persian lines. `creative_generate_speech` has no language field, so never use it for lines. Do this instead:
+  `creative_update_node(flow_id, node_id=<a tts node>, prompt=<line>, voice_id=<from VOICES.md>,
+  model_id="eleven_v3", model_parameters={"voice_id": <id>, "language_code": "fa"})`, then
+  `creative_run_flow_nodes(flow_id, [node_id], generations_count=1)` (create the tts node once with
+  `creative_add_flow_node`, or reuse an existing tts node of the film's flow). No pitch shift on these voices
+  (it also bends the accent). Before delivery run faster-whisper language detection on every speaker's lines joined
+  together: each must come out `fa` (≥ 0.9; a speaker whose only line is a name can't be judged — check its fa transcript); any line that is not Persian is regenerated (with `fa`) before the user hears it.
 - **Save the user's ElevenLabs credits (user, 7 Dec):** never generate test/sample lines to audition voices. To let the user
   choose a voice, send the free ElevenLabs preview clips (`preview_url` from `creative_list_voices`, kept in
   `blender/voice_previews/`) or lines already generated for earlier films. Generate speech only for the final lines, once,
   with the voice the user picked from the Persian voices in their account.
-- **PERSIAN LOCK (the user, 7 Dec 2026 — every chat, every film, every spoken line):** every ElevenLabs speech line is
-  generated with `language_code: "fa"`. Without it, eleven_multilingual_v2 read our lines with a Hindi / Spanish /
-  Pashto / Arabic accent even with the allowed Persian voices («پیامِ کیان ۲», Whisper detected hi/es/ps/ar), and the
-  user rejected it. `creative_generate_speech` has no language field, so never use it for lines. Do this instead:
-  `creative_update_node(flow_id, node_id=<a tts node>, prompt=<line>, voice_id=<from VOICES.md>,
-  model_id="eleven_v3", model_parameters={"voice_id": <id>, "language_code": "fa"})` (eleven_multilingual_v2 REJECTS
-  language_code "fa" — the run fails, no charge; eleven_v3 accepts it, checked on «اتوبوس شب ۲»), then
-  `creative_run_flow_nodes(flow_id, [node_id], generations_count=1)` (create the tts node once with
-  `creative_add_flow_node`, or reuse an existing tts node of the film's flow). No pitch shift on these voices
-  (it also bends the accent); trim v3's trailing silence. Before delivery run faster-whisper language detection on every speaker's lines joined
-  together: each must come out `fa` (≥ 0.9); any line that is not Persian is regenerated (with `fa`) before the user hears it.
 - **Voices must be clear and easy to understand** (the user rejected «واگن آخر ۶» v1): for Persian use
-  `eleven_v3` with `language_code "fa"` (PERSIAN LOCK above — multilingual_v2 cannot take "fa"; write emotion as [tags]),
+  `eleven_v3` with `language_code: "fa"` (see PERSIAN LOCK; emotion via punctuation/wording and v3 [tags]),
+  trim v3's trailing silence/clicks,
   loudness-match every line (`loudnorm=I=-16`), pitch child voices gently with `formant=preserved` (≤ +3 st),
   duck music/effects to about −13 dB under every line, keep radio/phone colour light. Before delivery transcribe the
   final mix with faster-whisper (`HF_HUB_DISABLE_XET=1`, model small, language fa) and regenerate any line that
@@ -70,10 +98,25 @@
   logo (`blender/brand/agetobudi_logo_round.png`, the user's «داستان‌های POV — Agetobudi» logo) in the top-left.
   Use `overlay(img, title)` from `blender/brand/brand.py` in post (works for vertical and 16:9).
   **Never write «ساخته شده توسط بلندر» (or "Blender") on screen** — the user removed it from every film.
-- Voice scripts: give each line in its own copyable block, per speaker. Put the delivery (how to say it)
+- **Hook cover at the start of every short (the user, 29 Nov — all chats, all films):** pick the film's hook frame
+  (its most gripping/scary moment), write the film's name big on it (optionally one short teaser line) and put it
+  as the first ~1 s of every delivered version, so it is the first frame / thumbnail. Use
+  `hook_cover(img, title, sub)` + `prepend_cover(mp4_in, cover_png, mp4_out, 1.0, sfx=<real ElevenLabs hit/whoosh>)`
+  from `blender/brand/brand.py` (no re-render needed). Keep the title clear of the face/subject. Example:
+  `blender/ghost_house/post.py` (cover = the ghost's face, frame 1622).
+- **4-second hook first (the user, 7 Dec — every video, all chats):** every delivered version starts with the film's
+  most exciting ~4 s (picture AND its sound, e.g. the scream / the reveal), with the film's name written big on it,
+  and only then the whole video from the beginning. This replaces the 1 s still cover (the hook clip's first frame is
+  the thumbnail). Use `prepend_hook(mp4_in, t0, mp4_out, title, sub, secs=4.0)` from `blender/brand/brand.py`
+  (cut from the finished, branded video; no re-render). Example: `blender/kian_msg/` (hook = Kian begging + «باز نکن»).
+- Voice scripts (the user, 30 Nov — always): give ALL of one speaker's lines together in ONE copyable block, on a single
+  line, in story order (one block per speaker, e.g. Arin / Nika / Mark); list the timings separately if needed. Put the delivery (how to say it)
   inside the line as ElevenLabs v3 audio tags in square brackets, in English, e.g. `[whispers]`, `[shouting]`,
   `[scared]`, `[sighs]` — ElevenLabs performs these and does not read them aloud. Never write the delivery
   as plain text, and never put Persian words in brackets.
+- **Every line is written and performed with excitement** (the user, 8 Dec — all films): strong v3 tags
+  ([panicked], [terrified], [crying], [shouting], [gasps], [breathless], [desperate]…), exclamations and broken
+  phrasing; where a scene must stay quiet, still keep the fear in it ([whispers] + an emotion tag) and say so.
 - Persian captions: Vazirmatn font in `blender/fonts/`, Pillow with raqm.
 - Always give times to the user in Berlin time (Europe/Berlin), not UTC.
 - When a film is finished (final mp4s made), tell the user with a push notification (PushNotification tool,
@@ -84,6 +127,9 @@
 - **Read `blender/zombie_center/PROJECT_STATE.md` first** in every new conversation; never continue from guesswork.
 - Its §0 is a permanent law from the user: quality and natural, realistic motion before speed. Every episode ships
   with a QC report; any important problem is fixed before delivery, even if the episode is late.
+- **Style law (the user, 30 Nov): POV only — the camera is always Arin's eyes.** The user records all the voices
+  himself: put only ambience and real ElevenLabs effects, no character voices, and give him a line sheet with exact
+  timings. EP01 is remade this way; fix every unnatural motion.
 - 12 episodes × ~5 min, 16:9 720p, every 2 days, the user publishes at 19:00 Berlin. For this series the user
   connected ElevenLabs and asked Claude to generate the voices (one fixed designed voice per character) — now the rule for every film.
 - Long renders are always split across several chats (the user's wish): render one frame range here and start
