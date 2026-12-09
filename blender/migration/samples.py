@@ -135,8 +135,8 @@ def scene_room():
     P.grime(wall, scale=3, dark=0.8)
     room_shell(-1.8, 1.8, -1.5, 2.0, 2.7, wall, P.wood("Floor", (0.4, 0.27, 0.17)), P.mat("Ceil", (0.7, 0.7, 0.68), 0.9))
     wall_with_window(2.0, -1.9, 1.9, 2.7, 0.35, 1.3, 1.0, 2.25, wall)
-    city = P.image("City", os.path.join(TEX, "city_night.png"), strength=1.6, rough=1)
-    P.plane((0.35, 9.0, 1.6), (16, 8), city, rot=(math.radians(90), 0, 0), name="city")
+    city = P.image("City", os.path.join(TEX, "city_night.png"), strength=0.9, rough=1)
+    P.plane((0.35, 14.0, 2.6), (26, 13), city, rot=(math.radians(90), 0, 0), name="city")
     # desk, laptop, lamp, mug, books
     desk = P.wood("Desk", (0.32, 0.22, 0.15), planks=False)
     P.box((0.3, 1.62, 0.74), (1.4, 0.65, 0.04), desk, "desk_top")
@@ -166,12 +166,12 @@ def scene_room():
     ar = spawn("arash")
     put(ar, (0.3, 0.95, 0.0), 0.0, sit=1.0, arms="desk", look=(0, -14), worry=1.6, lean=12)
     # light: the screen on his face, warm lamp, cold city through the window, very dim room
-    P.area_light((0.25, 1.62, 0.9), (0.3, 0.9, 1.2), 6, 0.3, (0.75, 0.82, 1.0), name="screen_glow")
-    point((-0.05, 1.62, 1.05), 12, (1.0, 0.72, 0.42), 0.04, "desk_lamp")
+    P.area_light((0.25, 1.62, 0.9), (0.3, 0.9, 1.2), 14, 0.3, (0.75, 0.82, 1.0), name="screen_glow")
+    point((-0.05, 1.62, 1.05), 4, (1.0, 0.72, 0.42), 0.04, "desk_lamp")
     P.area_light((0.35, 2.4, 1.6), (0.3, 0.0, 0.8), 25, 1.3, (0.45, 0.55, 1.0), name="window_fill")
-    P.area_light((1.4, -1.2, 2.5), (0.3, 1.0, 1.0), 6, 1.0, (0.55, 0.6, 0.9), name="rim")
+    P.area_light((1.3, 0.6, 2.2), (0.3, 1.0, 1.2), 18, 0.6, (0.55, 0.6, 0.9), name="rim")
     world((0.02, 0.025, 0.05), (0.01, 0.01, 0.02), 0.3)
-    camera((1.05, -0.35, 1.55), (0.05, 1.7, 0.95), 30, 2.2)
+    camera((0.85, 0.35, 1.5), (0.15, 1.68, 0.9), 32, 2.0)
 
 
 def scene_kitchen():
