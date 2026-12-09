@@ -288,16 +288,20 @@ for loc, size, m_ in (((0, 0, 1.2), (0.03, 1.42, 2.32), _gl), ((0, -0.73, 1.2), 
 SHOPL = next(o for o in bpy.data.objects if o.type == "LIGHT" and o.data.type == "AREA")
 BLIGHT = bpy.data.objects["basement_light"]
 bpy.ops.object.light_add(type="SPOT", location=(0, 0, 0)); TORCH = bpy.context.object
-TORCH.data.energy = 60; TORCH.data.spot_size = math.radians(38); TORCH.data.spot_blend = 0.5; TORCH.data.color = (1, 0.95, 0.85)
+TORCH.data.energy = 300; TORCH.data.spot_size = math.radians(38); TORCH.data.spot_blend = 0.5; TORCH.data.color = (1, 0.95, 0.85)
 TORCH.data.shadow_soft_size = 0.02
 bpy.ops.mesh.primitive_cylinder_add(radius=0.022, depth=0.18); TBODY = bpy.context.object
 TBODY.data.materials.append(city.material("torch", (0.1, 0.1, 0.11, 1), 0.3, 0.2, 0.6))
+bpy.ops.object.light_add(type="AREA", location=(-3.5, S + 0.7, 1.6)); FILL = bpy.context.object
+FILL.data.size = 3.0; FILL.data.color = (0.6, 0.75, 1.0); FILL.data.energy = 0; FILL.rotation_euler = (0, math.radians(90), 0)
 SUN = next(o for o in bpy.data.objects if o.type == "LIGHT" and o.data.type == "SUN")
 WORLD_BG = sc.world.node_tree.nodes["Background"]
 
 def lights(t):
     if t < DARK: SHOPL.data.energy = 350 * (1.0 if t < KNOCK - 1 else 0.7 + 0.3 * abs(math.sin(t * 31) * math.sin(t * 7)))
-    else: SHOPL.data.energy = 350 * (0.6 * (1 - smooth(DARK, DARK + 0.8, t)) * abs(math.sin(t * 40)))
+    else: SHOPL.data.energy = 350 * (0.6 * (1 - smooth(DARK, DARK + 0.8, t)) * abs(math.sin(t * 40))) + 30 * smooth(DARK + 0.5, DARK + 1.2, t)
+    FILL.data.energy = 220 * smooth(DARK, DARK + 1.0, t)            # cold daylight through the frosted glass
+    sc.view_settings.exposure = 1.1 * smooth(DARK, DARK + 1.5, t)
     BLIGHT.data.energy = 0 if t < OPEN else 90 * (0.6 + 0.4 * abs(math.sin(t * 17) * math.sin(t * 4.3)))
     SUN.data.energy = 4.0 * (1 - 0.55 * smooth(WAVE0, WAVE0 + 15, t))       # the sky goes grey as the cold comes
     WORLD_BG.inputs[1].default_value = 0.9 * (1 - 0.45 * smooth(WAVE0, WAVE0 + 15, t))
@@ -368,7 +372,7 @@ shot(ALERT + 2.5, ALERT + 4, lambda u, t: look(head("ash") + V(0.25, -0.6, -0.12
 shot(ALERT + 4, ALERT + 5.5, phone_cu("ali"))
 shot(ALERT + 5.5, ALERT + 7, lambda u, t: look(head("soghra") + V(-0.3, -0.7, 0), head("soghra"), 48))
 shot(ALERT + 7, LOOK, lambda u, t: look(V(4.5, ash_y(t) - 10, 3.0), V(0, ash_y(t) + 4, 1.0), 26))
-shot(LOOK, LOOK + 6, lambda u, t: look(V(-2.8 + 1.5 * u, -10, 2.8), V(0, 8, 1.0), 24))
+shot(LOOK, LOOK + 6, lambda u, t: look(V(0.4 + 1.0 * u, -10, 2.4), V(0, 8, 1.0), 24))
 shot(LOOK + 6, F0, lambda u, t: look(head("ash") + V(-0.5, -0.9, 0.05), head("ash"), 42))
 # 4. the freezing montage, following the frost up each person; every 4th a wide
 for i, n in enumerate(ORDER[:-1]):
@@ -435,9 +439,9 @@ def ch_objects(ch): return ch.all_objects() + ch.face + [ch.lips]
 def clear_view():
     """hide anyone standing between the camera and what it looks at"""
     LAST.clear(); return
+HIDDEN = []
 def hide_blockers():
-    for ch in CH.values():
-        for o in ch_objects(ch): o.hide_render = False
+    while HIDDEN: HIDDEN.pop().hide_render = False
     if "p" not in LAST: return
     p, q = LAST["p"], LAST["t"]; d = q - p; L = d.length
     if L < 1e-3: return
@@ -446,7 +450,8 @@ def hide_blockers():
         for pt in (ch.HEAD.matrix_world.translation, ch.wp("Hips"), ch.wp("Spine2")):
             s_ = (pt - p).dot(d)
             if 0.0 < s_ < L - 0.7 and (pt - (p + d * s_)).length < 0.45:
-                for o in ch_objects(ch): o.hide_render = True
+                for o in ch_objects(ch):
+                    if not o.hide_render: o.hide_render = True; HIDDEN.append(o)
                 break
 def render_at(t, path):
     LAST.clear(); set_time(t); camera(t); hide_blockers()
