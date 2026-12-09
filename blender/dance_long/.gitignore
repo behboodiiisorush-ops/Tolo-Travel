@@ -6,3 +6,5 @@ post_tmp/
 out/*.wav
 out/test_*
 frames_fix/
+out/tab_raghs_long*.mp4
+out/cbr_*.mp4
