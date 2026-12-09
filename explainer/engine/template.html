@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: V; src: url("../../blender/fonts/Vazirmatn-FD-ExtraBold.ttf"); }
+@font-face { font-family: M; src: url("../../blender/fonts/Montserrat-ExtraBold.woff2"); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: clip; background: #090b18; font-family: V, sans-serif; color: #fff; }
+#stage { position: fixed; inset: 0; overflow: clip; transform-origin: 50% 45%; }
+canvas { position: absolute; inset: 0; }
+.scene { position: absolute; inset: 0; display: none; overflow: clip; }
+.big { font-size: 120px; line-height: 1.15; text-align: center; text-shadow: 0 12px 40px rgba(0,0,0,.6); }
+.gold { background: linear-gradient(180deg,#fff4b0,#ffc21a 55%,#ff8a1a); -webkit-background-clip: text; background-clip: text; color: transparent;
+        filter: drop-shadow(0 10px 30px rgba(255,170,20,.5)); }
+.pill { display: inline-block; padding: 14px 40px; border-radius: 60px; font-size: 54px; }
+.abs { position: absolute; }
+.center { left: 0; right: 0; text-align: center; }
+.card { background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.05)); border: 3px solid rgba(255,255,255,.2);
+        border-radius: 44px; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+.num { font-family: M, sans-serif; direction: ltr; }
+/* branding */
+#logo { position: absolute; left: 34px; top: 34px; width: 150px; height: 150px; border-radius: 50%; box-shadow: 0 6px 24px rgba(0,0,0,.55); }
+#logoglow { position: absolute; left: 22px; top: 22px; width: 174px; height: 174px; border-radius: 50%; border: 5px solid #ffd24a;
+            box-shadow: 0 0 30px rgba(255,210,74,.9); }
+#vtitle { position: absolute; right: 36px; top: 46px; text-align: right; font-size: 58px; line-height: 1.15;
+          -webkit-text-stroke: 2px rgba(0,0,0,.85); paint-order: stroke fill; text-shadow: 0 4px 16px rgba(0,0,0,.6); }
+#vtitle small { display: block; font-size: 36px; color: #ffd24a; }
+/* captions */
+#cap { position: absolute; left: 50px; right: 50px; top: 1560px; text-align: center; font-size: 66px; line-height: 1.35; }
+#cap span { display: inline-block; padding: 4px 22px; border-radius: 18px; background: rgba(0,0,0,.62); -webkit-box-decoration-break: clone; }
+#cap b { color: #ffd24a; }
+#flash { position: absolute; inset: 0; background: #fff; pointer-events: none; opacity: 0; }
+#vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0,0,0,.6) 100%); pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="bg" width="1080" height="1920"></canvas>
+  <div id="scenes"></div>
+  <canvas id="fx" width="1080" height="1920"></canvas>
+  <div id="cap"></div>
+  <div id="vig"></div>
+  <div id="logoglow"></div><img id="logo">
+  <div id="vtitle"></div>
+  <div id="flash"></div>
+</div>
+<script>
+const FA = d => String(d).replace(/[0-9]/g, c => '۰۱۲۳۴۵۶۷۸۹'[c]);
+const FAN = n => FA(Math.round(n).toLocaleString('en-US')).replace(/,/g,'٬');
+const clamp = (x,a=0,b=1) => Math.max(a, Math.min(b, x));
+const lin = (t,a,b) => clamp((t-a)/(b-a));
+const eOut = x => 1 - Math.pow(1-x, 3), eIn = x => x*x*x;
+const eInOut = x => x<.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2;
+const eBack = x => { const c1=1.9, c3=c1+1; return 1 + c3*Math.pow(x-1,3) + c1*Math.pow(x-1,2); };
+function rnd(seed){ let s = seed>>>0 || 1; return () => (s = (s*1664525 + 1013904223)>>>0) / 4294967296; }
+const $ = id => document.getElementById(id);
+let S, TL, BASE = '';
+const bg = $('bg').getContext('2d'), fx = $('fx').getContext('2d');
+function hex2rgb(h){ const n=parseInt(h.slice(1),16); return [n>>16&255,n>>8&255,n&255]; }
+
+/* ---------- background: gradient + moving grid + streaks ---------- */
+function drawBg(t, accent, style){
+  const W=1080, H=1920, a=hex2rgb(accent);
+  const g = bg.createLinearGradient(0,0,W,H); g.addColorStop(0,'#0b0e24'); g.addColorStop(1,'#140a26');
+  bg.fillStyle=g; bg.fillRect(0,0,W,H);
+  const rg = bg.createRadialGradient(540,800,50,540,800,1000); rg.addColorStop(0,`rgba(${a},.45)`); rg.addColorStop(1,'rgba(0,0,0,0)');
+  bg.fillStyle=rg; bg.fillRect(0,0,W,H);
+  if(style%2===0){ // perspective grid floor
+    bg.strokeStyle=`rgba(${a},.25)`; bg.lineWidth=2;
+    for(let i=-10;i<=10;i++){ bg.beginPath(); bg.moveTo(540+i*20,1150); bg.lineTo(540+i*260,H); bg.stroke(); }
+    for(let i=0;i<12;i++){ const z=((i/12)+t*0.25)%1, y=1150+(H-1150)*z*z; bg.globalAlpha=z; bg.beginPath(); bg.moveTo(0,y); bg.lineTo(W,y); bg.stroke(); }
+    bg.globalAlpha=1;
+  } else { // rotating rays
+    bg.save(); bg.translate(540,800); bg.rotate(t*0.15);
+    for(let i=0;i<14;i++){ bg.rotate(Math.PI/7); bg.fillStyle=`rgba(${a},.06)`; bg.beginPath(); bg.moveTo(0,0); bg.lineTo(1500,-110); bg.lineTo(1500,110); bg.fill(); }
+    bg.restore();
+  }
+  const r=rnd(11+style); // diagonal speed streaks
+  for(let i=0;i<18;i++){ const y=r()*H, sp=300+r()*500, len=120+r()*260, x=((r()*W*1.6 + t*sp)%(W*1.6))-W*0.3;
+    bg.strokeStyle=`rgba(255,255,255,${.04+r()*.08})`; bg.lineWidth=2+r()*4; bg.beginPath(); bg.moveTo(x,y); bg.lineTo(x-len,y+len*.35); bg.stroke(); }
+}
+
+/* ---------- particle helpers on fx canvas ---------- */
+function dollarRain(t, t0, n=40, seed=3){
+  const r=rnd(seed); for(let i=0;i<n;i++){ const x=r()*1080, sp=420+r()*520, rot=r()*6, y=((r()*1920)+ (t-t0)*sp)%2100-150;
+    fx.save(); fx.translate(x + Math.sin(t*2+i)*30, y); fx.rotate(rot + t*(r()-.5)*3);
+    if(i%3){ fx.fillStyle='#2fbf62'; fx.fillRect(-46,-24,92,48); fx.strokeStyle='#bff5cf'; fx.lineWidth=4; fx.strokeRect(-40,-18,80,36);
+      fx.fillStyle='#e9ffe9'; fx.font='bold 34px M'; fx.textAlign='center'; fx.textBaseline='middle'; fx.fillText('$',0,2); }
+    else { fx.fillStyle='#ffc21a'; fx.beginPath(); fx.arc(0,0,26,0,7); fx.fill(); fx.fillStyle='#b8860b'; fx.font='bold 30px M'; fx.textAlign='center'; fx.textBaseline='middle'; fx.fillText('$',0,2); }
+    fx.restore(); }
+}
+function confetti(t, t0, ox, oy, seed, n=90){
+  const dt=t-t0; if(dt<0||dt>2.4) return; const r=rnd(seed), cols=['#22e07a','#ffc21a','#fff','#3b8bff','#ff3b4f','#b06bff'];
+  for(let i=0;i<n;i++){ const a=r()*7, sp=500+r()*1100, x=ox+Math.cos(a)*sp*dt*.8, y=oy+(Math.sin(a)*sp-700)*dt*.8+1300*dt*dt;
+    fx.save(); fx.globalAlpha=clamp(1.6-dt*.8); fx.translate(x,y); fx.rotate(r()*6+dt*7); fx.fillStyle=cols[i%6]; fx.fillRect(-9,-5,18,10*Math.abs(Math.cos(dt*8+i))); fx.restore(); }
+}
+
+/* ---------- small SVG icons ---------- */
+const ico = {
+  play: (s=1,c='#7b5cff') => `<svg viewBox="0 0 200 140" width="${200*s}" height="${140*s}"><rect x="0" y="0" width="200" height="140" rx="38" fill="${c}"/><path d="M80 40 L140 70 L80 100 Z" fill="#fff"/></svg>`,
+  phone: (w,h,inner) => `<div class="abs" style="width:${w}px;height:${h}px;border-radius:${w*.13}px;background:#0d0f1c;border:10px solid #2c3350;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden">${inner||''}</div>`,
+  check: (c='#22e07a') => `<svg viewBox="0 0 70 70" width="70" height="70"><circle cx="35" cy="35" r="32" fill="${c}"/><path d="M19 36 l11 11 l22 -24" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  eye: () => `<svg viewBox="0 0 60 40" width="60" height="40"><path d="M2 20 Q30 -8 58 20 Q30 48 2 20Z" fill="#fff"/><circle cx="30" cy="20" r="10" fill="#141a2e"/></svg>`,
+};
+
+/* ---------- scenes ---------- */
+const R = {}; // renderers: R[type](el, lt, p, dur, sc, i)
+function H(el, html){ if(el._h !== html){ el.innerHTML = html; el._h = html; } }
+
+R.hook = (el, lt, p, dur) => {
+  H(el, `<div id="h1" class="abs center big" style="top:520px;font-size:150px">درآمد دلاری</div>
+         <div id="h2" class="abs center big gold" style="top:720px;font-size:170px">از یوتیوب؟</div>
+         <div id="hp" class="abs" style="left:390px;top:1010px">${ico.play(1.5)}</div>
+         <div id="h3" class="abs center" style="top:600px"><div class="big" style="font-size:118px">همین الان</div><div class="big gold" style="font-size:190px">شروع کن!</div></div>`);
+  const sw = 0.55*dur;
+  const a = lin(lt,.05,.4), b = lin(lt,.35,.7), c = lin(lt, sw, sw+.35);
+  $('h1').style.cssText += `;opacity:${a*(1-c)};transform:scale(${3-2*eOut(a)})`;
+  $('h2').style.cssText += `;opacity:${b*(1-c)};transform:scale(${2.4-1.4*eOut(b)}) rotate(${(1-eOut(b))*-10}deg)`;
+  $('hp').style.cssText += `;opacity:${lin(lt,.6,.9)*(1-c)};transform:scale(${eBack(lin(lt,.6,1))*(1+.06*Math.sin(lt*8))})`;
+  $('h3').style.cssText += `;opacity:${c};transform:scale(${c>0?(1.8-0.8*eBack(c)):0}) rotate(${-4+Math.sin(lt*6)*2}deg)`;
+  dollarRain(lt, 0, 34, 5);
+  return { shake: lt<.7 && lt>.35 ? 18*(1-(lt-.35)/.35) : (c>0&&c<1? 22*(1-c):0) };
+};
+
+R.channel = (el, lt, p, dur, sc) => {
+  const ch = S.channel, hasDate = !!ch.start;
+  H(el, `<div id="cc" class="abs card" style="left:120px;right:120px;top:420px;height:640px;text-align:center">
+           <img src="${BASE+S.logo}" style="width:300px;height:300px;border-radius:50%;margin-top:50px;box-shadow:0 0 0 10px rgba(255,59,79,.6),0 20px 60px rgba(0,0,0,.6)">
+           <div class="num" style="font-size:88px;margin-top:26px">${ch.name}</div>
+           <div class="num" style="font-size:44px;color:#ffd24a">${ch.handle}</div>
+           <div style="font-size:44px;opacity:.8">${ch.tagline}</div></div>
+         <div id="cs" class="abs center" style="top:1150px"><span class="pill" style="background:#ff3b4f;font-size:62px;box-shadow:0 10px 40px rgba(255,59,79,.6)">
+           ${hasDate ? 'شروع: '+ch.start : 'شروع از صفر'}</span></div>
+         <div id="cm" class="abs center big gold" style="top:1300px;font-size:110px">کمتر از ۱ ماه!</div>`);
+  const a = lin(lt,0,.5), b = lin(lt,.42*dur,.42*dur+.4), c = lin(lt,.62*dur,.62*dur+.4);
+  const z = 1 + 0.08*lin(lt,0,dur);           // slow camera push
+  $('cc').style.cssText += `;opacity:${a};transform:translateY(${(1-eOut(a))*300}px) scale(${z*(0.7+0.3*eBack(a))}) rotate(${Math.sin(lt*1.5)*1.5}deg)`;
+  $('cs').style.cssText += `;opacity:${b};transform:scale(${b>0?(2.2-1.2*eBack(b)):0}) rotate(-6deg)`;
+  $('cm').style.cssText += `;opacity:${c};transform:translateY(${(1-eOut(c))*80}px) scale(${.6+.4*eBack(c)})`;
+  return { shake: b>0&&b<1? 16*(1-b):0 };
+};
+
+R.stats = (el, lt, p, dur) => {
+  const st = S.stats;
+  const tile = (id,label,val,col) => `<div id="${id}" class="abs card" style="width:440px;height:300px;padding:30px;text-align:center">
+      <div style="font-size:44px;opacity:.85">${label}</div><div class="v" style="font-size:110px;color:${col};margin-top:10px"></div></div>`;
+  H(el, `${tile('t1','شورت',st.shorts,'#3b8bff')}${tile('t2','سابسکرایبر',st.subs,'#22e07a')}${tile('t3','بازدید',st.views,'#ffd24a')}${tile('t4','ساعت تماشا',st.hours,'#ff8a1a')}
+         <div id="tp" class="abs center" style="top:1240px;font-size:42px;opacity:.8">${st.period}</div>
+         <div id="ts" class="abs" style="left:110px;top:330px;width:860px;border-radius:40px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.7);border:6px solid #22e07a">
+           <img src="${BASE+S.stats_img}" style="width:860px;display:block"></div>`);
+  const sw = .64*dur, shot = lin(lt, sw, sw+.5);
+  const vals = [st.shorts, st.subs, st.views, st.hours], pos = [[560,380],[80,380],[560,740],[80,740]];
+  ['t1','t2','t3','t4'].forEach((id,k)=>{
+    const s0 = .08*dur + k*.13*dur, a = lin(lt, s0, s0+.35), cnt = eOut(lin(lt, s0, s0+1.1));
+    const e = $(id); e.style.left = pos[k][0]+'px'; e.style.top = pos[k][1]+'px';
+    e.style.opacity = a*(1-shot); e.style.transform = `scale(${(.5+.5*eBack(a))*(1-.3*shot)}) translateY(${shot*-200}px)`;
+    e.querySelector('.v').textContent = FAN(vals[k]*cnt);
+  });
+  $('tp').style.opacity = lin(lt,.5*dur,.6*dur)*(1-shot);
+  $('ts').style.cssText += `;opacity:${shot};transform:translateY(${(1-eOut(shot))*900}px) rotate(${(1-eOut(shot))*8}deg) scale(${1+.05*lin(lt,sw+.5,dur)})`;
+  return {};
+};
+
+R.versus = (el, lt, p, dur) => {
+  H(el, `<div id="vq" class="abs center big" style="top:300px;font-size:92px">درآمد از کجا میاد؟</div>
+         <div id="vl" class="abs" style="left:110px;top:560px;width:330px;text-align:center">
+           <div style="width:300px;height:520px;margin:0 auto;border-radius:44px;background:linear-gradient(170deg,#3b8bff,#1a3c9a);border:10px solid #fff;position:relative">
+             <div class="abs" style="left:85px;top:200px">${ico.play(.65,'rgba(255,255,255,.25)')}</div></div>
+           <div style="font-size:80px;margin-top:20px">شورت</div></div>
+         <div id="vr" class="abs" style="left:520px;top:640px;width:460px;text-align:center">
+           <div style="width:460px;height:290px;margin:0 auto;border-radius:30px;background:linear-gradient(170deg,#ff8a1a,#b4420c);border:10px solid #fff;position:relative">
+             <div class="abs" style="left:150px;top:75px">${ico.play(.75,'rgba(255,255,255,.25)')}</div></div>
+           <div style="font-size:72px;margin-top:150px">ویدیوی بلند</div></div>
+         <div id="vs" class="abs num" style="left:440px;top:760px;width:200px;text-align:center;font-size:150px;color:#ffd24a;text-shadow:0 0 40px rgba(255,210,74,.8)">VS</div>`);
+  const a = lin(lt,0,.4), l = lin(lt,.48*dur,.48*dur+.4), r = lin(lt,.75*dur,.75*dur+.4), v = lin(lt,.82*dur,.82*dur+.25);
+  $('vq').style.cssText += `;opacity:${a};transform:scale(${.6+.4*eBack(a)})`;
+  $('vl').style.cssText += `;opacity:${l};transform:translateX(${(1-eOut(l))*-700}px) rotate(${-6+Math.sin(lt*2)*2}deg)`;
+  $('vr').style.cssText += `;opacity:${r};transform:translateX(${(1-eOut(r))*700}px) rotate(${5+Math.sin(lt*2)*2}deg)`;
+  $('vs').style.cssText += `;opacity:${v};transform:scale(${v>0?3-2*eBack(v):0}) rotate(${Math.sin(lt*10)*4}deg)`;
+  return { shake: v>0&&v<1? 26*(1-v):0, flash: v>0&&v<.3? .5*(1-v/.3):0 };
+};
+
+R.shorts_money = (el, lt, p, dur) => {
+  let feed=''; for(let i=0;i<8;i++){ const hue=[210,260,330,20,170,45,290,190][i];
+    feed += `<div style="height:470px;margin:10px;border-radius:26px;background:linear-gradient(160deg,hsl(${hue},70%,55%),hsl(${hue+40},70%,30%));position:relative">
+      <div class="abs" style="left:24px;bottom:24px;display:flex;gap:10px;align-items:center">${ico.eye()}<span class="num" style="font-size:36px">${[12,48,96,7,230,64,18,150][i]}K</span></div></div>`; }
+  H(el, `<div id="sp" class="abs" style="left:300px;top:300px;width:480px;height:860px;border-radius:60px;background:#0d0f1c;border:12px solid #3b8bff;overflow:hidden;box-shadow:0 30px 90px rgba(59,139,255,.35)">
+           <div id="sf">${feed}</div></div>
+         <div id="sv" class="abs center" style="top:1200px;font-size:72px">⚡ سریع دیده میشه</div>
+         <div id="sc" class="abs" style="left:140px;right:140px;top:420px;height:700px;text-align:center" >
+           <div class="card" style="padding:50px 30px">
+             <svg viewBox="0 0 200 200" width="230" height="230"><circle cx="100" cy="100" r="90" fill="#c7cdd8"/><circle cx="100" cy="100" r="72" fill="#aab2c0"/><text x="100" y="128" text-anchor="middle" font-size="90" fill="#6b7385" font-family="M">¢</text></svg>
+             <div style="font-size:78px;margin-top:20px">چند سنت</div><div style="font-size:50px;opacity:.85">برای هر ۱۰۰۰ بازدید</div>
+             <div style="margin:36px auto 0;width:560px;height:40px;border-radius:20px;background:rgba(255,255,255,.15);overflow:hidden"><div id="sm" style="height:100%;background:#ff3b4f;width:0"></div></div>
+           </div></div>`);
+  const sw=.5*dur, b = lin(lt, sw, sw+.45);
+  $('sf').style.transform = `translateY(${-((lt*900)%(490*4))}px)`;
+  const a = lin(lt,0,.4);
+  $('sp').style.cssText += `;opacity:${a*(1-b)};transform:scale(${(.6+.4*eBack(a))*(1-.4*b)}) rotate(${Math.sin(lt*3)*2}deg)`;
+  $('sv').style.cssText += `;opacity:${lin(lt,.5,.9)*(1-b)};transform:scale(${1+.05*Math.sin(lt*9)})`;
+  $('sc').style.cssText += `;opacity:${b};transform:translateY(${(1-eOut(b))*600}px)`;
+  $('sm').style.width = (12*eOut(lin(lt, sw+.4, sw+1.2)))+'%';
+  return {};
+};
+
+R.long_money = (el, lt, p, dur) => {
+  H(el, `<div id="lp" class="abs" style="left:90px;top:330px;width:900px;height:520px;border-radius:40px;background:#0d0f1c;border:12px solid #ff8a1a;overflow:hidden;box-shadow:0 30px 90px rgba(255,138,26,.35)">
+           <div style="position:absolute;inset:0;background:linear-gradient(150deg,#3a2a6a,#ff8a1a 140%)"></div>
+           <div class="abs" style="left:350px;top:170px">${ico.play(1,'rgba(0,0,0,.45)')}</div>
+           <div class="abs" style="left:30px;right:30px;bottom:30px;height:16px;border-radius:8px;background:rgba(255,255,255,.25)"><div id="lb" style="height:100%;border-radius:8px;background:#ff3b4f;width:0"></div></div></div>
+         <div id="lm" class="abs center" style="top:900px"><div class="big gold" style="font-size:150px">چند دلار</div>
+           <div style="font-size:54px;opacity:.9">برای هر ۱۰۰۰ بازدید</div>
+           <div style="margin:30px auto 0;width:700px;height:44px;border-radius:22px;background:rgba(255,255,255,.15);overflow:hidden"><div id="lmm" style="height:100%;background:linear-gradient(90deg,#22e07a,#ffd24a);width:0"></div></div></div>`);
+  const a=lin(lt,0,.4), m=lin(lt,.35*dur,.35*dur+.5);
+  $('lp').style.cssText += `;opacity:${a};transform:scale(${(.6+.4*eBack(a))*(1-.12*m)}) translateY(${-m*80}px) rotate(${Math.sin(lt*1.7)*1.5}deg)`;
+  $('lb').style.width = (100*lin(lt,0,dur))+'%';
+  $('lm').style.cssText += `;opacity:${m};transform:scale(${m>0?1.6-.6*eBack(m):0})`;
+  $('lmm').style.width = (88*eOut(lin(lt,.45*dur,.45*dur+1.2)))+'%';
+  if(lt > .35*dur) dollarRain(lt, .35*dur, 26, 9);
+  return { shake: m>0&&m<1? 14*(1-m):0 };
+};
+
+R.requirements = (el, lt, p, dur) => {
+  const row = (id, txt, sub, col) => `<div id="${id}" class="abs card" style="left:90px;right:90px;height:230px;padding:30px 40px;display:flex;align-items:center;gap:30px">
+      <div style="width:120px;height:120px;border-radius:30px;background:${col};display:flex;align-items:center;justify-content:center;font-size:70px;flex:none" class="ic"></div>
+      <div><div style="font-size:66px">${txt}</div><div style="font-size:40px;opacity:.8">${sub}</div></div></div>`;
+  H(el, `<div id="rq" class="abs center big" style="top:270px;font-size:86px">شرط‌های درآمد</div>
+         ${row('r1','۱٬۰۰۰ سابسکرایبر','این کانال: ۱٬۳۰۰ ✓','#22e07a')}
+         <div id="r2" class="abs center" style="top:0"></div>
+         ${row('r3','۴٬۰۰۰ ساعت تماشا','ویدیوی بلند · در ۱۲ ماه','#ff8a1a')}
+         <div id="ror" class="abs center big" style="font-size:80px;color:#ffd24a">یا</div>
+         ${row('r4','۱۰ میلیون بازدید شورت','در ۹۰ روز','#3b8bff')}`);
+  const beats = [.0,.17,.48,.68,.76].map(x=>x*dur);
+  const ap = (id, b, y) => { const k=lin(lt,b,b+.4), e=$(id); e.style.top=y+'px'; e.style.opacity=k; e.style.transform=`translateX(${(1-eOut(k))*900}px)`; return k; };
+  $('rq').style.opacity = lin(lt,0,.3);
+  const k1 = ap('r1', beats[1], 440);
+  $('r1').querySelector('.ic').innerHTML = k1>.6 ? ico.check('#0c6') : '';
+  ap('r3', beats[2], 760);
+  const ko = lin(lt, beats[3], beats[3]+.3); $('ror').style.top='1010px'; $('ror').style.opacity=ko; $('ror').style.transform=`scale(${ko>0?2-eBack(ko):0})`;
+  ap('r4', beats[4], 1140);
+  $('r3').querySelector('.ic').textContent='⏱'; $('r4').querySelector('.ic').textContent='👁';
+  return {};
+};
+
+R.plan = (el, lt, p, dur) => {
+  H(el, `<div id="pq" class="abs center big gold" style="top:270px;font-size:110px">نقشه‌ی راه</div>
+         <svg id="pp" class="abs" style="left:0;top:0" width="1080" height="1920" viewBox="0 0 1080 1920">
+           <path id="ppath" d="M820 560 C 1000 760, 160 760, 300 960 S 900 1180, 700 1380" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="26" stroke-linecap="round"/>
+           <path id="pdone" d="M820 560 C 1000 760, 160 760, 300 960 S 900 1180, 700 1380" fill="none" stroke="#ffd24a" stroke-width="26" stroke-linecap="round" stroke-dasharray="2000" stroke-dashoffset="2000"/></svg>
+         <div id="p1" class="abs card" style="background:#1b1f3a;left:560px;top:430px;width:420px;padding:24px;text-align:center"><div style="font-size:44px;color:#3b8bff">قدم ۱</div><div style="font-size:60px">شورت</div><div style="font-size:38px;opacity:.85">جذب مخاطب</div></div>
+         <div id="p2" class="abs card" style="background:#1b1f3a;left:90px;top:840px;width:440px;padding:24px;text-align:center"><div style="font-size:44px;color:#ff8a1a">قدم ۲</div><div style="font-size:60px">ویدیوی بلند</div><div style="font-size:38px;opacity:.85">ساعت تماشا</div></div>
+         <div id="p3" class="abs card" style="background:#1b1f3a;left:500px;top:1260px;width:420px;padding:24px;text-align:center;border-color:#22e07a"><div style="font-size:44px;color:#22e07a">قدم ۳</div><div class="num" style="font-size:96px;color:#22e07a">$$$</div></div>`);
+  const k = eInOut(lin(lt,.2*dur,.92*dur));
+  $('pdone').setAttribute('stroke-dashoffset', 2000*(1-k));
+  $('pq').style.opacity = lin(lt,0,.3);
+  [['p1',.12],['p2',.5],['p3',.85]].forEach(([id,f])=>{ const a=lin(lt,f*dur,f*dur+.4); $(id).style.opacity=a; $(id).style.transform=`scale(${a>0?.5+.5*eBack(a):0}) rotate(${Math.sin(lt*2+f*9)*2}deg)`; });
+  if(lt > .87*dur) confetti(lt, .87*dur, 710, 1330, 21, 70);
+  return {};
+};
+
+R.cta = (el, lt, p, dur) => {
+  H(el, `<div id="c1" class="abs center" style="top:420px"><div class="big" style="font-size:100px">دیروز</div></div>
+         <svg id="cx" class="abs" style="left:290px;top:420px" width="500" height="150"><path d="M20 120 L480 30" stroke="#ff3b4f" stroke-width="22" stroke-linecap="round" stroke-dasharray="520" stroke-dashoffset="520"/></svg>
+         <div id="c2" class="abs center" style="top:640px"><span class="pill" style="background:#22e07a;font-size:110px;padding:20px 70px">امروز!</span></div>
+         <div id="c3" class="abs center" style="top:880px"><div class="big" style="font-size:120px">همین الان</div><div class="big gold" style="font-size:190px">شروع کن!</div></div>
+         <div id="rk" class="abs" style="left:440px;top:1250px;font-size:200px">🚀</div>`);
+  const a=lin(lt,0,.3), x=lin(lt,.3*dur,.3*dur+.4), b=lin(lt,.45*dur,.45*dur+.4), c=lin(lt,.78*dur,.78*dur+.3);
+  $('c1').style.cssText += `;opacity:${a*(1-.5*x)*(1-c)}`; $('cx').style.opacity = 1-c;
+  $('cx').querySelector('path').setAttribute('stroke-dashoffset', 520*(1-eOut(x)));
+  $('c2').style.cssText += `;opacity:${b*(1-c)};transform:translateY(${-c*200}px) scale(${b>0?2-eBack(b):0}) rotate(-5deg)`;
+  $('c3').style.cssText += `;opacity:${c};transform:scale(${c>0?1.8-.8*eBack(c):0})`;
+  const rk = lin(lt,.8*dur,dur); $('rk').style.cssText += `;opacity:${lin(lt,.75*dur,.8*dur)};transform:translateY(${-eIn(rk)*1400}px) rotate(-45deg) scale(${1+rk})`;
+  if(c>0) confetti(lt, .78*dur, 540, 1000, 31, 110);
+  return { shake: c>0&&c<1? 24*(1-c):0, flash: c>0&&c<.25? .55*(1-c/.25):0 };
+};
+
+R.outro = (el, lt, p, dur) => {
+  H(el, `<img id="ol" src="${BASE+S.logo}" class="abs" style="left:340px;top:330px;width:400px;height:400px;border-radius:50%;box-shadow:0 0 0 12px rgba(255,210,74,.7),0 30px 90px rgba(0,0,0,.6)">
+         <div id="oq" class="abs center big" style="top:820px;font-size:104px">اولین ویدیوت<br>رو کی می‌سازی؟</div>
+         <div id="ob" class="abs center" style="top:1180px;font-size:66px"><span class="pill" style="background:#ffc21a;color:#1a1100">💬 تو کامنت بنویس</span></div>`);
+  const a=lin(lt,0,.5), b=lin(lt,.3,.8), c=lin(lt,.9,1.3);
+  $('ol').style.cssText += `;opacity:${a};transform:scale(${.4+.6*eBack(a)}) rotate(${(1-eOut(a))*-360 + Math.sin(lt*2)*5}deg)`;
+  $('oq').style.cssText += `;opacity:${b};transform:translateY(${(1-eOut(b))*80}px)`;
+  $('ob').style.cssText += `;opacity:${c};transform:translateY(${-Math.abs(Math.sin(lt*4))*20}px)`;
+  return {};
+};
+
+/* ---------- captions: the spoken line in 2–4 word chunks ---------- */
+function capChunks(say){
+  const words = say.replace(/\[[^\]]*\]/g,'').replace(/…/g,' ').split(/\s+/).filter(Boolean);
+  const out=[]; let cur=[];
+  for(const w of words){ cur.push(w); if(cur.length>=3 || /[!؟?.،,:]$/.test(w)){ out.push(cur.join(' ')); cur=[]; } }
+  if(cur.length) out.push(cur.join(' ')); return out;
+}
+
+function init(story, tl, base){
+  S = story; TL = tl; BASE = base || '';
+  $('logo').src = BASE + S.logo;
+  $('vtitle').innerHTML = `${S.title}<small>${S.sub}</small>`;
+  const wrap = $('scenes');
+  S.scenes.forEach((sc,i)=>{ const d=document.createElement('div'); d.className='scene'; d.id='sc'+i; wrap.appendChild(d); sc._chunks = capChunks(sc.say); });
+}
+
+function renderAt(t){
+  window.scrollTo(0,0);
+  fx.clearRect(0,0,1080,1920);
+  let idx = 0; TL.scenes.forEach((s,i)=>{ if(t >= s.start) idx = i; });
+  const sc = S.scenes[idx], T = TL.scenes[idx], dur = T.end - T.start, lt = t - T.start;
+  drawBg(t, sc.accent, idx);
+  S.scenes.forEach((_,i)=> $('sc'+i).style.display = i===idx ? 'block':'none');
+  const el = $('sc'+idx);
+  // transition in: alternate whip from the right / left / zoom
+  const kin = eOut(lin(lt,0,.35)), kout = eIn(lin(t, T.end-.3, T.end));
+  const mode = idx % 3;
+  const tx = mode===0 ? (1-kin)*1100 : mode===1 ? (1-kin)*-1100 : 0, sc0 = mode===2 ? 1.6-.6*kin : 1;
+  el.style.transform = `translateX(${tx - (mode===2?0:kout*(mode===0?-1100:1100))}px) scale(${sc0*(1-.3*(mode===2?kout:0))})`;
+  el.style.filter = (1-kin + kout) > .05 ? `blur(${(1-kin+kout)*16}px)` : 'none';
+  el.style.opacity = mode===2 ? kin*(1-kout) : 1;
+  const r = R[sc.type](el, lt, lt/dur, dur, sc, idx) || {};
+  // captions
+  const ch = sc._chunks, vs = T.vstart, ve = T.vend;
+  let ci = -1; if(t >= vs){ let tot = ch.reduce((a,c)=>a+c.length,0), acc=0;
+    for(let k=0;k<ch.length;k++){ const s0 = vs + (ve-vs)*acc/tot; acc += ch[k].length; if(t >= s0 - .05) ci = k; } }
+  const cap = $('cap');
+  if(ci>=0 && t < ve + .4){ const txt = ch[ci]; if(cap._t !== txt){ cap.innerHTML = `<span>${txt.replace(/(\d[\d٬,.]*|[۰-۹][۰-۹٬]*|دلار[ی]?|شورت|سنت|امروز[ه]?|شروع کن!?)/g,'<b>$1</b>')}</span>`; cap._t = txt; cap._t0 = t; }
+    const k = lin(t, cap._t0, cap._t0+.18); cap.style.opacity = 1; cap.style.transform = `scale(${.85+.15*eBack(k)})`; }
+  else cap.style.opacity = 0;
+  // logo motion + flash + shake
+  const ph = (t%7)/7, spin = ph<.12 ? eInOut(ph/.12)*360 : 0;
+  $('logo').style.transform = `perspective(600px) rotateY(${spin}deg) rotate(${Math.sin(t*1.6)*6}deg) scale(${1+.05*Math.sin(t*2.6)})`;
+  const g=.5+.5*Math.sin(t*3.2); $('logoglow').style.opacity=.25+.6*g; $('logoglow').style.transform=`scale(${.96+.08*g})`;
+  $('flash').style.opacity = Math.max(r.flash||0, .6*clamp(1-lt/.12)) * (idx===0? 0:1) + (t > TL.duration-.4 ? 0 : 0);
+  if(t > TL.duration - .4){ $('flash').style.background='#000'; $('flash').style.opacity = lin(t, TL.duration-.4, TL.duration); } else $('flash').style.background='#fff';
+  const sh = r.shake||0, rr = rnd(Math.floor(t*30)+1);
+  $('stage').style.transform = sh>.3 ? `translate(${(rr()-.5)*sh}px,${(rr()-.5)*sh}px)` : 'none';
+}
+</script>
+</body>
+</html>
