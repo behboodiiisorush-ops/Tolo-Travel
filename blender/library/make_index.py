@@ -12,7 +12,7 @@ ABOUT = {
     "realistic": ("Realistic permanent cast + film extras", "blender/cast/cast.py  (`cast.spawn(key)`)"),
     "cartoon": ("Same cast, cartoon faces (the «دیوار» comic style)", "cast.py with `cast.STYLE = cast.CARTOON`"),
     "studio": ("Studio cartoon heads with a face rig", "blender/studio/characters.py"),
-    "sheet": ("The user's 5-character design sheet (blue / glasses / red / teacher / zombie)", "blender/night_bus/people.py"),
+    "sheet": ("The user's design sheet + the «اتوبوس شب» cast (Mahsa, driver, officer)", "blender/night_bus/people.py"),
     "toon": ("Toon puppets of the first cartoon films", "blender/cast/toon_people.py"),
     "charsys": ("New stylized character system (quality test: the blue-sweater boy)", "blender/charsys/character.py"),
     "blocky": ("Blocky toy style (block body, rounded cube head; R15-style bone names, FBX in blender/blocky/out/)", "blender/blocky/blocky.py"),
@@ -50,7 +50,8 @@ for sysdir in sorted(glob.glob(os.path.join(LIB, "*"))):
     names = fa_names(SOURCES[s]) if s in SOURCES else {}
     if s == "sheet":
         names.update({"hero": "من (پسر پلیور آبی)", "glasses": "آرین (پسر عینکی)", "red": "کیان (پسر پلیور قرمز)",
-                      "teacher": "آقای کاظمی (معلم)"})
+                      "teacher": "آقای کاظمی (معلم)", "mahsa": "مهسا («اتوبوس شب»)", "driver": "راننده اتوبوس",
+                      "officer": "مأمور قلابی (کلاه‌دار)"})
     if s == "blocky":
         names.update({"hero": "من (پسر پلیور آبی) — بلوکی"})
     if s == "charsys":

@@ -110,16 +110,19 @@ Built by: blender/cast/cast.py  (`cast.spawn(key)`)
 | `characters/realistic/soldier.blend` | سرباز | 4.3 MB |
 | `characters/realistic/teacher.blend` | معلم | 3.2 MB |
 
-## sheet — The user's 5-character design sheet (blue / glasses / red / teacher / zombie)
+## sheet — The user's design sheet + the «اتوبوس شب» cast (Mahsa, driver, officer)
 Built by: blender/night_bus/people.py
 
 ![sheet](characters/sheet/_sheet.jpg)
 
 | file | name | size |
 |---|---|---|
+| `characters/sheet/driver.blend` | راننده اتوبوس | 4.5 MB |
 | `characters/sheet/glasses.blend` | آرین (پسر عینکی) | 3.3 MB |
 | `characters/sheet/hero.blend` | من (پسر پلیور آبی) | 3.5 MB |
 | `characters/sheet/hero_zombie.blend` | من (پسر پلیور آبی) — زامبی | 3.5 MB |
+| `characters/sheet/mahsa.blend` | مهسا («اتوبوس شب») | 4.5 MB |
+| `characters/sheet/officer.blend` | مأمور قلابی (کلاه‌دار) | 4.0 MB |
 | `characters/sheet/red.blend` | کیان (پسر پلیور قرمز) | 3.4 MB |
 | `characters/sheet/teacher.blend` | آقای کاظمی (معلم) | 3.1 MB |
 
