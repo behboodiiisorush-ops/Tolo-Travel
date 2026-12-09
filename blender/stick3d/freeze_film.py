@@ -194,11 +194,12 @@ sc.render.image_settings.file_format = "PNG"
 def render_at(t, path):
     set_time(t); camera(t)
     pov = shot_of(t)[2] == "D"                     # Ash's own eyes: hide his head
-    for o in [CH["ash"].HEAD] + CH["ash"].face: o.hide_render = pov
+    for o in CH["ash"].all_objects() + CH["ash"].face + [CH["ash"].lips]: o.hide_render = pov
     sc.render.filepath = path; t0 = time.time(); bpy.ops.render.render(write_still=True)
     print("frame", path, round(time.time() - t0, 1), flush=True)
 
-if mode == "still":
+if mode == "probe": pass
+elif mode == "still":
     os.makedirs(os.path.join(HERE, "test"), exist_ok=True)
     for a in args: render_at(float(a), os.path.join(HERE, "test", f"ff_{float(a):05.2f}.png"))
 else:
@@ -207,3 +208,13 @@ else:
         p = os.path.join(out, f"f_{f:04d}.png")
         if os.path.exists(p): continue
         render_at((f - 1) / FPS, p)
+if mode == "probe":                                 # what does the camera see in the middle of the frame
+    dg = bpy.context.evaluated_depsgraph_get()
+    for a in args:
+        t = float(a); set_time(t); camera(t)
+        for o in [CH["ash"].HEAD] + CH["ash"].face: o.hide_render = o.hide_viewport = True
+        dg.update(); M = CAM.matrix_world
+        for dy in (-0.3, 0.0, 0.3):
+            d = (M.to_3x3() @ Vector((0, dy, -1))).normalized()
+            hit, loc, nrm_, idx, ob, _ = sc.ray_cast(dg, M.translation, d)
+            print("probe", t, dy, ob.name if hit else None, round((loc - M.translation).length, 3) if hit else None)
