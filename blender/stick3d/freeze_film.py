@@ -55,6 +55,13 @@ EM = nt.nodes.new("ShaderNodeEmission"); EM.inputs["Strength"].default_value = 1
 nt.links.new(TEX.outputs["Color"], EM.inputs["Color"]); nt.links.new(EM.outputs[0], nt.nodes["Material Output"].inputs[0])
 SCREEN.data.materials.append(SM)
 SCREEN.parent = PHONE; SCREEN.location = (0, 0, 0.0052)
+GRIP = []                                            # Ash's thumbs on the screen edge, fingers around the back
+for sx in (-1, 1):
+    for loc, sc_, rot in (((sx * 0.034, -0.068, 0.010), (0.011, 0.024, 0.009), sx * 0.6),
+                          ((sx * 0.046, -0.01, -0.006), (0.016, 0.06, 0.016), 0.0)):
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=24, ring_count=12); g = bpy.context.object
+        g.scale = sc_; g.rotation_euler = (0, 0, rot); g.location = loc; bpy.ops.object.shade_smooth()
+        g.data.materials.append(CH["ash"].skin); g.parent = PHONE; GRIP.append(g)
 
 # ------------------------------------------------------------------ motion helpers
 def smooth(a, b, t):
@@ -144,6 +151,7 @@ def set_time(t):
     # phone: out from 8.3 to 15, between the hands, screen toward the eyes
     show = 8.3 <= t < 15.2
     PHONE.hide_render = SCREEN.hide_render = not show
+    for g in GRIP: g.hide_render = not show
     if show:
         lh, rh = ash.wp("LeftHand"), ash.wp("RightHand")
         head = ash.HEAD.matrix_world.translation
@@ -152,7 +160,7 @@ def set_time(t):
         nrm = (head - c).normalized()
         xa = (side - nrm * side.dot(nrm)).normalized(); ya = nrm.cross(xa)
         buzz = 0.004 * math.sin(t * 160) if 8.3 < t < 9.3 else 0.0
-        PHONE.matrix_world = Matrix.Translation(c + nrm * 0.02 + xa * buzz) @ Matrix((xa, ya, nrm)).transposed().to_4x4()
+        PHONE.matrix_world = Matrix.Translation(c + nrm * 0.045 + ya * 0.065 + xa * buzz) @ Matrix((xa, ya, nrm)).transposed().to_4x4()
     TEX.image = IM_MSG if t >= 11.8 else IM_LOCK
 
 # ------------------------------------------------------------------ cameras
@@ -171,7 +179,7 @@ def camera(t):
     elif k == "C": look((1.25 - 0.2 * u, AY - 2.3 + 0.4 * u, 1.55), (-0.05, AY, 1.25), 32)
     elif k == "D":
         M = PHONE.matrix_world; p = M.translation; R3 = M.to_3x3().normalized()
-        dist = 0.40 - 0.12 * smooth(0, 1, u)               # Ash's own eyes, moving closer to the screen
+        dist = 0.34 - 0.1 * smooth(0, 1, u)               # Ash's own eyes, moving closer to the screen
         CAM.matrix_world = Matrix.Translation(p + R3.col[2] * dist) @ R3.to_4x4(); CAM.data.lens = 30
     elif k == "E": look((0.35, S - 3.3 + 0.5 * u, 1.4), (0, S + 3, 1.25), 26)
     elif k == "F": look((2.3, S - 4.8, 1.6), (-2.4 + 0.4 * (1 - u), S + 0.3, 1.0), 26)
@@ -185,6 +193,8 @@ sc.render.image_settings.file_format = "PNG"
 
 def render_at(t, path):
     set_time(t); camera(t)
+    pov = shot_of(t)[2] == "D"                     # Ash's own eyes: hide his head
+    for o in [CH["ash"].HEAD] + CH["ash"].face: o.hide_render = pov
     sc.render.filepath = path; t0 = time.time(); bpy.ops.render.render(write_still=True)
     print("frame", path, round(time.time() - t0, 1), flush=True)
 
