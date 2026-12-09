@@ -241,7 +241,7 @@ def camera(t):
     elif k == "G": look((-7.5, S - 2.2, 1.7), (-1.5, S + 3.2, 0.75), 22)
     elif k in ("H", "I2"):
         hz = CH["zan"].HEAD.matrix_world.translation
-        look((-5.5 - 0.15 * u, S + 0.15, 1.1), (hz.x, hz.y, hz.z - 0.05), 34 + 3 * u)
+        look((-5.5 - 0.15 * u, S + 0.15, 1.1), (hz.x, hz.y, hz.z - 0.15), 26 + 3 * u)
     elif k == "I1":
         ha = CH["ash"].HEAD.matrix_world.translation
         look((-6.6 + 0.1 * u, S + 1.0, 1.5 - 0.1 * u), (ha.x, ha.y, ha.z), 30)
