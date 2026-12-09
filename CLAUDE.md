@@ -7,12 +7,15 @@
 - Setup on a fresh machine: `blender/cast/setup.sh`, then run scripts with `blender/cast/bpy.sh script.py`.
 - Example of a full film built on the cast: `blender/last_bell_real/` (render in parts, `run_all.sh`).
 - The whole workflow is the project skill `/film-3d` (`.claude/skills/film-3d/SKILL.md`).
-- **Comic look + Mixamo motion (newest style, the user's favourite):** `blender/wall/` («دیوار») is the full example.
+- **BANNED (the user, 8 Dec — «این سبک ساختن رو حذف کنند»): no new video in the comic look** (`cast.STYLE = cast.CARTOON`
+  + cel shading / ink outlines from `studio/toon_look.py`, as in «دیوار» and «پشت بام»). If a film would use it, ask the
+  user which style to use instead. Old notes, kept only for reference:
+  ~~Comic look + Mixamo motion:~~ `blender/wall/` («دیوار») was the full example.
   Cast with `cast.STYLE = cast.CARTOON`, cel shading + ink outlines from `blender/studio/toon_look.py`,
   body motion from the Mixamo FBX clips in `blender/mocap/` via `blender/cast/mocap.py`
   (read `blender/mocap/CLIPS.md` — clips are described by what they really show, not their file names).
   EEVEE render with auto-restart (`chain.sh` + `render.py`), then `sound.py` and `post.py`.
-  Use this style for new episodes and series (e.g. «زنگ آخر») unless the user asks otherwise.
+  (No longer used for new episodes — see the ban above.)
 - **Mixamo library (the user keeps adding clips):** every new film uses the clips in `blender/mocap/` for body motion
   — read `CLIPS.md` first and pick the clip that really shows the action (sitting_talking, driving, pointing, crying,
   picking_up, falling_down, crawling, laying_idle, …). Pull the newest clips from `claude/great-newton-w2xf6z`
@@ -25,6 +28,13 @@
 - Older cartoon (toon) films: `blender/school_pov/`, `blender/train_pov/` — workflow skill `/film-toon`.
 
 ## Rules the user set
+- **VOICES = THE USER RECORDS THEM (the user, 9 Dec 2026, permanent, every chat, every film — «صداها رو بده خودم با احساس و
+  بهتر ظبط کنم هر نفر یک سطر هیچ وقت یادت نره به همه بگو»).** Claude does NOT generate character speech with ElevenLabs
+  any more (this overrides the 27-voice / PERSIAN LOCK / «بدل» generated-voice rules below, which now apply only if the user
+  explicitly asks for a generated voice again). For every film give the user the dialogue: **one copyable block per
+  speaker, all of that speaker's lines on ONE line, in story order**, each line with English delivery tags in brackets
+  (e.g. `[whispers] [scared]`) and separated by ` | `. Build the film without voices (or with placeholder timings) and
+  use his recordings as they are when they arrive (cut, loudnorm, fit captions + lips). Sound effects still come from ElevenLabs.
 - No hijab on anyone. No flags, emblems, logos or anything that ties a shot to a real place.
 - The story never depends on the audience; a film may end with one question to the viewer.
 - **Voices and sound effects always come from ElevenLabs** (the connected ElevenLabs MCP tools, `mcp__ElevenLabs__*`):
@@ -87,6 +97,9 @@
   inside the line as ElevenLabs v3 audio tags in square brackets, in English, e.g. `[whispers]`, `[shouting]`,
   `[scared]`, `[sighs]` — ElevenLabs performs these and does not read them aloud. Never write the delivery
   as plain text, and never put Persian words in brackets.
+- **Every line is written and performed with excitement** (the user, 8 Dec — all films): strong v3 tags
+  ([panicked], [terrified], [crying], [shouting], [gasps], [breathless], [desperate]…), exclamations and broken
+  phrasing; where a scene must stay quiet, still keep the fear in it ([whispers] + an emotion tag) and say so.
 - Persian captions: Vazirmatn font in `blender/fonts/`, Pillow with raqm.
 - Always give times to the user in Berlin time (Europe/Berlin), not UTC.
 - When a film is finished (final mp4s made), tell the user with a push notification (PushNotification tool,

@@ -106,3 +106,10 @@ blender/hostage_school/*/frames/
 blender/hostage_school/*/post_tmp/
 blender/hostage_school/**/*.blend
 blender/hostage_school/**/*.blend1
+
+blender/one_sound/test/
+blender/one_sound/frames/
+blender/one_sound/out/
+blender/one_sound/post_tmp/
+blender/one_sound/*.blend*
+blender/one_sound/voice/lines/
