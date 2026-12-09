@@ -40,6 +40,10 @@
   Each Short gets its own hook, thumbnail and branding; deliver all three with the long video, labelled «روز ۱/۲/۳», and
   remind the user to set each Short's «Related video» to the long one. It's a trial: the user will judge the results
   after a few days — don't drop the other rules.
+  **Three different hooks** (the user, 2026-12-09: «سه شورت را با سه قلاب متفاوت بساز؛ مثلاً یکی معمایی، یکی ترسناک و یکی احساسی»):
+  one mystery (a riddle, something unexplained), one scary (scream / creature / jump), one emotional (crying, a goodbye,
+  a sacrifice). Pick each Short's scene, hook sub-line and thumbnail text to fit its kind, and name the kind at delivery
+  (e.g. «روز ۱ — معمایی»).
 - **POV without fisheye (the user, 2026-12-09 — every chat, every film):** «وقتی از چشم pov نشون میدی لازم نیست به صورت
   فیش نشون بدی ... تصویر رو مثه یک دوربین نشون بده فقط اینکه از چشم من باشه». The POV camera sits at my eyes but looks
   like a normal camera: no fisheye / barrel distortion in post (no `fisheye()` in post scripts) and no very wide lens that
