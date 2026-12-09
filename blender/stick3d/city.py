@@ -2,6 +2,7 @@
 # Realistic shapes: cars with curved bodies, glass, wheels and lights; buildings with framed windows,
 # sills, balconies, shopfronts with awnings, cornices and pitched roofs.
 import bpy, bmesh, math, random
+from mathutils import Matrix
 
 def material(name, col, rough=0.35, coat=0.3, metal=0.0, emit=0.0, trans=0.0):
     m = bpy.data.materials.new(name); m.use_nodes = True
@@ -256,7 +257,39 @@ def build(seed=4, shop_y=None):
                 yc = y + w_ / 2; ww = w_ - 0.3; SH = 3.4
                 IN = material("shopwall", (0.85, 0.82, 0.74, 1), 0.8, 0)
                 box((xs - 5.95, yc, SH / 2), (0.1, ww - 0.6, SH), IN); box((xs - 3, yc, SH - 0.05), (6, ww - 0.6, 0.1), IN)
-                box((xs - 3, yc, 0.01), (6, ww - 0.6, 0.04), material("woodfloor", (0.45, 0.28, 0.14, 1), 0.5, 0.2))
+                WF = material("woodfloor", (0.45, 0.28, 0.14, 1), 0.5, 0.2)
+                fy0, fy1 = yc - (ww - 0.6) / 2, yc + (ww - 0.6) / 2
+                hx0, hx1, hy0, hy1 = xs - 3.9, xs - 2.9, shop_y + 2.0, shop_y + 3.6      # the basement hatch
+                for (ax, bx, ay, by) in ((xs - 6, hx0, fy0, fy1), (hx1, xs, fy0, fy1), (hx0, hx1, fy0, hy0), (hx0, hx1, hy1, fy1)):
+                    box(((ax + bx) / 2, (ay + by) / 2, 0.01), (bx - ax, by - ay, 0.04), WF, "floor")
+                DARKW = material("hatchwood", (0.22, 0.13, 0.06, 1), 0.7, 0)
+                for (ax, bx, ay, by) in ((hx0 - 0.06, hx0, hy0, hy1), (hx1, hx1 + 0.06, hy0, hy1), (hx0 - 0.06, hx1 + 0.06, hy0 - 0.06, hy0),
+                                         (hx0 - 0.06, hx1 + 0.06, hy1, hy1 + 0.06)):
+                    box(((ax + bx) / 2, (ay + by) / 2, 0.025), (bx - ax, by - ay, 0.05), DARKW, "hatchrim")
+                L_ = hy1 - hy0; cx_ = (hx0 + hx1) / 2
+                lid = box((0, -L_ / 2, 0.03), (hx1 - hx0, L_, 0.05), DARKW, "hatchlid")
+                for k in (0.25, 0.75):
+                    bar = box((0, -L_ * k, 0.07), (hx1 - hx0 - 0.1, 0.07, 0.03), DARKW, "lidbar")
+                    bpy.ops.object.select_all(action="DESELECT"); bar.select_set(True); lid.select_set(True)
+                    bpy.context.view_layer.objects.active = lid; bpy.ops.object.join()
+                lid.location = (cx_, hy1, 0.02); lid.rotation_euler = (math.radians(-105), 0, 0)   # hinged at the far edge, open
+                CON = material("concrete", (0.32, 0.31, 0.29, 1), 0.95, 0)
+                BD = -3.0                                                                         # basement floor
+                box((xs - 3, yc, BD - 0.05), (6, ww - 0.6, 0.1), CON, "bfloor")
+                box((xs - 3, fy0, BD / 2), (6, 0.1, -BD), CON, "bwall"); box((xs - 3, fy1, BD / 2), (6, 0.1, -BD), CON, "bwall")
+                box((xs - 6, yc, BD / 2), (0.1, ww - 0.6, -BD), CON, "bwall"); box((xs, yc, BD / 2), (0.1, ww - 0.6, -BD), CON, "bwall")
+                NST = 12; rise = -BD / NST; run = 0.22
+                for k in range(NST):                                                              # steep steps down toward +y
+                    zt = -rise * (k + 1); yy = hy0 + 0.11 + run * k
+                    box(((hx0 + hx1) / 2, yy, zt + rise / 2 - 0.02), (hx1 - hx0 - 0.04, run + 0.02, 0.06), DARKW, "step")
+                for e in (hx0 + 0.03, hx1 - 0.03):
+                    st = box((e, hy0 + run * NST / 2, BD / 2), (0.05, 0.12, math.hypot(run * NST, -BD) + 0.2), DARKW, "stringer")
+                    st.rotation_euler = (math.atan2(run * NST, -BD), 0, 0)
+                CR = material("crate", (0.4, 0.3, 0.17, 1), 0.8, 0)
+                for (bx_, by_, s_) in ((xs - 1.2, hy1 + 1.0, 0.7), (xs - 1.9, hy1 + 1.4, 0.5), (xs - 4.6, fy0 + 1.0, 0.8), (xs - 5.3, hy0, 0.6)):
+                    box((bx_, by_, BD + s_ / 2), (s_, s_, s_), CR, "crate", bevel=0.02)
+                bpy.ops.object.light_add(type="POINT", location=((hx0 + hx1) / 2 + 0.8, hy1 + 0.8, BD + 1.6)); BL = bpy.context.object
+                BL.name = "basement_light"; BL.data.energy = 120; BL.data.color = (1.0, 0.45, 0.15); BL.data.shadow_soft_size = 0.1
                 GL = material("shopglass", (0.7, 0.8, 0.85, 1), 0.05, 0.0, trans=0.92)
                 d0, d1 = shop_y - 0.75, shop_y + 0.75; y0_, y1_ = yc - ww / 2 + 0.3, yc + ww / 2 - 0.3
                 FR = material("frame", (0.12, 0.12, 0.13, 1), 0.4, 0)
