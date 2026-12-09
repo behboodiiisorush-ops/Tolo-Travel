@@ -360,7 +360,7 @@ def skyline(seed=7, keep=(-16, 32, -64, 28)):
     LEAF = material("leaf_far", (0.13, 0.33, 0.1, 1), 0.85, 0)
     for bx in range(-260, 280, 52):
         for by in range(-300, 260, 52):
-            if keep[0] - 40 < bx < keep[1] + 20 and keep[2] - 40 < by < keep[3] + 20: continue
+            if keep[0] - 22 < bx < keep[1] + 22 and keep[2] - 22 < by < keep[3] + 22: continue
             box((bx, by, -0.05), (42, 42, 0.12), PAVE, "block")
             if random.random() < 0.12:                                   # a small park
                 for k in range(6):
