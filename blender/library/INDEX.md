@@ -20,6 +20,15 @@ Also part of the library (ready-made rigged files, not rebuilt here):
 - `blender/BLENDER_ANIMATION/CHARACTERS/Main_Character.blend`, `Secondary_Character.blend`
 
 
+## blocky — Blocky toy style (block body, rounded cube head; R15-style bone names, FBX in blender/blocky/out/)
+Built by: blender/blocky/blocky.py
+
+![blocky](characters/blocky/_sheet.jpg)
+
+| file | name | size |
+|---|---|---|
+| `characters/blocky/hero.blend` | من (پسر پلیور آبی) — بلوکی | 0.1 MB |
+
 ## cartoon — Same cast, cartoon faces (the «دیوار» comic style)
 Built by: cast.py with `cast.STYLE = cast.CARTOON`
 

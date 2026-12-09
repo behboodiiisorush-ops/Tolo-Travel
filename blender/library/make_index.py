@@ -15,6 +15,7 @@ ABOUT = {
     "sheet": ("The user's 5-character design sheet (blue / glasses / red / teacher / zombie)", "blender/night_bus/people.py"),
     "toon": ("Toon puppets of the first cartoon films", "blender/cast/toon_people.py"),
     "charsys": ("New stylized character system (quality test: the blue-sweater boy)", "blender/charsys/character.py"),
+    "blocky": ("Blocky toy style (block body, rounded cube head; R15-style bone names, FBX in blender/blocky/out/)", "blender/blocky/blocky.py"),
     "soroush": ("The user himself (سروش)", "blender/capture/me3d.py"),
     "zombie_center": ("THE ZOMBIE CENTER series cast", "branch claude/great-newton-w2xf6z, blender/zombie_center/zc_cast.py"),
     "puppets": ("Puppet cast", "branch claude/great-newton-w2xf6z, blender/puppets/puppets.py"),
@@ -50,6 +51,8 @@ for sysdir in sorted(glob.glob(os.path.join(LIB, "*"))):
     if s == "sheet":
         names.update({"hero": "من (پسر پلیور آبی)", "glasses": "آرین (پسر عینکی)", "red": "کیان (پسر پلیور قرمز)",
                       "teacher": "آقای کاظمی (معلم)"})
+    if s == "blocky":
+        names.update({"hero": "من (پسر پلیور آبی) — بلوکی"})
     if s == "charsys":
         names["hero"] = "من (پسر پلیور آبی)"
     blends = sorted(glob.glob(os.path.join(sysdir, "*.blend")))

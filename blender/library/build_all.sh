@@ -14,6 +14,7 @@ echo "sheet hero 1" >> "$L"
 for k in me arian mahsa kian mom kazemi rezaei soldier; do echo "toon $k" >> "$L"; done
 echo "charsys hero" >> "$L"
 echo "soroush soroush" >> "$L"
+for k in hero; do echo "blocky $k" >> "$L"; done
 if [ -n "$GN" ]; then
   for k in zc_arin zc_nika zc_elena zc_sara zc_mark zc_sam; do echo "zombie_center $k" >> "$L"; done
   for k in me mom kazemi arian mahsa kian rezaei anchor; do echo "puppets $k" >> "$L"; done

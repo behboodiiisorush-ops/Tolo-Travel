@@ -3,7 +3,7 @@
     blender/cast/bpy.sh blender/library/build_one.py <system> <key>
 systems: realistic (cast.CAST) | cartoon (cast with cast.STYLE = CARTOON) | studio (studio/characters.py)
          sheet (night_bus/people.py: the 5-character design sheet) | toon (cast/toon_people.py puppets)
-         charsys (blender/charsys/character.py) | soroush (capture/me3d.py)
+         charsys (blender/charsys/character.py) | soroush (capture/me3d.py) | blocky (blender/blocky/blocky.py)
          zombie_center | puppets  (with CODE_ROOT=<worktree of claude/great-newton-w2xf6z>)
 Result: characters/<system>/<key>.blend — everything in one collection named after the character, textures linked (relative) from blender/cast/vendor.
 """
@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 B = os.path.dirname(HERE)
 # CODE_ROOT: build with another branch's code (a worktree of it), e.g. THE ZOMBIE CENTER's cast
 CB = os.path.join(os.environ["CODE_ROOT"], "blender") if os.environ.get("CODE_ROOT") else B
-for d in ("cast", "studio", "night_bus", "capture", "charsys", "zombie_center", "puppets"):
+for d in ("cast", "studio", "night_bus", "capture", "charsys", "zombie_center", "puppets", "blocky"):
     sys.path.insert(0, os.path.join(CB, d))
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
 system, key = argv[0], argv[1]
@@ -41,6 +41,9 @@ elif system == "charsys":
 elif system == "soroush":
     import me3d
     ch = me3d.spawn()
+elif system == "blocky":
+    import blocky
+    ch = blocky.build(key)
 elif system == "zombie_center":
     import zc_cast
     ch = zc_cast.spawn(key)
