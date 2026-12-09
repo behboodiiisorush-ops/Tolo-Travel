@@ -117,6 +117,17 @@
 - **Every line is written and performed with excitement** (the user, 8 Dec — all films): strong v3 tags
   ([panicked], [terrified], [crying], [shouting], [gasps], [breathless], [desperate]…), exclamations and broken
   phrasing; where a scene must stay quiet, still keep the fear in it ([whispers] + an emotion tag) and say so.
+- **POV without fisheye (the user, 2026-12-09 — every chat, every film):** «وقتی از چشم pov نشون میدی لازم نیست به صورت
+  فیش نشون بدی ... تصویر رو مثه یک دوربین نشون بده فقط اینکه از چشم من باشه». The POV camera sits at my eyes but looks
+  like a normal camera: no fisheye / barrel distortion in post (no `fisheye()` / `lenscorrection` in post scripts) and no
+  very wide lens that makes near things huge and far things tiny — use a natural lens (about 24–35 mm on a 36 mm sensor),
+  never 14–18 mm.
+- **Short + long version = the Short is the trailer (the user, 2026-12-09 — every chat, every film that gets both):**
+  «توی هر ویدیو جای جذابش رو قطع کنی تا بیننده بره سراغ ویدیو لانگ و بگی که ادامش رو اینجا کلیک تا بتونی ببینی».
+  Cut the Short right at its most exciting moment (the question stays open, the answer is only in the long video) and
+  end it with `cliffhanger_end(short_mp4, t_cut, out_mp4)` from `blender/brand/brand.py`: the frame freezes ~3.5 s with
+  «ادامه‌اش رو اینجا ببین» and a yellow arrow bobbing towards YouTube's related-video link bottom-left (under the channel
+  name). Tell the user, with the delivery, to set that Short's «Related video» to the long video when uploading.
 - Persian captions: Vazirmatn font in `blender/fonts/`, Pillow with raqm.
 - Always give times to the user in Berlin time (Europe/Berlin), not UTC.
 - When a film is finished (final mp4s made), tell the user with a push notification (PushNotification tool,
