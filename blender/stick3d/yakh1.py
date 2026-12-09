@@ -330,7 +330,9 @@ def set_time(t):
 
 # ------------------------------------------------------------------ cameras: (start, end, fn(u, t))
 bpy.ops.object.camera_add(); CAM = bpy.context.object; sc.camera = CAM; CAM.data.clip_end = 2000
+LAST = {}
 def look(pos, tgt, lens):
+    LAST["p"], LAST["t"] = Vector(pos), Vector(tgt)
     CAM.location = pos; d = Vector(tgt) - Vector(pos)
     CAM.rotation_euler = d.to_track_quat("-Z", "Y").to_euler(); CAM.data.lens = lens
 def head(n): return CH[n].HEAD.matrix_world.translation.copy()
@@ -351,7 +353,7 @@ shot(9, 18, lambda u, t: look(V(-35 + 20 * u, -70 + 25 * u, 55 - 35 * u), V(6, 5
 # 2. street life
 shot(18, 23, lambda u, t: look(V(6.5, ash_y(t) - 9, 1.6), V(0, ash_y(t) + 1, 1.2), 30))
 shot(23, 27, lambda u, t: look(V(-1.6, ash_y(t) - 2.4 + 0.3 * u, 1.55), head("ash"), 45))
-shot(27, 31, lambda u, t: look(V(-1.2, S - 2.0, 1.4), V(-5.2, S + 5.6, 1.4), 32))                       # Machi through the glass
+shot(27, 31, lambda u, t: look(V(-2.55, S - 1.6 + 0.3 * u, 1.45), V(-5.2, S + 5.6, 1.4), 30))                       # Machi through the glass
 shot(31, 35, lambda u, t: look(V(12, 10 - 4 * u, 4.5), V(3, 0, 1.0), 24))
 shot(35, 39, lambda u, t: look(head("kazem") + V(1.5, -2.5, 0.1), head("kazem"), 40))
 shot(39, ALERT, lambda u, t: look(V(0.9, ash_y(t) - 1.7, 1.5), head("ash") - V(0, 0, 0.05), 40))
@@ -366,7 +368,7 @@ shot(ALERT + 2.5, ALERT + 4, lambda u, t: look(head("ash") + V(0.25, -0.6, -0.12
 shot(ALERT + 4, ALERT + 5.5, phone_cu("ali"))
 shot(ALERT + 5.5, ALERT + 7, lambda u, t: look(head("soghra") + V(-0.3, -0.7, 0), head("soghra"), 48))
 shot(ALERT + 7, LOOK, lambda u, t: look(V(4.5, ash_y(t) - 10, 3.0), V(0, ash_y(t) + 4, 1.0), 26))
-shot(LOOK, LOOK + 6, lambda u, t: look(V(-2.5 + 2 * u, -6, 1.3), V(0, 8, 1.3), 24))
+shot(LOOK, LOOK + 6, lambda u, t: look(V(-2.8 + 1.5 * u, -10, 2.8), V(0, 8, 1.0), 24))
 shot(LOOK + 6, F0, lambda u, t: look(head("ash") + V(-0.5, -0.9, 0.05), head("ash"), 42))
 # 4. the freezing montage, following the frost up each person; every 4th a wide
 for i, n in enumerate(ORDER[:-1]):
@@ -429,8 +431,25 @@ sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium H
 sc.render.resolution_x, sc.render.resolution_y = 1280, 720
 sc.render.image_settings.file_format = "PNG"
 
+def ch_objects(ch): return ch.all_objects() + ch.face + [ch.lips]
+def clear_view():
+    """hide anyone standing between the camera and what it looks at"""
+    LAST.clear(); return
+def hide_blockers():
+    for ch in CH.values():
+        for o in ch_objects(ch): o.hide_render = False
+    if "p" not in LAST: return
+    p, q = LAST["p"], LAST["t"]; d = q - p; L = d.length
+    if L < 1e-3: return
+    d /= L
+    for ch in CH.values():
+        for pt in (ch.HEAD.matrix_world.translation, ch.wp("Hips"), ch.wp("Spine2")):
+            s_ = (pt - p).dot(d)
+            if 0.0 < s_ < L - 0.7 and (pt - (p + d * s_)).length < 0.45:
+                for o in ch_objects(ch): o.hide_render = True
+                break
 def render_at(t, path):
-    set_time(t); camera(t)
+    LAST.clear(); set_time(t); camera(t); hide_blockers()
     for o in FINGERS: o.hide_render = t < HAND
     sc.render.filepath = path; t0 = time.time(); bpy.ops.render.render(write_still=True)
     print("frame", path, round(time.time() - t0, 1), flush=True)
