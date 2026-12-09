@@ -337,8 +337,9 @@ def build(seed=4, shop_y=None):
 def skyline(seed=7, keep=(-16, 32, -64, 28)):
     """the rest of the city for aerial shots: blocks of houses around the main street (cheap boxes with window rows)"""
     random.seed(seed)
-    GR = material("ground_far", (0.32, 0.31, 0.3, 1), 0.9, 0)
+    GR = material("ground_far", (0.08, 0.08, 0.085, 1), 0.9, 0)                  # asphalt between the blocks
     box((8, -20, -0.15), (700, 700, 0.1), GR, "ground_far")
+    PAVE = material("pave_far", (0.55, 0.53, 0.5, 1), 0.85, 0)
     def winmat(col):
         m = bpy.data.materials.new("facade_far"); m.use_nodes = True; nt = m.node_tree
         bs = nt.nodes["Principled BSDF"]; bs.inputs["Roughness"].default_value = 0.8
@@ -347,7 +348,11 @@ def skyline(seed=7, keep=(-16, 32, -64, 28)):
         br.inputs["Mortar Size"].default_value = 0.35; br.inputs["Color1"].default_value = (0.1, 0.13, 0.17, 1)
         br.inputs["Color2"].default_value = (0.12, 0.15, 0.2, 1); br.inputs["Mortar"].default_value = col
         br.offset = 0.0
-        nt.links.new(tc.outputs["Object"], br.inputs["Vector"]); nt.links.new(br.outputs["Color"], bs.inputs["Base Color"])
+        sp = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Object"], sp.inputs[0])
+        ad = nt.nodes.new("ShaderNodeMath"); ad.operation = "ADD"; nt.links.new(sp.outputs["X"], ad.inputs[0]); nt.links.new(sp.outputs["Y"], ad.inputs[1])
+        cb = nt.nodes.new("ShaderNodeCombineXYZ"); nt.links.new(ad.outputs[0], cb.inputs["X"]); nt.links.new(sp.outputs["Z"], cb.inputs["Y"])
+        nt.links.new(cb.outputs[0], br.inputs["Vector"]); nt.links.new(br.outputs["Color"], bs.inputs["Base Color"])
+        br.inputs["Mortar Size"].default_value = 0.22
         return m
     MATS = [winmat(c) for c in [(0.75, 0.62, 0.48, 1), (0.62, 0.42, 0.33, 1), (0.82, 0.8, 0.74, 1), (0.55, 0.6, 0.62, 1),
                                  (0.85, 0.75, 0.6, 1), (0.7, 0.55, 0.42, 1)]]
@@ -356,6 +361,10 @@ def skyline(seed=7, keep=(-16, 32, -64, 28)):
     for bx in range(-260, 280, 52):
         for by in range(-300, 260, 52):
             if keep[0] - 40 < bx < keep[1] + 20 and keep[2] - 40 < by < keep[3] + 20: continue
+            box((bx, by, -0.05), (42, 42, 0.12), PAVE, "block")
+            for k in range(4):                                           # cars parked along the block
+                car(bx - 23 + (k % 2) * 46, by + random.uniform(-15, 15), random.choice([(0.6, 0.05, 0.05, 1), (0.85, 0.85, 0.85, 1),
+                    (0.1, 0.25, 0.45, 1), (0.15, 0.15, 0.15, 1)]), random.choice(list(CAR_TYPES)), flip=k % 2 == 1, seed=k) if random.random() < 0.3 else None
             if random.random() < 0.12:                                   # a small park
                 for k in range(6):
                     bpy.ops.mesh.primitive_ico_sphere_add(radius=random.uniform(3, 5), subdivisions=2,
