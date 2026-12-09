@@ -32,7 +32,8 @@ Copy the structure of `blender/last_bell_real/` (the reference film):
   `cast.spawn_extra("student"|"passerby", i)` / `zombie=1.0`.
 - Animate per frame with `ch.animate(f, t, pos, facing, walk|run|sit|crouch|shamble, arms=..., look=..., worry=..., talking=...)`
   and call `ch.flush()` after the loop. `talking=True` during that character's caption lines.
-- POV camera = من (yaw 0 = +Y, 90 = -X; same convention as `facing`).
+- POV camera = من (yaw 0 = +Y, 90 = -X; same convention as `facing`). Like a normal camera at my eyes (user rule
+  2026-12-09): no fisheye in post, natural lens about 24–35 mm, never a very wide 14–18 mm lens.
 - Render: Cycles, 540x960, 12 samples + denoise, AgX; post upscales to 1080x1920.
 
 ## 3. Check before the long render
@@ -60,6 +61,8 @@ Speed: ~12–20 s per frame on 4 CPUs (an 80 s film ≈ 7–9 h).
   give each character a pitch (rubberband, formants preserved), phone/TV/loudspeaker colour where needed,
   place lines on their caption times without overlaps (`voice.py`), duck the effects under the dialogue.
   Tell the user which lines were missing from their recording.
+- A film with a Short and a long version: the Short stops at the cliffhanger and ends with
+  `cliffhanger_end()` from `blender/brand/brand.py` (arrow to the related-video link); remind the user to set it.
 - Send the mp4s with SendUserFile and commit + push everything except frames/vendor.
 
 ## 6. Stylized studio films (cartoon heads on MakeHuman bodies) — `blender/studio/`

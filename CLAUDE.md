@@ -118,11 +118,21 @@
   inside the line as ElevenLabs v3 audio tags in square brackets, in English, e.g. `[whispers]`, `[shouting]`,
   `[scared]`, `[sighs]` — ElevenLabs performs these and does not read them aloud. Never write the delivery
   as plain text, and never put Persian words in brackets.
+- **POV without fisheye (the user, 2026-12-09 — every chat, every film):** «وقتی از چشم pov نشون میدی لازم نیست به صورت
+  فیش نشون بدی ... تصویر رو مثه یک دوربین نشون بده فقط اینکه از چشم من باشه». The POV camera sits at my eyes but looks
+  like a normal camera: no fisheye / barrel distortion in post (no `fisheye()` in post scripts) and no very wide lens that
+  makes near things huge and far things tiny — use a natural lens (about 24–35 mm on a 36 mm sensor), never 14–18 mm.
 - Persian captions: Vazirmatn font in `blender/fonts/`, Pillow with raqm.
 - Always give times to the user in Berlin time (Europe/Berlin), not UTC.
 - **Always a vertical Short too** (the user, 2026-12-02: «همیشه وقتی حتی تا دو دقیقه هم هست شرت بساز»): every film up to
   2 min also gets a 1080x1920 Short without being asked (see `blender/hostage_school/ep2/post_short2.py`:
   centred crop, blurred background, heading above, captions below, branding), delivered with the other versions.
+- **Short + long version = the Short is the trailer (the user, 2026-12-09 — every chat, every film that gets both):**
+  «توی هر ویدیو جای جذابش رو قطع کنی تا بیننده بره سراغ ویدیو لانگ و بگی که ادامش رو اینجا کلیک تا بتونی ببینی».
+  Cut the Short right at its most exciting moment (the question stays open, the answer is only in the long video) and
+  end it with `cliffhanger_end(short_mp4, t_cut, out_mp4)` from `blender/brand/brand.py`: the frame freezes ~3.5 s with
+  «ادامه‌اش رو اینجا ببین» and a yellow arrow bobbing towards YouTube's related-video link bottom-left (under the channel
+  name). Tell the user, with the delivery, to set that Short's «Related video» to the long video when uploading.
 - **Always a Short thumbnail too** (the user, 2026-12-05: «از این به بعد هر ویدیویی ساختی یک تامبنیل هم براش بساز برای شرت»):
   every film gets a 1080x1920 thumbnail made with `blender/brand/thumb.py` (a dramatic frame, series pill, red episode
   badge, big title, yellow hook line, logo), e.g. `blender/hostage_school/ep3/thumb3.py`; check it by eye, deliver it with the videos.

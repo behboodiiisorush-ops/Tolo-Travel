@@ -141,3 +141,77 @@ def prepend_hook(video_in, t0, video_out, title, sub=None, secs=4.0, hook_src=No
                                                           "-pix_fmt", "yuv420p", "-movflags", "+faststart",
                                                           video_out], check=True)
     return video_out
+
+
+def cliffhanger_overlay(W, H, text="ادامه‌اش رو اینجا ببین", sub="روی ویدیوی کامل پایینِ صفحه بزن"):
+    """transparent RGBA layer for the end of a Short that has a long version (the user, 2026-12-09): a dark veil,
+    the call to action big in the middle and a fat arrow pointing down-left, at YouTube's related-video link
+    (the pill under the channel name, about 4-45 % across and 74-78 % down the screen)."""
+    u = min(W, H) / 1080.0
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 120))
+    d = ImageDraw.Draw(ov)
+    size = int(104 * u)
+    while size > 50 and d.textlength(text, font=_font(size), direction="rtl", language="fa") > W * 0.9:
+        size -= 4
+    ty = int(H * 0.47)
+    d.text((W // 2, ty), text, font=_font(size), fill=(255, 225, 40, 255), anchor="mm", direction="rtl",
+           language="fa", stroke_width=max(3, int(11 * u)), stroke_fill=(0, 0, 0, 255))
+    if sub:
+        fs = int(52 * u)
+        while fs > 28 and d.textlength(sub, font=_font(fs), direction="rtl", language="fa") > W * 0.9:
+            fs -= 2
+        d.text((W // 2, ty + int(size * 0.95)), sub, font=_font(fs), fill=(255, 255, 255, 255), anchor="mm",
+               direction="rtl", language="fa", stroke_width=max(2, int(6 * u)), stroke_fill=(0, 0, 0, 255))
+    return ov
+
+
+def cliffhanger_arrow(W, H):
+    """RGBA arrow (pointing down-left) drawn on its own layer, to be moved by ffmpeg so it bobs"""
+    u = min(W, H) / 1080.0
+    s = int(260 * u)
+    ar = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ar)
+    tip, tail = (int(s * 0.12), int(s * 0.88)), (int(s * 0.88), int(s * 0.12))
+    for wdt, col in ((int(46 * u), (0, 0, 0, 255)), (int(30 * u), (255, 225, 40, 255))):
+        d.line([tail, (int(s * 0.3), int(s * 0.7))], fill=col, width=wdt)
+        h = int(s * 0.36)
+        d.polygon([tip, (tip[0] + h + wdt // 3, tip[1] - wdt // 3), (tip[0] + wdt // 3, tip[1] - h - wdt // 3)], fill=col)
+    return ar
+
+
+def cliffhanger_end(video_in, t_cut, video_out, text="ادامه‌اش رو اینجا ببین", sub="روی ویدیوی کامل پایینِ صفحه بزن",
+                    hold=3.5):
+    """The Short of a film that also has a long version (the user's rule, 2026-12-09): cut video_in (the finished,
+    branded Short, hook already in front) at its most exciting moment t_cut, freeze that frame for `hold` seconds
+    with the call to action and an arrow bobbing towards the related-video link that YouTube shows bottom-left
+    (set that link to the long video when uploading). The sound stops on the cut with a short fade."""
+    import json, os, subprocess, tempfile
+    pr = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-of", "json", video_in],
+                                   capture_output=True, text=True).stdout)["streams"]
+    v = next(s for s in pr if s["codec_type"] == "video")
+    has_a = any(s["codec_type"] == "audio" for s in pr)
+    W, H = v["width"], v["height"]
+    tmp = tempfile.mkdtemp()
+    p_ov, p_ar = os.path.join(tmp, "cta.png"), os.path.join(tmp, "arrow.png")
+    cliffhanger_overlay(W, H, text, sub).save(p_ov)
+    ar = cliffhanger_arrow(W, H)
+    ar.save(p_ar)
+    ax, ay = int(W * 0.30), int(H * 0.74) - ar.height          # the arrow's tip sits just above the link pill
+    amp = int(28 * min(W, H) / 1080.0)
+    fc = (f"[0:v]trim=0:{t_cut},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={hold},setsar=1[b];"
+          f"[1:v]format=rgba,fade=t=in:st=0:d=0.25:alpha=1,setpts=PTS+{t_cut}/TB[o];"
+          f"[2:v]format=rgba,setpts=PTS+{t_cut}/TB[a];"
+          f"[b][o]overlay=0:0:enable='gte(t,{t_cut})':eof_action=repeat[bo];"
+          f"[bo][a]overlay=x='{ax}-{amp}*abs(sin(6*t))':y='{ay}+{amp}*abs(sin(6*t))':enable='gte(t,{t_cut}+0.2)'"
+          f":eof_action=repeat,format=yuv420p[v]")
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", video_in, "-loop", "1", "-t", str(hold), "-i", p_ov,
+           "-loop", "1", "-t", str(hold), "-i", p_ar]
+    maps = ["-map", "[v]"]
+    if has_a:
+        fc += (f";[0:a]atrim=0:{t_cut},asetpts=PTS-STARTPTS,afade=t=out:st={max(0.0, t_cut - 0.25)}:d=0.25,"
+               f"apad=pad_dur={hold}[a2]")
+        maps += ["-map", "[a2]", "-c:a", "aac", "-b:a", "192k"]
+    subprocess.run(cmd + ["-filter_complex", fc] + maps + ["-t", str(t_cut + hold), "-c:v", "libx264", "-crf", "18",
+                                                          "-pix_fmt", "yuv420p", "-movflags", "+faststart", video_out],
+                   check=True)
+    return video_out
