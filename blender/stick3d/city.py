@@ -333,3 +333,38 @@ def build(seed=4, shop_y=None):
     w.node_tree.nodes["Background"].inputs[1].default_value = 0.9
     bpy.ops.object.light_add(type="SUN"); sun = bpy.context.object
     sun.data.energy = 4.0; sun.data.angle = math.radians(3); sun.rotation_euler = (math.radians(40), math.radians(15), math.radians(-60))
+
+def skyline(seed=7, keep=(-16, 32, -64, 28)):
+    """the rest of the city for aerial shots: blocks of houses around the main street (cheap boxes with window rows)"""
+    random.seed(seed)
+    GR = material("ground_far", (0.32, 0.31, 0.3, 1), 0.9, 0)
+    box((8, -20, -0.15), (700, 700, 0.1), GR, "ground_far")
+    def winmat(col):
+        m = bpy.data.materials.new("facade_far"); m.use_nodes = True; nt = m.node_tree
+        bs = nt.nodes["Principled BSDF"]; bs.inputs["Roughness"].default_value = 0.8
+        tc = nt.nodes.new("ShaderNodeTexCoord"); br = nt.nodes.new("ShaderNodeTexBrick")
+        br.inputs["Scale"].default_value = 0.33; br.inputs["Brick Width"].default_value = 0.5; br.inputs["Row Height"].default_value = 0.6
+        br.inputs["Mortar Size"].default_value = 0.35; br.inputs["Color1"].default_value = (0.1, 0.13, 0.17, 1)
+        br.inputs["Color2"].default_value = (0.12, 0.15, 0.2, 1); br.inputs["Mortar"].default_value = col
+        br.offset = 0.0
+        nt.links.new(tc.outputs["Object"], br.inputs["Vector"]); nt.links.new(br.outputs["Color"], bs.inputs["Base Color"])
+        return m
+    MATS = [winmat(c) for c in [(0.75, 0.62, 0.48, 1), (0.62, 0.42, 0.33, 1), (0.82, 0.8, 0.74, 1), (0.55, 0.6, 0.62, 1),
+                                 (0.85, 0.75, 0.6, 1), (0.7, 0.55, 0.42, 1)]]
+    ROOF = material("roof_far", (0.35, 0.33, 0.31, 1), 0.8, 0)
+    LEAF = material("leaf_far", (0.13, 0.33, 0.1, 1), 0.85, 0)
+    for bx in range(-260, 280, 52):
+        for by in range(-300, 260, 52):
+            if keep[0] - 40 < bx < keep[1] + 20 and keep[2] - 40 < by < keep[3] + 20: continue
+            if random.random() < 0.12:                                   # a small park
+                for k in range(6):
+                    bpy.ops.mesh.primitive_ico_sphere_add(radius=random.uniform(3, 5), subdivisions=2,
+                        location=(bx + random.uniform(-15, 15), by + random.uniform(-15, 15), 3))
+                    bpy.context.object.data.materials.append(LEAF)
+                continue
+            for i in range(2):
+                for j in range(2):
+                    h = random.choice([7, 10, 13, 16, 20, 26]); w = random.uniform(14, 18); d = random.uniform(14, 18)
+                    c = (bx - 10 + i * 20, by - 10 + j * 20, h / 2)
+                    box(c, (w, d, h), random.choice(MATS), "far")
+                    box((c[0], c[1], h + 0.25), (w + 0.4, d + 0.4, 0.5), ROOF, "farroof")

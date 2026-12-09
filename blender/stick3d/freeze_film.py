@@ -254,6 +254,11 @@ sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.use_denoising =
 sc.cycles.samples = 20; sc.cycles.max_bounces = 6
 sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"
 sc.render.resolution_x, sc.render.resolution_y = 720, 1280
+if os.environ.get("WIDE"): sc.render.resolution_x, sc.render.resolution_y = 1280, 720
+if os.environ.get("ENGINE") == "EEVEE":
+    sc.render.engine = "BLENDER_EEVEE"; sc.eevee.taa_render_samples = int(os.environ.get("SAMPLES", "32"))
+    for attr, v in (("use_raytracing", True), ("use_shadows", True), ("use_gtao", True)):
+        if hasattr(sc.eevee, attr): setattr(sc.eevee, attr, v)
 sc.render.image_settings.file_format = "PNG"
 
 def render_at(t, path):

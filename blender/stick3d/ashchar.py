@@ -281,3 +281,37 @@ CAST = {
 }
 
 NAMES_FA = {"ash": "Ash", "ali": "علی", "mohsen": "محسن", "reza": "رضا", "ghasem": "قاسم", "kazem": "کاظم", "sakineh": "سکینه", "soghra": "صغرا"}
+
+# ---------------------------------------------------------------- creeping frost (the ice climbs from the feet up)
+def _frost_copy(orig, val_nodes):
+    m = orig.copy(); nt = m.node_tree; N, Lk = nt.nodes, nt.links
+    out = next(n for n in N if n.type == "OUTPUT_MATERIAL")
+    src = out.inputs[0].links[0].from_socket if out.inputs[0].links else None
+    ib = N.new("ShaderNodeBsdfPrincipled")
+    ib.inputs["Base Color"].default_value = (0.45, 0.75, 1.0, 1); ib.inputs["Roughness"].default_value = 0.12
+    ib.inputs["Transmission Weight"].default_value = 0.55; ib.inputs["Coat Weight"].default_value = 1.0
+    ib.inputs["Emission Color"].default_value = (0.35, 0.7, 1.0, 1); ib.inputs["Emission Strength"].default_value = 0.25
+    geo = N.new("ShaderNodeNewGeometry"); sep = N.new("ShaderNodeSeparateXYZ"); Lk.new(geo.outputs["Position"], sep.inputs[0])
+    nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 14.0; Lk.new(geo.outputs["Position"], nz.inputs["Vector"])
+    j = N.new("ShaderNodeMath"); j.operation = "MULTIPLY_ADD"; Lk.new(nz.outputs["Fac"], j.inputs[0])
+    j.inputs[1].default_value = 0.12; j.inputs[2].default_value = -0.06
+    z = N.new("ShaderNodeMath"); z.operation = "ADD"; Lk.new(sep.outputs["Z"], z.inputs[0]); Lk.new(j.outputs[0], z.inputs[1])
+    lv = N.new("ShaderNodeValue"); lv.outputs[0].default_value = -10.0; val_nodes.append(lv)
+    f = N.new("ShaderNodeMath"); f.operation = "LESS_THAN"; Lk.new(z.outputs[0], f.inputs[0]); Lk.new(lv.outputs[0], f.inputs[1])
+    mx = N.new("ShaderNodeMixShader"); Lk.new(f.outputs[0], mx.inputs[0])
+    if src is not None: Lk.new(src, mx.inputs[1])
+    Lk.new(ib.outputs[0], mx.inputs[2]); Lk.new(mx.outputs[0], out.inputs[0])
+    return m
+
+def frost(self, level):
+    """world height (m) up to which this character is ice; -10 = none, 10 = all"""
+    if not hasattr(self, "_fvals"):
+        self._fvals = []; done = {}
+        for o in self.all_objects() + [o for o in self.face if o not in self.all_objects()]:
+            for s_ in o.material_slots:
+                if s_.material is None: continue
+                k = s_.material.name
+                if k not in done: done[k] = _frost_copy(s_.material, self._fvals)
+                s_.material = done[k]
+    for v in self._fvals: v.outputs[0].default_value = level
+Character.frost = frost
