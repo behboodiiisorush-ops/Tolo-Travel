@@ -1,0 +1,157 @@
+{
+  "id": "ep04",
+  "theme": "امتحان تئوری آلمان ۲",
+  "title": "کوییز رانندگی",
+  "subtitle": "سوال‌های امتحان تئوری آلمان",
+  "ui": {
+    "videoTitle": "یادگیری گواهینامه با Quiz",
+    "videoSub": "قسمت ۴ · امتحان تئوری آلمان",
+    "badge": "+ ترجمه‌ی آلمانی",
+    "footer": "یادگیری گواهینامه با Quiz · <b>@گواهینامه</b>"
+  },
+  "voice": {
+    "provider": "elevenlabs",
+    "voice_id": "btWlswzMAoBbSI0PWhbz",
+    "name": "Meisam - Multilingual Persian",
+    "model": "eleven_v4"
+  },
+  "elevenlabs_flow": "VV5M5Vq03Pn3fUxeinrT",
+  "takes": {
+    "music": "b"
+  },
+  "intro": {
+    "say": "[excited] قسمت چهار! سوال‌های واقعی امتحان تئوری آلمان! [dramatically] رانندگی یاد بگیر و آلمانیت رو قوی کن!"
+  },
+  "questions": [
+    {
+      "id": "de-ausserorts-100",
+      "visual": "speedometer_100",
+      "text": "بیرون از شهر، حداکثر سرعت ماشین سواری؟",
+      "say_q": "[excited] سوال اول! بیرون از شهر، حداکثر سرعت ماشین سواری چقدره؟",
+      "options": [
+        "۸۰ کیلومتر",
+        "۱۲۰ کیلومتر",
+        "۱۳۰ کیلومتر",
+        "۱۰۰ کیلومتر"
+      ],
+      "answer": 3,
+      "explain": "100 km/h – „außerorts 100“.",
+      "say_a": "[excited] صد کیلومتر در ساعت! به آلمانی: außerorts hundert!"
+    },
+    {
+      "id": "de-probezeit-2-jahre",
+      "visual": "probezeit_card",
+      "text": "دوره‌ی آزمایشی گواهینامه چند وقته؟",
+      "say_q": "[curious] سوال دوم! دوره‌ی آزمایشی گواهینامه چند وقته؟",
+      "options": [
+        "۶ ماه",
+        "۲ سال",
+        "۱ سال",
+        "۵ سال"
+      ],
+      "answer": 1,
+      "explain": "2 Jahre – bei Verstößen wird sie auf 4 Jahre verlängert.",
+      "say_a": "[excited] دو سال! اگه تخلف کنی، می‌شه چهار سال. به آلمانی: Probezeit!"
+    },
+    {
+      "id": "de-kindersitz-12-150",
+      "visual": "child_seat",
+      "text": "بچه‌ها تا کی باید صندلی کودک داشته باشن؟",
+      "say_q": "[serious] سوال سوم! بچه‌ها تا کی باید توی صندلی کودک بشینن؟",
+      "options": [
+        "تا ۱۲ سال یا قد ۱۵۰",
+        "تا ۶ سالگی",
+        "فقط نوزادها",
+        "تا ۱۸ سالگی"
+      ],
+      "answer": 0,
+      "explain": "Bis 12 Jahre oder bis 150 cm Körpergröße.",
+      "say_a": "[excited] تا دوازده سالگی، یا تا قد صد و پنجاه سانت! به آلمانی: Kindersitz!"
+    },
+    {
+      "id": "de-warndreieck-autobahn-200",
+      "visual": "warning_triangle_road",
+      "text": "خرابی در اتوبان: مثلث خطر چقدر عقب‌تر؟",
+      "say_q": "[dramatically] سوال چهارم! ماشینت توی اتوبان خراب شده… مثلث خطر رو چقدر عقب‌تر می‌ذاری؟",
+      "options": [
+        "۵۰ متر",
+        "۱۰۰ متر",
+        "حدود ۲۰۰ متر",
+        "۱۰ متر"
+      ],
+      "answer": 2,
+      "explain": "Etwa 200 Meter hinter dem Fahrzeug.",
+      "say_a": "[excited] حدود دویست متر! به آلمانی: Warndreieck!"
+    },
+    {
+      "id": "de-bremsweg-50",
+      "visual": "braking_distance",
+      "text": "با سرعت ۵۰، مسافت ترمز طبق فرمول؟",
+      "say_q": "[dramatically] سوال آخر، سخت‌ترینش! با سرعت پنجاه، مسافت ترمز طبق فرمول چقدره؟",
+      "options": [
+        "۱۵ متر",
+        "۵۰ متر",
+        "۱۰ متر",
+        "۲۵ متر"
+      ],
+      "answer": 3,
+      "explain": "25 Meter: (50 : 10) × (50 : 10) = 25 m.",
+      "say_a": "[excited] بیست و پنج متر! پنج ضربدر پنج. به آلمانی: Bremsweg!"
+    }
+  ],
+  "outro": {
+    "text": "چند تا رو درست گفتی؟",
+    "sub": "عددش رو تو کامنت بنویس",
+    "say": "[excited] خب… چند تا رو درست گفتی؟ [shouting] عددش رو تو کامنت بنویس!"
+  },
+  "subs": {
+    "intro": "Teil 4: Echte Fragen aus der deutschen Theorieprüfung – lerne Fahren und Deutsch!",
+    "q": [
+      "Wie schnell dürfen Sie mit einem Pkw außerhalb geschlossener Ortschaften höchstens fahren?",
+      "Wie lange dauert die Probezeit für Fahranfänger?",
+      "Bis wann müssen Kinder im Auto mit einem Kindersitz gesichert werden?",
+      "Panne auf der Autobahn: In welcher Entfernung stellen Sie das Warndreieck auf?",
+      "Wie lang ist der Bremsweg bei 50 km/h nach der Faustformel?"
+    ],
+    "a": [
+      "100 km/h – „außerorts 100“.",
+      "2 Jahre – bei Verstößen wird sie auf 4 Jahre verlängert.",
+      "Bis 12 Jahre oder bis 150 cm Körpergröße.",
+      "Etwa 200 Meter hinter dem Fahrzeug.",
+      "25 Meter: (50 : 10) × (50 : 10) = 25 m."
+    ],
+    "outro": "Wie viele hattest du richtig? Schreib die Zahl in die Kommentare!",
+    "options": [
+      [
+        "80 km/h",
+        "120 km/h",
+        "130 km/h",
+        "100 km/h"
+      ],
+      [
+        "6 Monate",
+        "2 Jahre",
+        "1 Jahr",
+        "5 Jahre"
+      ],
+      [
+        "Bis 12 Jahre oder 150 cm",
+        "Bis 6 Jahre",
+        "Nur Babys",
+        "Bis 18 Jahre"
+      ],
+      [
+        "50 Meter",
+        "100 Meter",
+        "Etwa 200 Meter",
+        "10 Meter"
+      ],
+      [
+        "15 Meter",
+        "50 Meter",
+        "10 Meter",
+        "25 Meter"
+      ]
+    ]
+  }
+}

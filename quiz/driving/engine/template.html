@@ -200,8 +200,9 @@ function visual(kind, lt){
       <g transform="translate(${cx},222) rotate(-90)"><rect x="-26" y="-44" width="52" height="88" rx="14" fill="#ff5a36"/><rect x="-19" y="-30" width="38" height="22" rx="5" fill="#ffe0d6"/></g>
       <text x="260" y="140" text-anchor="middle" font-size="90" fill="#ffd24a" font-family="V" opacity="${.5+.5*Math.sin(lt*5)}">${QMARK}</text></svg>`;
   }
-  if(kind==='speedometer_50'){
-    const v = 50*eOut(Math.min(1, lt/1.6)) + Math.sin(lt*7)*1.5, a = (-210 + v/140*240) * Math.PI/180;
+  if(kind.startsWith('speedometer_')){
+    const vt = +kind.split('_')[1] || 50;
+    const v = vt*eOut(Math.min(1, lt/1.6)) + Math.sin(lt*7)*1.5, a = (-210 + v/140*240) * Math.PI/180;
     let ticks=''; for(let i=0;i<=14;i++){ const t=(-210+i*240/14)*Math.PI/180, r1=i%2?188:176;
       ticks+=`<line x1="${260+r1*Math.cos(t)}" y1="${270+r1*Math.sin(t)}" x2="${260+205*Math.cos(t)}" y2="${270+205*Math.sin(t)}" stroke="#fff" stroke-width="${i%2?4:7}"/>`;
       if(i%2===0) ticks+=`<text x="${260+148*Math.cos(t)}" y="${282+148*Math.sin(t)}" text-anchor="middle" font-size="30" fill="#cfd6ea" font-family="M,sans-serif">${i*10}</text>`; }
@@ -240,6 +241,53 @@ function visual(kind, lt){
       <g transform="translate(430,110)"><circle r="58" fill="#fff"/><circle r="48" fill="#141a2e"/>
       <line x1="0" y1="0" x2="${40*Math.sin(lt*4)}" y2="${-40*Math.cos(lt*4)}" stroke="#ff3b4f" stroke-width="6" stroke-linecap="round"/><rect x="-10" y="-74" width="20" height="14" rx="3" fill="#fff"/></g>
       <text x="${(70+x)/2}" y="300" text-anchor="middle" font-size="54" fill="#ffd24a" font-family="V">${QMARK} m</text></svg>`;
+  }
+  if(kind==='probezeit_card'){
+    // driving licence card with a big "L" badge and a 2-year calendar strip
+    const fl = Math.sin(lt*1.8)*6, k = Math.min(1, lt/2);
+    let months=''; for(let i=0;i<24;i++){ const x=70+(i%12)*32, y=380+Math.floor(i/12)*38, on = i < k*24;
+      months+=`<rect x="${x}" y="${y}" width="26" height="30" rx="5" fill="${on?'#22e07a':'#3a4260'}"/>`; }
+    return `<svg viewBox="0 0 520 520"><g transform="rotate(${fl} 260 200)">
+      <rect x="70" y="60" width="380" height="250" rx="26" fill="#f4f6fb"/><rect x="70" y="60" width="380" height="58" rx="26" fill="#3b8bff"/>
+      <rect x="70" y="96" width="380" height="22" fill="#3b8bff"/><rect x="100" y="145" width="110" height="140" rx="14" fill="#cfd6ea"/>
+      <circle cx="155" cy="195" r="30" fill="#9aa3b5"/><rect x="120" y="232" width="70" height="40" rx="20" fill="#9aa3b5"/>
+      <rect x="235" y="155" width="180" height="16" rx="8" fill="#9aa3b5"/><rect x="235" y="190" width="140" height="16" rx="8" fill="#cfd6ea"/>
+      <rect x="235" y="225" width="160" height="16" rx="8" fill="#cfd6ea"/>
+      <rect x="350" y="230" width="80" height="70" rx="10" fill="#1f5fd1"/><text x="390" y="287" text-anchor="middle" font-size="64" fill="#fff" font-family="M,sans-serif">L</text></g>
+      ${months}<text x="260" y="490" text-anchor="middle" font-size="40" fill="#ffd24a" font-family="V">${QMARK}</text></svg>`;
+  }
+  if(kind==='child_seat'){
+    const b = Math.sin(lt*2)*5, h = 150*Math.min(1, lt/1.8);
+    return `<svg viewBox="0 0 520 520"><rect x="0" y="440" width="520" height="80" fill="#2a2f40"/>
+      <g transform="translate(0,${b})"><path d="M120 120 Q120 70 170 70 L260 70 Q300 70 300 115 L300 330 L380 330 Q420 330 420 370 L420 430 L130 430 Q110 430 110 410 Z" fill="#ff5a36"/>
+      <path d="M150 110 L270 110 L270 320 L150 320 Z" fill="#ff8a66"/><rect x="140" y="380" width="250" height="26" rx="10" fill="#c43f22"/>
+      <circle cx="210" cy="160" r="42" fill="#f1c7a3"/><rect x="170" y="205" width="80" height="120" rx="30" fill="#3b8bff"/>
+      <path d="M175 215 L245 320 M245 215 L175 320" stroke="#222" stroke-width="10"/><circle cx="210" cy="268" r="12" fill="#ffd24a"/></g>
+      <line x1="470" y1="430" x2="470" y2="${430-h*1.9}" stroke="#ffd24a" stroke-width="8"/>
+      <path d="M455 ${430-h*1.9} L485 ${430-h*1.9}" stroke="#ffd24a" stroke-width="8"/>
+      <text x="470" y="${410-h*1.9}" text-anchor="middle" font-size="34" fill="#ffd24a" font-family="M,sans-serif">${Math.round(h)} cm</text></svg>`;
+  }
+  if(kind==='warning_triangle_road'){
+    const ph = Math.floor(lt*3)%2, k = Math.min(1, lt/2.4), tx = 420 - 330*eOut(k);
+    return `<svg viewBox="0 0 520 520"><rect y="250" width="520" height="270" fill="#3a3f52"/><rect y="250" width="520" height="8" fill="#fff"/>
+      ${[0,1,2,3,4].map(i=>`<rect x="${i*120+10}" y="390" width="70" height="10" fill="#fff" opacity=".7"/>`).join('')}
+      ${carSide(430,320,0.7,'#9aa3b5',true)}
+      <circle cx="${430+76}" cy="${320-10}" r="${ph?16:6}" fill="#ffb020" opacity="${ph?1:.4}"/>
+      <g transform="translate(${tx},335)"><path d="M0 -50 L44 30 L-44 30 Z" fill="none" stroke="#e1141f" stroke-width="12" stroke-linejoin="round"/>
+      <path d="M0 -26 L24 18 L-24 18 Z" fill="#fff" opacity=".85"/></g>
+      <line x1="${tx}" y1="200" x2="400" y2="200" stroke="#ffd24a" stroke-width="8"/>
+      <path d="M${tx} 200 l22 -14 v28z M400 200 l-22 -14 v28z" fill="#ffd24a"/>
+      <text x="${(tx+400)/2}" y="180" text-anchor="middle" font-size="54" fill="#ffd24a" font-family="M,sans-serif">? m</text></svg>`;
+  }
+  if(kind==='braking_distance'){
+    const k = Math.min(1, lt/2.2), x = 80 + 300*eOut(k), sh = Math.sin(lt*30)*(1-k)*3;
+    return `<svg viewBox="0 0 520 520"><rect y="330" width="520" height="190" fill="#3a3f52"/>
+      <rect x="80" y="352" width="${Math.max(0,x-120)}" height="10" fill="#111" opacity=".75"/><rect x="80" y="386" width="${Math.max(0,x-120)}" height="10" fill="#111" opacity=".75"/>
+      <g transform="translate(0,${sh})">${carSide(x,330,0.75,'#ff3b4f',true)}</g>
+      <line x1="80" y1="250" x2="${Math.max(90,x)}" y2="250" stroke="#ffc21a" stroke-width="8"/><circle cx="80" cy="250" r="12" fill="#ffc21a"/>
+      <text x="260" y="190" text-anchor="middle" font-size="58" fill="#fff" font-family="M,sans-serif">50 km/h</text>
+      <text x="${(80+x)/2}" y="300" text-anchor="middle" font-size="54" fill="#ffd24a" font-family="M,sans-serif">? m</text>
+      <text x="${x+40}" y="160" font-size="60" fill="#fff" font-family="M,sans-serif" opacity="${1-k}">!!</text></svg>`;
   }
   if(kind==='sign_warning'){
     const pulse = 0.5+0.5*Math.sin(lt*6);
