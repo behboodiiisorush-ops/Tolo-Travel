@@ -35,3 +35,19 @@ Woman in the shop = **ماچی (Machi)** — the user's name for her.
 ## Mixamo clips to use
 crawling, climbing_ladder, falling_down, terrified, goofy_running, looking_around, nervously_look_around,
 picking_up, pushing, kneeling_idle, breathing_idle, hands_forward_gesture, pointing. Hugs/touches by hand (IK).
+
+## Production rules from the user (9 Dec 2026)
+- **Better people with real faces**: rebuild Ash, Machi, the boy, Machi's father, Mohsen, Ali… as full 3D humans
+  (MakeHuman cast via `blender/cast/cast.py`, added to the cast with sheets), not the metaball figures. Faces blink,
+  show fear/crying/screams; hands are real hands for the touch close-ups.
+- **A film, not POV**: many camera angles — wides, over-the-shoulder, low angles, close-ups on faces, eyes, hands,
+  the palm landing on a frozen chest, frost retreating under the fingers, cracks running from a wrong touch.
+- **Follow the frost**: the camera tracks the ice creeping over pavement, glass, cars, walls; a rare, quiet
+  crackle/creak of freezing is heard only when the frost reaches a place (not constant).
+- **Better city**: richer houses, shop fronts, cars, street detail; an aerial shot of the city at the start and when
+  the sun breaks through at the end.
+- **Opening**: the news alert arrives on many phones; then ~20 people freeze one by one in quick cuts
+  (different streets, poses, ages).
+- **Sound**: conceptual, emotional — wind exactly placed, doors opening in the street, crying, breaths, hums;
+  every sound an ElevenLabs effect placed on its frame; tension and excitement all the way through.
+- 20 minutes of real content worth watching: every scene adds a new danger, discovery or emotion.
