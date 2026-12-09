@@ -69,10 +69,10 @@ M = dict(
     seat=toon("Seat", (0.18, 0.3, 0.62), 0.22), shell=toon("Seat shell", (0.55, 0.57, 0.6), 0.2),
     head=toon("Headrest", (0.96, 0.96, 0.94), 0.35), table=toon("Table", (0.78, 0.76, 0.72), 0.25),
     metal=toon("Steel", (0.7, 0.72, 0.75), 0.3), dark=toon("Dark metal", (0.16, 0.16, 0.18), 0.1),
-    strip=glow_mat("Light strip", (1.0, 0.96, 0.86), 4.0), strip8=glow_mat("Light strip 8", (1.0, 0.96, 0.86), 4.0),
+    strip=glow_mat("Light strip", (1.0, 0.96, 0.86), 2.5), strip8=glow_mat("Light strip 8", (1.0, 0.96, 0.86), 2.5),
     rubber=toon("Bellows", (0.1, 0.1, 0.11), 0.05), paint=toon("Car paint", (0.92, 0.92, 0.9), 0.3),
     stripe=toon("Car stripe", (0.78, 0.1, 0.1), 0.3), red=toon("Red", (0.85, 0.08, 0.06), 0.35),
-    glass=glass_mat(), wood=toon("Counter wood", (0.55, 0.36, 0.2), 0.2), bread=toon("Bread", (0.72, 0.46, 0.22), 0.3),
+    glass=glass_mat(), dglass=None, wood=toon("Counter wood", (0.55, 0.36, 0.2), 0.2), bread=toon("Bread", (0.72, 0.46, 0.22), 0.3),
     crumb=toon("Crumb", (0.95, 0.88, 0.7), 0.4), spot=toon("Ergot", (0.08, 0.06, 0.07), 0.0),
     cup=toon("Cup", (0.97, 0.97, 0.95), 0.4), coffee=toon("Coffee machine", (0.2, 0.2, 0.22), 0.15),
     blood=toon("Blood", (0.6, 0.02, 0.03), 0.2), pole=toon("Pole", (0.12, 0.12, 0.13), 0.0),
@@ -122,6 +122,28 @@ def ballast():
 
 
 M["ballast"], BALLAST_MAP = ballast()
+
+
+def door_glass():
+    """clear glass for the doors (the common roof glass glows and washes out faces behind it)"""
+    m = bpy.data.materials.new("Door glass")
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    tr.inputs[0].default_value = (0.9, 0.95, 0.95, 1)
+    e = nt.nodes.new("ShaderNodeEmission")
+    e.inputs["Color"].default_value = (0.7, 0.8, 0.85, 1)
+    e.inputs["Strength"].default_value = 0.025
+    add = nt.nodes.new("ShaderNodeAddShader")
+    nt.links.new(tr.outputs[0], add.inputs[0])
+    nt.links.new(e.outputs[0], add.inputs[1])
+    nt.links.new(add.outputs[0], out.inputs["Surface"])
+    return m
+
+
+M["dglass"] = door_glass()
 
 ALL8 = []
 
@@ -279,7 +301,7 @@ def build_vestibule():
         B((0, y, 2.2), (1.36, 0.05, 0.12), "rubber", "Bellows 7 top")
     rod((0, 0.1, -0.55), (0, -0.15, -0.55), 0.09, M["dark"], "Coupler 7")
     door = empty("Door", (0, 0.06, 0))
-    parts = [B((0, 0.06, 1.0), (0.9, 0.025, 1.96), "glass", "Door glass")]
+    parts = [B((0, 0.06, 1.0), (0.9, 0.025, 1.96), "dglass", "Door glass")]
     for lx, lz, sx_, sz_ in ((-0.43, 1.0, 0.04, 1.98), (0.43, 1.0, 0.04, 1.98), (0, 1.97, 0.9, 0.04),
                              (0, 0.03, 0.9, 0.06)):
         parts.append(B((lx, 0.06, lz), (sx_, 0.035, sz_), "dark", "Door frame"))
@@ -518,17 +540,17 @@ MOM_BACK = [(c + 0.8, 0.2, 7.2), (c + 1.6, 0.0, 6.8), (c + 4.5, 0.0, 3.6), (c + 
 LENA_BACK = [(c + 1.2, 0.15, 8.75), (c + 2.2, 0.0, 7.8), (c + 5.2, 0.0, 3.6), (c + 8.8, 0.0, -0.5),
              (c + 11.6, 0.0, -6.6), (c + 12.6, 1.1, -6.75)]
 k1, d3 = E["k01"], E["d03"]
-MOM_RUN = [(k1 + 0.6, 0.6, -6.75), (k1 + 1.4, 0.0, -6.5), (T["l06"] - 0.4, 0.0, -3.7), (T["m10"] + 0.6, 0.0, -3.5),
+MOM_RUN = [(k1 + 0.6, 0.6, -6.75), (k1 + 1.4, 0.0, -6.5), (T["l06"] - 0.4, 0.45, -3.5), (T["m10"] + 0.6, 0.5, -3.4),
            (T["a07"] + 0.4, 0.55, -3.3), (d3 + 0.6, 0.55, -3.3), (d3 + 1.2, 0.0, -3.0), (DOOR_SHUT + 0.3, 0.0, -1.0),
            (T["k02"] + 1.3, -0.18, -0.3)]
 LENA_RUN = [(k1 + 0.9, 1.1, -6.75), (k1 + 1.9, 0.0, -6.4), (T["l06"] - 0.4, 0.05, -4.05), (T["m10"] + 0.8, 0.1, -3.8),
             (T["a07"] + 0.5, 0.75, -3.6), (d3 + 0.8, 0.75, -3.6), (d3 + 1.4, 0.05, -3.4),
             (DOOR_SHUT + 0.5, 0.05, -1.3), (T["k02"] + 1.5, 0.22, -0.24)]
 COND = [(T["k01"] - 2.5, 0.0, 2.3), (T["k01"] - 0.3, 0.0, -4.4), (E["k01"] + 0.4, 0.0, -4.4), (E["k01"] + 0.9, 0.0, -4.0),
-        (E["k01"] + 3.5, 0.0, -0.5), (E["k01"] + 4.5, 0.7, 0.6), (T["k05"] - 1.2, 0.7, 0.6), (T["k05"] - 0.4, 1.0, 0.45),
+        (E["k01"] + 3.5, 0.0, -0.5), (E["k01"] + 4.5, 1.0, 0.4), (T["k05"] - 1.2, 1.0, 0.4), (T["k05"] - 0.4, 1.0, 0.45),
         (OPEN + 0.6, 1.0, 0.45), (OPEN + 1.6, 0.75, 1.05)]
 GREEN_RUN = [(E["k01"], -0.6, -9.59), (E["k01"] + 0.7, -0.05, -9.2), (E["k01"] + 3.0, 0.0, -5.0),
-             (E["k01"] + 5.5, 0.0, -0.4), (E["k01"] + 6.8, -0.8, 1.4)]
+             (E["k01"] + 5.5, 0.0, -0.4), (E["k01"] + 6.8, -0.9, 2.3)]
 
 
 def anim_people(door, lever):
@@ -567,10 +589,10 @@ def anim_people(door, lever):
             fight = T["m15"] - 0.5 <= t < E["m15"] + 0.5
             bang = T["k02"] + 1.3 <= t < T["k02"] + 2.6
             mom.pose(f, t, (-0.18, -0.3, 0), 160 if fight else 0, worry=2.0,
-                     reach=(95 + (25 * math.sin(t * 14) if bang else 0), 10), reach2=(95, -10),
+                     reach=(72 + (25 * math.sin(t * 14) if bang else 0), 10), reach2=(72, -10),
                      look=(0, 8), lean=8)
         else:
-            mom.pose(f, t, (-0.2, -0.14 - g, 0), 0, worry=2.0, reach=(70 + 8 * math.sin(t * 2), 5),
+            mom.pose(f, t, (-0.2, -0.3 - g, 0), 0, worry=2.0, reach=(70 + 8 * math.sin(t * 2), 5),
                      reach2=(60, -10), look=(-25, -12) if T["m16"] <= t < E["m16"] else (0, 8), lean=-20)
         # ------------------------------------------------ Lena (+ her bunny, her roll, her burning fingertips)
         if t < E["m02"] + 1.0:
@@ -602,7 +624,7 @@ def anim_people(door, lever):
             j = 5 * math.sin(t * 31) if T["g05"] - 1 <= t < CLUNK else 0
             lena.pose(f, t, (0.22, -0.24, 0), 0 + j, worry=2.0, reach=(125, 10), reach2=(125, -10), look=(j, 18))
         else:
-            lena.pose(f, t, (0.22, -0.1 - g, 0), 0, worry=2.0, reach=(110 + 6 * math.sin(t * 2.6), 10),
+            lena.pose(f, t, (0.22, -0.24 - g, 0), 0, worry=2.0, reach=(110 + 6 * math.sin(t * 2.6), 10),
                       reach2=(100, -10), look=(5 * math.sin(t * 23) if t < CLUNK + 6 else 0, 20), lean=-15)
         C.show(lena_bunny, f, t < T["l06"] - 0.4)
         C.show(floor_bunny, f, T["l06"] - 0.4 <= t < T["a07"] + 1.6)
@@ -648,7 +670,7 @@ def anim_people(door, lever):
         elif t < E["k01"] + 6.8:
             walker(green, f, t, GREEN_RUN, facing=0, worry=2.0, reach=(120, -20))
         else:
-            green.pose(f, t, (-0.8, 1.4, 0), 160, worry=2.0, reach=(120, -20), look=(0, -5 if t < OPEN else -15),
+            green.pose(f, t, (-0.9, 2.3, 0), -131, worry=2.0, reach=(120, -20), look=(0, -5 if t < OPEN else -15),
                        hug=0.4 if t > T["g05"] else 0.0)
         C.show([green_bite], f, t > T["g02"])
         # ------------------------------------------------ the dancer (the first one)
@@ -800,8 +822,8 @@ def cam_keys():
     k(T["l06"] - 0.1, (0.0, -2.6, 1.6), 180, -18)
     k(E["m10"], (0.0, -2.7, 1.6), 180, -18)
     k(T["a07"] + 0.9, (0.05, -4.05, 1.4), 180, -30)
-    k(T["a07"] + 1.4, (0.05, -4.1, 1.0), 180, -55)
-    k(E["a07"], (0.05, -4.1, 1.05), 180, -50)
+    k(T["a07"] + 1.4, (0.05, -3.85, 1.0), 180, -60)
+    k(E["a07"], (0.05, -3.85, 1.05), 180, -55)
     k(E["a07"] + 0.7, (0.05, -4.1, 1.6), 180, 0)
     k(E["d03"], (0.05, -4.1, 1.6), 180, 2)
     k(E["d03"] + 0.6, (0.05, -3.8, 1.6), 0, -2)
@@ -811,23 +833,26 @@ def cam_keys():
     k(T["k02"] - 0.9, (0.05, 0.85, 1.6), 180, -4)
     k(T["k02"] - 0.5, (0.05, 0.85, 1.6), 238, -8)
     k(T["k02"] + 0.6, (0.05, 0.85, 1.6), 238, -8)
-    k(T["k02"] + 1.1, (0.02, 0.55, 1.6), 180, -5)
-    for key, yaw, pitch in (("m11", 182, -4), ("k03", 240, -6), ("a09", 180, -6), ("g04", 40, -4), ("m12", 182, -4),
-                            ("k04", 240, -6), ("a10", 180, -6), ("l07", 196, -34), ("m13", 181, -4), ("m14", 181, -4),
-                            ("g05", 194, -28), ("m15", 181, -2)):
-        k(T[key] - 0.1, (0.02, 0.5, 1.6), yaw, pitch)
-        k(E[key], (0.02, 0.5, 1.6), yaw, pitch)
-    k(T["k05"] - 0.2, (0.1, 0.5, 1.6), 262, -8)
-    k(E["a11"] + 0.4, (0.15, 0.5, 1.6), 262, -8)
-    k(CLUNK + 1.0, (0.05, 0.45, 1.6), 180, -10)
-    k(OPEN + 0.8, (0.02, 0.3, 1.6), 180, -14)
-    k(T["a12"] - 0.6, (0.0, 0.12, 1.56), 180, -22)
-    for key, yaw, pitch in (("a12", 180, -22), ("g06", 181, -55), ("k06", 318, -4), ("m16", 180, -20), ("l08", 190, -30),
-                            ("g07", 178, -6), ("m17", 180, -20), ("l09", 190, -30), ("a13", 182, -24),
-                            ("m18", 181, -20)):
-        k(T[key] - 0.1, (0.0, 0.12 if key != "k06" else 0.2, 1.56), yaw, pitch)
-        k(E[key], (0.0, 0.12 if key != "k06" else 0.2, 1.56), yaw, pitch)
-    k(END, (0.0, 0.1, 1.55), 186, -26)
+    k(T["k02"] + 1.1, (0.02, 1.5, 1.6), 180, -5)
+    for key, yaw, pitch in (("m11", 182, -4), ("k03", 222, -6), ("a09", 180, -6), ("g04", 49, -4), ("m12", 182, -4),
+                            ("k04", 222, -6), ("a10", 180, -6), ("l07", 192, -26), ("m13", 181, -4), ("m14", 181, -4),
+                            ("g05", 192, -22), ("m15", 181, -2)):
+        k(T[key] - 0.1, (0.02, 1.5, 1.6), yaw, pitch)
+        k(E[key], (0.02, 1.5, 1.6), yaw, pitch)
+    k(T["k05"] - 0.2, (0.05, 1.4, 1.6), 233, -8)
+    k(E["a11"] + 0.4, (0.1, 1.3, 1.6), 233, -8)
+    k(CLUNK + 1.0, (0.05, 1.0, 1.6), 180, -10)
+    k(OPEN - 0.3, (0.02, 0.42, 1.6), 180, -10)
+    k(OPEN + 0.8, (0.02, 0.45, 1.6), 180, -12)
+    k(OPEN + 2.0, (0.02, 1.2, 1.6), 180, -12)
+    k(T["a12"] - 0.6, (0.0, 1.2, 1.58), 180, -14)
+    for key, yaw, pitch in (("a12", 180, -14), ("g06", 181, -42), ("k06", 262, -4), ("m16", 180, -12), ("l08", 187, -20),
+                            ("g07", 178, -4), ("m17", 180, -12), ("l09", 187, -20), ("a13", 182, -16),
+                            ("m18", 181, -12)):
+        y = 1.2 - 0.5 * seg(T[key], T["a12"], END)
+        k(T[key] - 0.1, (0.0, y, 1.58), yaw, pitch)
+        k(E[key], (0.0, y, 1.58), yaw, pitch)
+    k(END, (0.0, 0.7, 1.58), 184, -16)
     K.sort()
     return K
 
@@ -902,10 +927,10 @@ def anim_camera():
             R = (0.16 + 0.3 * seg(t, OPEN, OPEN + 0.6), -0.08, -0.5)   # pulling the door open
         if t >= T["a12"] - 0.3:
             w = 0.03 * math.sin(t * 2.2)
-            R = (0.06 + w, -0.2, -0.62)                       # reaching out over the gap
+            R = (0.08 + w, -0.22, -0.72)                      # reaching out over the gap
         bunny_on = t >= E["a07"] - 0.3
         if bunny_on and L == OUT_L:
-            L = (-0.2, -0.3, -0.42)                           # Lena's bunny in my left hand
+            L = (-0.26, -0.42, -0.42)                         # Lena's bunny in my left hand
         arms.set(f, "L", L)
         arms.set(f, "R", R)
         C.show([pbunny], f, bunny_on)
@@ -927,19 +952,20 @@ L8 = []
 for y in (-2.0, -5.0, -8.0, -11.0, -14.0, -17.0):
     bpy.ops.object.light_add(type="AREA", location=(0, y, 2.2))
     l = C.no_cam(bpy.context.object)
-    l.data.energy, l.data.size = 60, 1.2
+    l.data.energy, l.data.size = 32, 1.2
     parent_keep(l, CAR8)
     L8.append(l)
-for y, e in ((1.4, 50), (6.0, 60), (9.5, 60), (13.0, 50)):
+for y, e in ((1.4, 28), (6.0, 32), (9.5, 32), (13.0, 28)):
     bpy.ops.object.light_add(type="AREA", location=(0, y, 2.2))
     l = C.no_cam(bpy.context.object)
     l.data.energy, l.data.size = e, 1.2
 bpy.ops.object.light_add(type="AREA", location=(0, 0.3, 1.0))
 spill = C.no_cam(bpy.context.object)
-spill.data.energy, spill.data.size = 120, 1.0
+spill.data.energy, spill.data.size = 35, 1.0
 spill.rotation_euler = (D(-60), 0, 0)
-C.setup_render(sc, samples=8, res=(1280, 720), sky=(0.02, 0.025, 0.05), sky_strength=1.0)
+C.setup_render(sc, samples=6, res=(960, 540), sky=(0.02, 0.025, 0.05), sky_strength=1.0)
 sc.render.fps = FPS
+sc.view_settings.exposure = -0.55          # the user: «نورش خیلی زیاد نباشه چند درجه کمتر کن»
 sc.frame_start, sc.frame_end = 1, NF
 sc.frame_step = 2
 
@@ -961,10 +987,10 @@ for f in FRAMES:
         if d > 1.5:
             k = 0.3 + 0.05 * math.sin(d * 13)
     for l in L8:
-        l.data.energy = 60 * k
+        l.data.energy = 32 * k
         l.data.keyframe_insert("energy", frame=f)
     s8 = M["strip8"].node_tree.nodes["Emission"].inputs["Strength"]
-    s8.default_value = 4.0 * k
+    s8.default_value = 2.5 * k
     s8.keyframe_insert("default_value", frame=f)
     o = seg(t, E["m02"] + 8.5, E["m02"] + 9.3) - seg(t, T["s01"] - 6, T["s01"] - 5) + \
         seg(t, E["m04"] + 3.5, E["m04"] + 4.3) - seg(t, E["m04"] + 7.0, E["m04"] + 8.0)
