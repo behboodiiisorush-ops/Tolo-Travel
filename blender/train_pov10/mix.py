@@ -67,24 +67,22 @@ def bed(buf, x, t0, t1, gain, pan=0.0):
 def effects():
     b = np.zeros((N, 2), np.float32)
     total = END + CARD_SECONDS
-    sb, sc, sd, se = S["shots"]
-    bed(b, fx("river"), 0.0, total - 0.3, 0.35)
-    put(b, fx("boat_push"), sb + 0.6 - 0.77, 0.75, fade=0.05)                       # pushed off the far ramp
-    row = fx("rowing")
-    bed(b, row, sb + 1.0, sc + 1.6, 0.5)
-    put(b, fx("boat_bump"), S["boat_bump"] - 0.21, 0.85, fade=0.01)                # bow onto the near ramp
-    put(b, fx("steps"), S["step_out"], 0.6, fade=0.1)
-    dj = fx("door_jam")
-    put(b, dj, S["door"][0] + 0.6, 0.8, 0.2, length=S["door"][1] - S["door"][0] - 0.5, fade=0.1)
-    put(b, fx("door_open"), S["door"][1] - 0.23, 0.95, 0.2, fade=0.01)
-    sh = fx("shadows")
-    put(b, sh, S["figs"], 0.75, -0.3, fade=0.4)
+    bed(b, fx("river"), 0.0, total - 0.3, 0.22)
+    bed(b, fx("wind"), 0.0, total - 0.3, 0.3)
+    st = fx("radio_static")
+    for t0 in S["crackle"]:
+        put(b, st, t0, 0.8, -0.3, fade=0.05)
+    hiss = fx("radio_hiss")
+    for a_, b_ in (S["radio1"], S["radio2"]):
+        bed(b, hiss, a_ - 0.2, b_ + 0.6, 0.25, -0.3)
+        put(b, st, b_ + 0.2, 0.45, -0.3, length=0.6, fade=0.05)
+    put(b, fx("steps_reeds"), S["lena_up"] + 0.2, 0.7, -0.2, fade=0.05)
+    put(b, fx("grab"), S["mom_hold"] - 0.5, 0.8, 0.1, fade=0.02)
     hb = fx("heartbeat")
-    bed(b, hb, S["figs"] + 0.5, sd + 4.0, 0.3)
-    put(b, fx("run"), S["run"] + 0.8, 0.8, fade=0.05)
-    put(b, sh, sd + 0.2, 0.45, 0.0, fade=0.6)                                        # left behind at the water
-    put(b, fx("boat_push"), S["push"] - 0.4, 0.6, fade=0.05)
-    bed(b, row, S["push"] + 0.8, total - 1.0, 0.5)
+    bed(b, hb, S["shadow"] - 1.0, total - 1.0, 0.35)
+    put(b, fx("shadows"), S["shadow"] + 0.3, 0.55, -0.4, fade=0.5)
+    put(b, fx("hit"), S["shadow"] + 0.6, 0.7, fade=0.02)
+    put(b, fx("lantern_off"), S["lamp_off"] - 0.15, 0.9, fade=0.01)
     fade = np.ones(N, np.float32)
     nf = int(1.5 * SR)
     fade[-nf:] = np.linspace(1, 0, nf)
@@ -97,7 +95,7 @@ def voices():
     for key, who, _ in LINES:
         a = at(key)
         x = load(os.path.join(HERE, "voices", "clips", key + ".wav"), norm=False)
-        put(b, x, a, 1.0, {"Rahim": 0.1, "Lena": -0.1}.get(who, 0.0), fade=0.02)
+        put(b, x, a, 1.0, {"Rahim": -0.15, "Lena": -0.1, "Radio": -0.3, "Grandma": 0.15, "Mom": 0.05}.get(who, 0.0), fade=0.02)
         i, j = int((a - 0.15) * SR), int((a + len(x) / SR + 0.15) * SR)
         duck[max(0, i):j] = 10 ** (-13 / 20)                 # effects -13 dB under every line
     duck = np.convolve(duck, np.ones(4800) / 4800, mode="same").astype(np.float32)

@@ -30,10 +30,10 @@ from brand import overlay as brand, CHANNEL  # noqa: E402
 
 OPEN_T = 0.0
 FILM = TITLE                       # «واگن آخر ۱۰ — رادیو»
-HOOK_FRAME, HOOK_SUB = 1609, "عمو رحیم هنوز زنده‌ست…"   # the cover: the shadows at the water, Rahim in the boat
+HOOK_SUB = "اون صدا... صدای خودمه!"
 LAST = int(END * FPS)
 SPEAKERS = {"Me": ("من", (60, 160, 80)), "Mom": ("مامان", (150, 40, 80)), "Lena": ("لنا", (210, 50, 45)),
-            "Grandma": ("مامان‌بزرگ", (190, 30, 40)), "Rahim": ("عمو رحیم", (235, 120, 20))}
+            "Grandma": ("مامان‌بزرگ", (190, 30, 40)), "Rahim": ("عمو رحیم", (235, 120, 20)), "Radio": ("رادیو", (40, 150, 110))}
 
 
 def font(size):
@@ -162,21 +162,19 @@ def main():
                             "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", os.path.join(OUT, name)],
                            check=True)
             print(os.path.join(OUT, name))
-    # hook cover first (the user's rule): the hook frame + the film's name, 1 s, with a real ElevenLabs hit
-    from brand import hook_cover, prepend_cover
-    cov = os.path.join(OUT, "wagon10_cover.png")
-    src = Image.open(os.path.join(FRAMES, f"f_{HOOK_FRAME:04d}.png")).convert("RGB").resize((W, H), Image.LANCZOS)
-    hook_cover(src, FILM, HOOK_SUB).save(cov)
-    hit = os.path.join(HERE, "el", "fx_hit.mp3")
+    # the 4-second hook in front (the user's rule, 7 Dec): the shadow behind the helicopter, with the title
+    import json
+    from brand import prepend_hook
+    ev = json.load(open(os.path.join(HERE, "events.json")))
+    t0 = ev["shadow"] - 0.2
     for v in ("last_wagon10_voice", "last_wagon10_sfx", "last_wagon10_captions", "last_wagon10_clean"):
         mp4 = os.path.join(OUT, v + ".mp4")
         if os.path.exists(mp4):
-            raw = os.path.join(OUT, v + "_nocover.mp4")
+            raw = os.path.join(OUT, v + "_nohook.mp4")
             os.replace(mp4, raw)
-            prepend_cover(raw, cov, mp4, 1.0, hit if v.endswith(("voice", "sfx")) and os.path.exists(hit) else None)
+            prepend_hook(raw, t0, mp4, FILM, HOOK_SUB)
             os.remove(raw)
-            print("cover:", mp4)
-
+            print("hook:", mp4)
 
 if __name__ == "__main__":
     main()
