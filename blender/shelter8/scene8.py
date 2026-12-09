@@ -307,11 +307,11 @@ def build():
             hit = 0.5 + 0.5 * math.sin(t * 2 * math.pi * 2.6)
             look_her = win(t, at("lena3") - 0.4, END, 0.5)
             lena.pose(f, t, p, facing=(math.degrees(math.atan2(-d.x, d.y)) if d is not None
-                                       else lerp_yaw(90, -20, seg(t, T_FLEE + 3.0, T_FLEE + 3.6))),
+                                       else lerp_yaw(90, 140, seg(t, T_FLEE + 3.0, T_FLEE + 3.6))),
                       run=0.0 if d is None else 0.7, run_rate=2.0,
                       reach=(lerp(40, 95 + 25 * hit, bang), 10) if bang > 0.01 else None,
                       reach2=(lerp(40, 95 + 25 * (1 - hit), bang), -10) if bang > 0.01 else (40, -15),
-                      look=(lerp(0, -40, look_her), lerp(5, -15, look_her)), worry=2.8)
+                      look=(lerp(0, 10, look_her), lerp(5, 18, look_her)), worry=2.8)
         # ---------------- the creature
         rise = seg(t, T_RISE, T_RISE + 1.8)
         creep = seg(t, T_RISE + 1.8, T_LIGHT)
