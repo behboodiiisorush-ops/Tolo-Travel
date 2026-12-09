@@ -30,6 +30,16 @@
   on that computer, or the computer attached to the chat with Remote Control. Ask for his first story when he comes back to it.
 
 ## Rules the user set
+- **TRIAL (the user, 2026-12-09 — every chat, every new film, for a few test days): long film first, then 3 Shorts on
+  3 days that lead to it.** «ویدیو ها رو به صورت لانگ میسازیم تا مخاطب شرت رو بگیریم ... چند روز امتحانی این کارو انجام میدیم».
+  Make the film as the long 16:9 video (the main product). Then cut three vertical Shorts from it, each ending with
+  `cliffhanger_end()` (rule above), published one per day:
+  · **Day 1** — a mysterious scene from the start of the story; the viewer can't tell what has happened.
+  · **Day 2** — an exciting scene from the middle; something happens that raises a new question.
+  · **Day 3** — the scariest scene of the story, without giving away the ending.
+  Each Short gets its own hook, thumbnail and branding; deliver all three with the long video, labelled «روز ۱/۲/۳», and
+  remind the user to set each Short's «Related video» to the long one. It's a trial: the user will judge the results
+  after a few days — don't drop the other rules.
 - **POV without fisheye (the user, 2026-12-09 — every chat, every film):** «وقتی از چشم pov نشون میدی لازم نیست به صورت
   فیش نشون بدی ... تصویر رو مثه یک دوربین نشون بده فقط اینکه از چشم من باشه». The POV camera sits at my eyes but looks
   like a normal camera: no fisheye / barrel distortion in post (no `fisheye()` in post scripts) and no very wide lens that
