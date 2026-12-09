@@ -918,7 +918,7 @@ def anim_camera():
         # POV hands (camera space: x right, y up, -z forward)
         L, R = OUT_L, OUT_R
         if T["a07"] + 1.2 <= t < E["a07"]:
-            R = (0.08, -0.35, -0.45)                          # grabbing the bunny off the floor
+            R = (0.05, -0.14, -0.45)                          # grabbing the bunny off the floor
         if T["a09"] <= t < E["a09"]:
             L, R = (-0.22, -0.05, -0.5), (0.22, -0.05, -0.5)  # palms on the glass
         if T["a11"] - 0.3 <= t < E["a11"] + 0.5:
@@ -928,9 +928,10 @@ def anim_camera():
         if t >= T["a12"] - 0.3:
             w = 0.03 * math.sin(t * 2.2)
             R = (0.08 + w, -0.22, -0.72)                      # reaching out over the gap
-        bunny_on = t >= E["a07"] - 0.3
+        bunny_on = t >= T["a07"] + 1.6
         if bunny_on and L == OUT_L:
-            L = (-0.26, -0.42, -0.42)                         # Lena's bunny in my left hand
+            # Lena's bunny in my left hand: shown up in the picture right after I grab it, then held low
+            L = (-0.2, -0.16, -0.45) if t < E["d03"] + 0.6 else (-0.26, -0.42, -0.42)
         arms.set(f, "L", L)
         arms.set(f, "R", R)
         C.show([pbunny], f, bunny_on)
@@ -1018,6 +1019,8 @@ for f in FRAMES:
 
 if "--save" in sys.argv:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "dance_long.blend"))
+if "--saveas" in sys.argv:
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, sys.argv[sys.argv.index("--saveas") + 1]))
 if "--still" in sys.argv:
     os.makedirs(os.path.join(HERE, "test"), exist_ok=True)
     for fr in sys.argv[sys.argv.index("--still") + 1].split(","):

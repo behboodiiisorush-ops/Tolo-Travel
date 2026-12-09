@@ -5,3 +5,4 @@ post_tmp/
 *.blend1
 out/*.wav
 out/test_*
+frames_fix/
