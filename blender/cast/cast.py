@@ -118,6 +118,19 @@ CAST = {
         hair="short04", hair_col=(0.08, 0.06, 0.05), brow="eyebrow006",
         clothes={"elvs_male_shirt_untucked_bd1": (0.07, 0.09, 0.16), "mindfront_male_trousers_1": (0.06, 0.07, 0.12),
                  "shoes03": (0.03, 0.03, 0.03)}),
+    # --- migration channel «آرش» (blender/migration/): narrated photo-story, Iran -> Turkey -> Greece ...
+    "arash": dict(
+        fa="آرش", role="Arash, 26, unemployed electrical engineer from Tehran who never did military service. Short dark hair, olive hoodie, jeans.",
+        gender=1.0, age=0.53, height=0.58, weight=0.45, muscle=0.5, skin="young_caucasian_male", skin_tint=WARM,
+        hair="short02", hair_col=(0.045, 0.035, 0.03), brow="eyebrow006",
+        clothes={"elvs_hooded_sweat_jacket1": (0.22, 0.25, 0.16), "punkduck_male_classic_jeans": (0.12, 0.15, 0.24),
+                 "shoes01": (0.15, 0.14, 0.13)}),
+    "arash_mom": dict(
+        fa="مادر آرش", role="Arash's mother, ~55, greying hair in a bun, maroon cardigan. Quiet, strong.",
+        gender=0.0, age=0.76, height=0.42, weight=0.55, muscle=0.4, skin="middleage_caucasian_female", skin_tint=WARM,
+        hair="elvs_braid_bun", hair_set=(0.32, 0.29, 0.27), brow="eyebrow011",
+        clothes={"mindfront_knitted_sweater_01": (0.38, 0.1, 0.12), "toigo_wool_pants": (0.14, 0.14, 0.17),
+                 "toigo_flats": (0.2, 0.15, 0.13)}),
     # --- early humans (history channel, blender/history/): hide clothes, barefoot, no modern items
     "firekeeper": dict(
         fa="آتش‌دار", role="Early human woman, ~25, the first to pick up fire. Hide wrap, long messy dark hair, barefoot.",
