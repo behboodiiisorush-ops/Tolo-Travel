@@ -132,18 +132,19 @@ arash = C.spawn("arash", name="Arash")
 negar = C.spawn("negar", name="Negar")
 man = C.spawn("intruder", name="Man")
 GUEST_KEYS = ["nina", "arian", "g_girl", "g_man2", "g_woman3", "mom", "g_aunt", "kazemi", "g_uncle", "g_boy"]
-guests = {k: C.spawn(k, name="G_" + k) for k in GUEST_KEYS}
+LITE = os.environ.get("LITE") == "1"
+guests = {} if LITE else {k: C.spawn(k, name="G_" + k) for k in GUEST_KEYS}
 CAST = [me, arash, negar, man] + list(guests.values())
 
 # ---------------------------------------------------------------- places
 K0 = Vector((0.2, 1.6, 0))                 # Kian on the dance floor, filming
-DF = Vector((0.0, 4.6, 0))                 # centre of the dancing
+DF = Vector((0.5, 5.0, 0))                 # centre of the dancing
 STAGE_Z = 0.5
 BRIDE = S.BRIDE_SEAT
 MAN_GARDEN = Vector((-2.3, -13.2, 0))      # between the cypresses, beyond the pool
 KD_OUT = Vector((7.75, S.K_DOOR.y, 0))
 NEGAR_HIDE = Vector((13.55, 9.42, 0))
-K_HIDE = Vector((12.55, 9.42, 0))
+K_HIDE = Vector((12.15, 9.42, 0))
 K_FALL = Vector((15.3, 6.0, 0))
 MAN_GRAB = Vector((15.3, 6.75, 0))
 
@@ -154,8 +155,8 @@ N_RUN = Path([(NEGAR_HIDE.x, NEGAR_HIDE.y), (13.7, 10.0), (13.7, 11.8), (14.5, 1
 M_IN = Path([(7.2, S.K_DOOR.y), (9.3, 10.2), (10.4, 10.7), (11.2, 12.0)])
 M_CHASE = Path([(11.2, 12.0), (12.9, 12.1), (14.5, 12.0), (15.25, 11.0), (MAN_GRAB.x, MAN_GRAB.y)])
 M_AWAY = Path([(MAN_GRAB.x, MAN_GRAB.y), (15.9, 4.0), (16.0, -6.0)])
-A_BACK = Path([(14.4, 12.0), (15.6, 10.6), (15.95, 7.3)])
-N_BACK = Path([(15.45, 3.2), (15.0, 5.2), (14.75, 6.15)])
+A_BACK = Path([(14.4, 12.0), (15.6, 10.6), (16.05, 7.35)])
+N_BACK = Path([(15.45, 3.2), (14.7, 5.2), (14.75, 7.25)])
 
 # ================================================================== Kian (POV)
 EYE = 1.45
@@ -228,8 +229,10 @@ def kian_state(t):
         pos, fc, mv, s = along(P_RUN, t, 72.25, 78.6, lin=True)
         st.update(run=mv, phase=s / 0.9 * math.pi, arms="run")
         hd, pt = fc + 4 * math.sin(t * 9), -8 + 3 * math.sin(t * 11)
-        if 75.6 < t < 76.4:                      # a look back over the shoulder
-            hd = fc + 150 * math.sin((t - 75.6) / 0.8 * math.pi)
+        if 75.4 < t < 76.6:                      # a look back over the shoulder: the man right behind him
+            back = look(pos, EYE, (man_pos(t).x, man_pos(t).y, 1.5), fc)[0]
+            u = math.sin((t - 75.4) / 1.2 * math.pi)
+            hd = lerp(fc, back, min(1.0, 1.6 * u))
         return pos, fc, st, unwrap(hd, fc), pt, 4 * math.sin(t * 9)
     # ---- 78.6 - 103: on the ground: the man grabs him, Arash, Negar, the last message
     pos = K_FALL.copy()
@@ -242,7 +245,7 @@ def kian_state(t):
     eye = 0.75
     hs = {"up": look(K_FALL, eye, (MAN_GRAB.x, MAN_GRAB.y, 1.25), 0), "door": look(K_FALL, eye, (14.5, 12.0, 1.6), 0),
           "away": look(K_FALL, eye, (15.95, 0.0, 1.4), 0), "away2": look(K_FALL, eye, (16.0, -5.0, 1.4), 0),
-          "negar": look(K_FALL, eye, (14.75, 6.15, 0.95), 0), "arash": look(K_FALL, eye, (15.95, 7.3, 1.0), 0),
+          "negar": look(K_FALL, eye, (14.75, 7.25, 0.95), 0), "arash": look(K_FALL, eye, (16.05, 7.35, 1.0), 0),
           "phone": (0, -40)}
     keys = [(79.2, "up", 0.7), (88.4, "door", 0.35), (89.0, "away", 0.5), (90.4, "away2", 0.8), (91.6, "arash", 0.8),
             (92.6, "negar", 0.7), (96.9, "phone", 0.5)]
@@ -365,10 +368,10 @@ def man_state(t):
 def ring(k, i, n=5):
     def f(t):
         if t < POWER_OFF:
-            p = dance_spot(DF.x, DF.y + 0.6, 2.1 + 0.25 * (i % 2), 0.18, t, i * 2 * math.pi / n)
+            p = dance_spot(DF.x, DF.y + 0.6, 1.75 + 0.2 * (i % 2), 0.18, t, i * 2 * math.pi / n)
             fc = facing_of(Vector((DF.x, DF.y + 0.6, 0)) - p) + 20 * math.sin(t * 0.9 + i)
             return p, fc, dict(arms="dance", beat=1.05 + 0.05 * i, seed=i, smile=1.0), None, 0.0
-        p = dance_spot(DF.x, DF.y + 0.6, 2.1 + 0.25 * (i % 2), 0.18, POWER_OFF, i * 2 * math.pi / n)
+        p = dance_spot(DF.x, DF.y + 0.6, 1.75 + 0.2 * (i % 2), 0.18, POWER_OFF, i * 2 * math.pi / n)
         fc = facing_of(Vector((DF.x, DF.y + 0.6, 0)) - p) + 70 * math.sin(t * 0.5 + i)
         st = dict(arms="rest", worry=1.0, seed=i)
         if t > 28.5 + 0.4 * i and i % 2 == 0:
@@ -423,7 +426,7 @@ lens_ring.parent = phone
 SCR = ("ph_rec", "ph_msg1", "ph_photo", "ph_torch", "ph_torch_msg3", "ph_call", "ph_last")
 screens = {}
 for nm in SCR:
-    m = P.image(nm, os.path.join(TEX, nm + ".png"), strength=1.4)
+    m = P.image(nm, os.path.join(TEX, nm + ".png"), strength=0.75)
     o = P.plane((0, 0, 0.0045), (0.066, 0.138), m, (0, 0, 0), nm)
     P.parent_keep(o, phone)
     screens[nm] = o
@@ -440,15 +443,16 @@ def phone_up(t):
 
 
 def phone_pose(t):
-    """(x, y, z) in camera space + tilt: filming = high and centred, reading = closer, torch = low and forward"""
-    if t < 7.0:
-        return (0.0, -0.035, -0.34), -4
+    """(x, y, z) in camera space + tilt: filming = a little higher, reading = the usual grip, torch = low and forward"""
     if t < 15.6:
-        return (0.015, -0.07, -0.3), -10
+        return (0.02, -0.075, -0.33), -8
+    if 51.0 < t < 61.2:                 # hiding with her: phone low in the corner, torch on her from below
+        lo = seg(t, 51.0, 51.8)
+        return (lerp(0.03, 0.075, lo), lerp(-0.13, -0.17, lo), -0.36), lerp(-26, -34, lo)
     if 27.4 < t < 61.2:
         read = seg(t, 31.2, 31.6) * (1 - seg(t, 33.4, 33.8))
-        return (lerp(0.05, 0.015, read), lerp(-0.14, -0.075, read), lerp(-0.36, -0.3, read)), lerp(-28, -10, read)
-    return (0.015, -0.075, -0.3), -12
+        return (lerp(0.03, 0.02, read), lerp(-0.13, -0.075, read), lerp(-0.35, -0.33, read)), lerp(-26, -8, read)
+    return (0.02, -0.075, -0.33), -8
 
 
 torch = None
@@ -462,8 +466,8 @@ if True:
     torch.data.color = (1.0, 0.96, 0.9)
     torch.data.shadow_soft_size = 0.01
     torch.parent = phone
-    torch.location = (0.022, 0.055, -0.01)
-for t_, e in ((0, 0), (27.9, 0), (28.0, 45), (60.9, 45), (61.0, 0)):
+    torch.location = (0.0, 0.095, -0.015)
+for t_, e in ((0, 0), (27.9, 0), (28.0, 220), (60.9, 220), (61.0, 0)):
     torch.data.energy = e
     torch.data.keyframe_insert("energy", frame=fr(t_))
 # screen glow on his face/hand in the dark
@@ -490,7 +494,7 @@ for t_, e in ((0, 0), (63.2, 0), (63.3, 260), (72.6, 260), (72.7, 0)):
 
 # guests' phone torches after the power cut (on the dancers holding their phones up)
 g_torches = []
-for k in ("nina", "g_girl", "g_woman3"):
+for k in ([] if LITE else ("nina", "g_girl", "g_woman3")):
     bpy.ops.object.light_add(type="SPOT", location=(0, 0, 0))
     gl = bpy.context.object
     gl.name = "Guest torch " + k
@@ -575,12 +579,13 @@ _KEEP = None
 if "--render" in args:
     _a, _b = map(int, args[args.index("--render") + 1].split("-"))
     _KEEP = set(range(max(1, _a - 3), _b + 4))
-elif "--still" in args:
-    _KEEP = set()
+if "--still" in args:
+    _KEEP = _KEEP or set()
     for _v in args[args.index("--still") + 1].split(","):
         _KEEP |= set(range(max(1, int(_v) - 3), int(_v) + 4))
-elif SHOT:
-    _KEEP = set(range(1, 4)) | set(range(fr(3.0) - 3, fr(3.0) + 4)) | set(range(fr(12.4) - 3, fr(12.4) + 4))
+if SHOT:
+    _KEEP = _KEEP or set()
+    _KEEP |= set(range(fr(3.0) - 3, fr(3.0) + 4)) | set(range(fr(12.4) - 3, fr(12.4) + 4))
 if _KEEP is not None:
     _KEEP.add(1)
 
@@ -600,7 +605,8 @@ for f in range(1, N + 2):
         sc.frame_set(1)
     pos, fc, st, hd, pt, rl = kian_state(t)
     up = phone_up(t)
-    me.animate(f, t, pos, fc, hands="grip_l" if up > 0.25 else "relaxed", **st)
+    zk = -0.42 * seg(t, 78.8, 79.4) if t > 78.6 else 0.0
+    me.animate(f, t, pos, fc, z_extra=zk, hands="grip_l" if up > 0.25 else "relaxed", **st)
     eye_up = 0.06
     cam_keys.append((f, hd, pt, rl, eye_up, 0.08))
     p, fc, st, la = arash_state(t)
@@ -693,21 +699,49 @@ for t_, a in ((0, 0), (73.6, 0), (74.1, -100)):
     bd.rotation_euler.z = math.radians(a)
     bd.keyframe_insert("rotation_euler", index=2, frame=fr(t_))
 
-# ---- the man's flashlight follows his right hand
-hand = man.rig.pose.bones["hand_r"]
-for o in (mtorch, ft):
-    c = o.constraints.new("CHILD_OF")
-    c.target = man.rig
-    c.subtarget = "hand_r"
-    o.location = (0, 0.12, 0)
-    o.rotation_euler = (math.radians(-90), 0, 0)
-# guests' torches above their right hands
+# ---- a little dust in the kitchen air so the flashlight beams show
+hz = P.box(((S.KX0 + S.KX1) / 2, (S.KY0 + S.KY1) / 2, 1.5), (S.KX1 - S.KX0 - 0.3, S.KY1 - S.KY0 - 0.3, 2.95),
+           bpy.data.materials.new("Kitchen dust"), "Kitchen dust")
+_m = hz.data.materials[0]
+_nt = _m.node_tree
+_nt.nodes.remove(_nt.nodes["Principled BSDF"])
+_v = _nt.nodes.new("ShaderNodeVolumePrincipled")
+_v.inputs["Density"].default_value = 0.022
+_v.inputs["Anisotropy"].default_value = 0.4
+_nt.links.new(_v.outputs[0], _nt.nodes["Material Output"].inputs["Volume"])
+# ---- the man's flashlight: held at chest height in front of him, aimed where he looks (keyed per frame)
+for f in range(fr(63.0), fr(73.0) + 1):
+    t = (f - 1) / FPS
+    p, fc, st, la = man_state(t)
+    a_ = math.radians(fc)
+    fwd = Vector((-math.sin(a_), math.cos(a_), 0))
+    side = Vector((math.cos(a_), math.sin(a_), 0))
+    src = p + fwd * 0.42 - side * 0.18 + Vector((0, 0, 1.25))
+    if la is not None:
+        tgt = Vector(la)
+    else:                                   # sweeps the far walls and the corners of the kitchen
+        tgt = Vector((13.9, 10.6 + 2.6 * math.sin(t * 0.9), 0.9 + 0.5 * math.sin(t * 1.3)))
+    src = src + fwd * 0.15
+    dn = (tgt - src).normalized()
+    for o in (mtorch, ft):
+        o.location = src + dn * (0.13 if o is mtorch else 0.0)
+        o.rotation_euler = (tgt - src).to_track_quat("-Z", "Y").to_euler() if o is mtorch else (tgt - src).to_track_quat("Z", "Y").to_euler()
+        o.keyframe_insert("location", frame=f)
+        o.keyframe_insert("rotation_euler", frame=f)
+ft.location = FAR
+ft.keyframe_insert("location", frame=fr(62.9))
+ft.keyframe_insert("location", frame=fr(73.1))
+# guests' torches: phones held up in front of them
 for k, gl in g_torches:
-    c = gl.constraints.new("CHILD_OF")
-    c.target = guests[k].rig
-    c.subtarget = "hand_r"
-    gl.location = (0, 0.1, 0)
-    gl.rotation_euler = (math.radians(-90), 0, 0)
+    for f in range(fr(28.0), fr(36.8) + 1, 2):
+        t = (f - 1) / FPS
+        p, fc, st, la, z = GSTATE[k](t)
+        a_ = math.radians(fc)
+        fwd = Vector((-math.sin(a_), math.cos(a_), 0))
+        gl.location = p + fwd * 0.35 + Vector((0, 0, 1.45))
+        gl.rotation_euler = (fwd + Vector((0, 0, -0.25))).to_track_quat("-Z", "Y").to_euler()
+        gl.keyframe_insert("location", frame=f)
+        gl.keyframe_insert("rotation_euler", frame=f)
 
 # ================================================================== render settings
 sc.render.engine = "CYCLES"
@@ -721,7 +755,7 @@ sc.cycles.transmission_bounces = 6
 sc.cycles.caustics_reflective = False
 sc.cycles.caustics_refractive = False
 sc.cycles.light_sampling_threshold = 0.01
-sc.render.resolution_x, sc.render.resolution_y = 540, 960
+sc.render.resolution_x, sc.render.resolution_y = (270, 480) if LITE else (540, 960)
 sc.render.fps = FPS
 sc.render.use_persistent_data = False
 sc.render.use_simplify = True
@@ -736,31 +770,61 @@ sc.frame_start, sc.frame_end = 1, N
 
 if SHOT:
     os.makedirs(os.path.join(HERE, "test"), exist_ok=True)
-    phone.hide_render = True
-    for o in screens.values():
-        o.animation_data_clear()
+    keep_cam = sc.camera
+    vis = {o: o.hide_render for o in [phone, ph_body, lens_ring] + list(screens.values()) + list(me.face_objects)}
+    for o in [phone, ph_body, lens_ring] + list(screens.values()):
         o.hide_render = True
-    if SHOT == "dance":                 # what Kian's phone camera sees at t=3: the camera itself, without the phone
-        sc.frame_set(fr(3.0))
-        sc.render.filepath = os.path.join(HERE, "test", "shot_dance.jpg")
-    else:                               # the stranger's photo of Kian from behind (t=12.4), his head is in it
-        for o in me.face_objects:
-            o.hide_render = False
-        c2 = bpy.data.objects.new("Photo cam", bpy.data.cameras.new("Photo cam"))
-        sc.collection.objects.link(c2)
-        c2.data.lens = 30
-        c2.data.sensor_fit = "VERTICAL"
-        c2.location = (-1.6, -4.4, 1.62)
-        c2.rotation_euler = (Vector((K0.x + 0.2, K0.y + 1.5, 1.25)) - c2.location).to_track_quat("-Z", "Y").to_euler()
-        sc.camera = c2
-        sc.frame_set(fr(12.4))
-        sc.render.filepath = os.path.join(HERE, "test", "shot_back.jpg")
-    bpy.ops.render.render(write_still=True)
+    for shot in SHOT.split(","):
+        if shot == "dance":             # what Kian's phone camera sees at t=3: the camera itself, without the phone
+            sc.camera = keep_cam
+            sc.frame_set(fr(3.0))
+            for o in [phone, ph_body, lens_ring] + list(screens.values()) + me.objects:
+                o.animation_data_clear() if o in screens.values() else None
+                o.hide_render = True
+            sc.render.filepath = os.path.join(HERE, "test", "shot_dance.jpg")
+        else:                           # the stranger's photo of Kian from behind (t=12.4), his head is in it
+            for o in me.face_objects:
+                o.hide_render = False
+            c2 = bpy.data.objects.new("Photo cam", bpy.data.cameras.new("Photo cam"))
+            sc.collection.objects.link(c2)
+            c2.data.lens = 30
+            c2.data.sensor_fit = "VERTICAL"
+            c2.location = (-1.6, -4.4, 1.62)
+            c2.rotation_euler = (Vector((K0.x + 0.2, K0.y + 1.5, 1.25)) - c2.location).to_track_quat("-Z", "Y").to_euler()
+            sc.camera = c2
+            sc.frame_set(fr(12.4))
+            sc.render.filepath = os.path.join(HERE, "test", "shot_back.jpg")
+        bpy.ops.render.render(write_still=True)
+    sc.camera = keep_cam
+    for o, v in vis.items():
+        o.hide_render = v
 if "--still" in args:
     os.makedirs(os.path.join(HERE, "test"), exist_ok=True)
     for v in args[args.index("--still") + 1].split(","):
         f = int(v)
         sc.frame_set(f)
+        cm = me.cam.matrix_world
+        print("TORCH", torch.data.energy, tuple(round(v, 2) for v in torch.matrix_world.translation), tuple(round(v, 2) for v in (torch.matrix_world.to_3x3() @ Vector((0, 0, -1)))))
+        dg = bpy.context.evaluated_depsgraph_get()
+        for dv in ((0, 0, -1), (0, -0.3, -1), (0.3, 0, -1), (-0.3, 0, -1), (0, 0.3, -1)):
+            d_ = (cm.to_3x3() @ Vector(dv)).normalized()
+            o0 = cm.translation.copy()
+            out = []
+            for _k in range(4):
+                hit = sc.ray_cast(dg, o0, d_)
+                if not hit[0]:
+                    break
+                out.append((hit[4].name, hit[4].hide_render, round((hit[1] - cm.translation).length, 2)))
+                o0 = hit[1] + d_ * 0.002
+            print("RAY", dv, out)
+        mw = mtorch.matrix_world
+        dd = (mw.to_3x3() @ Vector((0, 0, -1))).normalized()
+        hh = sc.ray_cast(dg, mw.translation, dd)
+        print("MTE", mtorch.data.energy, mtorch.hide_render, mtorch.data.type, hh[0], hh[4].name if hh[0] else None, round((hh[1] - mw.translation).length, 2) if hh[0] else None)
+        print("MT", tuple(round(v, 2) for v in mw.translation), tuple(round(v, 2) for v in (mw.to_3x3() @ Vector((0, 0, -1)))),
+              "negar", tuple(round(v, 2) for v in negar.rig.location), "arash", tuple(round(v, 2) for v in arash.rig.location))
+        print("DBG", f, "cam", tuple(round(v, 2) for v in cm.translation), "fwd", tuple(round(v, 2) for v in (cm.to_3x3() @ Vector((0, 0, -1)))),
+              "man", tuple(round(v, 2) for v in man.rig.location), "kian", tuple(round(v, 2) for v in me.rig.location), flush=True)
         sc.render.filepath = os.path.join(HERE, "test", f"r_{f:04d}.jpg")
         bpy.ops.render.render(write_still=True)
 if "--render" in args:

@@ -206,7 +206,7 @@ def build():
     bpy.ops.object.light_add(type="SUN", rotation=(math.radians(55), 0, math.radians(-30)))
     moon = bpy.context.object
     moon.name = "Moon"
-    moon.data.energy = 0.08
+    moon.data.energy = 0.22
     moon.data.color = (0.6, 0.7, 1.0)
 
     # ---------------- ground
@@ -224,8 +224,7 @@ def build():
     jet = P.mat("Fountain water", (0.9, 0.95, 1.0), 0.05, trans=1.0)
     for y in (-18, -14.5, -11, -7.5, -4.5):
         P.cyl((0, y, 0.1), (0, y, 0.25), 0.12, stone, "Fountain head")
-        cone((0, y, 0.25), 0.03, 0.005, 0.9, jet, "Fountain jet", 8)
-        H["lights"].append(P.area_light((0, y, 0.0), (0, y, 3), 30, 0.3, (0.6, 0.85, 1.0), name="Pool light"))
+        cone((0, y, 0.25), 0.018, 0.004, 0.7, jet, "Fountain jet", 8)
     # cypress rows + boxwood
     cy_parts = [P.cyl((0, 0, 0), (0, 0, 0.8), 0.12, trunk_m, "Cypress trunk"),
                 ico((0, 0, 3.0), 0.62, cypress_m, "Cypress", 4, (1, 1, 4.4), disp=0.16),
@@ -438,15 +437,15 @@ def build():
                 sz = (u1 - u0, 0.22, 3.0) if abs(d.x) > 0.5 else (0.22, u1 - u0, 3.0)
                 P.box((c.x, c.y, 1.5), sz, outer, name)
                 sz2 = (u1 - u0, 0.01, 3.0) if abs(d.x) > 0.5 else (0.01, u1 - u0, 3.0)
-                inward = Vector(((KX0 + KX1) / 2 - c.x, (KY0 + KY1) / 2 - c.y, 0))
-                inward = Vector((inward.x, 0, 0)).normalized() if abs(d.x) < 0.5 else Vector((0, inward.y, 0)).normalized()
+                inward = Vector(((KX0 + KX1) / 2 - c.x, (KY0 + KY1) / 2 - c.y))
+                inward = Vector((inward.x, 0)).normalized() if abs(d.x) < 0.5 else Vector((0, inward.y)).normalized()
                 ci = c + inward * 0.12
                 P.box((ci.x, ci.y, 1.5), sz2, tile_k, name + " tiles")
         for c_, w_, h_ in holes:
             c = a + d * c_
             sz = (w_, 0.22, 3.0 - h_) if abs(d.x) > 0.5 else (0.22, w_, 3.0 - h_)
             P.box((c.x, c.y, (3.0 + h_) / 2), sz, outer, name + " over")
-    kwall((KX0, KY0), (KX0, KY1), [(K_DOOR.y - KY0, 1.0, 2.15), (6.5, 1.2, 0.0)], "Kitchen west wall", plaster)
+    kwall((KX0, KY0), (KX0, KY1), [(K_DOOR.y - KY0, 1.0, 2.15)], "Kitchen west wall", plaster)
     kwall((KX1, KY0), (KX1, KY1), [(K_BACK.y - KY0, 0.95, 2.1)], "Kitchen east wall", brick)
     kwall((KX0, KY0), (KX1, KY0), [(3.0, 1.4, 1.2)], "Kitchen south wall", plaster)
     kwall((KX0, KY1), (KX1, KY1), [], "Kitchen north wall", plaster)
@@ -493,10 +492,10 @@ def build():
     P.cyl((12.9, 11.0, 0.9), (12.9, 11.0, 1.35), 0.17, steel, "Samovar", 24)
     P.sphere((12.9, 11.0, 1.4), 0.12, steel, "Samovar top")
     # the big double fridge (Negar hides beside it, in the corner)
-    P.box((FRIDGE.x, FRIDGE.y + 0.6, 1.05), (0.8, 1.3, 2.1), P.mat("Fridge", (0.85, 0.86, 0.87), 0.2, 0.6), "Fridge", bevel=0.02)
-    P.box((FRIDGE.x - 0.42, FRIDGE.y + 0.6, 1.05), (0.02, 0.02, 2.0), dark_steel, "Fridge gap")
+    P.box((FRIDGE.x, FRIDGE.y, 1.05), (0.8, 1.3, 2.1), P.mat("Fridge", (0.85, 0.86, 0.87), 0.2, 0.6), "Fridge", bevel=0.02)
+    P.box((FRIDGE.x - 0.42, FRIDGE.y, 1.05), (0.02, 0.02, 2.0), dark_steel, "Fridge gap")
     for sy in (-1, 1):
-        P.box((FRIDGE.x - 0.44, FRIDGE.y + 0.6 + sy * 0.12, 1.2), (0.04, 0.03, 0.5), steel, "Fridge handle")
+        P.box((FRIDGE.x - 0.44, FRIDGE.y + sy * 0.12, 1.2), (0.04, 0.03, 0.5), steel, "Fridge handle")
     for k in range(6):                            # stacked plastic chairs
         P.box((9.4, 12.0, 0.45 + 0.08 * k), (0.5, 0.5, 0.04), P.mat("Plastic chair", (0.95, 0.95, 0.93), 0.4), "Stacked chair")
     P.box((9.4, 12.22, 0.9), (0.5, 0.05, 0.8), P.mat("Plastic chair", (0.95, 0.95, 0.93), 0.4), "Stacked chair back")
@@ -532,6 +531,14 @@ def build():
     al = P.emit("Street lamp glass", (1.0, 0.72, 0.35), 20)
     P.box((16.3, 2.0, 6.03), (0.42, 0.2, 0.02), al, "Street lamp glass")
     P.area_light((16.3, 2.0, 5.95), (16.3, 2.0, 0), 900, 0.6, (1.0, 0.68, 0.35), name="Street lamp light")
+    # a second street lamp further up the alley + a bulb over the kitchen back door
+    P.cyl((18.55, 15.0, 0), (18.55, 15.0, 6.5), 0.09, cement, "Electric pole")
+    P.cyl((18.55, 15.0, 6.0), (17.4, 15.0, 6.2), 0.03, dark_steel, "Lamp arm")
+    P.box((17.3, 15.0, 6.1), (0.5, 0.25, 0.12), dark_steel, "Street lamp")
+    P.box((17.3, 15.0, 6.03), (0.42, 0.2, 0.02), al, "Street lamp glass")
+    P.area_light((17.3, 15.0, 5.95), (17.3, 15.0, 0), 900, 0.6, (1.0, 0.68, 0.35), name="Street lamp light")
+    P.box((14.32, 12.0, 2.45), (0.14, 0.2, 0.2), lamp_glass, "Back door lamp")
+    P.area_light((14.5, 12.0, 2.4), (15.6, 11.0, 0), 140, 0.3, (1.0, 0.75, 0.45), name="Back door lamp light")
     curve_line(((15.0, 2.0, 7.3), (15.0, 26.0, 7.0)), 0.01, cable, "Wire", 0.6)
     curve_line(((15.0, 2.0, 7.0), (18.7, 8.0, 6.0)), 0.008, cable, "Wire", 0.4)
     # a gas meter box + a plant pot by a door (alley clutter)
