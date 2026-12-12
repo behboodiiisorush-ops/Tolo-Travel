@@ -45,3 +45,9 @@ blender/wall_toon/out/preview/
 blender/BLENDER_ANIMATION/_preview/
 blender/BLENDER_ANIMATION/SHORTS/Renders/*.png
 blender/BLENDER_ANIMATION/_build/render.log
+edits/*/frames/
+edits/*/stills/
+edits/*/render.log
+edits/*/out/part*
+edits/*/out/parts.txt
+edits/*/out/*_silent.mp4
