@@ -62,7 +62,29 @@ def shock():
     return im
 
 
-for name, fn in (("smirk", smirk), ("talk", talk), ("shock", shock)):
+def mom_smile():
+    im, d = new()
+    for cx in (340, 684):
+        d.ellipse((cx - 55, 400, cx + 55, 540), fill=INK)
+        d.ellipse((cx - 30, 420, cx - 5, 455), fill=WH)
+        for k in (-1, 0, 1):                       # lashes
+            d.line((cx + k * 40, 405, cx + k * 62, 360), fill=INK, width=14)
+    brow(d, 260, 330, 410, 310, 26); brow(d, 614, 310, 764, 330, 26)
+    d.arc((400, 560, 624, 740), 20, 160, fill=(150, 40, 50, 255), width=34)
+    return im
+
+
+def worried():
+    im, d = new()
+    for cx in (340, 684):
+        d.ellipse((cx - 62, 400, cx + 62, 560), fill=INK)
+        d.ellipse((cx - 32, 425, cx - 4, 460), fill=WH)
+    brow(d, 250, 330, 410, 290); brow(d, 614, 290, 774, 330)
+    d.arc((430, 680, 594, 800), 200, 340, fill=INK, width=28)
+    return im
+
+
+for name, fn in (("smirk", smirk), ("talk", talk), ("shock", shock), ("mom_smile", mom_smile), ("worried", worried)):
     fn().save("faces/%s.png" % name)
 prev = Image.new("RGBA", (S * 3, S), (210, 150, 105, 255))
 for i, n in enumerate(("smirk", "talk", "shock")):
