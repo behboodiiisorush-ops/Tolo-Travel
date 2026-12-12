@@ -236,6 +236,41 @@ w.node_tree.nodes["Background"].inputs["Strength"].default_value = 1.0
 me = PP.spawn("me")
 mom = PP.spawn("mom")
 hz = PP.spawn("mom", name="Hz")
+
+
+# ---- «همزاد» faces: a little different from the library puppets (user, 12 Dec) — edits the rest-pose mesh only
+def _part(ch, key):
+    return [o for o in ch.objects if o.type == "MESH" and key in o.name.lower()]
+
+
+def _shape(objs, s=(1, 1, 1), d=(0, 0, 0), about=None):
+    for o in objs:
+        vs = o.data.vertices
+        if not len(vs):
+            continue
+        c = about if about is not None else sum((v.co for v in vs), Vector()) / len(vs)
+        for v in vs:
+            p = v.co - c
+            v.co = c + Vector((p.x * s[0], p.y * s[1], p.z * s[2])) + Vector(d)
+
+
+def retouch(ch, nose, eyes, brow_s, brow_d, mouth):
+    _shape(_part(ch, " nose"), nose)
+    for side in ("l", "r"):
+        ball = _part(ch, f" eye {side}")
+        if not ball:
+            continue
+        vs = ball[0].data.vertices
+        ec = sum((v.co for v in vs), Vector()) / len(vs)
+        _shape(ball + _part(ch, f" pupil {side}") + _part(ch, f" glint {side}") + _part(ch, f" lid {side}"),
+               (eyes,) * 3, about=ec)
+        _shape(_part(ch, f" brow {side}"), brow_s, brow_d)
+    _shape(_part(ch, " mouth"), mouth)
+
+
+retouch(me, nose=(1.0, 1.35, 1.25), eyes=0.92, brow_s=(1.05, 1.0, 1.5), brow_d=(0, 0, -0.004), mouth=(1.12, 1, 1))
+for _c in (mom, hz):          # the double must look exactly like Mom
+    retouch(_c, nose=(0.85, 0.85, 0.85), eyes=1.08, brow_s=(0.95, 1.0, 0.75), brow_d=(0, 0, 0.004), mouth=(0.9, 1, 1))
 PEOPLE = {"me": me, "mom": mom, "hz": hz}
 CL = {}
 
