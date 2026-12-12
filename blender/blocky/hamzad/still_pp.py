@@ -14,7 +14,7 @@ MOC = os.path.join(B, "mocap")
 sc = bpy.context.scene
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o, do_unlink=True)
-sc.render.engine = "CYCLES"
+sc.render.engine = os.environ.get("ENGINE", "CYCLES")
 sc.cycles.samples = 24
 sc.cycles.use_denoising = True
 sc.cycles.max_bounces = 4
