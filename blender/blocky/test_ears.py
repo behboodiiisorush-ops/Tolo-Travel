@@ -120,19 +120,26 @@ head = box("head", (1.3, 1.25, 1.25), (0, 0, 4.65), SKIN, bevel=0.22, parent=nec
 box("hairTop", (1.4, 1.35, 0.4), (0, 0.04, 5.3), HAIR, bevel=0.12, parent=head)
 box("fringe", (1.3, 0.3, 0.32), (0.1, -0.6, 5.12), HAIR, bevel=0.1, parent=head, rot=(0, 0, math.radians(-4)))
 box("hairBack", (1.4, 0.35, 0.9), (0, 0.55, 4.85), HAIR, bevel=0.12, parent=head)
-eyes = []
-for sx in (-1, 1):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.1, location=(0.27 * sx, -0.64, 4.78))
-    e = bpy.context.object
-    e.scale = (0.85, 0.4, 1.25)
-    e.data.materials.append(BLACK)
+# flat cartoon faces (2D decals drawn by faces.py), swapped by hiding/showing
+FACES = {}
+for fname in ("smirk", "talk", "shock"):
+    fm = bpy.data.materials.new("face_" + fname)
+    fm.use_nodes = True
+    fb = fm.node_tree.nodes["Principled BSDF"]
+    tx = fm.node_tree.nodes.new("ShaderNodeTexImage")
+    tx.image = bpy.data.images.load(os.path.join(HERE, "faces", fname + ".png"))
+    fm.node_tree.links.new(tx.outputs["Color"], fb.inputs["Base Color"])
+    fm.node_tree.links.new(tx.outputs["Alpha"], fb.inputs["Alpha"])
+    fb.inputs["Roughness"].default_value = 0.6
+    bpy.ops.mesh.primitive_plane_add(size=1.0, location=(0, -0.634, 4.66), rotation=(math.radians(90), 0, 0))
+    fp = bpy.context.object
+    fp.name = "face_" + fname
+    fp.scale = (1.02, 1.02, 1)
+    fp.data.materials.append(fm)
     bpy.context.view_layer.update()
-    e.parent = head
-    e.matrix_parent_inverse = head.matrix_world.inverted()
-    eyes.append(e)
-    box("brow", (0.26, 0.05, 0.06), (0.27 * sx, -0.64, 5.0), BLACK, bevel=0.02, parent=head,
-        rot=(0, math.radians(-8 * sx), 0))
-mouth = box("mouth", (0.38, 0.06, 0.08), (0.0, -0.635, 4.42), MOUTH, bevel=0.03, parent=head)
+    fp.parent = head
+    fp.matrix_parent_inverse = head.matrix_world.inverted()
+    FACES[fname] = fp
 for i in range(6):   # crumbs of the cookie he "didn't eat"
     box("crumb", (0.07, 0.04, 0.06), (0.18 + random.uniform(-0.1, 0.2), -0.64, 4.33 + random.uniform(-0.12, 0.05)),
         CRUMB, bevel=0.01, parent=head)
@@ -154,7 +161,7 @@ root.rotation_euler = (0, 0, math.radians(6))
 
 # ---------- block city ----------
 GROUND = mat("road", (0.22, 0.22, 0.24), 0.8)
-SIDE = mat("sidewalk", (0.62, 0.6, 0.57), 0.8)
+SIDE = mat("sidewalk", (0.85, 0.72, 0.55), 0.8)
 box("road", (60, 14, 0.2), (0, 18, -0.1), GROUND, bevel=0)
 box("walk", (60, 22, 0.25), (0, -4, -0.05), SIDE, bevel=0)
 box("walkFar", (60, 10, 0.25), (0, 30, -0.05), SIDE, bevel=0)
@@ -206,16 +213,16 @@ nt.links.new(sky.outputs["Fac"], ramp.inputs["Fac"])
 ramp.color_ramp.elements[0].color = (0.55, 0.8, 1.0, 1)
 ramp.color_ramp.elements[1].color = (0.12, 0.4, 1.0, 1)
 nt.links.new(ramp.outputs["Color"], nt.nodes["Background"].inputs["Color"])
-nt.nodes["Background"].inputs["Strength"].default_value = 0.6
+nt.nodes["Background"].inputs["Strength"].default_value = 1.0
 bpy.ops.object.light_add(type="SUN", rotation=(math.radians(50), math.radians(10), math.radians(-35)))
-bpy.context.object.data.energy = 3.2
+bpy.context.object.data.energy = 4.5
 bpy.context.object.data.angle = math.radians(3)
 
 # ---------- my eyes (camera) + my hand ----------
 bpy.ops.object.camera_add(location=(0.6, -8.2, 4.7), rotation=(math.radians(88), 0, math.radians(3)))
 cam = bpy.context.object
 sc.camera = cam
-cam.data.lens = 26
+cam.data.lens = 30
 cam.data.dof.use_dof = True
 cam.data.dof.focus_object = head
 cam.data.dof.aperture_fstop = 4.0
@@ -252,10 +259,16 @@ def ease_keys(o):
             for k in fc.keyframe_points:
                 k.interpolation = "BEZIER"
 
-# camera: a little handheld sway
-for f in range(1, END + 1, 10):
-    key(cam, f, location=Vector((0.6 + 0.04 * math.sin(f * 0.21), -8.2 + 0.03 * math.sin(f * 0.13),
-                                 4.7 + 0.04 * math.sin(f * 0.17))))
+# camera: close on his face while he lies, hard cut wider on the BOING, slow push in
+def cam_at(f, base, rx):
+    key(cam, f, location=Vector((base[0] + 0.03 * math.sin(f * 0.21), base[1], base[2] + 0.03 * math.sin(f * 0.17))),
+        rotation_euler=(math.radians(rx), 0, math.radians(2)))
+for f in range(1, 76, 8):
+    cam_at(f, (0.3, -4.7 - 0.004 * f, 4.95), 86.5)
+cam_at(75, (0.3, -5.0, 4.95), 86.5)
+cam_at(76, (0.4, -6.6, 5.9), 83.5)
+for f in range(84, END + 1, 10):
+    cam_at(f, (0.4, -6.6 + 0.01 * (f - 76), 5.9), 83.5)
 # my hand: points at him, then drops when the ears go
 key(hand, 1, location=(0, -0.4, 0), rotation_euler=(0, 0, 0))
 key(hand, 14, location=(0, 0.0, 0), rotation_euler=(0, 0, 0))
@@ -281,21 +294,18 @@ key(neck, 70, rotation_euler=(0, math.radians(8), math.radians(-6)))
 key(neck, 100, rotation_euler=(math.radians(-14), 0, 0))
 key(neck, 125, rotation_euler=(math.radians(-18), math.radians(-5), 0))
 key(neck, END, rotation_euler=(math.radians(-6), 0, 0))
-# mouth: talking 18..68, then a shocked "O"
+# face: sly smirk, talking while he lies (18..68), shock when the ears pop
+def show_face(f, name):
+    for n, o in FACES.items():
+        o.hide_render = (n != name)
+        o.hide_viewport = (n != name)
+        o.keyframe_insert("hide_render", frame=f)
+        o.keyframe_insert("hide_viewport", frame=f)
+show_face(1, "smirk")
 for f in range(18, 70, 4):
-    key(mouth, f, scale=(1.0, 1.0, 2.6 if (f // 4) % 2 else 1.0))
-key(mouth, 72, scale=(1, 1, 1))
-key(mouth, 96, scale=(1, 1, 1))
-key(mouth, 102, scale=(0.55, 1, 3.6))
-key(mouth, END, scale=(0.55, 1, 3.4))
-# eyes: wide when the ears pop
-for e in eyes:
-    key(e, 1, scale=(0.85, 0.4, 1.25))
-    key(e, 30, scale=(0.85, 0.4, 0.35))   # a blink while lying
-    key(e, 34, scale=(0.85, 0.4, 1.25))
-    key(e, 96, scale=(0.85, 0.4, 1.25))
-    key(e, 102, scale=(1.35, 0.4, 1.8))
-    key(e, END, scale=(1.3, 0.4, 1.75))
+    show_face(f, "talk" if (f // 4) % 2 else "smirk")
+show_face(70, "smirk")
+show_face(80, "shock")
 # ears: grow with an overshoot (BOING) at the end of the lie, then wobble
 for i, p in enumerate(ears):
     s = -1 if i == 0 else 1
@@ -312,10 +322,13 @@ for i, p in enumerate(ears):
 
 for o in bpy.data.objects:
     ease_keys(o)
+for fc in getattr(cam.animation_data.action, "fcurves", []):
+    for k in fc.keyframe_points:
+        k.interpolation = "LINEAR"
 
 os.makedirs(OUT, exist_ok=True)
 if STILL:
-    for f in (60, 110):
+    for f in (40, 110):
         sc.frame_set(f)
         sc.render.filepath = os.path.join(OUT, "still_%d.png" % f)
         bpy.ops.render.render(write_still=True)
