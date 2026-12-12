@@ -162,31 +162,10 @@ root.rotation_euler = (0, 0, math.radians(6))
 # ---------- block city ----------
 GROUND = mat("road", (0.22, 0.22, 0.24), 0.8)
 SIDE = mat("sidewalk", (0.85, 0.72, 0.55), 0.8)
-box("road", (60, 14, 0.2), (0, 18, -0.1), GROUND, bevel=0)
-box("walk", (60, 22, 0.25), (0, -4, -0.05), SIDE, bevel=0)
-box("walkFar", (60, 10, 0.25), (0, 30, -0.05), SIDE, bevel=0)
-for x in range(-28, 30, 6):
-    box("stripe", (3, 0.4, 0.05), (x, 18, 0.02), WHITE, bevel=0)
-# studs on the sidewalk tiles
-for x in range(-10, 11, 2):
-    for y in range(-4, 8, 2):
-        bpy.ops.mesh.primitive_cylinder_add(radius=0.28, depth=0.12, location=(x + 1, y + 1, 0.12))
-        bpy.context.object.data.materials.append(SIDE)
-COLS = [(0.85, 0.3, 0.25), (0.95, 0.75, 0.25), (0.3, 0.6, 0.85), (0.4, 0.75, 0.4), (0.85, 0.5, 0.75),
-        (0.95, 0.55, 0.2), (0.55, 0.45, 0.85)]
-WIN = mat("win", (0.75, 0.88, 1.0), 0.15)
-for i, x in enumerate(range(-30, 31, 8)):
-    h = random.choice([12, 16, 20, 26, 32])
-    c = mat("bld%d" % i, COLS[i % len(COLS)], 0.55)
-    box("bld", (7, 7, h), (x, 40, h / 2), c, bevel=0.1)
-    for wy in range(3, h - 1, 3):
-        for wx in (-2, 0, 2):
-            box("win", (1.2, 0.2, 1.4), (x + wx, 36.45, wy), WIN, bevel=0)
-for x in (-9, 9):  # trees
-    box("trunk", (0.8, 0.8, 3), (x, 6, 1.5), mat("trunk", (0.4, 0.25, 0.12), 0.8))
-    box("leaves", (3.6, 3.6, 3.6), (x, 6, 4.6), mat("leaves", (0.3, 0.65, 0.25), 0.7), bevel=0.25)
-box("lampPole", (0.35, 0.35, 8), (-5.5, 9, 4), mat("pole", (0.2, 0.2, 0.22), 0.4))
-box("lampHead", (1.4, 0.8, 0.5), (-5.0, 9, 8.1), mat("pole", (0.2, 0.2, 0.22), 0.4))
+sys.path.insert(0, HERE)
+import city
+city.build(box, mat)
+WIN = mat("glass", (0.22, 0.42, 0.68), 0.06)
 # a parked block car
 CAR = mat("car", (0.8, 0.15, 0.12), 0.3)
 box("carBody", (6, 3, 1.6), (6, 15, 1.3), CAR, bevel=0.2)
@@ -215,7 +194,7 @@ ramp.color_ramp.elements[1].color = (0.12, 0.4, 1.0, 1)
 nt.links.new(ramp.outputs["Color"], nt.nodes["Background"].inputs["Color"])
 nt.nodes["Background"].inputs["Strength"].default_value = 1.0
 bpy.ops.object.light_add(type="SUN", rotation=(math.radians(50), math.radians(10), math.radians(-35)))
-bpy.context.object.data.energy = 4.5
+bpy.context.object.data.energy = 3.6
 bpy.context.object.data.angle = math.radians(3)
 
 # ---------- my eyes (camera) + my hand ----------
