@@ -1,0 +1,132 @@
+{
+  "id": "ep05",
+  "theme": "امتحان تئوری آلمان ۳",
+  "title": "کوییز رانندگی",
+  "subtitle": "سوال‌های امتحان تئوری آلمان",
+  "ui": {
+    "videoTitle": "یادگیری گواهینامه با Quiz",
+    "videoSub": "قسمت ۵ · امتحان تئوری آلمان",
+    "badge": "+ ترجمه‌ی آلمانی",
+    "footer": "یادگیری گواهینامه با Quiz · <b>@گواهینامه</b>"
+  },
+  "voice": {
+    "provider": "elevenlabs",
+    "voice_id": "btWlswzMAoBbSI0PWhbz",
+    "name": "Meisam - Multilingual Persian",
+    "model": "eleven_v4"
+  },
+  "elevenlabs_flow": "nXYA8jHBjwk2tov7Izfn",
+  "takes": {
+    "music": "a"
+  },
+  "intro": {
+    "say": "[excited] قسمت پنج! سوال‌های واقعی امتحان تئوری آلمان! [dramatically] رانندگی یاد بگیر و آلمانیت رو قوی کن!"
+  },
+  "questions": [
+    {
+      "id": "de-kreisverkehr-vorfahrt",
+      "visual": "roundabout",
+      "text": "توی میدان، حق تقدم با کیه؟",
+      "say_q": "[excited] سوال اول! توی میدون، حق تقدم با کیه؟",
+      "options": [
+        "ماشینی که وارد میشه",
+        "ماشین‌های داخل میدان",
+        "هر کی از راست میاد",
+        "ماشین بزرگ‌تر"
+      ],
+      "answer": 1,
+      "explain": "Wer im Kreisverkehr fährt, hat Vorfahrt.",
+      "say_a": "[excited] ماشین‌هایی که توی میدون هستن! به آلمانی: Kreisverkehr!"
+    },
+    {
+      "id": "de-bahnuebergang-rotlicht",
+      "visual": "railway_crossing",
+      "text": "چراغ قرمزِ چشمک‌زن کنار ریل قطار؟",
+      "say_q": "[curious] سوال دوم! کنار ریل قطار، چراغ قرمز چشمک می‌زنه. چی کار می‌کنی؟",
+      "options": [
+        "سریع رد میشم",
+        "بوق می‌زنم و میرم",
+        "آهسته رد میشم",
+        "می‌ایستم و صبر می‌کنم"
+      ],
+      "answer": 3,
+      "explain": "Rotes Blinklicht: vor dem Andreaskreuz anhalten und warten.",
+      "say_a": "[excited] می‌ایستی و صبر می‌کنی! به آلمانی: Bahnübergang!"
+    },
+    {
+      "id": "de-nebel-sicht-50",
+      "visual": "fog_visibility",
+      "text": "دید در مه زیر ۵۰ متر: حداکثر سرعت؟",
+      "say_q": "[serious] سوال سوم! مه غلیظه و دید کمتر از پنجاه متره. حداکثر سرعت؟",
+      "options": [
+        "۵۰ کیلومتر",
+        "۸۰ کیلومتر",
+        "۳۰ کیلومتر",
+        "۱۰۰ کیلومتر"
+      ],
+      "answer": 0,
+      "explain": "Sichtweite unter 50 m: höchstens 50 km/h.",
+      "say_a": "[excited] پنجاه کیلومتر در ساعت! به آلمانی: Nebel!"
+    },
+    {
+      "id": "de-schulbus-warnblinklicht",
+      "visual": "school_bus",
+      "text": "اتوبوس مدرسه با فلاشر: چطور رد میشی؟",
+      "say_q": "[dramatically] سوال چهارم! اتوبوس مدرسه با فلاشر توی ایستگاه وایساده… چطور ازش رد میشی؟",
+      "options": [
+        "با سرعت معمولی",
+        "فقط با سرعت قدم",
+        "با بوق زدن",
+        "با ۳۰ کیلومتر"
+      ],
+      "answer": 1,
+      "explain": "Nur mit Schrittgeschwindigkeit vorbeifahren.",
+      "say_a": "[excited] فقط با سرعت قدم آهسته! به آلمانی: Schrittgeschwindigkeit!"
+    },
+    {
+      "id": "de-profiltiefe-1-6",
+      "visual": "tyre_tread",
+      "text": "عمق آج لاستیک، حداقل قانونی؟",
+      "say_q": "[dramatically] سوال آخر، سخت‌ترینش! عمق آج لاستیک، حداقل چند میلی‌متر باید باشه؟",
+      "options": [
+        "۰٫۵ میلی‌متر",
+        "۳ میلی‌متر",
+        "۱٫۶ میلی‌متر",
+        "۵ میلی‌متر"
+      ],
+      "answer": 2,
+      "explain": "Gesetzliche Mindestprofiltiefe: 1,6 mm.",
+      "say_a": "[excited] یک و شش دهم میلی‌متر! به آلمانی: Profiltiefe!"
+    }
+  ],
+  "outro": {
+    "text": "چند تا رو درست گفتی؟",
+    "sub": "عددش رو تو کامنت بنویس",
+    "say": "[excited] خب… چند تا رو درست گفتی؟ [shouting] عددش رو تو کامنت بنویس!"
+  },
+  "subs": {
+    "intro": "Teil 5: Echte Fragen aus der deutschen Theorieprüfung – lerne Fahren und Deutsch!",
+    "q": [
+      "Wer hat im Kreisverkehr Vorfahrt?",
+      "Am Bahnübergang blinkt ein rotes Licht. Wie verhalten Sie sich?",
+      "Sichtweite durch Nebel unter 50 m: Wie schnell dürfen Sie höchstens fahren?",
+      "Ein Schulbus hält mit Warnblinklicht an der Haltestelle. Wie fahren Sie vorbei?",
+      "Wie groß ist die gesetzliche Mindestprofiltiefe der Reifen?"
+    ],
+    "a": [
+      "Wer im Kreisverkehr fährt, hat Vorfahrt.",
+      "Rotes Blinklicht: vor dem Andreaskreuz anhalten und warten.",
+      "Sichtweite unter 50 m: höchstens 50 km/h.",
+      "Nur mit Schrittgeschwindigkeit vorbeifahren.",
+      "Gesetzliche Mindestprofiltiefe: 1,6 mm."
+    ],
+    "outro": "Wie viele hattest du richtig? Schreib die Zahl in die Kommentare!",
+    "options": [
+      ["Wer einfährt", "Wer im Kreis fährt", "Rechts vor links", "Das größere Auto"],
+      ["Schnell drüberfahren", "Hupen und fahren", "Langsam drüberfahren", "Anhalten und warten"],
+      ["50 km/h", "80 km/h", "30 km/h", "100 km/h"],
+      ["Normal schnell", "Nur Schrittgeschwindigkeit", "Mit Hupen", "Mit 30 km/h"],
+      ["0,5 mm", "3 mm", "1,6 mm", "5 mm"]
+    ]
+  }
+}

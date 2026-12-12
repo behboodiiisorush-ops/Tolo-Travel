@@ -32,3 +32,8 @@ After an episode is built, append its questions here.
 | ep05_de | de-richtgeschwindigkeit-130 | (DE) Richtgeschwindigkeit auf der Autobahn? | 130 km/h |
 | ep05_de | de-handy-motor-aus | (DE) Wann dürfen Sie als Fahrer das Handy in die Hand nehmen? | Auto steht und Motor ist aus |
 | ep05_de | de-anhalteweg-50 | (DE) Anhalteweg bei 50 km/h (Faustformel)? | 40 Meter |
+| ep05 | de-kreisverkehr-vorfahrt | توی میدان، حق تقدم با کیه؟ | ماشین‌های داخل میدان (Kreisverkehr) |
+| ep05 | de-bahnuebergang-rotlicht | چراغ قرمزِ چشمک‌زن کنار ریل قطار؟ | می‌ایستم و صبر می‌کنم (Bahnübergang) |
+| ep05 | de-nebel-sicht-50 | دید در مه زیر ۵۰ متر: حداکثر سرعت؟ | ۵۰ کیلومتر |
+| ep05 | de-schulbus-warnblinklicht | اتوبوس مدرسه با فلاشر: چطور رد میشی؟ | فقط با سرعت قدم (Schrittgeschwindigkeit) |
+| ep05 | de-profiltiefe-1-6 | عمق آج لاستیک، حداقل قانونی؟ | ۱٫۶ میلی‌متر |

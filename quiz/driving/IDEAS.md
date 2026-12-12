@@ -7,8 +7,6 @@ flags or emblems. Each needs a visual the template can draw (add a new `visual` 
 - solid white line in the middle = سبقت ممنوع / no crossing
 - broken white line = you may change lanes / overtake when safe
 - zebra crossing with a pedestrian waiting = بایست و راه بده
-- roundabout: who has priority (cars already inside)
-- school bus with flashing lights stopped = stop
 - green arrow + red light = only that direction may go
 - hazard lights: when to use them (stopped / danger), not for parking anywhere
 - fog: low beam, not high beam
@@ -19,7 +17,6 @@ flags or emblems. Each needs a visual the template can draw (add a new `visual` 
 - children: child seat, never in front of an airbag
 - tired driver: stop and rest (coffee isn't enough)
 - night: dazzle from oncoming car → look at the right edge of the road
-- railway crossing with flashing red lights → stop
 - parking on a hill: turn wheels toward the curb (downhill)
 - blind spot: shoulder check before changing lane
 - motorcycle ahead: keep more distance
