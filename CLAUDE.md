@@ -128,6 +128,9 @@
   end it with `cliffhanger_end(short_mp4, t_cut, out_mp4)` from `blender/brand/brand.py`: the frame freezes ~3.5 s with
   «ادامه‌اش رو اینجا ببین» and a yellow arrow bobbing towards YouTube's related-video link bottom-left (under the channel
   name). Tell the user, with the delivery, to set that Short's «Related video» to the long video when uploading.
+- **TRIAL RESULT (the user, 12 Dec 2026): «شرت بساز در حد دو دقیقه، اونجوری گذاشتم اثری نداشت».** The long-first + 3 Shorts
+  trial did not work. New films are made as ONE vertical Short of about 2 minutes (9:16, 1080x1920) unless the user asks
+  otherwise. Phone screens that show a photo/video must show a real render of the scene, never a black/blank screen.
 - **TRIAL (the user, 2026-12-09 — every chat, every new film, for a few test days): long film first, then 3 Shorts on
   3 days that lead to it.** «ویدیو ها رو به صورت لانگ میسازیم تا مخاطب شرت رو بگیریم ... چند روز امتحانی این کارو انجام میدیم».
   Make the film as the long 16:9 video (the main product). Then cut three vertical Shorts from it, each ending with

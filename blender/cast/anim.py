@@ -8,7 +8,7 @@ Conventions found by testing the MPFB game_engine rig (character facing -Y at re
 State keys (all optional):
   walk, run       : weight 0..1        phase : radians of the gait cycle
   sit, crouch     : 0..1               hug   : arms around the knees / chest 0..1
-  arms            : "rest" | "desk" | "write" | "wave" | "reach" | "push" | "bang" | "shamble" | "phone" | "hold"
+  arms            : "rest" | "desk" | "write" | "wave" | "reach" | "push" | "bang" | "shamble" | "phone" | "hold" | "dance" | "clap"
   reach           : forward raise of both arms for "reach" (deg), arm_l / arm_r override (fwd, elbow)
   look            : (yaw, pitch) deg, pitch > 0 = up      lean : forward lean deg
   shamble         : 0..1 zombie gait   t : seconds (for idle motion)   seed : int
@@ -176,6 +176,22 @@ def pose_spec(st):
     elif arms == "chalk":
         _arm(spec, "r", 35, 70, down=46)
         _arm(spec, "l", -2, 12)
+    elif arms == "dance":    # Persian dance: arms up at shoulder height, forearms raised, wrists turning, hips sway
+        b = t * 2 * math.pi * st.get("beat", 1.05) + seed
+        _arm(spec, "l", 70 + 14 * math.sin(b), 60 + 22 * math.sin(b + 1.2), down=-5, out=10)
+        _arm(spec, "r", 70 + 14 * math.sin(b + math.pi), 60 + 22 * math.sin(b + 1.2 + math.pi), down=-5, out=10)
+        _add(spec, "hand_l", z=35 * math.sin(2 * b), x=-15)
+        _add(spec, "hand_r", z=-35 * math.sin(2 * b), x=-15)
+        _add(spec, "pelvis", z=9 * math.sin(b), y=4 * math.sin(b))
+        _add(spec, "spine_02", z=-6 * math.sin(b))
+        _add(spec, "head", z=6 * math.sin(b + 0.5), y=-4 * math.sin(b))
+        _add(spec, "calf_l", x=8 + 10 * max(0, math.sin(b)))
+        _add(spec, "calf_r", x=8 + 10 * max(0, -math.sin(b)))
+    elif arms == "clap":     # clapping along at chest height
+        b = math.sin(t * 2 * math.pi * st.get("beat", 1.05) * 2 + seed)
+        _arm(spec, "l", 55, 75, down=45, twist=10 + 14 * b)
+        _arm(spec, "r", 55, 75, down=45, twist=10 + 14 * b)
+        _add(spec, "pelvis", z=4 * b)
     tk = st.get("talking")
     g = (1.0 if tk is True else float(tk or 0.0)) if tk else 0.0
     if g and arms in ("rest", "desk", "chalk", "mug"):   # talk with the hands and the head
