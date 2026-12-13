@@ -1,3 +1,4 @@
+import os, json
 """«یکی دروغ می‌گه» — POV of «من», the detective. Night, rain, a student dorm in Iran.
 Kian fell from the roof. Three people were awake: Mahsa, Mr Rezaei the night guard, Arian (Kian's room-mate).
 The clue is in plain sight from the first shot: the roof railing was painted green today («رنگ تازه»).
@@ -37,6 +38,11 @@ LINES = [
     (99.4, 104.6, "arian", "فقط می‌خواستم گوشیش رو بگیرم... لیز خورد... قسم می‌خورم لیز خورد!"),
     (105.0, 107.4, "partner", "دستاتو بیار جلو."),
 ]
+LINES_SLOT = list(LINES)
+# real voice timings (written by mix.py after fitting the recorded/generated lines) drive captions and lips
+_vt = os.path.join(os.path.dirname(os.path.abspath(__file__)), "voice_times.json")
+if os.path.exists(_vt):
+    LINES = [(s, e, w, x) for (s, e), (_, _, w, x) in zip(json.load(open(_vt)), LINES_SLOT)]
 
 # shots (film time): where the POV is
 ROOF = (0.0, 15.0)            # the roof in the rain; Kian below in the courtyard

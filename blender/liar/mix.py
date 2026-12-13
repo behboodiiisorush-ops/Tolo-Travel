@@ -1,7 +1,7 @@
 """«یکی دروغ می‌گه» sound -> fx.wav (ElevenLabs effects only) and, when voices exist in user_voice/l{i}.wav
 (the user's recordings, i = index in caps.LINES) or el_voice/l{i}.mp3, mix.wav (voices + effects ducked under lines).
 Every sound is a real ElevenLabs clip in sfx/ (eleven_text_to_sound_v3)."""
-import os, subprocess, numpy as np
+import os, json, subprocess, numpy as np
 import caps as C
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,6 +36,12 @@ def put(bus, x, t, db=0.0, fade_in=0.0, fade_out=0.05, length=None, loop=False, 
     i1 = min(len(bus), i0 + len(x))
     if i1 > i0:
         bus[i0:i1] += x[:i1 - i0]
+
+
+def load_arr(x, af):
+    out = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", af,
+                          "-f", "f32le", "-"], input=x.astype(np.float32).tobytes(), capture_output=True, check=True).stdout
+    return np.frombuffer(out, np.float32).copy()
 
 
 _c = {}
@@ -100,21 +106,42 @@ for c in cues:
 
 voice = np.zeros(N, np.float32)
 missing = []
-for i, (a, b, who, txt) in enumerate(C.LINES):
+SLOTS = C.LINES_SLOT
+times = []
+t_free = 0.0
+for i, (a, b, who, txt) in enumerate(SLOTS):
     p = os.path.join(HERE, "user_voice", f"l{i}.wav")
     if not os.path.exists(p):
         p = os.path.join(HERE, "el_voice", f"l{i}.mp3")
     if not os.path.exists(p):
         missing.append(i)
+        times.append((a, b))
         continue
     x = load(p, "loudnorm=I=-16:TP=-1.5")
-    nz = np.nonzero(np.abs(x) > 0.01)[0]
+    # trim v3 silence / breath tails: speech = 30 ms windows above -32 dBFS rms
+    w = int(0.03 * SR)
+    rms = np.sqrt(np.convolve(x * x, np.ones(w) / w, mode="same"))
+    nz = np.nonzero(rms > 10 ** (-32 / 20))[0]
     if len(nz):
-        x = x[max(0, nz[0] - int(0.03 * SR)):nz[-1] + int(0.1 * SR)]
-    put(voice, x, a, 0.0, fade_out=0.02)
+        x = x[max(0, nz[0] - int(0.04 * SR)):nz[-1] + int(0.12 * SR)]
+    start = max(a, t_free)
+    nxt = SLOTS[i + 1][0] if i + 1 < len(SLOTS) else END
+    avail = nxt - 0.15 - start
+    L = len(x) / SR
+    if L > avail and avail > 0.3:
+        r = min(L / avail, 1.25)
+        x = load_arr(x, f"atempo={r:.3f}")
+        L = len(x) / SR
+    if start + L > nxt - 0.15:          # still long: start a little early if the gap before allows
+        start = max(t_free, a - 0.35, nxt - 0.15 - L)
+    x[-int(0.04 * SR):] *= np.linspace(1, 0, int(0.04 * SR))
+    put(voice, x, start, 0.0, fade_out=0.02)
+    times.append((round(start, 3), round(start + L, 3)))
+    t_free = start + L + 0.12
+json.dump(times, open(os.path.join(HERE, "voice_times.json"), "w"))
 
 env = np.zeros(N, np.float32)
-for i, (a, b, who, _) in enumerate(C.LINES):
+for i, (a, b) in enumerate(times):
     if i not in missing:
         env[int(a * SR):int((b + 0.15) * SR)] = 1.0
 k = int(0.12 * SR)
