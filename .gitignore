@@ -54,3 +54,4 @@ edits/*/out/*_silent.mp4
 series/*/*/out/part*
 series/*/*/out/mix.wav
 series/*/*/out/still_*
+series/*/*/out/parts.txt
