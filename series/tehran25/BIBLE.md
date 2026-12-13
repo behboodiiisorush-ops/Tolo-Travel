@@ -9,7 +9,7 @@ from the prompts here. Voices are made by the user in ElevenLabs. Claude edits t
 - Story: one continuous story; nothing resets between episodes. Episode 2 starts inside Arman's phone call.
 
 ## Project rules (from CLAUDE.md)
-- No hijab on anyone.
+- Exception for this series (user): Mahnaz wears a loosely tied floral headscarf. Nazanin, Sara: no headscarf.
 - **Exception for this series (user, 2026-12-13):** Tehran must be really Tehran — Milad Tower, Azadi, real street
   and metro signs (Sadeghiyeh…) and all Tehran landmarks are allowed and wanted.
 - One full-frame image per shot (no collages). Phone messages, titles and captions are added by Claude in the edit.
@@ -29,11 +29,11 @@ pistachio/gaz on the table, geraniums on the windowsill, sounds of traffic and s
 ## Characters (fixed: never change these)
 | Name | Age | Face and hair (always the same) | Main outfit |
 |---|---|---|---|
-| **NAZANIN** نازنین | 25 | oval face, soft jaw, dark brown almond eyes, thick softly arched eyebrows, small straight nose, full lips, **small beauty mark under her left eye**, **long dark brown curly hair falling past her shoulders, loose natural curls, middle part** (user's choice after the test image), slim, 165 cm | cream knit sweater, long camel trench coat, dark navy straight jeans, white sneakers, tan leather crossbody bag, thin gold watch on her left wrist |
+| **NAZANIN** نازنین | 25 | oval face, soft jaw, dark brown almond eyes, thick softly arched eyebrows, small straight nose, full lips, **small beauty mark under her left eye**, **dark brown curly hair gathered in a loose messy bun with curly strands framing her face** (user's choice, look of the user's storyboard image), slim, 165 cm | cream knit sweater, long camel trench coat, dark navy straight jeans, white sneakers, tan leather crossbody bag, thin gold watch on her left wrist |
 | **SARA** سارا | 26 | round face, big lively hazel eyes, **voluminous curly black hair to the shoulders**, wide smile, slightly shorter than Nazanin | mustard oversized blazer, black turtleneck, wide black trousers, chunky silver hoop earrings |
 | **AMIR** امیر | 28 | rectangular face, calm dark eyes, **short neat black hair, short trimmed black beard**, tall, broad shoulders | light grey shirt with sleeves rolled up, dark grey trousers, black leather watch |
 | **ARMAN** آرمان | 27 | sharp cheekbones, intense dark eyes, **messy dark hair falling over his forehead, light stubble, thin scar through his right eyebrow**, lean | black hooded jacket, dark t-shirt, black cargo trousers, worn black boots |
-| **MAHNAZ** مهناز | 50 | Nazanin's mother: warm round face, gentle brown eyes, **greying dark hair in a low bun**, laugh lines, slightly plump | soft floral house dress in dusty rose, beige cardigan, reading glasses on a chain |
+| **MAHNAZ** مهناز | 50 | Nazanin's mother: warm round face, gentle brown eyes, **floral headscarf loosely tied over greying dark hair** (user's choice), laugh lines, slightly plump | floral headscarf, dusty-rose house dress, beige cardigan, reading glasses on a chain |
 
 Relationships: Mahnaz is Nazanin's mother (they live alone together). Sara is Nazanin's best friend and coworker.
 Amir is a coworker, quietly fond of Nazanin. Arman is Nazanin's former love; he disappeared three years ago without a word.

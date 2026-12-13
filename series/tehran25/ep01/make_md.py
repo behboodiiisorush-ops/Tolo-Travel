@@ -7,11 +7,11 @@ TEHRAN = ("unmistakable contemporary Tehran atmosphere: dense mid-rise apartment
           "plane trees, tangled power lines, yellow and green taxis, motorbikes, small corner shops, snow-capped Alborz "
           "mountains behind a light smog haze, pigeons on rooftops, Milad Tower on the skyline, real Tehran street and metro signs in Persian")
 C = {
- 'N': "NAZANIN (Iranian woman, 25, oval face, dark brown almond eyes, thick softly arched eyebrows, small straight nose, full lips, small beauty mark under her left eye, long dark brown curly hair falling past her shoulders, loose natural curls, middle part, no headscarf)",
- 'Nday': "wearing a cream knit sweater, long camel trench coat, dark navy jeans, white sneakers, tan leather crossbody bag, thin gold watch",
+ 'N': "NAZANIN (Iranian woman, 25, oval face, dark brown almond eyes, thick softly arched eyebrows, small straight nose, full lips, small beauty mark under her left eye, dark brown curly hair gathered in a loose messy bun with curly strands framing her face, no headscarf)",
+ 'Nday': "wearing a black top, long camel trench coat, a black scarf loosely around her neck, sunglasses pushed up on her head, dark navy jeans, white sneakers, black backpack",
  'Npj': "wearing soft grey pajamas, hair messy from sleep",
  'Nhome': "wearing a cream knit sweater and dark navy jeans",
- 'M': "MAHNAZ (Iranian mother, 50, warm round face, gentle brown eyes, greying dark hair in a low bun, laugh lines, slightly plump, soft dusty-rose floral house dress, beige cardigan, reading glasses on a chain, no headscarf)",
+ 'M': "MAHNAZ (Iranian mother, 50, warm round face, gentle brown eyes, greying dark hair in a low bun, laugh lines, slightly plump, floral headscarf loosely tied, dusty-rose house dress, beige cardigan, reading glasses on a chain)",
  'S': "SARA (Iranian woman, 26, round face, big lively hazel eyes, voluminous curly black shoulder-length hair, wide smile, mustard oversized blazer, black turtleneck, silver hoop earrings, no headscarf)",
  'A': "AMIR (Iranian man, 28, rectangular face, calm dark eyes, short neat black hair, short trimmed black beard, tall, light grey shirt with rolled-up sleeves)",
  'R': "ARMAN (Iranian man, 27, sharp cheekbones, intense dark eyes, messy dark hair over his forehead, light stubble, thin scar through his right eyebrow, black hooded jacket)",
