@@ -92,7 +92,7 @@ for w, ch in CH.items():
                 m.levels, m.render_levels = 0, 1
 ME, MH, AR, KI, MO = CH["me"], CH["mahsa"], CH["arin"], CH["kian"], CH["mom"]
 for o in list(ME.objects):                     # my own head / hair / brows are never seen
-    if o.type in ("MESH", "CURVE") and o is not ME.body and not any(
+    if o.type in ("MESH", "CURVE", "CURVES") and o is not ME.body and not any(
             s_ in o.name.lower() for s_ in ("sweater", "trousers", "sneaker", "shirt", "jacket", "top")):
         bpy.data.objects.remove(o, do_unlink=True)
 ME.objects = objects_of(ME.rig)
@@ -239,11 +239,20 @@ def stand_idle(ch, t0, t1, pos, facing, name="breathing_idle", blend=6, turn=Non
                     src_from=src0 + tof(a) - t0, loop=loop, blend=blend)
 
 
+LIE_DZ = -0.9                 # the laying clip lies 1 m above its origin
+
+
 def lie(ch, t0, t1, pos, facing):
+    """lying on the floor, feet towards the korsi (facing = towards the korsi)"""
     stand_idle(ch, t0, t1, pos, facing, name="laying_idle", blend=0, src0=(ch.seed % 5) * 0.7)
+    OFFS[ch.who].append((t0, t1, LIE_DZ, LIE_DZ))
+    LIES.append((pos, facing))
 
 
-MESHES = [o for o in bpy.data.objects if o.type in ("MESH", "CURVE") and o.parent is not None]
+LIES = []
+
+
+MESHES = [o for o in bpy.data.objects if o.type in ("MESH", "CURVE", "CURVES") and o.parent is not None]
 for o in MESHES:
     o["vis"] = int(not o.hide_viewport)
     o.hide_viewport = True
@@ -258,7 +267,7 @@ sit(ME, 0.0, END, "me")
 
 # --- Mahsa: west side, turned to us for the fal, reads Hafez at 66; asleep in the morning
 sit(MH, 0.0, C.MORNING - 0.1, "mahsa", name="sitting_talking", facing=-70.0)
-lie(MH, C.MORNING - 0.1, END, V(-1.55, KY + 0.6), -100.0)
+lie(MH, C.MORNING - 0.1, END, V(-1.85, KY + 0.25), -90.0)
 
 # --- Arin: north side; at 57.4 jumps up and holds the front door shut
 sit(AR, 0.0, C.ARIN_DOOR, "arin")
@@ -269,7 +278,7 @@ t_ = walk_path(AR, t_, ar_path, speed=1.75)
 ARIN_PUSH = t_
 stand_idle(AR, t_, 64.0, DOOR_AT, 90.0, name="pushing", blend=4)
 stand_idle(AR, 64.0, C.MORNING - 0.1, DOOR_AT, 60.0, name="nervously_look_around", blend=10)
-lie(AR, C.MORNING - 0.1, END, V(-0.5, KY + 1.65), 180.0)
+lie(AR, C.MORNING - 0.1, END, V(-0.15, KY + 1.85), 180.0)
 
 # --- Kian: east side (north seat); goes out to the balcony 15.5, comes back changed
 KS = SEAT["kian"][0]
@@ -286,7 +295,7 @@ t_ = walk_path(KI, C.KIAN_IN, list(reversed(ki_path)), speed=1.05)
 stand_idle(KI, t_, 30.2, ki_path[0], 120.0, name="terrified", blend=8)
 sit_down(KI, 30.2, "kian", blend=8)
 sit(KI, 32.5, C.MORNING - 0.1, "kian", blend=8)
-lie(KI, C.MORNING - 0.1, END, V(1.6, KY + 0.6), 90.0)
+lie(KI, C.MORNING - 0.1, END, V(1.85, KY + 0.55), 90.0)
 
 # --- Mom: east side (south seat); half stands for the door at 41.3; walks out to the morning at 83.4;
 #     comes back from the kitchen with tea at 96.6
@@ -352,9 +361,11 @@ lap("kian", [(0, C.KIAN_UP + 0.6), (31.6, C.MORNING)])
 lap("mom", [(0, C.MOM_UP + 0.5), (C.MOM_UP + 1.8, C.MOM_GO + 0.5)])
 # morning: the sleepers under a blanket
 BLK = P.mat("Blanket", (0.55, 0.45, 0.35), 0.95)
-for who, p, rz, s in (("mahsa", V(-1.55, KY + 0.6), 0.0, (0.35, 0.85, 0.16)),
-                      ("kian", V(1.6, KY + 0.6), 0.0, (0.35, 0.85, 0.16))):
-    o = P.sphere(tuple(p + V(0, 0, 0.06)), 1.0, BLK, f"Blanket {who}", s)
+for k_, (p, fc) in enumerate(LIES):
+    a_ = math.radians(fc)
+    fw_ = V(-math.sin(a_), math.cos(a_))
+    o = P.sphere(tuple(p + fw_ * 0.3 + V(0, 0, 0.1)), 1.0, BLK, f"Blanket {k_}", (0.36, 0.62, 0.17))
+    o.rotation_euler = (0, 0, a_)
     o.hide_render = True
     o.keyframe_insert("hide_render", frame=1)
     o.hide_render = False
@@ -362,7 +373,7 @@ for who, p, rz, s in (("mahsa", V(-1.55, KY + 0.6), 0.0, (0.35, 0.85, 0.16)),
 
 # Mom is gone between the white light and the kitchen
 for o in MO.objects:
-    if o.type in ("MESH", "CURVE"):
+    if o.type in ("MESH", "CURVE", "CURVES"):
         for t, v in ((0, False), (88.6, True), (C.MOM_TRAY - 0.2, False)):
             o.hide_render = v
             o.keyframe_insert("hide_render", frame=max(1, fr(t)))
@@ -479,7 +490,12 @@ for o in MESHES:
 for f in range(max(F0, fr(C.MOM_TRAY - 0.4)), F1 + 1):
     sc.frame_set(f)
     hp = (MO.rig.matrix_world @ MO.rig.pose.bones["spine_03"].matrix).translation
-    fw = body_fwd(MO)
+    ul = MO.rig.matrix_world @ MO.rig.pose.bones["upperarm_l"].head
+    ur = MO.rig.matrix_world @ MO.rig.pose.bones["upperarm_r"].head
+    sd = Vector((ur.x - ul.x, ur.y - ul.y, 0)).normalized()
+    fw = Vector((0, 0, 1)).cross(sd).normalized()
+    if fw.dot(body_fwd(MO)) < -0.5:
+        fw = -fw
     sd = Vector((fw.y, -fw.x, 0))
     c_ = hp + fw * 0.34 + Vector((0, 0, -0.22))
     tray.location = c_
@@ -680,7 +696,7 @@ for k, (fl, L, base) in enumerate(R["candles"]):
 white_s = R["white"].active_material.node_tree.nodes["Emission"].inputs["Strength"]
 bg = R["world"].node_tree.nodes["Background"].inputs[1]
 for t, moon, fill, white, morn, wb in ((0, 6, 2, 0, 0, 0.6), (C.POWER_CUT, 25, 6, 0, 0, 1.0),
-                                        (C.CANDLES_OUT[1], 30, 8, 0, 0, 1.0), (C.WHITE[0], 30, 8, 0, 0, 1.0),
+                                        (C.CANDLES_OUT[1], 45, 22, 0, 0, 1.4), (C.WHITE[0], 45, 22, 0, 0, 1.4),
                                         (C.WHITE[0] + 0.8, 0, 0, 60, 0, 1.0), (C.WHITE[1] - 0.4, 0, 0, 60, 0, 1.0),
                                         (C.MORNING, 0, 4, 1.5, 350, 6.0), (END, 0, 4, 1.5, 350, 6.0)):
     R["moon"].data.energy, R["fill"].data.energy, white_s.default_value = moon, fill, white
@@ -706,7 +722,7 @@ _md = ME.body.modifiers.new("Hide my head", "MASK")
 _md.vertex_group, _md.invert_vertex_group, _md.threshold = "head", True, 0.35
 ASLEEP = (C.MORNING, C.MORNING + 1.9)
 for o in ME.objects:
-    if o.type in ("MESH", "CURVE"):
+    if o.type in ("MESH", "CURVE", "CURVES"):
         for t, v in ((0, False), (C.WHITE[1] - 0.3, True), (ASLEEP[1] + 0.2, False)):
             o.hide_render = v
             o.keyframe_insert("hide_render", frame=max(1, fr(t)))

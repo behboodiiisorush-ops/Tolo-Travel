@@ -304,7 +304,7 @@ def build(view="night"):
     R["moon"] = P.area_light((1.4, Y1 + 1.2, 2.4), (0.6, KY, 0.2), 25, 2.0, (0.55, 0.65, 1.0), name="Moonlight")
     R["morning"] = P.area_light((1.4, Y1 + 0.3, 1.2), (0.4, KY, 0.4), 0, 2.0, (0.92, 0.96, 1.0), size_y=2.2, name="Morning light")
     R["white"] = P.plane(((bx0 + bx1) / 2, Y1 + 0.15, 1.1), (bx1 - bx0, 2.2), P.emit("White", (1, 1, 1), 0.0), (math.pi / 2, 0, 0), "White light")
-    R["balcony"] = P.area_light((1.4, Y1 + 0.8, 2.6), (1.4, Y1 + 0.6, 0), 18, 1.8, (0.55, 0.65, 1.0), name="Balcony night")
+    R["balcony"] = P.area_light((1.4, Y1 + 0.8, 2.6), (1.4, Y1 + 0.6, 0), 45, 1.8, (0.55, 0.65, 1.0), name="Balcony night")
     R["fill"] = P.area_light((0, -2.4, 2.4), (0, 1.0, 0.6), 6, 2.0, (0.5, 0.55, 0.8), name="Night fill")
     w = bpy.data.worlds.new("Yalda world"); sc.world = w
     w.node_tree.nodes["Background"].inputs[0].default_value = (0.01, 0.012, 0.02, 1)

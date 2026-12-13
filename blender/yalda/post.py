@@ -257,7 +257,7 @@ def notification(img, t):
         u_out = seg(t, b - 0.35, b)
         ov = layer()
         x0, x1, h = 44, W - 44, 260
-        y0 = int(-h - 40 + (h + 250) * u_in - (h + 300) * u_out)
+        y0 = int(-h - 40 + (h + 340) * u_in - (h + 390) * u_out)
         sx = int(7 * math.sin(t * 55) * (1 - seg(t, a + 0.3, a + 0.9)))        # a short shake as it lands
         pulse = 0.5 + 0.5 * math.sin((t - a) * 6)
         g = layer()
