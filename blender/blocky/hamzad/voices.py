@@ -1,5 +1,5 @@
 """«همزاد» voices (ElevenLabs eleven_v3, 13 Dec 2026): من = Arash (Mn0jJ3FC9Ijz7lQe8ELI),
-مامان and the double = Hengameh (9HVxKdwDzPJv4huwQfAt) — the double must sound like Mom; post makes it a little
+مامان and the double = Sara (RBEKbcQ62sKk2tsmPsAU; user pick, 13 Dec — the first Hengameh takes are in voices/hengameh/) — the double must sound like Mom; post makes it a little
 lower, slower-feeling and echoing. Raw takes: voices/lNN_<who>.mp3 (one per line of lines.LINES).
     python3 voices.py   -> voices/vNN.wav (trimmed, tempo-fitted, processed) + voices/timing.json [[start, end], ...]"""
 import json, os, subprocess, sys
