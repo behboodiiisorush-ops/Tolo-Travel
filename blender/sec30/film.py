@@ -138,13 +138,15 @@ def build_train():
 
 
 def ghost_hand():
-    root = empty("Ghost hand root", (1.7, 0.15, 3.2))
-    parts = [rod((1.7, 0.15, 3.2), (1.7, 0.15, 2.35), 0.08, toon("Black sleeve", (0.05, 0.05, 0.06), 0.0), "Ghost arm"),
-             ball((1.7, 0.15, 2.22), 0.13, M["ghost"], "Ghost palm", scale=(1.0, 0.6, 1.3))]
+    """a pale hand in a black sleeve reaching down over the platform edge — nobody is attached to it"""
+    root = empty("Ghost hand root", (0, 0, 0))
+    sh, wr = Vector((2.45, 0.35, 2.35)), Vector((1.62, 0.3, 1.78))
+    parts = [rod(tuple(sh), tuple(wr), 0.075, toon("Black sleeve", (0.05, 0.05, 0.06), 0.0), "Ghost arm"),
+             ball(tuple(wr + Vector((-0.08, 0, -0.06))), 0.1, M["ghost"], "Ghost palm", scale=(1.3, 0.6, 1.0))]
     for k in range(5):
-        a = -0.06 + 0.03 * k
-        parts.append(rod((1.7 + a, 0.15, 2.18), (1.7 + a * 1.5, 0.12, 2.02 - 0.02 * abs(k - 2)), 0.02, M["ghost"],
-                         "Ghost finger"))
+        y = 0.3 + (k - 2) * 0.035
+        parts.append(rod((wr.x - 0.14, y, wr.z - 0.08), (wr.x - 0.3, y, wr.z - 0.2 - 0.02 * abs(k - 2)), 0.02,
+                         M["ghost"], "Ghost finger"))
     for o in parts:
         parent_keep(o, root)
     return root, parts
@@ -216,7 +218,7 @@ def anim_people():
             s.data.energy = 300 * k
             s.data.keyframe_insert("energy", frame=f)
         gy = seg(t, 21.8, 23.4)
-        ghost.location = (lerp(1.7, 1.55, gy), lerp(0.45, 0.4, gy), lerp(3.6, 2.85, gy))
+        ghost.location = (lerp(0.6, 0.0, gy), 0.0, lerp(0.7, 0.0, gy))
         ghost.keyframe_insert("location", frame=f)
         C.show(ghost_parts, f, t >= 21.6)
 
@@ -241,7 +243,7 @@ k(14.3, (0.9, 0.5, 1.42), 242, 8)
 k(15.4, (0.9, 0.5, 1.45), 245, 22); k(16.8, (0.9, 0.5, 1.45), 258, 18)
 k(17.3, (0.9, 0.15, 1.45), 172, 0); k(18.9, (0.9, 0.15, 1.45), 172, 0)
 k(19.6, (0.95, 0.15, 1.45), 270, 30); k(21.6, (0.95, 0.15, 1.45), 272, 28)
-k(22.4, (1.0, 0.12, 1.45), 272, 40); k(END, (1.0, 0.12, 1.45), 272, 42)
+k(22.4, (0.85, 0.15, 1.45), 268, 16); k(END, (0.85, 0.15, 1.45), 268, 18)
 
 
 def cam_state(t):
@@ -296,7 +298,7 @@ def anim_camera():
         elif 19.6 <= t < 21.8:
             R = (0.1, 0.12, -0.55)                                      # reaching up: nobody
         elif t >= 21.8:
-            R = (0.17, 0.0, -0.55)
+            R = (0.2, -0.12, -0.55)
         arms.set(f, "L", L)
         arms.set(f, "R", R)
 

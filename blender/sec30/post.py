@@ -42,9 +42,9 @@ def graphics(img, t):
     pulse = 1.0 + 0.12 * max(0.0, tick - 0.75) / 0.25
     # red heartbeat vignette under ten seconds
     if red:
-        a = int(90 * (0.5 + 0.5 * math.sin(t * 2 * math.pi * 2.0)))
-        for i in range(60):
-            d.rectangle((i * 3, i * 3, W - i * 3, H - i * 3), outline=(220, 0, 0, max(0, a - i * 2)), width=3)
+        a = int(70 * (0.5 + 0.5 * math.sin(t * 2 * math.pi * 2.0)))
+        for i in range(22):
+            d.rectangle((i * 2, i * 2, W - i * 2, H - i * 2), outline=(220, 0, 0, max(0, a - i * 3)), width=2)
     # the countdown pill
     cx, cy, s = W // 2, 250, pulse
     bw, bh = int(330 * s), int(120 * s)
