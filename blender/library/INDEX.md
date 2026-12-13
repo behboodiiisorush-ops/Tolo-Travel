@@ -64,6 +64,17 @@ Built by: branch claude/nila-stylized-character, blender/nila/scene.py
 |---|---|---|
 | `characters/nila/nila.blend` | نیلا | 9.0 MB |
 
+## hamzad — «همزاد» (puppets restyled after the user's reference pictures, 12 Dec 2026)
+Built by: blender/blocky/hamzad/hamzad_cast.py (`build_one.py hamzad <key>`)
+
+![hamzad](characters/hamzad/_sheet.jpg)
+
+| file | name | size |
+|---|---|---|
+| `characters/hamzad/me.blend` | من (پسر، هودی نارنجی) | 4.1 MB |
+| `characters/hamzad/mom.blend` | مامان (ژاکت سرخابی، موی جمع‌شده) | 3.3 MB |
+| `characters/hamzad/hz.blend` | همزاد (کپی مامان، پوست خاکستری، ناخن سیاه) | 3.3 MB |
+
 ## puppets — Puppet cast
 Built by: branch claude/great-newton-w2xf6z, blender/puppets/puppets.py
 

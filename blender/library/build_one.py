@@ -4,7 +4,7 @@
 systems: realistic (cast.CAST) | cartoon (cast with cast.STYLE = CARTOON) | studio (studio/characters.py)
          sheet (night_bus/people.py: the 5-character design sheet) | toon (cast/toon_people.py puppets)
          charsys (blender/charsys/character.py) | soroush (capture/me3d.py) | blocky (blender/blocky/blocky.py)
-         zombie_center | puppets  (with CODE_ROOT=<worktree of claude/great-newton-w2xf6z>)
+         zombie_center | hamzad (blocky/hamzad/hamzad_cast.py) | puppets  (with CODE_ROOT=<worktree of claude/great-newton-w2xf6z>)
 Result: characters/<system>/<key>.blend — everything in one collection named after the character, textures linked (relative) from blender/cast/vendor.
 """
 import bpy, sys, os
@@ -51,6 +51,10 @@ elif system == "zombie_center":
     ch = zc_cast.spawn(key)
     if zombie:
         cast.zombify(ch, zombie)
+elif system == "hamzad":           # «همزاد» restyle of the puppets (me / mom / hz)
+    sys.path.insert(0, os.path.join(CB, "blocky", "hamzad"))
+    import hamzad_cast
+    ch = hamzad_cast.build(key)
 elif system == "puppets":
     import puppets
     ch = puppets.spawn(key)
