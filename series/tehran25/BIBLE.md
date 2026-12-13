@@ -1,6 +1,6 @@
 # «تهران؛ ساعت ۲۵» — Production Bible
 
-Method (user's choice, 2026-12-13): **no paid credits.** The user generates every image in their own image tool
+Method (user's choice, 2026-12-13): **no paid credits at all — never generate images, voices or video with ElevenLabs/vidIQ for this series.** The user generates every image in their own image tool
 from the prompts here. Voices are made by the user in ElevenLabs. Claude edits the film the same way as
 `edits/kabul30_ep01/`: Ken Burns camera moves, crossfades, free effects (rain, phone glow, city sound), title cards.
 
@@ -29,7 +29,7 @@ pistachio/gaz on the table, geraniums on the windowsill, sounds of traffic and s
 ## Characters (fixed: never change these)
 | Name | Age | Face and hair (always the same) | Main outfit |
 |---|---|---|---|
-| **NAZANIN** نازنین | 25 | oval face, soft jaw, dark brown almond eyes, thick softly arched eyebrows, small straight nose, full lips, **small beauty mark under her left eye**, dark brown shoulder-length hair with soft waves and a middle part, slim, 165 cm | cream knit sweater, long camel trench coat, dark navy straight jeans, white sneakers, tan leather crossbody bag, thin gold watch on her left wrist |
+| **NAZANIN** نازنین | 25 | oval face, soft jaw, dark brown almond eyes, thick softly arched eyebrows, small straight nose, full lips, **small beauty mark under her left eye**, **long dark brown curly hair falling past her shoulders, loose natural curls, middle part** (user's choice after the test image), slim, 165 cm | cream knit sweater, long camel trench coat, dark navy straight jeans, white sneakers, tan leather crossbody bag, thin gold watch on her left wrist |
 | **SARA** سارا | 26 | round face, big lively hazel eyes, **voluminous curly black hair to the shoulders**, wide smile, slightly shorter than Nazanin | mustard oversized blazer, black turtleneck, wide black trousers, chunky silver hoop earrings |
 | **AMIR** امیر | 28 | rectangular face, calm dark eyes, **short neat black hair, short trimmed black beard**, tall, broad shoulders | light grey shirt with sleeves rolled up, dark grey trousers, black leather watch |
 | **ARMAN** آرمان | 27 | sharp cheekbones, intense dark eyes, **messy dark hair falling over his forehead, light stubble, thin scar through his right eyebrow**, lean | black hooded jacket, dark t-shirt, black cargo trousers, worn black boots |
@@ -57,7 +57,7 @@ Amir is a coworker, quietly fond of Nazanin. Arman is Nazanin's former love; he 
 ## Image status
 | Step | Status |
 |---|---|
-| Nazanin turnaround / expressions / poses | prompts ready, waiting for the user's images |
+| Nazanin turnaround / expressions / poses | prompts in `SHEETS.md`, waiting for the user's images. Test image: `ep01/img/shot03_test.png` (approved look, curly hair) |
 | Sara, Amir, Arman, Mahnaz sheets | — |
 | E1, E2 environment sheets | — |
 | Ep1 script + shot list | done: `ep01/EP01.md` (34 shots), waiting for images and voices |

@@ -7,7 +7,7 @@ TEHRAN = ("unmistakable contemporary Tehran atmosphere: dense mid-rise apartment
           "plane trees, tangled power lines, yellow and green taxis, motorbikes, small corner shops, snow-capped Alborz "
           "mountains behind a light smog haze, pigeons on rooftops, no readable signs, no landmarks")
 C = {
- 'N': "NAZANIN (Iranian woman, 25, oval face, dark brown almond eyes, thick softly arched eyebrows, small straight nose, full lips, small beauty mark under her left eye, dark brown shoulder-length wavy hair with a middle part, no headscarf)",
+ 'N': "NAZANIN (Iranian woman, 25, oval face, dark brown almond eyes, thick softly arched eyebrows, small straight nose, full lips, small beauty mark under her left eye, long dark brown curly hair falling past her shoulders, loose natural curls, middle part, no headscarf)",
  'Nday': "wearing a cream knit sweater, long camel trench coat, dark navy jeans, white sneakers, tan leather crossbody bag, thin gold watch",
  'Npj': "wearing soft grey pajamas, hair messy from sleep",
  'Nhome': "wearing a cream knit sweater and dark navy jeans",
@@ -23,7 +23,7 @@ SHOTS = [
  (2,1,"E1 bedroom","—","insert close-up on nightstand","dim, phone screen glow","static, slight zoom","4",
   "a smartphone ringing with a bright glowing screen on a wooden nightstand next to a glass of water and a hair clip, dark bedroom, morning light through a white sheer curtain",False,[]),
  (3,1,"E1 bedroom","N","medium, eye level","soft morning window light","slow push-in","6",
-  "{N} {Npj}, waking up in bed under a grey-blue duvet, squinting at her phone in panic, fairy lights on the wall, plants and a desk with a laptop",False,
+  "{N} {Npj}, waking up in bed under a grey-blue duvet, squinting at her phone in panic, fairy lights on the wall, posters of abstract art only (no landmarks), plants and a desk with a laptop",False,
   [("NAZANIN","[groggy] هوم… [gasps] وای! هفت و نیم شد؟!")]),
  (4,1,"E1 bedroom","N","close-up over the shoulder on the phone","phone glow on her face","slow zoom to her face","8",
   "{N} {Npj}, sitting on the edge of her bed reading a message on her phone, her face falls with worry, the phone screen is blank light (text will be added in edit)",False,
