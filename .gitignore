@@ -92,3 +92,9 @@ blender/stick3d/out/*.png
 blender/stick3d/out/anim_*/
 blender/stick3d/test/
 blender/stick3d/frames/
+blender/yalda/frames/
+blender/yalda/test/
+blender/yalda/post_tmp/
+blender/yalda/cast_yalda.blend
+blender/yalda/__pycache__/
+blender/yalda/*.blend1
