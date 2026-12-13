@@ -9,7 +9,7 @@ Per frame: upscale to 1080x1920 -> fisheye (strong barrel + round mask on the pe
 (dark, near B&W, only red kept) -> logo intro / title / captions / question card -> brand.overlay on every frame.
 Sound: ElevenLabs effects in sfx/ (flow «Hamzad SFX»), mixed with ffmpeg. No voices (the user picks them).
 """
-import os, sys, subprocess
+import json, os, sys, subprocess
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -203,6 +203,13 @@ def frame(i, preview, captions=True):
     return overlay(img, L.TITLE)
 
 
+# ---------- voices (voices.py): captions follow the spoken lines ----------
+VT = os.path.join(HERE, "voices", "timing.json")
+if os.path.exists(VT):
+    _vt = json.load(open(VT))
+    L.LINES = [(a, b + 0.25, w, txt) for (a, b), (_, _, w, txt) in zip(_vt, L.LINES)]
+
+
 # ---------- sound ----------
 CUES = [  # (file, start s, volume dB, length or None)
     ("logo_whoosh", 0.15, -4, None),
@@ -240,6 +247,19 @@ def mix(wav):
         parts.append("[%d]%svolume=%ddB,adelay=%d|%d[c%d]" % (k, tr, db, ms, ms, k))
         labels.append("[c%d]" % k)
         k += 1
+    if os.path.exists(VT):           # voices on top: the beds and effects duck under every spoken line
+        GAIN = {7: 4}
+        vl = []
+        for i, (st, _) in enumerate(json.load(open(VT))):
+            ins += ["-i", os.path.join(HERE, "voices", "v%02d.wav" % i)]
+            ms = int(st * 1000)
+            parts.append("[%d]volume=%ddB,adelay=%d|%d[c%d]" % (k, 0 + GAIN.get(i, 0), ms, ms, k))
+            vl.append("[c%d]" % k)
+            k += 1
+        parts.append("%samix=inputs=%d:normalize=0:duration=longest[sfx]" % ("".join(labels), len(labels)))
+        parts.append("%samix=inputs=%d:normalize=0:duration=longest,apad,atrim=0:%.2f,asplit=2[vox][key]" % ("".join(vl), len(vl), dur))
+        parts.append("[sfx][key]sidechaincompress=threshold=0.02:ratio=6:attack=20:release=350:makeup=1[duck]")
+        labels = ["[duck]", "[vox]"]
     parts.append("%samix=inputs=%d:normalize=0:duration=longest,atrim=0:%.2f,alimiter=limit=0.9,"
                  "loudnorm=I=-16:TP=-1.5[out]" % ("".join(labels), len(labels), dur))
     subprocess.run(["ffmpeg", "-y", "-v", "error"] + ins + ["-filter_complex", ";".join(parts), "-map", "[out]",
@@ -249,7 +269,7 @@ def mix(wav):
 # ---------- main ----------
 def encoder(path):
     return subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % (W, H),
-                             "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "19",
+                             "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-maxrate", "4.5M", "-bufsize", "9M",
                              "-pix_fmt", "yuv420p", path], stdin=subprocess.PIPE)
 
 
