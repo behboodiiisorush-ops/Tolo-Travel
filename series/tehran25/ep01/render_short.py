@@ -497,8 +497,28 @@ def mg_draw(lay, dr, t):
             ctext(dr, lab, 54, cx, cy + 80, (255, 255, 255), a, 0)
             ctext(dr, '۲۳:۰۰', 40, cx, cy + 150, (180, 180, 190), a, 0)
 
+LOGO = os.path.join(HERE, '../../../blender/brand/agetobudi_logo_round.png')
+_logo = None
+def logo_draw(lay, t):
+    """channel logo, always on screen: round, bobbing up and down, a full spin every 7 s"""
+    global _logo
+    if _logo is None:
+        im = Image.open(LOGO).convert('RGBA').resize((190, 190), Image.LANCZOS)
+        m = Image.new('L', (190, 190), 0); ImageDraw.Draw(m).ellipse((1, 1, 188, 188), fill=255)
+        a = np.minimum(np.asarray(im)[..., 3], np.asarray(m)); im.putalpha(Image.fromarray(a))
+        _logo = im
+    ph = (t % 7.0) / 7.0
+    spin = 360 * ease(min(1, max(0, (ph - 0.82) / 0.18)))       # spin during the last 1.3 s of each 7 s
+    ang = spin + 6 * math.sin(t * 1.6)
+    bob = 14 * math.sin(t * 2.4)
+    sc = 1 + 0.05 * math.sin(t * 2.4 + 1.2)
+    a = min(1, t / 0.6, (DUR - t) / 0.6)
+    paste(lay, _logo, 40 + 95, 40 + 95 + bob, sc, a, -ang)
+
 def overlay(t):
     lay = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(lay)
+    logo_draw(lay, t)
     dr = ImageDraw.Draw(lay)
     if t < HOOK_END + 0.2:
         a = min(1, t / 0.5, (HOOK_END + 0.2 - t) / 0.3)
