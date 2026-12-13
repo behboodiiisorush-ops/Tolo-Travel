@@ -16,7 +16,7 @@ from brand import overlay, prepend_hook  # noqa: E402
 FONT = os.path.join(HERE, "..", "fonts", "Vazirmatn-FD-ExtraBold.ttf")
 FPS, W, H = 24, 1080, 1920
 CARD = 4.0
-HOOK_T = 79.0                                  # he trips, the man grabs him in the dark alley
+HOOK_T = 80.5                                  # the masked face over Kian in the dark alley
 HOOK_SUB = "یه پیام ناشناس... و برقِ عروسی رفت"
 SRC = os.path.join(HERE, "frames")
 TMP, OUT = os.path.join(HERE, "post_tmp"), os.path.join(HERE, "out")
