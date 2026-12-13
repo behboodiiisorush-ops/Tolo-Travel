@@ -13,8 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 W, H, FPS, XF = 1080, 1920, 25, 0.35
 FONT = os.path.join(HERE, '../../../blender/fonts/Vazirmatn-FD-ExtraBold.ttf')
 U = 'img/user/'
-NW = json.load(open(os.path.join(HERE, 'audio/narr/words.json')))
-CW = json.load(open(os.path.join(HERE, 'audio/voice/words.json')))
+NW = json.load(open(os.path.join(HERE, 'audio/girl/words.json')))   # one narrator: «Rashnow», energetic young woman
 LIFT = {'img/new_arman.png': (0.55, 1.15), 'img/new_call.png': (0.8, 1.05)}
 FA = str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹')
 
@@ -23,7 +22,7 @@ def dur_of(p):
                                           '-of', 'csv=p=0', p]).decode())
 
 def apath(name):
-    return os.path.join(HERE, 'audio/narr' if name.startswith('n') else 'audio/voice', name + '.mp3')
+    return os.path.join(HERE, 'audio/girl', name + '.mp3')
 
 # ---------------- timeline ----------------
 SHOTS, SAYS, SFX, BADGE, CARDS = [], [], [], [], []
@@ -35,7 +34,7 @@ def say(name, pre=0.15, post=0.1, upto=None):
     """place a line at T+pre; upto = index of last word to keep (cuts the audio after it)"""
     global T
     t0 = T + pre
-    words = NW[name]['words'] if name in NW else CW[name]
+    words = NW[name]
     if upto is not None:
         words = words[:upto + 1]
         d = words[-1][2] + 0.25
@@ -56,121 +55,108 @@ def badge(clock):
     BADGE.append((T, clock))
 
 A, C = 'img/new_arman.png', 'img/new_call.png'
+OF, CF = 'img/new_office.png', 'img/new_cafe.png'
+def at(name, i):  # absolute time of word i of the line just placed
+    return word_t(name, i) - 0.08
 # 1 hook
 shot(A, x=(.46, .46), y=(.5, .42), z=(1.0, 1.15), par=10, fx=['rain', 'flicker'])
-t = say('n01', pre=0.25, post=0.35)
-sfx('hit', word_t('n01', 11) - 0.1, 0.7)
+say('g01', pre=0.25, post=0.3)
+sfx('hit', at('g01', 12), 0.7)
 HOOK_END = T
 # 2 title
 shot(U + '09.png', x=(.18, .55), z=(1.0, 1.05), par=18, fx=['leaves'])
-TITLE = (T, T + 3.2)
+TITLE = (T, T + 4.2)
 badge('07:30')
-gap(3.2)
+say('g02', pre=0.3, post=0.2)
 # 3 alarm
 shot(U + '01.png', x=(.22, .42), z=(1.0, 1.08), fx=['dust'])
-sfx('alarm', T, 0.5, 3.6, 0.6)
-say('n02', pre=0.45)
-say('01_naz_wake', pre=0.15, post=0.3)
+sfx('alarm', T, 0.45, 4.0, 0.8)
+say('g03', pre=0.4, post=0.2)
 # 4 stretch -> phone buzz
 shot(U + '04.png', x=(.52, .55), y=(.5, .45), z=(1.04, 1.12), fx=['dust'])
-say('n03', pre=0.15, post=0.25)
-tc = word_t('n03', 12) - 0.05
+say('g04', pre=0.1, post=0.2)
+tc = at('g04', 12)
 shot(U + '02.png', x=(.5, .58), z=(1.0, 1.1), fx=['dust'], at=tc)
 sfx('message', tc + 0.1, 0.8)
 # 5 phone screen
 shot(U + '03.png', x=(.58, .62), y=(.5, .45), z=(1.0, 1.12), par=8, fx=['dust'])
-say('n04', pre=0.2)
-say('02_naz_rent', pre=0.25, post=0.3)
+say('g05', pre=0.15, post=0.25)
 # 6 kitchen
 badge('07:45')
 shot(U + '05.png', x=(.24, .7), z=(1.0, 1.04), fx=['dust'])
-say('n05', pre=0.2)
-say('03_mah_what', pre=0.1, post=0.15)
+say('g06', pre=0.15, post=0.1)
 shot(U + '06.png', x=(.3, .3), y=(.5, .45), z=(1.04, 1.12), fx=['dust'])
-say('04_naz_yes', pre=0.1, post=0.15)
+say('g07', pre=0.1, post=0.1)
 shot(U + '07.png', x=(.68, .45), z=(1.04, 1.0), fx=['dust'])
-say('05_mah_dont', pre=0.1, post=0.15)
-say('n06', pre=0.2, post=0.2)
+say('g08', pre=0.1, post=0.2)
 # 7 street + metro
 badge('08:10')
 shot(U + '08.png', x=(.42, .5), z=(1.0, 1.1), par=20, fx=['leaves'])
-say('n07', pre=0.2, post=0.2)
+say('g09', pre=0.15, post=0.15)
 shot(U + '11.png', x=(.45, .5), y=(.5, .45), z=(1.0, 1.08), fx=['sway'])
-say('n08', pre=0.15, post=0.25)
+say('g10', pre=0.15, post=0.2)
 # 8 office
 badge('09:05')
-shot('img/new_office.png', x=(.48, .3), z=(1.0, 1.06), fx=['dust'])
-say('n09', pre=0.15)
-say('06_sara_where', pre=0.1, post=0.15)
-shot('img/new_office.png', x=(.84, .84), y=(.5, .45), z=(1.05, 1.12), fx=['dust'])
-say('07_amir_calm', pre=0.1, post=0.1)
-say('n10', pre=0.15, post=0.25)
+shot(OF, x=(.55, .45), z=(1.0, 1.04), fx=['dust'])
+say('g11', pre=0.15, post=0.15)
+shot(OF, x=(.3, .3), y=(.5, .45), z=(1.08, 1.16), fx=['dust'], at=at('g11', 6))
+shot(OF, x=(.84, .84), y=(.5, .45), z=(1.05, 1.12), fx=['dust'])
+say('g12', pre=0.05, post=0.2)
 # 9 cafe
 badge('17:40')
-shot('img/new_cafe.png', x=(.45, .66), z=(1.0, 1.06), fx=['dust'])
-say('n11', pre=0.2)
-say('08_sara_arman', pre=0.15, post=0.2)
-shot('img/new_cafe.png', x=(.2, .2), y=(.45, .4), z=(1.1, 1.22), par=8)
-say('09_naz_arman', pre=0.1, post=0.1)
-say('n12', pre=0.15)
-say('10_naz_bitter', pre=0.15, post=0.3)
+shot(CF, x=(.4, .55), z=(1.0, 1.05), fx=['dust'])
+say('g13', pre=0.15, post=0.15)
+shot(CF, x=(.64, .64), y=(.45, .42), z=(1.12, 1.22), par=8, at=at('g13', 12))
+shot(CF, x=(.2, .2), y=(.45, .4), z=(1.1, 1.22), par=8)
+say('g14', pre=0.1, post=0.3)
 # 10 sunset
 badge('19:10')
 shot(U + '10.png', x=(.3, .6), z=(1.0, 1.06), par=18, fx=['leaves'])
-say('n13', pre=0.2, post=0.4)
+say('g15', pre=0.2, post=0.3)
 # 11 the call
 badge('23:00')
 shot(C, x=(.48, .48), y=(.5, .45), z=(1.0, 1.1), fx=['flicker', 'ring'])
-RING = (T, T + 6.0)
-sfx('ring', T + 0.1, 0.65, 6.2, 0.5)
-say('n14', pre=0.4)
-gap(0.4)
-say('11_naz_allo', pre=0.2, post=0.2)
+RING = (T, T + 4.6)
+sfx('ring', T + 0.1, 0.55, 4.8, 0.5)
+say('g16', pre=0.3, post=0.2)
 shot(A, x=(.46, .46), y=(.5, .45), z=(1.0, 1.1), fx=['rain', 'flicker'])
-say('12_arm_back', pre=0.2, post=0.2)
+say('g17', pre=0.15, post=0.2)
 shot(C, x=(.47, .47), y=(.45, .42), z=(1.25, 1.35), par=8, fx=['flicker'])
-say('13_naz_angry', pre=0.1, post=0.2)
+say('g18', pre=0.1, post=0.2)
 shot(A, x=(.46, .46), y=(.42, .38), z=(1.3, 1.45), par=8, fx=['rain', 'flicker'])
-say('14_arm_truth', pre=0.1, post=0.25)
+say('g19', pre=0.1, post=0.2)
 shot(C, x=(.47, .47), y=(.38, .36), z=(1.55, 1.7), par=6, fx=['flicker'])
-say('15_naz_what', pre=0.15, post=0.1)
-sfx('hit', T, 0.9)
-say('n15', pre=0.5, post=0.3, upto=7)
-# 12 the two questions
+sfx('hit', T + 0.05, 0.9)
+say('g20', pre=0.15, post=0.4)
+# 12 the question (user's three options)
 shot(C, x=(.47, .47), y=(.45, .45), z=(1.1, 1.15), par=4, fx=['dim'])
-q0 = say('n16', pre=0.2, post=0.6)
-qw = NW['n16']['words']
-CARDS.append(dict(t0=q0 + qw[3][1] - 0.1, t1=q0 + qw[25][1] - 0.15, q='سوال ۱: نازنین چیکار کنه؟',
-                  o=['بره سراغ آرمان و حقیقتو بفهمه', 'بلاکش کنه و دیگه جواب نده'],
-                  ot=[q0 + qw[8][1], q0 + qw[16][1]]))
-CARDS.append(dict(t0=q0 + qw[25][1] - 0.1, t1=T + 3.0, q='سوال ۲: کی آرمانو مجبور کرد بره؟',
-                  o=['خانواده‌ی خودش', 'یه آدم مرموز'],
-                  ot=[q0 + qw[34][1], q0 + qw[37][1]]))
+q0 = say('g21', pre=0.2, post=0.6)
+CARDS.append(dict(t0=at('g21', 3), t1=T + 0.3, q='نازنین چیکار کنه؟',
+                  o=['بیخیال بشه: «برام مهم نیست!»', 'بره پیش آرمان ببینه داستان چیه', 'کلاً آرمانو بلاک کنه'],
+                  ot=[at('g21', 6), at('g21', 16), at('g21', 24)]))
 END = (T, T + 3.0)
 gap(3.0)
 DUR = T
-def wt(name, i):
-    return word_t(name, i)
 def st(name):
     return [x for x in SAYS if x['name'] == name][-1]['t']
 # ---- motion graphics on top of the pictures (kind, t0, t1, params) ----
 MG = [
-    ('alarm', st('n02') - 0.4, wt('n02', 9), {}),
-    ('tag', wt('n02', 10) - 0.1, st('n03') + 2.0, dict(text='نازنین', sub='۲۵ ساله', x=540, y=620, col=(255, 120, 170))),
-    ('notif', tc + 0.05, tc + 3.0, dict(i=0, title='صاحبخونه', body='اجاره رو یادت نره!')),
-    ('notif', tc + 0.55, tc + 3.0, dict(i=1, title='سارا', body='باز دیر نکنیا!')),
-    ('stamp', wt('n04', 3), wt('n04', 8) - 0.1, dict(text='مهلت: امروز!', x=540, y=640, ang=-12, col=(225, 40, 40))),
-    ('stamp', wt('n04', 14), st('02_naz_rent') + 0.4, dict(text='جلسه داریم!', x=540, y=640, ang=9, col=(255, 170, 0))),
-    ('tag', st('n05') + 0.3, st('03_mah_what') + 2.5, dict(text='مامان مهناز', sub='۵۰ ساله', x=540, y=560, col=(120, 200, 255))),
-    ('burst', wt('n07', 6) - 0.05, wt('n07', 6) + 1.0, dict(text='بوق!', x=300, y=560, ang=-10)),
-    ('route', wt('n07', 10) - 0.3, st('n08') - 0.1, {}),
-    ('metro', st('n08') + 0.2, st('n09') - 0.2, dict(t_next=wt('n08', 12))),
-    ('tag', wt('n09', 6) - 0.1, st('06_sara_where') + 3.0, dict(text='سارا', sub='۲۶ ساله — بهترین دوست', x=540, y=560, col=(255, 190, 60))),
-    ('burst', wt('n09', 8) - 0.05, wt('n09', 8) + 1.0, dict(text='ویـــژ!', x=780, y=820, ang=8)),
-    ('tag', st('07_amir_calm') - 0.1, st('n10') + 3.0, dict(text='امیر', sub='۲۸ ساله — همیشه آروم', x=540, y=560, col=(120, 230, 160))),
-    ('arman', st('n12') - 0.05, wt('n12', 10) + 0.6, dict(t_years=wt('n12', 3))),
-    ('think', st('n13') + 0.2, st('n13') + NW['n13']['dur'], {}),
-    ('call', wt('n14', 3) - 0.1, st('11_naz_allo') + 0.2, dict(t_unknown=wt('n14', 7))),
+    ('alarm', st('g03') - 0.4, at('g03', 10), {}),
+    ('tag', at('g03', 10), st('g04') + 2.0, dict(text='نازنین', sub='۲۵ ساله', x=540, y=620, col=(255, 120, 170))),
+    ('notif', tc + 0.05, tc + 3.2, dict(i=0, title='صاحبخونه', body='اجاره رو یادت نره!')),
+    ('notif', tc + 0.55, tc + 3.2, dict(i=1, title='سارا', body='باز دیر نکنیا!')),
+    ('stamp', at('g05', 3), at('g05', 8), dict(text='مهلت: امروز!', x=540, y=640, ang=-12, col=(225, 40, 40))),
+    ('stamp', at('g05', 14), at('g05', 17), dict(text='جلسه داریم!', x=540, y=640, ang=9, col=(255, 170, 0))),
+    ('tag', at('g06', 4), st('g07') - 0.1, dict(text='مامان مهناز', sub='۵۰ ساله', x=540, y=560, col=(120, 200, 255))),
+    ('burst', at('g09', 6), at('g09', 6) + 1.0, dict(text='بوق!', x=300, y=560, ang=-10)),
+    ('route', at('g09', 10) - 0.3, st('g10') - 0.1, {}),
+    ('metro', st('g10') + 0.2, st('g11') - 0.2, dict(t_next=at('g10', 12))),
+    ('tag', at('g11', 6), st('g12') - 0.1, dict(text='سارا', sub='۲۶ ساله — بهترین دوست', x=540, y=560, col=(255, 190, 60))),
+    ('burst', at('g11', 8), at('g11', 8) + 1.0, dict(text='ویـــژ!', x=780, y=820, ang=8)),
+    ('tag', st('g12') + 0.6, st('g13') - 0.2, dict(text='امیر', sub='۲۸ ساله — همیشه آروم', x=540, y=560, col=(120, 230, 160))),
+    ('arman', st('g14') - 0.05, at('g14', 14) + 0.6, dict(t_years=at('g14', 3))),
+    ('think', at('g15', 7), st('g15') + 7.0, {}),
+    ('call', st('g16') - 0.1, at('g16', 9) + 0.6, dict(t_unknown=at('g16', 6))),
 ]
 for i, s in enumerate(SHOTS):
     s['d'] = (SHOTS[i + 1]['t'] if i + 1 < len(SHOTS) else DUR) - s['t']
@@ -620,8 +606,8 @@ def build_audio():
     for name, at, g, L, fo in SFX:
         place(mix, load_audio(os.path.join(HERE, 'audio/sfx', name + '.mp3')), at, g, fout=fo, length=L)
     for s in SAYS:
-        g = 1.15 if s['name'].startswith('n') else 1.0
-        place(mix, load_audio(apath(s['name'])), s['t'], g, fout=0.08 if s['name'] == 'n15' else 0, length=s['d'])
+        g = 1.15
+        place(mix, load_audio(apath(s['name'])), s['t'], g, fout=0, length=s['d'])
     mix *= 0.89 / np.abs(mix).max()
     mix = mix[:int(DUR * SR)]
     mix[-int(1.5 * SR):] *= np.linspace(1, 0, int(1.5 * SR))[:, None]
