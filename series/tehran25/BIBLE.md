@@ -1,0 +1,56 @@
+# «تهران؛ ساعت ۲۵» — Production Bible
+
+Method (user's choice, 2026-12-13): **no paid credits.** The user generates every image in their own image tool
+from the prompts here. Voices are made by the user in ElevenLabs. Claude edits the film the same way as
+`edits/kabul30_ep01/`: Ken Burns camera moves, crossfades, free effects (rain, phone glow, city sound), title cards.
+
+- Format: 16:9, 1920×1080 (4K source images are fine), 24 fps, 6–8 minutes per episode.
+- Language: natural spoken Tehrani Persian.
+- Story: one continuous story; nothing resets between episodes. Episode 2 starts inside Arman's phone call.
+
+## Project rules (from CLAUDE.md)
+- No hijab on anyone.
+- No flags, emblems, logos or real signs. No famous landmarks (for example Milad Tower or Azadi Tower).
+  Tehran is shown through its architecture, taxis, the metro, alleys, traffic and the Alborz mountains.
+- No text, captions or watermarks inside the images. Claude adds all titles in the edit.
+
+## Style block (paste at the start of EVERY image prompt)
+```
+High-end cinematic 2D animation still, professional hand-drawn look, clean confident ink linework, painterly cel shading, detailed painted background, natural human proportions, expressive realistic faces, warm cinematic lighting, film composition, 16:9, no text, no watermark, no logo
+```
+
+## Characters (fixed: never change these)
+| Name | Age | Face and hair (always the same) | Main outfit |
+|---|---|---|---|
+| **NAZANIN** نازنین | 25 | oval face, soft jaw, dark brown almond eyes, thick softly arched eyebrows, small straight nose, full lips, **small beauty mark under her left eye**, dark brown shoulder-length hair with soft waves and a middle part, slim, 165 cm | cream knit sweater, long camel trench coat, dark navy straight jeans, white sneakers, tan leather crossbody bag, thin gold watch on her left wrist |
+| **SARA** سارا | 26 | round face, big lively hazel eyes, **voluminous curly black hair to the shoulders**, wide smile, slightly shorter than Nazanin | mustard oversized blazer, black turtleneck, wide black trousers, chunky silver hoop earrings |
+| **AMIR** امیر | 28 | rectangular face, calm dark eyes, **short neat black hair, short trimmed black beard**, tall, broad shoulders | light grey shirt with sleeves rolled up, dark grey trousers, black leather watch |
+| **ARMAN** آرمان | 27 | sharp cheekbones, intense dark eyes, **messy dark hair falling over his forehead, light stubble, thin scar through his right eyebrow**, lean | black hooded jacket, dark t-shirt, black cargo trousers, worn black boots |
+| **MAHNAZ** مهناز | 50 | Nazanin's mother: warm round face, gentle brown eyes, **greying dark hair in a low bun**, laugh lines, slightly plump | soft floral house dress in dusty rose, beige cardigan, reading glasses on a chain |
+
+Relationships: Mahnaz is Nazanin's mother (they live alone together). Sara is Nazanin's best friend and coworker.
+Amir is a coworker, quietly fond of Nazanin. Arman is Nazanin's former love; he disappeared three years ago without a word.
+
+## Environments
+| Code | Place | Fixed look |
+|---|---|---|
+| E1 | Nazanin's flat (Sadeghiyeh): bedroom | small room, window with white sheer curtain facing an apartment block, wooden desk with laptop and plants, bed with grey-blue duvet, fairy lights, bookshelf |
+| E2 | Kitchen | narrow kitchen, cream cabinets, samovar and teapot, small table with two chairs, window with morning light, potted geranium |
+| E3 | Tehran streets | dense traffic, yellow-green taxis (no signs), plane trees, tangled power lines, Alborz mountains in the haze |
+| E4 | Metro | crowded carriage, steel poles, blue seats, people with phones |
+| E5 | Ad agency office | open-plan, big windows over the city, mood boards with abstract designs (no words), monstera plants |
+| E6 | Café | small café, warm wood, exposed brick, Edison bulbs, big window onto a rainy street |
+| E7 | Night street in the rain | wet asphalt reflecting neon colours (no readable signs), umbrellas, car lights |
+
+## Story so far
+- **Ep1 «ساعت ۷:۳۰»** (in production): Nazanin wakes at 7:30 → landlord message → kitchen talk with Mahnaz →
+  busy Tehran streets → work → meets Sara and Amir → café talk about Arman → unexpected call from Arman at the end
+  of the day: he is back in Tehran and reveals a truth from three years ago. Cliffhanger.
+
+## Image status
+| Step | Status |
+|---|---|
+| Nazanin turnaround / expressions / poses | prompts ready, waiting for the user's images |
+| Sara, Amir, Arman, Mahnaz sheets | — |
+| E1, E2 environment sheets | — |
+| Ep1 script + shot list | — |
