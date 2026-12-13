@@ -114,5 +114,5 @@ for bus, name in outs:
     if pk > 0.97:
         bus *= 0.97 / pk
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
-                    os.path.join(HERE, name)], input=bus.astype(np.float32).tobytes(), check=True)
+                    "-af", "loudnorm=I=-15:TP=-1.5:LRA=14", "-ar", str(SR), os.path.join(HERE, name)], input=bus.astype(np.float32).tobytes(), check=True)
 print("ok", round(N / SR, 2), "s; lines without a voice:", missing)
