@@ -10,9 +10,9 @@ from the prompts here. Voices are made by the user in ElevenLabs. Claude edits t
 
 ## Project rules (from CLAUDE.md)
 - No hijab on anyone.
-- No flags, emblems, logos or real signs. No famous landmarks (for example Milad Tower or Azadi Tower).
-  Tehran is shown through its architecture, taxis, the metro, alleys, traffic and the Alborz mountains.
-- No text, captions or watermarks inside the images. Claude adds all titles in the edit.
+- **Exception for this series (user, 2026-12-13):** Tehran must be really Tehran — Milad Tower, Azadi, real street
+  and metro signs (Sadeghiyeh…) and all Tehran landmarks are allowed and wanted.
+- One full-frame image per shot (no collages). Phone messages, titles and captions are added by Claude in the edit.
 
 ## Style block (paste at the start of EVERY image prompt)
 ```
@@ -21,7 +21,7 @@ High-end cinematic 2D animation still, professional hand-drawn look, clean confi
 
 ## Tehran block (add to EVERY outdoor or window shot)
 ```
-unmistakable contemporary Tehran atmosphere: dense mid-rise apartment blocks with beige brick and stone facades, small balconies with AC units, satellite dishes and laundry, narrow alleys with water channels (jube) under tall plane trees, tangled power lines, yellow and green taxis, motorbikes weaving through traffic, small corner shops and a sangak bakery with glowing oven, snow-capped Alborz mountains behind a light smog haze, pigeons on rooftops, no readable signs, no landmarks
+unmistakable contemporary Tehran atmosphere: dense mid-rise apartment blocks with beige brick and stone facades, small balconies with AC units, satellite dishes and laundry, narrow alleys with water channels (jube) under tall plane trees, tangled power lines, yellow and green taxis, motorbikes weaving through traffic, small corner shops and a sangak bakery with glowing oven, snow-capped Alborz mountains behind a light smog haze, pigeons on rooftops, Milad Tower on the skyline, real Tehran street and metro signs in Persian
 ```
 Indoor Tehran details: Persian carpets, tea in small glasses on saucers, samovar, sugar cubes, wooden window frames,
 pistachio/gaz on the table, geraniums on the windowsill, sounds of traffic and street sellers outside.
