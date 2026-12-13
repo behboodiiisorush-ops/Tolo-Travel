@@ -63,12 +63,9 @@ shot(A, x=(.46, .46), y=(.5, .42), z=(1.0, 1.15), par=10, fx=['rain', 'flicker']
 say('g01', pre=0.25, post=0.3)
 sfx('hit', at('g01', 12), 0.7)
 HOOK_END = T
-# 2 title
-shot(U + '09.png', x=(.18, .55), z=(1.0, 1.05), par=18, fx=['leaves'])
-TITLE = (T, T + 4.2)
-badge('07:30')
-say('g02', pre=0.3, post=0.2)
+TITLE = (-9, -9)
 # 3 alarm
+badge('07:30')
 shot(U + '01.png', x=(.22, .42), z=(1.0, 1.08), fx=['dust'])
 sfx('alarm', T, 0.45, 4.0, 0.8)
 say('g03', pre=0.4, post=0.2)
@@ -80,13 +77,11 @@ shot(U + '02.png', x=(.5, .58), z=(1.0, 1.1), fx=['dust'], at=tc)
 sfx('message', tc + 0.1, 0.8)
 # 5 phone screen
 shot(U + '03.png', x=(.58, .62), y=(.5, .45), z=(1.0, 1.12), par=8, fx=['dust'])
-say('g05', pre=0.15, post=0.25)
+say('g05', pre=0.15, post=0.15)
 # 6 kitchen
 badge('07:45')
 shot(U + '05.png', x=(.24, .7), z=(1.0, 1.04), fx=['dust'])
 say('g06', pre=0.15, post=0.1)
-shot(U + '06.png', x=(.3, .3), y=(.5, .45), z=(1.04, 1.12), fx=['dust'])
-say('g07', pre=0.1, post=0.1)
 shot(U + '07.png', x=(.68, .45), z=(1.04, 1.0), fx=['dust'])
 say('g08', pre=0.1, post=0.2)
 # 7 street + metro
@@ -101,18 +96,18 @@ shot(OF, x=(.55, .45), z=(1.0, 1.04), fx=['dust'])
 say('g11', pre=0.15, post=0.15)
 shot(OF, x=(.3, .3), y=(.5, .45), z=(1.08, 1.16), fx=['dust'], at=at('g11', 6))
 shot(OF, x=(.84, .84), y=(.5, .45), z=(1.05, 1.12), fx=['dust'])
-say('g12', pre=0.05, post=0.2)
+say('g12', pre=0.05, post=0.2, upto=8)
 # 9 cafe
 badge('17:40')
 shot(CF, x=(.4, .55), z=(1.0, 1.05), fx=['dust'])
 say('g13', pre=0.15, post=0.15)
 shot(CF, x=(.64, .64), y=(.45, .42), z=(1.12, 1.22), par=8, at=at('g13', 12))
 shot(CF, x=(.2, .2), y=(.45, .4), z=(1.1, 1.22), par=8)
-say('g14', pre=0.1, post=0.3)
+say('g14', pre=0.1, post=0.15)
 # 10 sunset
 badge('19:10')
 shot(U + '10.png', x=(.3, .6), z=(1.0, 1.06), par=18, fx=['leaves'])
-say('g15', pre=0.2, post=0.3)
+say('g15', pre=0.15, post=0.15)
 # 11 the call
 badge('23:00')
 shot(C, x=(.48, .48), y=(.5, .45), z=(1.0, 1.1), fx=['flicker', 'ring'])
@@ -127,15 +122,17 @@ shot(A, x=(.46, .46), y=(.42, .38), z=(1.3, 1.45), par=8, fx=['rain', 'flicker']
 say('g19', pre=0.1, post=0.2)
 shot(C, x=(.47, .47), y=(.38, .36), z=(1.55, 1.7), par=6, fx=['flicker'])
 sfx('hit', T + 0.05, 0.9)
-say('g20', pre=0.15, post=0.4)
+say('g20', pre=0.15, post=0.3)
 # 12 the question (user's three options)
 shot(C, x=(.47, .47), y=(.45, .45), z=(1.1, 1.15), par=4, fx=['dim'])
-q0 = say('g21', pre=0.2, post=0.6)
+q0 = say('g21', pre=0.2, post=0.3)
 CARDS.append(dict(t0=at('g21', 3), t1=T + 0.3, q='نازنین چیکار کنه؟',
                   o=['بیخیال بشه: «برام مهم نیست!»', 'بره پیش آرمان ببینه داستان چیه', 'کلاً آرمانو بلاک کنه'],
                   ot=[at('g21', 6), at('g21', 16), at('g21', 24)]))
-END = (T, T + 3.0)
-gap(3.0)
+TARGET = 180.0
+END = (T, TARGET)
+assert TARGET - T >= 1.5, T
+T = TARGET
 DUR = T
 def st(name):
     return [x for x in SAYS if x['name'] == name][-1]['t']
@@ -147,7 +144,7 @@ MG = [
     ('notif', tc + 0.55, tc + 3.2, dict(i=1, title='سارا', body='باز دیر نکنیا!')),
     ('stamp', at('g05', 3), at('g05', 8), dict(text='مهلت: امروز!', x=540, y=640, ang=-12, col=(225, 40, 40))),
     ('stamp', at('g05', 14), at('g05', 17), dict(text='جلسه داریم!', x=540, y=640, ang=9, col=(255, 170, 0))),
-    ('tag', at('g06', 4), st('g07') - 0.1, dict(text='مامان مهناز', sub='۵۰ ساله', x=540, y=560, col=(120, 200, 255))),
+    ('tag', at('g06', 4), st('g08') - 0.1, dict(text='مامان مهناز', sub='۵۰ ساله', x=540, y=560, col=(120, 200, 255))),
     ('burst', at('g09', 6), at('g09', 6) + 1.0, dict(text='بوق!', x=300, y=560, ang=-10)),
     ('route', at('g09', 10) - 0.3, st('g10') - 0.1, {}),
     ('metro', st('g10') + 0.2, st('g11') - 0.2, dict(t_next=at('g10', 12))),
@@ -505,7 +502,8 @@ def overlay(t):
     dr = ImageDraw.Draw(lay)
     if t < HOOK_END + 0.2:
         a = min(1, t / 0.5, (HOOK_END + 0.2 - t) / 0.3)
-        ctext(dr, 'تهران؛ ساعت ۲۵', 92, W / 2, 260, (255, 255, 255), a)
+        ctext(dr, 'تهران؛ ساعت ۲۵', 92, W / 2, 300, (255, 255, 255), a)
+        ctext(dr, 'قسمت ۱ — ساعت ۷:۳۰', 54, W / 2, 400, (255, 214, 0), a)
     if TITLE[0] <= t < TITLE[1]:
         a = min(1, (t - TITLE[0]) / 0.4, (TITLE[1] - t) / 0.4)
         rrect(dr, (90, 760, W - 90, 1110), 40, (10, 10, 20, int(170 * a)))
