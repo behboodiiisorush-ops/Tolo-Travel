@@ -19,6 +19,13 @@ from the prompts here. Voices are made by the user in ElevenLabs. Claude edits t
 High-end cinematic 2D animation still, professional hand-drawn look, clean confident ink linework, painterly cel shading, detailed painted background, natural human proportions, expressive realistic faces, warm cinematic lighting, film composition, 16:9, no text, no watermark, no logo
 ```
 
+## Tehran block (add to EVERY outdoor or window shot)
+```
+unmistakable contemporary Tehran atmosphere: dense mid-rise apartment blocks with beige brick and stone facades, small balconies with AC units, satellite dishes and laundry, narrow alleys with water channels (jube) under tall plane trees, tangled power lines, yellow and green taxis, motorbikes weaving through traffic, small corner shops and a sangak bakery with glowing oven, snow-capped Alborz mountains behind a light smog haze, pigeons on rooftops, no readable signs, no landmarks
+```
+Indoor Tehran details: Persian carpets, tea in small glasses on saucers, samovar, sugar cubes, wooden window frames,
+pistachio/gaz on the table, geraniums on the windowsill, sounds of traffic and street sellers outside.
+
 ## Characters (fixed: never change these)
 | Name | Age | Face and hair (always the same) | Main outfit |
 |---|---|---|---|
