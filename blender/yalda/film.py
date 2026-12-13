@@ -709,7 +709,8 @@ R["kitchen_light"].data.energy = 0
 R["kitchen_light"].data.keyframe_insert("energy", frame=1)
 R["kitchen_light"].data.energy = 80
 R["kitchen_light"].data.keyframe_insert("energy", frame=fr(C.MORNING))
-for o, show in ((R["view_night"], (0, C.WHITE[0] + 0.5)), (R["view_morning"], (C.WHITE[0] + 0.5, END + 1))):
+for o, show in ((R["view_night"], (0, C.WHITE[0] + 0.5)), (R["view_morning"], (C.WHITE[0] + 0.5, END + 1)),
+                (R["white"], (C.WHITE[0], C.MORNING))):      # the white wall only while it glows (else it is a black sheet)
     o.hide_render = True
     o.keyframe_insert("hide_render", frame=1)
     o.hide_render = False
@@ -789,6 +790,7 @@ for f in FR:
 for o in MESHES:
     o.hide_viewport = not o["vis"]
 
+sc.render.resolution_x, sc.render.resolution_y = 540, 960
 # ------------------------------------------------------------------ the phone screen in the picture (for post: the UI is drawn on it)
 from bpy_extras.object_utils import world_to_camera_view   # noqa: E402
 import json   # noqa: E402
@@ -823,7 +825,6 @@ sc.cycles.max_bounces = 4
 sc.render.use_persistent_data = True
 sc.view_settings.view_transform = "AgX"
 sc.view_settings.look = "AgX - Medium High Contrast"
-sc.render.resolution_x, sc.render.resolution_y = 540, 960
 if "--still" in args:
     os.makedirs(os.path.join(HERE, "test"), exist_ok=True)
     for tt in [float(v) for v in args[args.index("--still") + 1].split(",")]:

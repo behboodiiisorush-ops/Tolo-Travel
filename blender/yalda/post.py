@@ -416,7 +416,7 @@ def mg_white(img, t):
 
 
 def mg_time(img, t):
-    a, b = 90.6, 94.0
+    a, b = 90.2, 92.0
     if not (a <= t <= b):
         return img
     u = seg(t, a, a + 0.6) * (1 - seg(t, b - 0.5, b))
