@@ -61,3 +61,11 @@ Amir is a coworker, quietly fond of Nazanin. Arman is Nazanin's former love; he 
 | Sara, Amir, Arman, Mahnaz sheets | — |
 | E1, E2 environment sheets | — |
 | Ep1 script + shot list | done: `ep01/EP01.md` (34 shots), waiting for images and voices |
+
+## سبک Short روایی (از قسمت ۱ نسخه‌ی عمودی، به درخواست کاربر)
+- عمودی 1080x1920، حدود ۳ دقیقه، مثل مرجع https://youtube.com/shorts/gWA5NZzwy5Q
+- **راوی پرانرژی**: ElevenLabs «Irani - Farsi & Tehrani» `zfBanOXcD2coG8ktbXsn` (eleven_v4، تگ‌های [excited] و …)، بین جمله‌های راوی دیالوگ کوتاه شخصیت‌ها.
+- قلاب (hook) در ۳ ثانیه‌ی اول، زیرنویس کلمه‌به‌کلمه با هایلایت زرد، نشان ساعت بالا-راست که در طول روز جلو می‌رود.
+- **موشن‌گرافیک روی عکس‌ها** (کاربر خواست): آلارم، نوتیفیکیشن پیام، مهر «مهلت: امروز!»، برچسب اسم شخصیت‌ها، نقشه‌ی مسیر، خط مترو، «بوق!/ویژ!»، اسم آرمان با گلیچ، صفحه‌ی تماس ناشناس.
+- **پایان تعاملی: حداقل دو سوال، هر کدام با گزینه‌ی ۱ و ۲**، و «جوابتونو کامنت کنید» (این سریال تعاملی است؛ جایگزین قانون «یک سوال» CLAUDE.md).
+- رندر: `ep01/render_short.py`.
