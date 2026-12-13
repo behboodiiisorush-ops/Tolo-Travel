@@ -60,4 +60,4 @@ Amir is a coworker, quietly fond of Nazanin. Arman is Nazanin's former love; he 
 | Nazanin turnaround / expressions / poses | prompts ready, waiting for the user's images |
 | Sara, Amir, Arman, Mahnaz sheets | — |
 | E1, E2 environment sheets | — |
-| Ep1 script + shot list | — |
+| Ep1 script + shot list | done: `ep01/EP01.md` (34 shots), waiting for images and voices |

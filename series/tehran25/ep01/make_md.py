@@ -1,0 +1,131 @@
+"""Builds EP01.md (shot list with full image prompts + voice lines) from the shot table below."""
+STYLE = ("High-end cinematic 2D animation still, professional hand-drawn look, clean confident ink linework, "
+         "painterly cel shading, detailed painted background, natural human proportions, expressive realistic faces, "
+         "warm cinematic lighting, film composition, 16:9, no text, no watermark, no logo")
+TEHRAN = ("unmistakable contemporary Tehran atmosphere: dense mid-rise apartment blocks with beige brick and stone facades, "
+          "small balconies with AC units, satellite dishes and laundry, narrow alleys with water channels (jube) under tall "
+          "plane trees, tangled power lines, yellow and green taxis, motorbikes, small corner shops, snow-capped Alborz "
+          "mountains behind a light smog haze, pigeons on rooftops, no readable signs, no landmarks")
+C = {
+ 'N': "NAZANIN (Iranian woman, 25, oval face, dark brown almond eyes, thick softly arched eyebrows, small straight nose, full lips, small beauty mark under her left eye, dark brown shoulder-length wavy hair with a middle part, no headscarf)",
+ 'Nday': "wearing a cream knit sweater, long camel trench coat, dark navy jeans, white sneakers, tan leather crossbody bag, thin gold watch",
+ 'Npj': "wearing soft grey pajamas, hair messy from sleep",
+ 'Nhome': "wearing a cream knit sweater and dark navy jeans",
+ 'M': "MAHNAZ (Iranian mother, 50, warm round face, gentle brown eyes, greying dark hair in a low bun, laugh lines, slightly plump, soft dusty-rose floral house dress, beige cardigan, reading glasses on a chain, no headscarf)",
+ 'S': "SARA (Iranian woman, 26, round face, big lively hazel eyes, voluminous curly black shoulder-length hair, wide smile, mustard oversized blazer, black turtleneck, silver hoop earrings, no headscarf)",
+ 'A': "AMIR (Iranian man, 28, rectangular face, calm dark eyes, short neat black hair, short trimmed black beard, tall, light grey shirt with rolled-up sleeves)",
+ 'R': "ARMAN (Iranian man, 27, sharp cheekbones, intense dark eyes, messy dark hair over his forehead, light stubble, thin scar through his right eyebrow, black hooded jacket)",
+}
+# no, seq, place, chars, camera, light, motion, secs, scene description (English, {N} etc. expand), tehran?, lines [(speaker, text)]
+SHOTS = [
+ (1,1,"Tehran rooftops, dawn","—","extreme wide, high angle","cold blue dawn turning gold","slow push-in","6",
+  "Tehran at dawn seen over rooftops, first golden sunlight on the snowy Alborz peaks, a few lit windows, pigeons taking off",True,[]),
+ (2,1,"E1 bedroom","—","insert close-up on nightstand","dim, phone screen glow","static, slight zoom","4",
+  "a smartphone ringing with a bright glowing screen on a wooden nightstand next to a glass of water and a hair clip, dark bedroom, morning light through a white sheer curtain",False,[]),
+ (3,1,"E1 bedroom","N","medium, eye level","soft morning window light","slow push-in","6",
+  "{N} {Npj}, waking up in bed under a grey-blue duvet, squinting at her phone in panic, fairy lights on the wall, plants and a desk with a laptop",False,
+  [("NAZANIN","[groggy] هوم… [gasps] وای! هفت و نیم شد؟!")]),
+ (4,1,"E1 bedroom","N","close-up over the shoulder on the phone","phone glow on her face","slow zoom to her face","8",
+  "{N} {Npj}, sitting on the edge of her bed reading a message on her phone, her face falls with worry, the phone screen is blank light (text will be added in edit)",False,
+  [("NAZANIN","[reading, shocked] سی درصد؟ [sighs] آخه از کجا بیارم…")]),
+ (5,2,"E2 kitchen","M","wide","warm golden morning light, steam","slow pan right","8",
+  "{M} pouring tea from a samovar into small tea glasses in a narrow cream-coloured kitchen, bread and cheese on a small table with two chairs, geranium on the windowsill, apartment blocks outside the window",True,
+  [("MAHNAZ","[calling out, warm] نازنین جان! بیا یه لقمه بخور، باز دیرت شد مادر!")]),
+ (6,2,"E2 kitchen","N, M","medium","warm morning light","slight pan","6",
+  "{N} {Nday}, rushing into the kitchen while putting on her trench coat, grabbing a piece of bread, {M} watching her with a tea glass in hand",False,
+  [("NAZANIN","[rushed] مامان وقت ندارم، امروز جلسه دارم!")]),
+ (7,2,"E2 kitchen","N, M","two-shot at the table, eye level","warm morning light","slow push-in","10",
+  "{N} {Nday} sitting for a moment at the small kitchen table, looking at her phone with a worried face, {M} sitting across from her noticing, tea glasses and sugar cubes on the table",False,
+  [("MAHNAZ","[suspicious, gentle] چی شده؟ باز صاحبخونه پیام داده؟"),
+   ("NAZANIN","[hesitant] نه… [sighs] یعنی آره. می‌خواد اجاره رو ببره بالا.")]),
+ (8,2,"E2 kitchen","M","close-up","soft warm light","very slow push-in","8",
+  "close-up of {M}, smiling gently and reassuringly, reaching across the table",False,
+  [("MAHNAZ","[warm, reassuring] غصه نخور عزیزم. خدا بزرگه، یه کاریش می‌کنیم.")]),
+ (9,2,"E2 kitchen","N, M","medium close-up","warm light","static","6",
+  "{N} {Nday}, standing up and kissing her mother {M} on the cheek, forcing a brave smile",False,
+  [("NAZANIN","[soft, forced smile] تو فقط نگران نباش، باشه؟ [rushed] رفتم!")]),
+ (10,3,"E3 alley","N","wide, low angle","bright morning sun through leaves","slow tracking","8",
+  "{N} {Nday}, walking fast out of the metal door of her apartment building into a narrow alley with a water channel and tall plane trees, a sangak bakery with a glowing oven and people waiting, a man on a motorbike passing",True,[]),
+ (11,3,"E3 main street","—","extreme wide","hazy morning sun","slow pan","6",
+  "a jammed main street in Tehran at rush hour, rows of yellow and green taxis and cars, motorbikes weaving between them, honking, plane trees, the Alborz mountains in the haze",True,[]),
+ (12,3,"E3 shared taxi","N","medium inside the car","warm sun through the windows","slight handheld shake","10",
+  "{N} {Nday}, squeezed into the back seat of a crowded shared taxi between two passengers, recording a voice message on her phone, traffic visible through the window",True,
+  [("NAZANIN","[whispering fast, into her phone] سارا! تو ترافیکم، به رئیس بگو پنج دقیقه دیر میام، قربونت!")]),
+ (13,3,"E4 metro","N","medium","cool fluorescent light","slow push-in","8",
+  "{N} {Nday}, standing in a crowded metro carriage holding a steel pole, people looking at their phones, she stares at her reflection in the dark window, thoughtful",False,[]),
+ (14,4,"E5 office","—","wide","bright daylight from big windows","slow pan","6",
+  "an open-plan advertising agency office with big windows over the Tehran skyline, monstera plants, mood boards with abstract colourful designs, people working",True,[]),
+ (15,4,"E5 office","N, S","medium two-shot","bright daylight","slight push","8",
+  "{S} rushing toward {N} {Nday} with a paper coffee cup in her hand, dramatic worried expression, office behind them",False,
+  [("SARA","[dramatic, fast] دختر کجایی تو؟! رئیس سه بار سراغتو گرفت!")]),
+ (16,4,"E5 office","N, A","medium","daylight","static","8",
+  "{A} at his desk looking up with a calm quiet smile, handing a blue folder to {N} {Nday}, who looks relieved",False,
+  [("AMIR","[calm] نگران نباش. فایلای ارائه رو آماده کردم."),
+   ("NAZANIN","[relieved, grateful] امیر… تو فرشته‌ای!")]),
+ (17,4,"E5 meeting room","N","medium wide","daylight","slow push-in","8",
+  "{N} {Nhome} confidently presenting colourful design boards to colleagues in a glass meeting room, city view behind",False,[]),
+ (18,4,"E5 office","S, N, A","medium, foreground and background","daylight","rack focus feel (slow zoom to background)","8",
+  "{S} leaning to whisper to {N} {Nhome} with a teasing grin, in the background {A} glances at Nazanin from his desk and quickly looks away",False,
+  [("SARA","[whispers, teasing] این امیر بیچاره هنوز روت کراش داره ها…"),
+   ("NAZANIN","[embarrassed, laughing] سارا! [laughs]")]),
+ (19,5,"E6 café","—","wide exterior","grey afternoon, first rain","slow push-in","5",
+  "a small cosy café seen from the street, warm Edison bulbs glowing through a big rain-streaked window, first rain on the sidewalk",True,[]),
+ (20,5,"E6 café","N, S","two-shot at the table","warm café light, rainy window","slow push-in","10",
+  "{N} {Nday} and {S} sitting at a wooden café table with tea and a slice of cake, Sara looks hesitant and serious, rain on the window behind them",False,
+  [("SARA","[hesitant] راستی… [pause] یه چیزی شنیدم. ولی قول بده عصبانی نشی.")]),
+ (21,5,"E6 café","S","close-up","warm light","static","6",
+  "close-up of {S}, looking down at her cup, uneasy",False,
+  [("SARA","[quietly] آرمان برگشته. [pause] یکی از بچه‌ها دیروز دیدتش.")]),
+ (22,5,"E6 café","N","close-up","warm light, cold rain light from the side","slow zoom to her eyes","6",
+  "close-up of {N}, frozen, her tea glass stopped halfway to her lips, eyes wide",False,
+  [("NAZANIN","[stunned, whispering] آرمان؟… [pause] بعد از سه سال؟")]),
+ (23,5,"flashback, night street","R","wide","desaturated blue, rain","slow push-in, flashback look","8",
+  "flashback memory: {R} walking away alone into a rainy night street three years ago, seen from behind, wet asphalt, neon reflections without readable text",True,
+  [("NAZANIN","[bitter] همون آرمانی که بدون یه کلمه گذاشت و رفت؟")]),
+ (24,5,"E6 café","N, S","medium two-shot","warm light","static","8",
+  "{S} holding {N}'s hand across the café table, Nazanin looks hurt and angry, rain outside",False,
+  [("SARA","[gently] شاید دلیلی داشته…"),
+   ("NAZANIN","[firm, hurt] هیچ دلیلی سه سال سکوت رو توجیه نمی‌کنه.")]),
+ (25,6,"E7 night street","N","wide","night, rain, neon and car lights","slow tracking","8",
+  "{N} {Nday}, walking home alone under a dark umbrella on a rainy Tehran night street, wet asphalt reflecting coloured lights without readable text, taxis passing",True,[]),
+ (26,6,"E1 bedroom","N","medium","night, fairy lights, city glow","very slow push-in","6",
+  "{N} {Nhome} sitting on her bed at night, tired, staring at nothing, rain on the window, city lights outside",True,[]),
+ (27,6,"E1 bedroom","—","insert close-up","phone glow in the dark","static with vibration shake","5",
+  "a smartphone vibrating and glowing on the bed sheets in a dark room, incoming call with a blank bright screen",False,[]),
+ (28,6,"E1 bedroom","N","medium close-up","phone glow on her face","slow push-in","6",
+  "{N} {Nhome} answering the phone and holding it to her ear, cautious",False,
+  [("NAZANIN","[cautious] الو؟")]),
+ (29,6,"E7 street under a streetlamp","R","medium","night, single streetlamp, rain","slow push-in","8",
+  "{R} standing alone under a streetlamp in the rain on an empty Tehran alley at night, phone to his ear, hood down, wet hair",True,
+  [("ARMAN","[low, emotional] نازنین… [pause] منم. آرمان.")]),
+ (30,6,"E1 bedroom","N","full body","night, phone glow","static","6",
+  "{N} {Nhome} standing frozen in the middle of her dark bedroom holding the phone to her ear in shock",False,
+  [("NAZANIN","[shaking, angry] تو؟… [pause] چطور جرأت می‌کنی به من زنگ بزنی؟")]),
+ (31,6,"E7 street","R","close-up","streetlamp, rain","very slow push-in","10",
+  "close-up of {R} in the rain, eyes full of regret, rain drops on his face",False,
+  [("ARMAN","[pleading] می‌دونم حق داری. [pause] ولی باید بدونی… من برگشتم تهران. [serious] و اون شب، سه سال پیش… من خودم نرفتم.")]),
+ (32,6,"E1 bedroom","N","extreme close-up on her eyes","phone glow","static","6",
+  "extreme close-up of {N}'s eyes filling with tears, the small beauty mark under her left eye visible",False,
+  [("NAZANIN","[whispers] یعنی چی…؟")]),
+ (33,6,"E7 street","R","close-up, low angle","streetlamp, rain","slow push-in","10",
+  "{R} looking straight ahead, grim and determined, rain falling, dark alley behind",False,
+  [("ARMAN","[slowly, dark] یه نفر مجبورم کرد برم. [pause] و اون آدم… [whispers] خیلی بهت نزدیکه.")]),
+ (34,6,"E1 bedroom","N","close-up","phone glow fading to black","slow push-in, cut to black","6",
+  "close-up of {N}, shocked, the phone still at her ear, lightning flash through the window",False,[]),
+]
+
+def exp(s): return s.format(**C)
+out = ["# «تهران؛ ساعت ۲۵» — قسمت اول: «ساعت ۷:۳۰»\n",
+       "Made by `make_md.py`. Every prompt below is complete: copy it as it is into the image tool, one image per shot.",
+       "Use Nazanin's turnaround sheet (and each character's sheet) as the reference image every time.",
+       "Text on phones (time, landlord message, caller) is added in the edit, not in the image.\n",
+       "Landlord message (shown on screen in shot 4): «سلام خانم. از اول ماه اجاره سی درصد میره بالا. تا آخر هفته خبر بدید.»\n"]
+for no,seq,place,ch,cam,light,mot,sec,desc,teh,lines in SHOTS:
+    out.append(f"## نمای {no} · سکانس {seq} · {place}")
+    out.append(f"- Characters: {ch} · Camera: {cam} · Light: {light} · Motion: {mot} · ~{sec}s\n")
+    out.append("```\n" + STYLE + ". " + exp(desc) + (". " + TEHRAN if teh else "") + "\n```")
+    for sp,t in lines:
+        out.append(f"**{sp}**\n```\n{t}\n```")
+    out.append("")
+open(__file__.replace('make_md.py','EP01.md'),'w').write("\n".join(out))
+print(len(SHOTS), sum(int(s[7]) for s in SHOTS))
