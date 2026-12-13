@@ -68,7 +68,7 @@ TITLE = (-9, -9)
 badge('07:30')
 shot(U + '01.png', x=(.22, .42), z=(1.0, 1.08), fx=['dust'])
 sfx('alarm', T, 0.45, 4.0, 0.8)
-say('g03', pre=0.4, post=0.2)
+say('g03', pre=0.25, post=0.2)
 # 4 stretch -> phone buzz
 shot(U + '04.png', x=(.52, .55), y=(.5, .45), z=(1.04, 1.12), fx=['dust'])
 say('g04', pre=0.1, post=0.2)
@@ -113,7 +113,7 @@ badge('23:00')
 shot(C, x=(.48, .48), y=(.5, .45), z=(1.0, 1.1), fx=['flicker', 'ring'])
 RING = (T, T + 4.6)
 sfx('ring', T + 0.1, 0.55, 4.8, 0.5)
-say('g16', pre=0.3, post=0.2)
+say('g16', pre=0.2, post=0.2)
 shot(A, x=(.46, .46), y=(.5, .45), z=(1.0, 1.1), fx=['rain', 'flicker'])
 say('g17', pre=0.15, post=0.2)
 shot(C, x=(.47, .47), y=(.45, .42), z=(1.25, 1.35), par=8, fx=['flicker'])
@@ -122,14 +122,14 @@ shot(A, x=(.46, .46), y=(.42, .38), z=(1.3, 1.45), par=8, fx=['rain', 'flicker']
 say('g19', pre=0.1, post=0.2)
 shot(C, x=(.47, .47), y=(.38, .36), z=(1.55, 1.7), par=6, fx=['flicker'])
 sfx('hit', T + 0.05, 0.9)
-say('g20', pre=0.15, post=0.3)
+say('g20', pre=0.15, post=0.2)
 # 12 the question (user's three options)
 shot(C, x=(.47, .47), y=(.45, .45), z=(1.1, 1.15), par=4, fx=['dim'])
-q0 = say('g21', pre=0.2, post=0.3)
+q0 = say('g21', pre=0.2, post=0.2)
 CARDS.append(dict(t0=at('g21', 3), t1=T + 0.3, q='نازنین چیکار کنه؟',
                   o=['بیخیال بشه: «برام مهم نیست!»', 'بره پیش آرمان ببینه داستان چیه', 'کلاً آرمانو بلاک کنه'],
                   ot=[at('g21', 6), at('g21', 16), at('g21', 24)]))
-TARGET = 180.0
+TARGET = 179.0   # 2:59 — must stay under the Shorts limit
 END = (T, TARGET)
 assert TARGET - T >= 1.5, T
 T = TARGET
@@ -154,6 +154,23 @@ MG = [
     ('arman', st('g14') - 0.05, at('g14', 14) + 0.6, dict(t_years=at('g14', 3))),
     ('think', at('g15', 7), st('g15') + 7.0, {}),
     ('call', st('g16') - 0.1, at('g16', 9) + 0.6, dict(t_unknown=at('g16', 6))),
+    # --- extra infographics so every picture moves ---
+    ('bill', at('g01', 6), at('g01', 11), {}),
+    ('ringicon', at('g01', 12), st('g01') + NW['g01'][-1][2] + 0.3, {}),
+    ('meter', at('g04', 2), at('g04', 12), dict(label='شارژ صبحگاهی', a=0.05, b=1.0, col=(80, 220, 120), y=1100)),
+    ('meter', at('g05', 18), st('g06') - 0.1, dict(label='موجودی حساب', a=0.6, b=0.03, col=(235, 60, 60), y=1100)),
+    ('checklist', at('g08', 8), st('g09') - 0.1, dict(items=['چای داغ', 'نون و پنیر', 'بزن بیرون!'],
+                                                      ts=[at('g08', 9), at('g08', 13), at('g08', 18)])),
+    ('gauge', st('g09') + 0.1, at('g09', 10) - 0.35, dict(t_red=at('g09', 7))),
+    ('missed', at('g11', 14), st('g12') - 0.1, {}),
+    ('meter', at('g12', 4), st('g13') - 0.1, dict(label='آرامش امیر', a=0.2, b=1.0, col=(120, 230, 160), y=1100)),
+    ('weather', st('g13'), at('g13', 12), {}),
+    ('ecg', at('g13', 17), st('g14') + 0.4, dict(t_jump=at('g13', 18))),
+    ('days', at('g14', 15), st('g15') - 0.1, {}),
+    ('calltimer', st('g17'), st('g21') - 0.2, {}),
+    ('meter', at('g18', 1), st('g19') - 0.1, dict(label='عصبانیت', a=0.3, b=1.0, col=(235, 60, 60), y=1100)),
+    ('stamp', at('g19', 16), at('g19', 18) + 0.5, dict(text='دروغ!', x=540, y=1050, ang=-10, col=(225, 40, 40))),
+    ('burst', at('g20', 2), st('g21') - 0.2, dict(text='کی؟!', x=540, y=1050, ang=6)),
 ]
 for i, s in enumerate(SHOTS):
     s['d'] = (SHOTS[i + 1]['t'] if i + 1 < len(SHOTS) else DUR) - s['t']
@@ -478,6 +495,8 @@ def mg_draw(lay, dr, t):
                 yy = 520 + k * 150 - (t - tk) * 12
                 xx = [380, 640, 820][k]
                 ctext(dr, q, [70, 58, 130][k], xx, yy, (255, 255, 255), b, 7)
+        elif kind not in ('tag', 'alarm', 'notif', 'stamp', 'burst', 'route', 'metro', 'arman', 'think', 'call'):
+            mg_extra(lay, dr, kind, t, t0, t1, p, lt, a, sc)
         elif kind == 'call':
             cx, cy = 540, 640
             def d(g, w, h):
@@ -514,6 +533,126 @@ def logo_draw(lay, t):
     sc = 1 + 0.05 * math.sin(t * 2.4 + 1.2)
     a = min(1, t / 0.6, (DUR - t) / 0.6)
     paste(lay, _logo, 40 + 95, 40 + 95 + bob, sc, a, -ang)
+
+def mg_extra(lay, dr, kind, t, t0, t1, p, lt, a, sc):
+    Y, R, G, WH, K = (255, 214, 0), (235, 60, 60), (80, 220, 120), (255, 255, 255), (15, 15, 25)
+    if kind == 'bill':
+        def d(g, w, h):
+            rrect(g, (6, 6, w - 6, h - 6), 26, (250, 246, 235, 245), (40, 40, 50, 255), 4)
+            for k in range(0, w, 34):
+                g.polygon([(k, h - 6), (k + 17, h - 24), (k + 34, h - 6)], fill=(0, 0, 0, 0))
+            ctext(g, 'قبض اجاره', 46, w / 2, 52, (40, 40, 50), 1, 0)
+            g.line((40, 92, w - 40, 92), fill=(180, 170, 150, 255), width=3)
+            ctext(g, '؟؟؟ تومن', 70, w / 2, 150, (30, 30, 40), 1, 0)
+            ctext(g, 'سررسید: امروز!', 44, w / 2, 232, (210, 30, 30), 1, 0)
+        sh = 5 * math.sin(lt * 40) if lt > 0.4 else 0
+        paste(lay, sprite('bill', 460, 290, d), 540 + sh, 1050, sc, a, 4 * math.sin(lt * 3))
+    elif kind == 'ringicon':
+        cx, cy = 540, 1060
+        for k in range(3):
+            ph = (lt * 1.5 + k / 3) % 1
+            r = 80 + ph * 110
+            dr.arc((cx - r, cy - r, cx + r, cy + r), 300, 60, fill=(*R, int(230 * (1 - ph) * a)), width=7)
+            dr.arc((cx - r, cy - r, cx + r, cy + r), 120, 240, fill=(*R, int(230 * (1 - ph) * a)), width=7)
+        j = 6 * math.sin(lt * 60)
+        dr.rounded_rectangle((cx - 45 + j, cy - 80, cx + 45 + j, cy + 80), 18, fill=(*K, int(240 * a)), outline=(*WH, int(255 * a)), width=5)
+        dr.rounded_rectangle((cx - 33 + j, cy - 62, cx + 33 + j, cy + 52), 8, fill=(*R, int(255 * a)))
+        ctext(dr, '؟', 64, cx + j, cy - 6, WH, a, 0)
+    elif kind == 'meter':
+        y = p['y']; x0, x1 = 130, W - 130
+        f = p['a'] + (p['b'] - p['a']) * ease(min(1, max(0, lt - 0.2) / 1.6))
+        if p['b'] > p['a'] and f > 0.97: f = min(1.0, f + 0.02 * math.sin(lt * 20))
+        rrect(dr, (x0 - 30, y - 105, x1 + 30, y + 60), 30, (*K, int(205 * a)))
+        ctext(dr, p['label'], 44, (x0 + x1) / 2 + 60, y - 62, WH, a, 0)
+        ctext(dr, (str(int(round(f * 100))) + '٪').translate(FA), 48, x0 + 70, y - 62, p['col'], a, 0)
+        rrect(dr, (x0, y - 22, x1, y + 28), 25, (60, 60, 75, int(255 * a)))
+        if f > 0.02:
+            rrect(dr, (x0, y - 22, x0 + (x1 - x0) * f, y + 28), 25, (*p['col'], int(255 * a)))
+        blink = p['b'] < p['a'] and f < 0.1 and (t * 3) % 1 < 0.5
+        if blink: dr.rounded_rectangle((x0 - 6, y - 28, x1 + 6, y + 34), 28, outline=(*R, int(255 * a)), width=5)
+    elif kind == 'checklist':
+        x0, x1, y0 = 200, W - 200, 930
+        n = len(p['items'])
+        rrect(dr, (x0, y0, x1, y0 + 70 + n * 95), 30, (250, 246, 235, int(240 * a)), (40, 40, 50, int(255 * a)), 4)
+        ctext(dr, 'صبحونه‌ی سریع', 42, W / 2, y0 + 40, (40, 40, 50), a, 0)
+        for i, (it, ti) in enumerate(zip(p['items'], p['ts'])):
+            yy = y0 + 115 + i * 95
+            bx = x1 - 90
+            dr.rounded_rectangle((bx - 26, yy - 26, bx + 26, yy + 26), 8, outline=(40, 40, 50, int(255 * a)), width=5)
+            if t >= ti:
+                b = min(1, (t - ti) / 0.25)
+                pts = [(bx - 16, yy), (bx - 4, yy + 14), (bx + 20, yy - 18)]
+                q = pts[:2] if b < 0.5 else pts
+                dr.line(q, fill=(30, 170, 70, int(255 * a)), width=9, joint='curve')
+            ctext(dr, it, 46, (x0 + bx - 40) / 2, yy, (40, 40, 50) if t < ti else (30, 140, 60), a, 0)
+    elif kind == 'gauge':
+        cx, cy, r = 540, 1170, 190
+        rrect(dr, (cx - 260, cy - 250, cx + 260, cy + 70), 34, (*K, int(205 * a)))
+        segs = [(G, 180, 240), (Y, 240, 300), (R, 300, 360)]
+        for col, s0, s1 in segs:
+            dr.arc((cx - r, cy - r, cx + r, cy + r), s0, s1, fill=(*col, int(255 * a)), width=34)
+        v = ease(min(1, lt / 1.2)) * 0.45
+        if t >= p['t_red']: v = 0.45 + 0.5 * ease(min(1, (t - p['t_red']) / 0.6))
+        v += 0.02 * math.sin(lt * 25)
+        an = math.radians(180 + 180 * min(v, 1))
+        dr.line((cx, cy, cx + (r - 30) * math.cos(an), cy + (r - 30) * math.sin(an)), fill=(*WH, int(255 * a)), width=10)
+        dr.ellipse((cx - 18, cy - 18, cx + 18, cy + 18), fill=(*WH, int(255 * a)))
+        ctext(dr, 'ترافیک: ' + ('سنگین!' if t >= p['t_red'] else 'شلوغ'), 46, cx, cy + 35, R if t >= p['t_red'] else Y, a, 0)
+    elif kind == 'missed':
+        n = min(3, 1 + int(lt / 0.45))
+        rrect(dr, (170, 960, W - 170, 1150), 34, (*K, int(215 * a)), (*R, int(255 * a)), 4)
+        dr.ellipse((W - 300, 995, W - 190, 1105), fill=(*R, int(255 * a)))
+        dr.arc((W - 280, 1015, W - 210, 1085), 200 + 135, 340 + 135, fill=(*WH, int(255 * a)), width=12)
+        ctext(dr, str(n).translate(FA) + ' تماس از دست رفته', 48, 470, 1025, WH, a, 0)
+        ctext(dr, 'رئیس', 40, 470, 1095, (*R,), a, 0)
+    elif kind == 'weather':
+        x0, y0 = 200, 330
+        rrect(dr, (x0, y0, W - 200, y0 + 150), 75, (*K, int(200 * a)))
+        cx, cy = x0 + 110, y0 + 70
+        for ox, oy, rr in ((-30, 8, 34), (8, -10, 44), (44, 8, 32)):
+            dr.ellipse((cx + ox - rr, cy + oy - rr, cx + ox + rr, cy + oy + rr), fill=(220, 225, 235, int(255 * a)))
+        for k in range(5):
+            yy = cy + 40 + ((lt * 120 + k * 23) % 50)
+            xx = cx - 45 + k * 22
+            dr.line((xx, yy, xx - 5, yy + 16), fill=(120, 180, 255, int(255 * a)), width=5)
+        ctext(dr, 'عصر • بارون نم‌نم • ۱۲°', 46, (x0 + 220 + W - 200) / 2, y0 + 75, WH, a, 0)
+    elif kind == 'ecg':
+        x0, x1, y = 140, W - 140, 1080
+        rrect(dr, (x0 - 30, y - 120, x1 + 30, y + 110), 30, (*K, int(210 * a)))
+        fast = t >= p['t_jump']
+        bpm = 72 if not fast else min(150, 72 + int((t - p['t_jump']) * 160))
+        per = 1.0 if not fast else 0.42
+        pts = []
+        for i in range(0, x1 - x0, 6):
+            xx = x0 + i
+            ph = ((i / 220.0) - lt / per) % 1
+            yy = y - 10
+            if 0.45 < ph < 0.5: yy -= 90 * math.sin((ph - 0.45) / 0.05 * math.pi)
+            elif 0.5 < ph < 0.55: yy += 40 * math.sin((ph - 0.5) / 0.05 * math.pi)
+            pts.append((xx, yy))
+        dr.line(pts, fill=(*R, int(255 * a)), width=6)
+        hb = 1 + 0.25 * max(0, math.sin(lt / per * 6.283))
+        hx, hy, hr = x0 + 40, y - 80, 16 * hb
+        dr.ellipse((hx - 2 * hr, hy - hr, hx, hy + hr), fill=(*R, int(255 * a)))
+        dr.ellipse((hx, hy - hr, hx + 2 * hr, hy + hr), fill=(*R, int(255 * a)))
+        dr.polygon([(hx - 2 * hr + 2, hy + 4), (hx + 2 * hr - 2, hy + 4), (hx, hy + 2.6 * hr)], fill=(*R, int(255 * a)))
+        ctext(dr, ('ضربان قلب: ' + str(bpm)).translate(FA), 42, W / 2 + 80, y - 80, WH, a, 0)
+    elif kind == 'days':
+        n = int(1095 * ease(min(1, lt / 1.6)))
+        rrect(dr, (170, 960, W - 170, 1170), 34, (*K, int(215 * a)), (*R, int(255 * a)), 4)
+        ctext(dr, str(n).translate(FA) + ' روز', 96, W / 2, 1040, Y, a, 0)
+        ctext(dr, 'بدون حتی یه پیام', 44, W / 2, 1125, WH, a, 0)
+    elif kind == 'calltimer':
+        el = int(lt)
+        rrect(dr, (200, 300, W - 200, 420), 60, (*K, int(215 * a)), (*G, int(255 * a)), 4)
+        dr.ellipse((W - 300, 320, W - 220, 400), fill=(*G, int(255 * a)))
+        ctext(dr, 'آ', 50, W - 260, 360, WH, a, 0)
+        ctext(dr, 'آرمان', 44, 650, 360, WH, a, 0)
+        ctext(dr, ('%02d:%02d' % (el // 60, el % 60)).translate(FA), 42, 480, 360, G, a, 0)
+        for k in range(7):
+            hgt = 8 + 26 * abs(math.sin(lt * 7 + k * 1.3)) * (0.5 + 0.5 * math.sin(lt * 2.1 + k))
+            xx = 260 + k * 18
+            dr.rounded_rectangle((xx, 360 - hgt, xx + 9, 360 + hgt), 4, fill=(*G, int(255 * a)))
 
 def overlay(t):
     lay = Image.new('RGBA', (W, H), (0, 0, 0, 0))
