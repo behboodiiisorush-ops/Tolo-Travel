@@ -25,7 +25,7 @@ COL = {"me": (255, 214, 90), "partner": (150, 200, 255), "mahsa": (255, 160, 200
        "arian": (255, 150, 110)}
 YEL, RED, GRN, WHT = (255, 214, 60), (235, 50, 55), (80, 220, 120), (255, 255, 255)
 # where the clues are in the 1080x1920 picture (set from the test stills)
-FACES = {"mahsa": (22.0, (480, 940), 260), "rezaei": (40.0, (540, 960), 260), "arian": (57.0, (500, 560), 260)}
+FACES = {"mahsa": (22.0, (480, 940), 260), "rezaei": (40.0, (540, 960), 260), "arian": (58.0, (546, 1020), 260)}
 SHOE_XY, SHOE_R = (540, 1030), 160
 PALM_XY, PALM_R = (540, 1300), 160
 POCKET_XY = (430, 1100)
@@ -400,7 +400,7 @@ def end_card(t):
 
 
 # ------------------------------------------------------------------ the timeline of graphics
-MAHSA_NOTES = [(23.0, "کتابخونه ← خوابگاه: ۴۰۰ متر", WHT), (23.9, "بارون از ساعت ۲۳:۵۵ شروع شد", WHT),
+MAHSA_NOTES = [(23.0, "کتابخونه تا خوابگاه: ۴۰۰ متر", WHT), (23.9, "بارون از ساعت ۲۳:۵۵ شروع شد", WHT),
                (24.8, "دویدن زیر بارون = خیسِ خیس", YEL)]
 RE_NOTES = [(48.4, "بازیِ امشب: ۲۳:۰۰ تا ۰۰:۵۰", WHT), (48.9, "نتیجه: ۲-۱", GRN), (49.4, "گل در دقیقه‌ی ۹۰", GRN)]
 AR_NOTES = [(61.0, "هدفون؟ نه رو سرش، نه دور گردنش", WHT), (61.9, "چرا دست راستش رو قایم کرد؟", YEL)]
@@ -414,7 +414,7 @@ def graphics(img, t, img_at):
     img = location_card(img, t)
     img = suspect_cards(img, t)
     img = notebook(img, t, 22.8, 29.2, MAHSA_NOTES, "حساب کتاب:", y0=520)
-    img = circle(img, t, 26.0, 29.2, SHOE_XY, SHOE_R, "کفش‌هاش خشکه!", ly=SHOE_XY[1] - SHOE_R - 80)
+    img = circle(img, t, 26.0, 29.2, SHOE_XY, SHOE_R, "کفش‌هاش خشکه!", ly=SHOE_XY[1] + SHOE_R + 70)
     img = notebook(img, t, 48.2, 51.6, RE_NOTES, "چک کردم:", y0=1230)   # below his face, after his line
     img = stamp(img, t, 50.0, 51.6, "راست می‌گه", GRN, y=1420, angle=6, size=100)
     img = circle(img, t, 59.8, 62.4, POCKET_XY, 150, "جیب؟", YEL)
