@@ -571,8 +571,9 @@ def amb(mix, name, a, b, gain):
     t = a
     while t < b - 0.5:
         L = min(len(c) / SR, b - t)
-        place(mix, c, t, gain, fin=0.8, fout=0.8, length=L)
-        t += L - 0.8
+        f = min(0.8, L / 3)
+        place(mix, c, t, gain, fin=f, fout=f, length=L)
+        t += max(L - f, 0.5)
 def pad(mix, a, b, gain, base=55):
     t = np.arange(int((b - a) * SR)) / SR
     env = np.minimum(1, np.minimum(t / 3, (b - a - t) / 2))
