@@ -51,3 +51,6 @@ edits/*/render.log
 edits/*/out/part*
 edits/*/out/parts.txt
 edits/*/out/*_silent.mp4
+series/*/*/out/part*
+series/*/*/out/mix.wav
+series/*/*/out/still_*
