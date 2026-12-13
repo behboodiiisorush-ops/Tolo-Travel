@@ -311,7 +311,7 @@ def arash_state(t):
     if t > 91.3:
         st = dict(crouch=seg(t, 91.3, 92.0) * 0.9, arms="reach", reach=45, worry=1.6)
         fc = facing_of(K_FALL - p)
-    return p, fc, st, Vector((K_FALL.x, K_FALL.y, 0.8)) if t > 91.3 else None
+    return p, fc, st, Vector((K_FALL.x, K_FALL.y, 1.15)) if t > 91.3 else None
 
 
 def negar_state(t):
@@ -342,11 +342,14 @@ def negar_state(t):
             st.update(arms="reach" if 83.4 < t < 85.2 else "hug", hug=0.5, reach=60)
         return p, fc, st, Vector((MAN_GRAB.x, MAN_GRAB.y, 1.4)) if t > 78 else None, 0.0
     p, fc, mv, s = along(N_BACK, t, 91.0, 92.4)
-    st = dict(walk=mv, phase=s / 0.6 * math.pi, worry=2.0, cry=1.0, talking=speaking("negar", t))
+    # close to the camera here: a small crying mouth (the full "open" key reads like a beard from below)
+    mo_ = 0.08 + (0.22 * (0.5 + 0.5 * math.sin(t * 15)) if speaking("negar", t) else 0.0)
+    st = dict(walk=mv, phase=s / 0.6 * math.pi, worry=2.0, cry=1.0, talking=speaking("negar", t),
+              mouth=dict(open=0.0, frown=0.0, smile=0.0))
     if t > 92.4:
         fc = facing_of(K_FALL - p)
         st.update(crouch=seg(t, 92.4, 93.0) * 0.95, arms="reach", reach=50)
-    return p, fc, st, Vector((K_FALL.x, K_FALL.y, 0.75)) if t > 92.4 else None, 0.0
+    return p, fc, st, Vector((K_FALL.x, K_FALL.y, 1.15)) if t > 92.4 else None, 0.0
 
 
 def man_state(t):
@@ -484,6 +487,33 @@ if True:
 for t_, e in ((0, 0), (27.9, 0), (28.0, 220), (60.9, 220), (61.0, 0)):
     torch.data.energy = e
     torch.data.keyframe_insert("energy", frame=fr(t_))
+# her MakeHuman neck reads as a dark "beard" under the cartoon head in the close-ups: cover it with a skin neck
+def _neck_cover(ch):
+    rig = ch.rig
+    nb = next(b for b in rig.data.bones if b.name.startswith("neck"))
+    hb = rig.data.bones["head"]
+    a_, b_ = rig.matrix_world @ nb.head_local, rig.matrix_world @ (hb.head_local + Vector((0, 0, 0.05)))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.052, depth=(b_ - a_).length, location=(a_ + b_) / 2)
+    o = bpy.context.object
+    o.name = f"{ch.name} neck cover"
+    o.rotation_euler = (b_ - a_).to_track_quat("Z", "Y").to_euler()
+    bpy.ops.object.shade_smooth()
+    head = next(x for x in ch.face_objects if x.name.endswith(" head"))
+    o.data.materials.append(head.active_material)
+    mw = o.matrix_world.copy()
+    o.parent = rig
+    o.parent_type = "BONE"
+    o.parent_bone = nb.name
+    o.matrix_world = mw
+    return o
+
+
+_neck_cover(negar)
+# soft fill from Kian's side for the end in the alley: the big heads otherwise leave the necks in a black shadow
+end_fill = P.area_light((15.3, 6.25, 0.45), (15.4, 7.3, 1.05), 0, 1.4, (1.0, 0.85, 0.7), name="End fill")
+for t_, e in ((0, 0), (89.5, 0), (90.5, 14.0)):
+    end_fill.data.energy = e
+    end_fill.data.keyframe_insert("energy", frame=fr(t_))
 # screen glow on his face/hand in the dark
 scr_glow = P.area_light((0, 0, 0.03), (0, 0, 1), 0, 0.08, (0.8, 0.85, 1.0), name="Screen glow")
 scr_glow.parent = phone
@@ -817,6 +847,12 @@ if SHOT:
         o.hide_render = v
 if "--still" in args:
     os.makedirs(os.path.join(HERE, "test"), exist_ok=True)
+    for _o in bpy.data.objects:          # diagnostics: DIAG_HIDE="name part" hides those objects
+        if "Negar" in _o.name and os.environ.get("DIAG_HIDE"):
+            print("DIAGNAME", _o.name, _o.type, flush=True)
+        if os.environ.get("DIAG_HIDE") and _o.name in os.environ["DIAG_HIDE"].split(","):
+            print("DIAG hide", _o.name, _o.type)
+            _o.hide_render = True
     for v in args[args.index("--still") + 1].split(","):
         f = int(v)
         sc.frame_set(f)
