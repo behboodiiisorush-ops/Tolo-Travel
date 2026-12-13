@@ -136,9 +136,12 @@ def main(hook_t):
             "s": encode(os.path.join(TMP, "c_%04d.jpg"), os.path.join(TMP, "s.mp4"), os.path.join(HERE, "fx.wav"))}
     if VOICE:
         tmpv["v"] = encode(os.path.join(TMP, "c_%04d.jpg"), os.path.join(TMP, "v.mp4"), os.path.join(HERE, "mix.wav"))
+    # the hook is cut from the version without captions (they clash with the big title), with the sound of its version
+    ns = encode(os.path.join(TMP, "n_%04d.jpg"), os.path.join(TMP, "ns.mp4"), os.path.join(HERE, "fx.wav"))
+    nv = encode(os.path.join(TMP, "n_%04d.jpg"), os.path.join(TMP, "nv.mp4"), os.path.join(HERE, "mix.wav")) if VOICE else None
     for k, name in (("v", "voice"), ("s", "sfx"), ("c", "captions"), ("n", "clean")):
         if k in tmpv:
-            src = tmpv["n"] if k == "n" else None
+            src = {"n": tmpv["n"], "v": nv}.get(k, ns)
             prepend_hook(tmpv[k], hook_t, os.path.join(OUT, f"kian_wedding_{name}.mp4"), TITLE, HOOK_SUB,
                          hook_src=src)
     shutil.rmtree(TMP, ignore_errors=True)
