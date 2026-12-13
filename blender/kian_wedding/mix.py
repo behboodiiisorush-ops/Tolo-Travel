@@ -43,7 +43,8 @@ _c = {}
 def S(name, af="anull"):
     k = (name, af)
     if k not in _c:
-        _c[k] = load(os.path.join(HERE, "sfx", name + ".mp3"), af)
+        # ElevenLabs clips come at very different levels (-20 .. -50 dB): bring each to -20 LUFS first
+        _c[k] = load(os.path.join(HERE, "sfx", name + ".mp3"), af + ",loudnorm=I=-20:TP=-2:LRA=11")
     return _c[k]
 
 
