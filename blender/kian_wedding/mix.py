@@ -82,17 +82,21 @@ for c in cues:
     name, t, db, kw = c[:4]
     put(fx, S(name, c[4] if len(c) > 4 else "anull"), t, db, **kw)
 
-# the user's recordings (cut per line): user_voice/l{i}.wav
+# the user's recordings (user_voice/l{i}.wav) or the ElevenLabs lines (el_voice/l{i}.mp3)
+EL_SKIP = {0: 0.9}                                  # l0: keep only the end of the laugh
 voice = np.zeros(N, np.float32)
 missing = []
 for i, (a, b, who, txt) in enumerate(LINES):
     if who == "msg":
         continue
     p = os.path.join(HERE, "user_voice", f"l{i}.wav")
+    if not os.path.exists(p):                      # ElevenLabs v3 (fa) line, used as it is
+        p = os.path.join(HERE, "el_voice", f"l{i}.mp3")
     if not os.path.exists(p):
         missing.append(i)
         continue
     x = load(p, "loudnorm=I=-16:TP=-1.5")
+    x = x[int(EL_SKIP.get(i, 0.0) * SR):]
     nz = np.nonzero(np.abs(x) > 0.01)[0]
     if len(nz):
         x = x[max(0, nz[0] - int(0.03 * SR)):nz[-1] + int(0.1 * SR)]
