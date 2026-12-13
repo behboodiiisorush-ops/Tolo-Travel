@@ -245,7 +245,7 @@ def kian_state(t):
         hd, pt, rl = 180 + 10 * fall, lerp(-8, -55, fall), 18 * fall
         return pos, 180.0, st, hd, pt, rl
     eye = 0.75
-    hs = {"up": look(K_FALL, eye, (MAN_GRAB.x, MAN_GRAB.y, 1.25), 0), "door": look(K_FALL, eye, (14.5, 12.0, 1.6), 0),
+    hs = {"up": look(K_FALL, eye, (MAN_GRAB.x, MAN_GRAB.y - 0.1 * seg(t, 80.0, 80.5), lerp(1.72, 1.08, seg(t, 80.0, 80.5))), 0), "door": look(K_FALL, eye, (14.5, 12.0, 1.6), 0),
           "away": look(K_FALL, eye, (15.95, 0.0, 1.4), 0), "away2": look(K_FALL, eye, (16.0, -5.0, 1.4), 0),
           "negar": look(K_FALL, eye, (14.75, 7.25, 0.95), 0), "arash": look(K_FALL, eye, (16.05, 7.35, 1.0), 0),
           "phone": (0, -40)}
@@ -368,7 +368,8 @@ def man_state(t):
         p, fc, mv, s = along(M_CHASE, t, 72.6, 80.0, lin=True)
         return p, fc, dict(run=mv, phase=s / 0.95 * math.pi, arms="run"), None
     if t < 88.8:          # holding Kian down by the collar
-        return MAN_GRAB, 180, dict(crouch=0.55, arms="reach", reach=62, lean=20, talking=speaking("man", t)), Vector((K_FALL.x, K_FALL.y, 0.8))
+        k_ = seg(t, 80.0, 80.5) * (1 - seg(t, 88.3, 88.8))
+        return MAN_GRAB + Vector((0, 0.3 * k_, 0)), 180, dict(crouch=0.95 * k_, arms="reach", reach=62, lean=4, talking=speaking("man", t)), Vector((K_FALL.x, K_FALL.y, 0.8))
     if t < 92.5:
         p, fc, mv, s = along(M_AWAY, t, 88.8, 92.5, lin=True)
         return p, fc, dict(run=mv, phase=s / 0.95 * math.pi, arms="run"), None
@@ -820,6 +821,7 @@ if "--still" in args:
         f = int(v)
         sc.frame_set(f)
         cm = me.cam.matrix_world
+        print("MANHEAD", f, tuple(round(v, 2) for v in man.rig.matrix_world @ man.rig.pose.bones["head"].head), flush=True)
         print("TORCH", torch.data.energy, tuple(round(v, 2) for v in torch.matrix_world.translation), tuple(round(v, 2) for v in (torch.matrix_world.to_3x3() @ Vector((0, 0, -1)))))
         dg = bpy.context.evaluated_depsgraph_get()
         for dv in ((0, 0, -1), (0, -0.3, -1), (0.3, 0, -1), (-0.3, 0, -1), (0, 0.3, -1)):
