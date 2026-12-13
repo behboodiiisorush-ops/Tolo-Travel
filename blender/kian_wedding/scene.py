@@ -138,7 +138,9 @@ CAST = [me, arash, negar, man] + list(guests.values())
 
 # ---------------------------------------------------------------- places
 K0 = Vector((0.2, 1.6, 0))                 # Kian on the dance floor, filming
-DF = Vector((0.5, 5.0, 0))                 # centre of the dancing
+DF = Vector((0.55, 4.3, 0))                # centre of the dancing: the couple; the guests dance on an arc behind them
+RING_R = 2.8
+RING_A = [15, 48, 120, 153, 186]           # arc slots (deg), 1.6 m apart; 48..120 stays open for the walks to the stage
 STAGE_Z = 0.5
 BRIDE = S.BRIDE_SEAT
 MAN_GARDEN = Vector((-2.3, -13.2, 0))      # between the cypresses, beyond the pool
@@ -148,7 +150,7 @@ K_HIDE = Vector((12.15, 9.42, 0))
 K_FALL = Vector((15.3, 6.0, 0))
 MAN_GRAB = Vector((15.3, 6.75, 0))
 
-P_TO_K = Path([(K0.x, K0.y), (2.4, 5.2), (5.0, 7.3), (7.2, 8.6), (KD_OUT.x, KD_OUT.y)])
+P_TO_K = Path([(K0.x, K0.y), (4.0, 3.4), (5.0, 6.8), (7.2, 8.6), (KD_OUT.x, KD_OUT.y)])
 P_IN = Path([(KD_OUT.x, KD_OUT.y), (9.6, 10.2), (10.9, 9.9), (11.9, 9.5), (K_HIDE.x, K_HIDE.y)])
 P_RUN = Path([(K_HIDE.x, K_HIDE.y), (13.65, 9.7), (13.68, 11.75), (14.5, 12.0), (15.3, 11.0), (15.3, 7.2), (K_FALL.x, K_FALL.y - 0.2)])
 N_RUN = Path([(NEGAR_HIDE.x, NEGAR_HIDE.y), (13.7, 10.0), (13.7, 11.8), (14.5, 12.0), (15.45, 11.0), (15.45, 3.2)])
@@ -272,10 +274,18 @@ def dance_spot(cx, cy, r, w, t, ph):
     return Vector((cx + r * math.cos(a), cy + r * math.sin(a), 0))
 
 
+def arash_dance(t):     # left of the couple, 1.5 m from Negar, sways a little
+    return Vector((DF.x - 0.75 + 0.12 * math.sin(t * 0.7), DF.y + 0.1 * math.sin(t * 0.5), 0))
+
+
+def negar_dance(t):
+    return Vector((DF.x + 0.75 + 0.12 * math.sin(t * 0.8 + 1), DF.y + 0.15 + 0.1 * math.cos(t * 0.6), 0))
+
+
 def arash_state(t):
     """-> pos, facing, st, look_at"""
     if t < 26.8:          # dancing in front of Kian, then with Negar
-        p = Vector((0.15 + 0.35 * math.sin(t * 0.7), 4.0 + 0.25 * math.sin(t * 0.5), 0))
+        p = arash_dance(t)
         fc = 180 + 25 * math.sin(t * 0.6) + (40 if 3.4 < t < 4.8 else 0) * 0
         st = dict(arms="dance", beat=1.1, smile=1.0, talking=speaking("arash", t))
         if 3.4 < t < 4.8:
@@ -283,9 +293,10 @@ def arash_state(t):
         return p, fc, st, Vector((K0.x, K0.y, 1.45)) if t < 12 else None
     if t < 46:            # in the dark: looks around, then searches by the stage with his phone torch
         if t < 33.0:
-            p = Vector((0.15 + 0.35 * math.sin(26.8 * 0.7), 4.0 + 0.25 * math.sin(26.8 * 0.5), 0))
+            p = arash_dance(26.8)
             return p, 180 + 60 * math.sin(t * 1.3), dict(arms="rest", worry=1.2), None
-        path = Path([(0.15 + 0.35 * math.sin(26.8 * 0.7), 4.0 + 0.25 * math.sin(26.8 * 0.5)), (-0.8, 6.8), (-1.2, 7.6)])
+        a0 = arash_dance(26.8)
+        path = Path([(a0.x, a0.y), (0.3, 6.5), (-0.3, 7.6)])
         p, fc, mv, s = along(path, t, 33.0, 36.8)
         st = dict(walk=mv, phase=s / 0.7 * math.pi, arms="rest", worry=1.8, talking=speaking("arash", t), scream=0.6 if speaking("arash", t) else 0,
                   arm_r=(70, 60))
@@ -306,10 +317,10 @@ def arash_state(t):
 def negar_state(t):
     if t < 26.8:
         if t < 17.0:
-            p = Vector((0.95 + 0.3 * math.sin(t * 0.8 + 1), 4.5 + 0.2 * math.cos(t * 0.6), 0))
+            p = negar_dance(t)
             return p, 200 + 20 * math.sin(t * 0.7), dict(arms="dance", beat=1.1, seed=3, smile=1.0), None, 0.0
-        start = Vector((0.95 + 0.3 * math.sin(17 * 0.8 + 1), 4.5 + 0.2 * math.cos(17 * 0.6), 0))
-        path = Path([(start.x, start.y), (1.0, 6.8), (BRIDE.x, 7.6), (BRIDE.x, BRIDE.y - 0.25)])
+        start = negar_dance(17.0)
+        path = Path([(start.x, start.y), (1.25, 6.75), (BRIDE.x, 7.6), (BRIDE.x, BRIDE.y - 0.25)])
         p, fc, mv, s = along(path, t, 17.0, 20.6)
         z = STAGE_Z * seg(s, 2.0, path.L - 0.3) if False else STAGE_Z * min(1.0, max(0.0, (p.y - 7.75) / 0.6))
         if t < 20.6:
@@ -367,12 +378,14 @@ def man_state(t):
 # guests: (key) -> state function
 def ring(k, i, n=5):
     def f(t):
+        def spot(u):          # all slots sway together along the arc (±4°), so the gaps never close
+            return dance_spot(DF.x, DF.y, RING_R, 0, 0, math.radians(RING_A[i] + 4 * math.sin(u * 0.6)))
         if t < POWER_OFF:
-            p = dance_spot(DF.x, DF.y + 0.6, 1.75 + 0.2 * (i % 2), 0.18, t, i * 2 * math.pi / n)
-            fc = facing_of(Vector((DF.x, DF.y + 0.6, 0)) - p) + 20 * math.sin(t * 0.9 + i)
+            p = spot(t)
+            fc = facing_of(Vector((DF.x, DF.y, 0)) - p) + 12 * math.sin(t * 0.9 + i)
             return p, fc, dict(arms="dance", beat=1.05 + 0.05 * i, seed=i, smile=1.0), None, 0.0
-        p = dance_spot(DF.x, DF.y + 0.6, 1.75 + 0.2 * (i % 2), 0.18, POWER_OFF, i * 2 * math.pi / n)
-        fc = facing_of(Vector((DF.x, DF.y + 0.6, 0)) - p) + 70 * math.sin(t * 0.5 + i)
+        p = spot(POWER_OFF)
+        fc = facing_of(Vector((DF.x, DF.y, 0)) - p) + 70 * math.sin(t * 0.5 + i)
         st = dict(arms="rest", worry=1.0, seed=i)
         if t > 28.5 + 0.4 * i and i % 2 == 0:
             st.update(arm_r=(80, 55))     # phone torch up
@@ -414,7 +427,7 @@ def runner(t):        # the little boy runs round the dancers
 # table indices: tables are listed side by side from y=-19 (0..9 for x<0, 10..19 for x>0); 8/9 and 18/19 are nearest the floor
 GSTATE = {"nina": ring("nina", 0), "arian": ring("arian", 1), "g_girl": ring("g_girl", 2), "g_man2": ring("g_man2", 3),
           "g_woman3": ring("g_woman3", 4), "mom": clapper(Vector((-3.7, 2.2, 0)), -60, 5),
-          "g_aunt": clapper(Vector((3.6, 2.0, 0)), 60, 6), "kazemi": seated(8, 1, 7), "g_uncle": seated(18, 4, 8), "g_boy": runner}
+          "g_aunt": clapper(Vector((3.6, 2.0, 0)), 60, 6), "kazemi": seated(8, 1, 7), "g_uncle": seated(18, 4, 8), "g_boy": clapper(Vector((2.4, 1.0, 0)), 35, 9)}
 
 # ================================================================== phone (in Kian's left hand)
 ph_dark = P.mat("Phone dark", (0.06, 0.06, 0.07), 0.3)
@@ -583,6 +596,9 @@ if "--still" in args:
     _KEEP = _KEEP or set()
     for _v in args[args.index("--still") + 1].split(","):
         _KEEP |= set(range(max(1, int(_v) - 3), int(_v) + 4))
+if "--overlap" in args:
+    _oa, _ob = map(int, args[args.index("--overlap") + 1].split("-"))
+    _KEEP = (_KEEP or set()) | set(range(max(1, _oa - 3), _ob + 4))
 if SHOT:
     _KEEP = _KEEP or set()
     _KEEP |= set(range(fr(3.0) - 3, fr(3.0) + 4)) | set(range(fr(12.4) - 3, fr(12.4) + 4))
@@ -836,3 +852,36 @@ if "--render" in args:
     sc.render.use_overwrite = False
     sc.render.use_placeholder = True
     bpy.ops.render.render(animation=True)
+
+
+if "--overlap" in args:                      # do two people go into each other? bone points closer than 0.17 m
+    from mathutils.kdtree import KDTree
+    _oa, _ob = map(int, args[args.index("--overlap") + 1].split("-"))
+    chars = [c for c in CAST if c.rig]
+    bad = 0
+    for f in range(_oa, _ob + 1, 4):
+        sc.frame_set(f)
+        pts = []
+        for ci, c in enumerate(chars):
+            mw = c.rig.matrix_world
+            for pb in c.rig.pose.bones:
+                if any(k in pb.name for k in ("eye", "jaw", "tongue", "lip", "brow", "cheek", "nose", "ear", "lid", "teeth")):
+                    continue
+                for u in (0.0, 0.5, 1.0):
+                    pts.append((mw @ pb.head.lerp(pb.tail, u), ci, pb.name))
+        kd = KDTree(len(pts))
+        for i, (p, ci, n) in enumerate(pts):
+            kd.insert(p, i)
+        kd.balance()
+        hits = {}
+        for p, ci, n in pts:
+            for q, j, d in kd.find_range(p, 0.17):
+                cj = pts[j][1]
+                if cj != ci:
+                    key = tuple(sorted((chars[ci].rig.name, chars[cj].rig.name)))
+                    if key not in hits or d < hits[key][0]:
+                        hits[key] = (d, n, pts[j][2])
+        for key, (d, n1, n2) in hits.items():
+            bad += 1
+            print("OVERLAP", f, round((f - 1) / 24, 2), key, round(d, 3), n1, n2, flush=True)
+    print("OVERLAP_DONE", bad, flush=True)
