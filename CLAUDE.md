@@ -15,6 +15,11 @@
   Use this style for new episodes and series (e.g. «زنگ آخر») unless the user asks otherwise.
 - **The user himself as a 3D character: «سروش»** — `blender/capture/me3d.py` (look-alike from his video), his saved
   moves in `blender/capture/moves.py` / `moves.blend`, phone-video motion capture in `blender/capture/` (README).
+- **Blocky story shorts (Persian channel, user 13 Dec 2026):** the third-party skill `/blocky-3d-story-video`
+  (narrated "world with one strange rule" shorts, blocky avatars, Three.js + Remotion). Not stored in git:
+  `bash tools/install_blocky_skill.sh` installs it into `.claude/skills/` and sets up `blocky-studio/` with the Persian
+  patch (`tools/blocky_persian.py`: Vazirmatn RTL captions, Persian alignment). Read `blocky-studio/lab/lessons.md`.
+  Our own stories live in `blocky_stories/<name>/` (script, voice, final video) — commit those.
 - Older cartoon (toon) films: `blender/school_pov/`, `blender/train_pov/` — workflow skill `/film-toon`.
 
 ## Rules the user set
