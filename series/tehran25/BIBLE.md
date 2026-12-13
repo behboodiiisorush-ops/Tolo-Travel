@@ -1,6 +1,6 @@
 # «تهران؛ ساعت ۲۵» — Production Bible
 
-Method (user's choice, 2026-12-13): **no paid credits at all — never generate images, voices or video with ElevenLabs/vidIQ for this series.** The user generates every image in their own image tool
+Method (updated 2026-12-13): the user first chose no paid credits, then for the ep01 short **explicitly asked for ElevenLabs images (gpt-image-2.5-sunburst, 1 take) and ElevenLabs voices + SFX**. Voices: Nazanin = Aida (qGncbnqZ2F51o1JHj2RD), Sara = Sara (RBEKbcQ62sKk2tsmPsAU), Mahnaz = Hengameh (9HVxKdwDzPJv4huwQfAt), Amir = Bardia (HK9tza8tUQIeuBhqxjjw), Arman = Behdad (VRh7JKjRinXloWyY9m6H); eleven_v4, English v3 tags for delivery. Ask before spending again. Film: ep01/render.py (depth parallax + live effects). Original note:  **no paid credits at all — never generate images, voices or video with ElevenLabs/vidIQ for this series.** The user generates every image in their own image tool
 from the prompts here. Voices are made by the user in ElevenLabs. Claude edits the film the same way as
 `edits/kabul30_ep01/`: Ken Burns camera moves, crossfades, free effects (rain, phone glow, city sound), title cards.
 
