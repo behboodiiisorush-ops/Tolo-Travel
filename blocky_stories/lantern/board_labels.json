@@ -1,0 +1,782 @@
+[
+ {
+  "n": 1,
+  "id": "01_world",
+  "t": 0,
+  "dur": 1.03,
+  "line": "تو این دنیا،",
+  "look": "DUSK_MAGENTA",
+  "set": "fireStreet",
+  "camera": "wide, whip-in, push-in 38 %"
+ },
+ {
+  "n": 2,
+  "id": "02_hang",
+  "t": 1.03,
+  "dur": 1.87,
+  "line": "هر خونه یه فانوس داره",
+  "look": "DUSK_MAGENTA",
+  "set": "fireStreet",
+  "camera": "medium, push-in 28 %"
+ },
+ {
+  "n": 3,
+  "id": "03_tillmorning",
+  "t": 2.9,
+  "dur": 2.73,
+  "line": "که باید تا صبح روشن بمونه.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium"
+ },
+ {
+  "n": 4,
+  "id": "04_bakery",
+  "t": 5.63,
+  "dur": 2.07,
+  "line": "می‌دونی، فانوسِ نونوایی",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium, whip-in, push-in 28 %"
+ },
+ {
+  "n": 5,
+  "id": "05_bread",
+  "t": 7.7,
+  "dur": 1.97,
+  "line": "بوی نونِ داغ میده.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium"
+ },
+ {
+  "n": 6,
+  "id": "06_bardia",
+  "t": 9.67,
+  "dur": 1.53,
+  "line": "فانوسِ خونه‌ی بردیا",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium, push-in 28 %"
+ },
+ {
+  "n": 7,
+  "id": "07_wholestreet",
+  "t": 11.2,
+  "dur": 4.2,
+  "line": "اون‌قدر بزرگه که کل کوچه رو روشن می‌کنه.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium, pull-back x3.5, rising"
+ },
+ {
+  "n": 8,
+  "id": "08_hug",
+  "t": 15.4,
+  "dur": 1.9,
+  "line": "بچه‌کوچیک‌ها فانوسشون رو بغل",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "medium, push-in 28 %"
+ },
+ {
+  "n": 9,
+  "id": "09_sleep",
+  "t": 17.3,
+  "dur": 1.47,
+  "line": "می‌کنن و می‌خوابن.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "close-up"
+ },
+ {
+  "n": 10,
+  "id": "10_rule",
+  "t": 18.77,
+  "dur": 2.5,
+  "line": "و فقط یه قانون هست.",
+  "look": "NIGHT_EMBER",
+  "set": "tabletPlaza",
+  "camera": "medium, whip-in, push-in 36 %"
+ },
+ {
+  "n": 11,
+  "id": "11_never",
+  "t": 21.27,
+  "dur": 4.63,
+  "line": "هیچ‌وقت آخرین فانوس رو خاموش نکن.",
+  "look": "NIGHT_EMBER",
+  "set": "tabletPlaza",
+  "camera": "close-up"
+ },
+ {
+  "n": 12,
+  "id": "12_weird",
+  "t": 25.9,
+  "dur": 1.7,
+  "line": "ولی یه چیز عجیبه.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium, whip-in, push-in 50 %"
+ },
+ {
+  "n": 13,
+  "id": "13_grandma",
+  "t": 27.6,
+  "dur": 3.4,
+  "line": "فانوسِ مادربزرگم هیچ‌وقت روشن نبوده.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "medium, push-in 14 %"
+ },
+ {
+  "n": 14,
+  "id": "14_nowick",
+  "t": 31,
+  "dur": 1.37,
+  "line": "اصلاً فتیله نداره.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "close-up, push-in 11 %"
+ },
+ {
+  "n": 15,
+  "id": "15_mine",
+  "t": 32.37,
+  "dur": 3.53,
+  "line": "ولی هر شب میگه فانوسِ من روشنه.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "medium"
+ },
+ {
+  "n": 16,
+  "id": "16_me",
+  "t": 35.9,
+  "dur": 0.57,
+  "line": "من؟",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "close-up, push-in 6 %"
+ },
+ {
+  "n": 17,
+  "id": "17_first",
+  "t": 36.47,
+  "dur": 3.03,
+  "line": "من همیشه اولین نفری‌ام که خوابم می‌بره.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "medium, push-in 23 %"
+ },
+ {
+  "n": 18,
+  "id": "18_before",
+  "t": 39.5,
+  "dur": 2.37,
+  "line": "هر شب، فانوسم قبل از نصفه‌شب",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "close-up, push-in 9 %"
+ },
+ {
+  "n": 19,
+  "id": "19_out",
+  "t": 41.87,
+  "dur": 1.27,
+  "line": "خاموش میشه.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "close-up"
+ },
+ {
+  "n": 20,
+  "id": "20_awake",
+  "t": 43.13,
+  "dur": 2.33,
+  "line": "بعد من تو تاریکی بیدار میشم.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "close-up, push-in 6 %"
+ },
+ {
+  "n": 21,
+  "id": "21_look",
+  "t": 45.47,
+  "dur": 2.1,
+  "line": "و فقط نگاه می‌کنم.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "medium, push-in 23 %"
+ },
+ {
+  "n": 22,
+  "id": "22_ceiling",
+  "t": 47.57,
+  "dur": 0.93,
+  "line": "سقف.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "close-up, push-in 6 %"
+ },
+ {
+  "n": 23,
+  "id": "23_cat",
+  "t": 48.5,
+  "dur": 1.4,
+  "line": "گربه‌ی همسایه.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium"
+ },
+ {
+  "n": 24,
+  "id": "24_ants",
+  "t": 49.9,
+  "dur": 2.13,
+  "line": "حتی مورچه‌های روی دیوار.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "close-up, push-in 6 %"
+ },
+ {
+  "n": 25,
+  "id": "25_seeall",
+  "t": 52.03,
+  "dur": 2.4,
+  "line": "همه‌چی رو می‌بینم.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "close-up"
+ },
+ {
+  "n": 26,
+  "id": "26_neighbours",
+  "t": 54.43,
+  "dur": 3.83,
+  "line": "همسایه‌ها هر شب میان و فانوسمو دوباره روشن می‌کنن.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium, push-in 28 %"
+ },
+ {
+  "n": 27,
+  "id": "27_bardiaName",
+  "t": 58.27,
+  "dur": 2.7,
+  "line": "بردیا اسممو گذاشته خاموش.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium, whip-in, push-in 47 %"
+ },
+ {
+  "n": 28,
+  "id": "28_everyone",
+  "t": 60.97,
+  "dur": 4.2,
+  "line": "حالا همه بهم میگن خاموش.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium, push-in 24 %"
+ },
+ {
+  "n": 29,
+  "id": "29_grandmaSays",
+  "t": 65.17,
+  "dur": 2.53,
+  "line": "مادربزرگ همیشه یه چیز میگه.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "medium, push-in 14 %"
+ },
+ {
+  "n": 30,
+  "id": "30_saying",
+  "t": 67.7,
+  "dur": 1.97,
+  "line": "آخرین فانوس، اونیه که",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "close-up, push-in 7 %"
+ },
+ {
+  "n": 31,
+  "id": "31_darkToo",
+  "t": 69.67,
+  "dur": 3.3,
+  "line": "تو تاریکی هم روشنه.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "medium"
+ },
+ {
+  "n": 32,
+  "id": "32_thatNight",
+  "t": 72.97,
+  "dur": 2.6,
+  "line": "تا اون شبی که باد اومد.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "wide, push-in 39 %"
+ },
+ {
+  "n": 33,
+  "id": "33_mountain",
+  "t": 75.57,
+  "dur": 2.43,
+  "line": "باد از کوه اومد.",
+  "look": "NIGHT_EMBER",
+  "set": "volcano",
+  "camera": "very wide, pan/whip, shake"
+ },
+ {
+  "n": 34,
+  "id": "34_smallOut",
+  "t": 78,
+  "dur": 2.23,
+  "line": "اول فانوس‌های کوچیک خاموش شدن.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "close-up, push-in 30 %"
+ },
+ {
+  "n": 35,
+  "id": "35_bakeryOut",
+  "t": 80.23,
+  "dur": 1.87,
+  "line": "بعد فانوسِ نونوایی.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium, shake"
+ },
+ {
+  "n": 36,
+  "id": "36_bigOut",
+  "t": 82.1,
+  "dur": 2.63,
+  "line": "بعد فانوسِ بزرگِ بردیا.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium, push-in 28 %, shake"
+ },
+ {
+  "n": 37,
+  "id": "37_black",
+  "t": 84.73,
+  "dur": 3.27,
+  "line": "کل شهر سیاهِ سیاه شد.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "wide, pull-back x2.5, rising"
+ },
+ {
+  "n": 38,
+  "id": "38_voice",
+  "t": 88,
+  "dur": 2.77,
+  "line": "و یه صدا از بیرون شهر اومد.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium, push-in 26 %"
+ },
+ {
+  "n": 39,
+  "id": "39_bardiaVoice",
+  "t": 90.77,
+  "dur": 1.5,
+  "line": "صدای بردیا.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, push-in 65 %"
+ },
+ {
+  "n": 40,
+  "id": "40_chasing",
+  "t": 92.27,
+  "dur": 4.1,
+  "line": "رفته بود دنبال گربه‌اش، وسط مزرعه.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, pan/whip"
+ },
+ {
+  "n": 41,
+  "id": "41_match",
+  "t": 96.37,
+  "dur": 1.13,
+  "line": "باباش کبریت کشید.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "close-up"
+ },
+ {
+  "n": 42,
+  "id": "42_rainOut",
+  "t": 97.5,
+  "dur": 1.17,
+  "line": "بارون خاموشش کرد.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "close-up, push-in 7 %, shake"
+ },
+ {
+  "n": 43,
+  "id": "43_torch",
+  "t": 98.67,
+  "dur": 1.4,
+  "line": "نونوا مشعل آورد.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium, push-in 24 %"
+ },
+ {
+  "n": 44,
+  "id": "44_windTook",
+  "t": 100.07,
+  "dur": 1.1,
+  "line": "باد بردش.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium, push-in 15 %, shake"
+ },
+ {
+  "n": 45,
+  "id": "45_guards",
+  "t": 101.17,
+  "dur": 3.63,
+  "line": "نگهبان‌ها بزرگ‌ترین فانوس‌های شهر رو آوردن.",
+  "look": "NIGHT_EMBER",
+  "set": "tabletPlaza",
+  "camera": "medium, push-in 25 %"
+ },
+ {
+  "n": 46,
+  "id": "46_oneByOne",
+  "t": 104.8,
+  "dur": 2.1,
+  "line": "یکی‌یکی خاموش شدن.",
+  "look": "NIGHT_EMBER",
+  "set": "tabletPlaza",
+  "camera": "medium, push-in 26 %, shake"
+ },
+ {
+  "n": 47,
+  "id": "47_nothing",
+  "t": 106.9,
+  "dur": 3.13,
+  "line": "همه وایساده بودن و هیچ‌چی نمی‌دیدن.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium, push-in 28 %"
+ },
+ {
+  "n": 48,
+  "id": "48_nothing2",
+  "t": 110.03,
+  "dur": 1.33,
+  "line": "هیچ‌چی.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "close-up, push-in 6 %"
+ },
+ {
+  "n": 49,
+  "id": "49_butI",
+  "t": 111.37,
+  "dur": 2.63,
+  "line": "ولی من می‌دیدم.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "close-up, whip-in, push-in 36 %"
+ },
+ {
+  "n": 50,
+  "id": "50_everyNight",
+  "t": 114,
+  "dur": 2.9,
+  "line": "هر شب دیده بودم.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "medium, push-in 28 %"
+ },
+ {
+  "n": 51,
+  "id": "51_realise",
+  "t": 116.9,
+  "dur": 1.03,
+  "line": "همون‌جا فهمیدم.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "close-up"
+ },
+ {
+  "n": 52,
+  "id": "52_grandmaDark",
+  "t": 117.93,
+  "dur": 2.73,
+  "line": "آخرین فانوس، اونیه که",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "close-up, push-in 7 %"
+ },
+ {
+  "n": 53,
+  "id": "53_inDark",
+  "t": 120.67,
+  "dur": 2.83,
+  "line": "تو تاریکی هم روشنه.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "close-up"
+ },
+ {
+  "n": 54,
+  "id": "54_ran",
+  "t": 123.5,
+  "dur": 0.9,
+  "line": "دویدم بیرون.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium, pan/whip"
+ },
+ {
+  "n": 55,
+  "id": "55_noLantern",
+  "t": 124.4,
+  "dur": 0.87,
+  "line": "بدون فانوس.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium, push-in 25 %"
+ },
+ {
+  "n": 56,
+  "id": "56_rock",
+  "t": 125.27,
+  "dur": 0.8,
+  "line": "سنگ.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, pan/whip"
+ },
+ {
+  "n": 57,
+  "id": "57_hole",
+  "t": 126.07,
+  "dur": 0.6,
+  "line": "چاله.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, pan/whip"
+ },
+ {
+  "n": 58,
+  "id": "58_fence",
+  "t": 126.67,
+  "dur": 0.77,
+  "line": "نرده.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, pan/whip"
+ },
+ {
+  "n": 59,
+  "id": "59_sawAll",
+  "t": 127.43,
+  "dur": 1.03,
+  "line": "همه رو می‌دیدم.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, pan/whip"
+ },
+ {
+  "n": 60,
+  "id": "60_shout",
+  "t": 128.47,
+  "dur": 2.93,
+  "line": "داد زدم. بردیا!",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, push-in 6 %, shake"
+ },
+ {
+  "n": 61,
+  "id": "61_silence",
+  "t": 131.4,
+  "dur": 1.53,
+  "line": "هیچی.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "wide, push-in 19 %"
+ },
+ {
+  "n": 62,
+  "id": "62_louder",
+  "t": 132.93,
+  "dur": 2.33,
+  "line": "بلندتر. بردیا!",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, push-in 6 %, shake"
+ },
+ {
+  "n": 63,
+  "id": "63_coldHand",
+  "t": 135.27,
+  "dur": 3.57,
+  "line": "یه دستِ سرد، دستمو گرفت.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, push-in 4 %"
+ },
+ {
+  "n": 64,
+  "id": "64_itWasHim",
+  "t": 138.83,
+  "dur": 1.2,
+  "line": "بردیا بود.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, push-in 27 %"
+ },
+ {
+  "n": 65,
+  "id": "65_shaking",
+  "t": 140.03,
+  "dur": 3.27,
+  "line": "خیس و لرزون، با گربه‌اش تو بغلش.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "close-up, shake"
+ },
+ {
+  "n": 66,
+  "id": "66_holdHand",
+  "t": 143.3,
+  "dur": 4.97,
+  "line": "دستشو محکم گرفتم و قدم به قدم برگشتیم.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, pan/whip"
+ },
+ {
+  "n": 67,
+  "id": "67_left",
+  "t": 148.27,
+  "dur": 0.77,
+  "line": "چپ.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, push-in 9 %"
+ },
+ {
+  "n": 68,
+  "id": "68_right",
+  "t": 149.03,
+  "dur": 1.3,
+  "line": "راست.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, push-in 18 %"
+ },
+ {
+  "n": 69,
+  "id": "69_straight",
+  "t": 150.33,
+  "dur": 1.83,
+  "line": "مستقیم.",
+  "look": "NIGHT_EMBER",
+  "set": "nightField",
+  "camera": "medium, pan/whip"
+ },
+ {
+  "n": 70,
+  "id": "70_arrive",
+  "t": 152.17,
+  "dur": 2.67,
+  "line": "وقتی رسیدیم، کل شهر ساکت بود.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium, push-in 26 %"
+ },
+ {
+  "n": 71,
+  "id": "71_silent",
+  "t": 154.83,
+  "dur": 1.77,
+  "line": "بردیا هیچی نگفت.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "close-up"
+ },
+ {
+  "n": 72,
+  "id": "72_giveCat",
+  "t": 156.6,
+  "dur": 3.23,
+  "line": "فقط گربه‌اش رو گذاشت تو بغلم.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "close-up, push-in 6 %"
+ },
+ {
+  "n": 73,
+  "id": "73_stillOut",
+  "t": 159.83,
+  "dur": 2.27,
+  "line": "حالا هنوزم هر شب فانوسم خاموش میشه.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "medium, push-in 23 %"
+ },
+ {
+  "n": 74,
+  "id": "74_nobody",
+  "t": 162.1,
+  "dur": 2.3,
+  "line": "ولی دیگه کسی روشنش نمی‌کنه.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium, push-in 25 %"
+ },
+ {
+  "n": 75,
+  "id": "75_knock",
+  "t": 164.4,
+  "dur": 1.87,
+  "line": "بردیا هر شب در می‌زنه و",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "close-up, push-in 19 %"
+ },
+ {
+  "n": 76,
+  "id": "76_walk",
+  "t": 166.27,
+  "dur": 3.03,
+  "line": "میگه، خاموش، بیا قدم بزنیم.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "close-up, push-in 7 %"
+ },
+ {
+  "n": 77,
+  "id": "77_grandmaStill",
+  "t": 169.3,
+  "dur": 3.93,
+  "line": "و مادربزرگ هنوزم میگه فانوسش روشنه.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "medium"
+ },
+ {
+  "n": 78,
+  "id": "78_believe",
+  "t": 173.23,
+  "dur": 3,
+  "line": "حالا دیگه باورش می‌کنم.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium, pull-back x2.6, pan/whip, rising"
+ }
+]
