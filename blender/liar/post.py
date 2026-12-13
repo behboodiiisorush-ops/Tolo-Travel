@@ -27,7 +27,7 @@ YEL, RED, GRN, WHT = (255, 214, 60), (235, 50, 55), (80, 220, 120), (255, 255, 2
 # where the clues are in the 1080x1920 picture (set from the test stills)
 FACES = {"mahsa": (22.0, (480, 940), 260), "rezaei": (40.0, (540, 960), 260), "arian": (57.0, (500, 560), 260)}
 SHOE_XY, SHOE_R = (540, 1030), 160
-PALM_XY, PALM_R = (560, 1180), 190
+PALM_XY, PALM_R = (540, 1300), 160
 POCKET_XY = (430, 1100)
 _fc = {}
 
