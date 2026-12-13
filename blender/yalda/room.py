@@ -66,7 +66,7 @@ def quilt():
     mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.inputs[6].default_value = (0.16, 0.025, 0.04, 1)
     mx.inputs[7].default_value = (0.24, 0.05, 0.06, 1); nt.links.new(br.outputs["Fac"], mx.inputs[0])
     nt.links.new(mx.outputs[2], bs.inputs["Base Color"])
-    bs.inputs["Sheen Weight"].default_value = 0.6
+    bs.inputs["Sheen Weight"].default_value = 0.12
     o = mesh_obj("Korsi quilt", verts, faces, m)
     o.modifiers.new("t", "SOLIDIFY").thickness = 0.03
     return o
@@ -241,7 +241,7 @@ def build(view="night"):
     bx0, bx1 = BAL; bw = (bx1 - bx0) / 2
     for (x, y) in ((bx0, Y1), (bx1, Y1)): P.box((x, y, 1.12), (0.06, 0.12, 2.25), ALU, "Door frame")
     P.box(((bx0 + bx1) / 2, Y1, 2.22), (bx1 - bx0, 0.12, 0.06), ALU, "Door frame")
-    GLS = P.glass("Door glass", (0.85, 0.9, 0.95))
+    GLS = P.mat("Door glass", (0.85, 0.9, 0.95), 0.03, alpha=0.1)
     panels = []
     for k in range(2):
         cx = bx0 + bw / 2 + k * bw; py = Y1 - 0.02 + k * 0.04
@@ -259,7 +259,7 @@ def build(view="night"):
     for e in (0.2, 2.6): P.box((e, Y1 + 0.75, 1.4), (0.1, 1.4, 2.8), P.mat("Balcony wall", (0.8, 0.76, 0.68), 0.9), "Balcony wall")
     melon = P.sphere((2.2, Y1 + 0.5, 0.14), 0.14, P.mat("Watermelon", (0.1, 0.32, 0.1), 0.35), "Watermelon", (1.15, 1, 0.95))
     R["melon"] = melon
-    R["view_night"] = P.plane((1.4, Y1 + 9, 1.8), (26, 14), imgmat("View night", "view_night.png", 1.0, emit=0.6), (math.pi / 2, 0, 0), "View")
+    R["view_night"] = P.plane((1.4, Y1 + 9, 1.8), (26, 14), imgmat("View night", "view_night.png", 1.0, emit=2.5), (math.pi / 2, 0, 0), "View")
     R["view_morning"] = P.plane((1.4, Y1 + 8.9, 1.8), (26, 14), imgmat("View morning", "view_morning.png", 1.0, emit=2.2), (math.pi / 2, 0, 0), "View morning")
     R["snow"] = P.box((1.4, Y1 + 0.75, 0.005), (2.3, 1.35, 0.02), P.mat("Snow", (0.95, 0.96, 1.0), 0.6), "Snow")
     CUR = imgmat("Curtain", "curtain.png", 0.95, scale=(2, 2))
@@ -304,6 +304,7 @@ def build(view="night"):
     R["moon"] = P.area_light((1.4, Y1 + 1.2, 2.4), (0.6, KY, 0.2), 25, 2.0, (0.55, 0.65, 1.0), name="Moonlight")
     R["morning"] = P.area_light((1.4, Y1 + 0.3, 1.2), (0.4, KY, 0.4), 0, 2.0, (0.92, 0.96, 1.0), size_y=2.2, name="Morning light")
     R["white"] = P.plane(((bx0 + bx1) / 2, Y1 + 0.15, 1.1), (bx1 - bx0, 2.2), P.emit("White", (1, 1, 1), 0.0), (math.pi / 2, 0, 0), "White light")
+    R["balcony"] = P.area_light((1.4, Y1 + 0.8, 2.6), (1.4, Y1 + 0.6, 0), 18, 1.8, (0.55, 0.65, 1.0), name="Balcony night")
     R["fill"] = P.area_light((0, -2.4, 2.4), (0, 1.0, 0.6), 6, 2.0, (0.5, 0.55, 0.8), name="Night fill")
     w = bpy.data.worlds.new("Yalda world"); sc.world = w
     w.node_tree.nodes["Background"].inputs[0].default_value = (0.01, 0.012, 0.02, 1)

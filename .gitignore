@@ -98,3 +98,4 @@ blender/yalda/post_tmp/
 blender/yalda/cast_yalda.blend
 blender/yalda/__pycache__/
 blender/yalda/*.blend1
+blender/yalda/out/

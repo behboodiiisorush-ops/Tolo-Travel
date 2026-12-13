@@ -415,7 +415,7 @@ for f in FR:
     fw = body_fwd(ME)
     side = Vector((fw.y, -fw.x, 0))             # to my right
     low = e + fw * 0.34 + side * 0.13 + Vector((0, 0, -0.5))
-    read = e + fw * 0.3 + side * 0.04 + Vector((0, 0, -0.22))
+    read = e + fw * 0.27 + side * 0.03 + Vector((0, 0, -0.2))
     ear = e + side * 0.12 + fw * 0.0 + Vector((0, 0, -0.04))
     p = low.lerp(read, msg_k(t)).lerp(ear, ear_k(t))
     tgt_h.location = p
@@ -424,7 +424,7 @@ for f in FR:
     sc.frame_set(f)
     hb = rig_me.pose.bones["hand_r"]
     h0, h1 = rig_me.matrix_world @ hb.head, rig_me.matrix_world @ hb.tail
-    p = h1 + (h1 - h0).normalized() * 0.04 + Vector((0, 0, 0.03))
+    p = h1 + (h1 - h0).normalized() * 0.075 + Vector((0, 0, 0.035))
     q = (my_eye() - p).normalized().to_track_quat("-Y", "Z")
     phone.location, phone.rotation_quaternion = p, q
     phone.keyframe_insert("location", frame=f)
@@ -772,6 +772,30 @@ for f in FR:
     cam.keyframe_insert("rotation_quaternion", frame=f)
 for o in MESHES:
     o.hide_viewport = not o["vis"]
+
+# ------------------------------------------------------------------ the phone screen in the picture (for post: the UI is drawn on it)
+from bpy_extras.object_utils import world_to_camera_view   # noqa: E402
+import json   # noqa: E402
+SCR = [Vector((-0.033, -0.0053, 0.069)), Vector((0.033, -0.0053, 0.069)), Vector((0.033, -0.0053, -0.069)),
+       Vector((-0.033, -0.0053, -0.069))]                      # top-left, top-right, bottom-right, bottom-left
+corners = {}
+for o in MESHES:
+    o.hide_viewport = True
+for f in FR:
+    sc.frame_set(f)
+    if phone.hide_render:
+        continue
+    M = phone.matrix_world
+    pts = [world_to_camera_view(sc, cam, M @ v) for v in SCR]
+    n = (M.to_3x3() @ Vector((0, -1, 0))).normalized()
+    facing = n.dot((cam.matrix_world.translation - M.translation).normalized())
+    if facing > 0.2 and all(p.z > 0 for p in pts) and any(0 < p.x < 1 and 0 < p.y < 1 for p in pts):
+        corners[f] = [(round(p.x, 5), round(1 - p.y, 5)) for p in pts]
+for o in MESHES:
+    o.hide_viewport = not o["vis"]
+if F0 == 1:
+    with open(os.path.join(HERE, "screen_corners.json"), "w") as fh:
+        json.dump(corners, fh)
 
 # ------------------------------------------------------------------ render settings, stills, save
 sc.frame_set(F0)
