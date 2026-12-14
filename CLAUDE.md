@@ -28,6 +28,8 @@
 - Older cartoon (toon) films: `blender/school_pov/`, `blender/train_pov/` — workflow skill `/film-toon`.
 
 ## Rules the user set
+- **ALWAYS REPLY IN PERSIAN (the user, 14 Dec 2026 — «فارسی بده همش همش یادت میره»):** every message to the user, every
+  summary, every idea list, every status line is written in Persian. Never answer him in English.
 - **ASK THE COUNTRY FIRST + REAL-WORLD DETAIL (the user, 9 Dec 2026 — permanent, every chat, every film made from now on,
   including films still rendering; not the finished old ones).** When the user asks for a film, first ask him which
   country it takes place in, then build everything the way that country really looks:
