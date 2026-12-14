@@ -106,7 +106,7 @@ def main():
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", hooked],
                                capture_output=True, text=True).stdout)
     out = os.path.join(OUT, "sec30_short.mp4")
-    cliffhanger_end(hooked, dur - 0.1, out, sub="ادامه‌ی داستان توی ویدیوی کامل")
+    cliffhanger_end(hooked, dur - 0.1, out, text="به نظرت چی میشه؟", sub="جوابت رو کامنت کن… ادامه‌اش رو اینجا ببین", hold=4.0)
     tmp = os.path.join(TMP, "hq.mp4")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", out, "-c:v", "libx264", "-b:v", "10M", "-minrate", "10M",
                     "-maxrate", "10M", "-bufsize", "10M", "-x264-params", "nal-hrd=cbr", "-pix_fmt", "yuv420p",
