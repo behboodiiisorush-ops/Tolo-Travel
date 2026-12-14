@@ -32,8 +32,8 @@ def lights(t):
     HATCHL.data.energy = 60.0 * (1 - smooth(SLAM - 0.1, SLAM + 0.15, t))
     warm = smooth(BURST, BURST + 0.15, t)
     flash = math.exp(-max(0.0, t - BURST) * 2.5) if t >= BURST else 0.0
-    BOILL.data.energy = warm * (140 + 120 * abs(math.sin(t * 19))) + 2500 * flash
-    _em.inputs["Strength"].default_value = warm * (6 + 3 * abs(math.sin(t * 23))) + 40 * flash
+    BOILL.data.energy = warm * (140 + 120 * abs(math.sin(t * 19))) + 700 * flash
+    _em.inputs["Strength"].default_value = warm * (6 + 3 * abs(math.sin(t * 23))) + 15 * flash
     h = CH["machi"].wp("RightHand"); tgt = torch_target(t)
     d = (tgt - h).normalized(); TORCH.location = h + d * 0.12; TORCH.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
     TBODY.location = h + d * 0.05; TBODY.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
@@ -48,8 +48,7 @@ def front(n, b, dist, h=0.0, sd=0.0, lens=40, tgt_h=0.0):
 SHOTS.clear()
 # 1. the hand at the stair foot; Ash above; down the stairs; the step breaks; the fall
 shot(0, 4, lambda u, t: look(V(-5.55, 1.3, BD + 0.3), bone("boy", "RightHand") + V(0, 0.05, 0), 38 + 10 * u))
-shot(4, 9, lambda u, t: front("ash", "head", 0.85, -0.25, 0.1, 38))
-shot(9, 15, lambda u, t: look(V(STAIR_X - 0.3, HY0 - 0.9, 0.9), V(STAIR_X, step_y(3), step_z(3)), 30))
+shot(4, 15, lambda u, t: look(V(STAIR_X - 0.3, HY0 - 0.9, 0.9), V(STAIR_X, step_y(3), step_z(3)), 30))
 shot(15, 20, lambda u, t: front("ash", "head", 0.75, 0.05, 0.25, 42))
 shot(20, BREAK - 0.3, lambda u, t: look(V(STAIR_X + 0.75, step_y(BROKEN) + 0.35, step_z(BROKEN) + 0.05),
                                         V(STAIR_X, step_y(BROKEN), step_z(BROKEN) + 0.15), 32))
@@ -58,17 +57,17 @@ shot(LIE + 1.0, GRAB - 2.0, lambda u, t: look(head("ash") + V(0.25, 0.15, 0.75),
 shot(GRAB - 2.0, GRAB + 1.5, lambda u, t: look(V(-5.5, -0.45, BD + 0.3), V(-6.0, 0.3, BD + 0.1), 30))      # the hand comes out
 shot(GRAB + 1.5, GRAB + 4.0, lambda u, t: look(head("ash") + V(0.65, -0.25, 0.05), head("ash"), 45))
 shot(GRAB + 4.0, M_DOWN1, lambda u, t: look(V(-5.2, -0.6, BD + 0.75), V(-6.35, 0.4, BD + 0.45), 30))       # the boy under the stairs
-shot(M_DOWN1, TOUCH0, lambda u, t: front("boy", "head", 0.6, 0.02, 0.15, 42))
-shot(TOUCH0, TOUCH0 + 6, lambda u, t: look(V(-6.0, -0.45, BD + 0.45), (bone("ash", "RightHand") + bone("boy", "LeftUpLeg")) / 2, 38))
-shot(TOUCH0 + 6, TOUCH1 + 1, lambda u, t: look(V(-6.25 + 0.1 * u, -0.25, BD + 0.3), bone("boy", "LeftLeg"), 36))
+shot(M_DOWN1, TOUCH0, lambda u, t: look(V(-5.85, -0.15, BD + 0.55), head("boy"), 45))
+shot(TOUCH0, TOUCH0 + 6, lambda u, t: look(V(-6.1, -0.75, BD + 0.3), (bone("ash", "RightHand") + bone("boy", "LeftUpLeg")) / 2, 38))
+shot(TOUCH0 + 6, TOUCH1 + 1, lambda u, t: look(V(-7.35, 0.0 + 0.1 * u, BD + 0.35), bone("boy", "LeftLeg"), 36))
 shot(TOUCH1 + 1, SWEEP0, lambda u, t: look(V(-4.3, -1.3, BD + 1.6), V(-6.0, 0.3, BD + 0.6), 28))
 # 2. the torch finds the father; the finger
 shot(SWEEP0, SEE, lambda u, t: look(head("machi") + V(0.35, 0.45, 0.1), torch_target(t), 30))
 shot(SEE, SEE + 4, lambda u, t: look(V(-5.2 - 0.5 * u, -3.7, BD + 1.25), head("baba"), 45))
 shot(SEE + 4, RUN0, lambda u, t: front("machi", "head", 0.8, 0.0, 0.15, 42))
 shot(RUN0, RUN1, lambda u, t: look(V(-7.9, -2.4, BD + 1.6), head("machi"), 28))
-shot(RUN1, HANDS - 0.6, lambda u, t: look(V(-6.0, -5.4, BD + 1.4), (head("machi") + head("baba")) / 2, 32))
-shot(HANDS - 0.6, CRACK + 1.2, lambda u, t: look((bone("baba", "LeftHand") + bone("machi", "RightHand")) / 2 + V(0.05, 0.55, 0.25),
+shot(RUN1, HANDS - 0.6, lambda u, t: look(V(-5.2, -5.3, BD + 1.4), (head("machi") + head("baba")) / 2, 32))
+shot(HANDS - 0.6, CRACK + 1.2, lambda u, t: look((bone("baba", "LeftHand") + bone("machi", "RightHand")) / 2 + V(0.15, -0.6, 0.3),
                                                (bone("baba", "LeftHand") + bone("machi", "RightHand")) / 2, 40))
 shot(CRACK + 1.2, CRACK + 2.6, lambda u, t: look(FINGER.location + V(0.35, 0.45, 0.3) if not FINGER.hide_render else SHARDS[0].location + V(0.35, 0.45, 0.3),
                                                SHARDS[0].location if not SHARDS[0].hide_render else FINGER.location, 45))
@@ -87,14 +86,14 @@ shot(SLAM - 0.2, SLAM + 2.0, lambda u, t: look(V(-5.3, 1.0, BD + 0.5), V(STAIR_X
 shot(SLAM + 2.0, POUR0 + 4, lambda u, t: look(V(-4.4, -2.0, BD + 1.6), V(-5.6, -3.6, BD + 1.2), 28))
 shot(POUR0 + 4, STUMBLE0, lambda u, t: look(V(-5.0, -2.8, BD + 0.3), V(-5.8, 0.8, BD + 0.0), 26))
 shot(STUMBLE0, CATCH - 2.0, lambda u, t: look(V(-4.2, -4.9, BD + 1.0), head("boy"), 30))
-shot(CATCH - 2.0, CATCH + 1.0, lambda u, t: look(V(-7.7, -3.0, BD + 1.0), V(-6.6, -4.1, BD + 0.8), 30))
+shot(CATCH - 2.0, CATCH + 1.0, lambda u, t: look(V(-8.2, -2.4, BD + 1.7), V(-6.6, -4.0, BD + 0.7), 30))
 shot(CATCH + 1.0, CATCH + 4.0, lambda u, t: front("boy", "head", 0.65, 0.05, 0.15, 42))
 shot(CATCH + 4.0, VALVE0, lambda u, t: look(V(-4.6, -3.4, BD + 1.4), V(-6.2, -4.8, BD + 1.0), 28))
 # 5. the gas, the flame, the sleeve, the father wakes
 shot(VALVE0, VALVE0 + 6, lambda u, t: look(V(BX + 1.1, BY + 1.6, BD + 1.25), VALVE.location.copy(), 38))
 shot(VALVE0 + 6, BURST - 0.2, lambda u, t: front("ash", "head", 0.8, 0.0, 0.2, 42))
 shot(BURST - 0.2, BURST + 1.5, lambda u, t: look(V(-4.6, -3.7, BD + 1.2), V(BX, BY, BD + 0.7), 24))
-shot(BURST + 1.5, FIRE1 + 0.5, lambda u, t: front("ash", "RightForeArm", 1.0, 0.25, 0.35, 36))
+shot(BURST + 1.5, FIRE1 + 0.5, lambda u, t: look(V(-4.9, -3.7, BD + 1.5), bone("ash", "RightForeArm"), 40))
 shot(FIRE1 + 0.5, WAKE - 1, lambda u, t: front("baba", "head", 1.1, 0.05, 0.3, 42))
 shot(WAKE - 1, WAKE + 6, lambda u, t: front("baba", "head", 1.0, 0.0, -0.15, 45))
 shot(WAKE + 6, TUNNEL - 2, lambda u, t: look(V(-4.5, -3.0, BD + 1.4), V(-6.5, -4.4, BD + 1.0), 26))
