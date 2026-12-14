@@ -290,7 +290,9 @@ def build(clock_time="22:14"):
             P.cyl((x, y, HH - 0.35), (x, y, HH), 0.36, M["gold"], "capital", 24)
             P.cyl((x, y, 0), (x, y, 0.25), 0.36, M["gold"], "base", 24)
     # dance floor: dark gloss disc with a ring of floor lights
-    P.cyl(FLOOR_C, FLOOR_C + Vector((0, 0, 0.012)), FLOOR_R, M["dance"], "Dance floor", 64)
+    dfl = P.cyl(FLOOR_C, FLOOR_C + Vector((0, 0, 0.012)), FLOOR_R, M["dance"], "Dance floor", 64)
+    for p_ in dfl.data.polygons:                  # flat normals: smooth caps gave radial light streaks
+        p_.use_smooth = False
     ring = arch_ring(FLOOR_C + Vector((0, 0, 0.02)), FLOOR_R - 0.08, M["fairy"], n=60, thick=0.025, axis="z",
                      name="floor light", start=0, end=2 * math.pi)
     join(ring, "Floor lights")

@@ -427,12 +427,12 @@ for f in FR:
                     pos = shr + fw * 0.34 - rt * 0.1 + up * 0.1
                 else:
                     look = -(fw + V(0, 0, -0.12)).normalized()      # the phone's camera looks back at her face
-                    pos = shr + fw * 0.45 + rt * 0.05 + up * 0.18
+                    pos = shr + fw * 0.55 + rt * 0.12 + up * 0.2
                 tr_ = pos if tr_ is None or k > 0.5 else tr_.lerp(pos, k)
                 wr = max(wr, k)
                 POUT[(w, f)] = (pos, look)
                 ph_ = PHONES[w]
-                yv = look.normalized()
+                yv = look.normalized() if mode == "film" else -look.normalized()
                 xv = yv.cross(up).normalized()
                 zv = xv.cross(yv).normalized()
                 ph_.matrix_world = Matrix((xv, yv, zv)).transposed().to_4x4()
@@ -725,7 +725,7 @@ for w in ("arin", "mahsa", "kian"):
     c_ = bpy.data.objects.new(f"Cam {w}", bpy.data.cameras.new(f"Cam {w}"))
     sc.collection.objects.link(c_)
     c_.rotation_mode = "QUATERNION"
-    c_.data.lens, c_.data.sensor_width, c_.data.clip_start = (24 if w == "mahsa" else 27), 36, 0.03
+    c_.data.lens, c_.data.sensor_width, c_.data.clip_start = (22 if w == "mahsa" else 27), 36, 0.07
     PCAM[w] = c_
 d_prev = q_prev = None
 pq = {w: None for w in PCAM}
@@ -763,7 +763,7 @@ for f in FR:
             continue
         pos, look = POUT[(w, f)]
         if w == "mahsa":                                     # selfie lens, aimed past her at the stage corner
-            look = (V(3.0, 8.2, 2.2) - pos).normalized().lerp(look, 0.35).normalized()
+            look = (V(3.0, 8.2, 2.2) - pos).normalized().lerp(look, 0.6).normalized()
         q = look.to_track_quat("-Z", "Y")
         if pq[w] is not None and pq[w].dot(q) < 0:
             q.negate()
