@@ -54,6 +54,10 @@
   speaker, all of that speaker's lines on ONE line, in story order**, each line with English delivery tags in brackets
   (e.g. `[whispers] [scared]`) and separated by ` | `. Build the film without voices (or with placeholder timings) and
   use his recordings as they are when they arrive (cut, loudnorm, fit captions + lips). Sound effects still come from ElevenLabs.
+- **Mystery films («معما» / whodunit) — the answer is never told (the user, 14 Dec 2026):** the culprit is shown only
+  by a hidden clue inside the film (e.g. 2 frames of light in the dark), with red herrings on the other suspects. The end
+  card shows the suspects + «جوابت رو کامنت کن» and always says the answer is in the film:
+  «جوابش توی فیلمه! با دقت نگاه کن». Example: `blender/necklace/` («کی گردنبند رو برداشت؟»).
 - No hijab on anyone. No flags, emblems, logos or anything that ties a shot to a real place.
 - The story never depends on the audience; a film may end with one question to the viewer.
 - **Voices and sound effects always come from ElevenLabs** (the connected ElevenLabs MCP tools, `mcp__ElevenLabs__*`):

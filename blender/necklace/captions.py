@@ -24,7 +24,7 @@ LINES = [
 ]
 NAMES = {"me": "من", "mahsa": "مهسا", "kian": "کیان", "mom": "مامان", "arin": "آرین", "kazemi": "آقای کاظمی"}
 QUESTION = "دزد بین ماست. کیه؟"
-QUESTION2 = "جواب تو تاریکیه... دوباره ببین 👀"
+QUESTION2 = "جوابش توی فیلمه! با دقت نگاه کن"
 
 # story events
 POWER_CUT = 5.2        # the lights flicker and go out

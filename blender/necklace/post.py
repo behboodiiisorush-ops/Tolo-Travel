@@ -151,7 +151,7 @@ def question_card(t, last):
        stroke_fill=(0, 0, 0, int(255 * u1)))
     fa(d, (W // 2, top + 2 * th + g + 110), "جوابت رو کامنت کن", font(70), (230, 40, 50, int(255 * u2)), anchor="mm",
        stroke_width=7, stroke_fill=(0, 0, 0, int(255 * u2)))
-    fa(d, (W // 2, top + 2 * th + g + 210), "جواب تو تاریکیه... دوباره ببین", font(48), GOLD + (int(255 * u3),),
+    fa(d, (W // 2, top + 2 * th + g + 210), C.QUESTION2, font(58), GOLD + (int(255 * u3),),
        anchor="mm", stroke_width=5, stroke_fill=(0, 0, 0, int(255 * u3)))
     img = comp(img, ov)
     if t < 0.35 and last is not None:                         # a hard white flash from the last picture into the card
