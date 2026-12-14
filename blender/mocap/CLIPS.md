@@ -68,3 +68,9 @@ Check poses fast: `../cast/bpy.sh test_clips.py --clips a,b,c` -> `test/clips_<n
 | zombie_running_crawl | 0.7 | fast crawl on all fours (loop) | zombies |
 | zombie_death | 3.0 | hit, twists, falls on the back | deaths |
 | zombie_dying | 3.3 | drops to the knees, falls forward | deaths |
+
+## Saved moves of «سروش» (the user) — `blender/capture/moves.py`, actions in `blender/capture/moves.blend`
+| name | what it is | how |
+|---|---|---|
+| soroush_treadmill_walk | walking on a treadmill (walking_3 in place, feet on a 0.2 m deck, belt speed ~2 m/s) | `moves.treadmill_walk(ch, start, length, deck=0.2)` -> belt speed |
+| capture_IMG3974_walk | the walk tracked from the user's own phone video (slow-mo reel: stiff, use for upper body / reference only) | `moves.video_walk()` -> clip for `mocap.apply` |
