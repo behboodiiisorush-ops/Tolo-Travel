@@ -48,8 +48,8 @@ def front(n, b, dist, h=0.0, sd=0.0, lens=40, tgt_h=0.0):
 SHOTS.clear()
 # 1. the hand at the stair foot; Ash above; down the stairs; the step breaks; the fall
 shot(0, 4, lambda u, t: look(V(-5.55, 1.3, BD + 0.3), bone("boy", "RightHand") + V(0, 0.05, 0), 38 + 10 * u))
-shot(4, 15, lambda u, t: look(V(-4.5, -0.2, BD + 1.3), V(STAIR_X, step_y(1), step_z(1) + 0.4), 26))
-shot(15, 20, lambda u, t: front("ash", "head", 0.75, 0.05, 0.25, 42))
+shot(4, 10, lambda u, t: (look(V(STAIR_X + 0.55, HY0 - 1.35, 1.35), V(STAIR_X, step_y(2), step_z(2)), 30), LAST.update(nohide=True)))
+shot(10, 20, lambda u, t: (look(V(-4.5, -0.2, BD + 1.3), V(STAIR_X, step_y(1), step_z(1) + 0.4), 26), LAST.update(nohide=True)))
 shot(20, BREAK - 0.3, lambda u, t: look(V(STAIR_X + 0.75, step_y(BROKEN) + 0.35, step_z(BROKEN) + 0.05),
                                         V(STAIR_X, step_y(BROKEN), step_z(BROKEN) + 0.15), 32))
 shot(BREAK - 0.3, LIE + 1.0, lambda u, t: look(V(-4.1, 1.1, BD + 1.3), V(-5.6, 0.1, BD + 0.9 - 0.5 * u), 24))
@@ -67,7 +67,7 @@ shot(SEE, SEE + 4, lambda u, t: look(V(-5.2 - 0.5 * u, -3.7, BD + 1.25), head("b
 shot(SEE + 4, RUN0, lambda u, t: front("machi", "head", 0.8, 0.0, 0.15, 42))
 shot(RUN0, RUN1, lambda u, t: look(V(-7.9, -2.4, BD + 1.6), head("machi"), 28))
 shot(RUN1, HANDS - 0.6, lambda u, t: look(V(-5.2, -5.3, BD + 1.4), (head("machi") + head("baba")) / 2, 32))
-shot(HANDS - 0.6, CRACK + 1.2, lambda u, t: look(V(-7.4, -5.3, BD + 1.2),
+shot(HANDS - 0.6, CRACK + 1.2, lambda u, t: look(V(-6.65, -3.35, BD + 1.25),
                                                (bone("baba", "LeftHand") + bone("machi", "RightHand")) / 2, 40))
 shot(CRACK + 1.2, CRACK + 2.6, lambda u, t: look(FINGER.location + V(0.35, 0.45, 0.3) if not FINGER.hide_render else SHARDS[0].location + V(0.35, 0.45, 0.3),
                                                SHARDS[0].location if not SHARDS[0].hide_render else FINGER.location, 45))
@@ -93,7 +93,7 @@ shot(CATCH + 4.0, VALVE0, lambda u, t: look(V(-4.6, -3.4, BD + 1.4), V(-6.2, -4.
 shot(VALVE0, VALVE0 + 6, lambda u, t: look(V(BX + 1.1, BY + 1.6, BD + 1.25), VALVE.location.copy(), 38))
 shot(VALVE0 + 6, BURST - 0.2, lambda u, t: front("ash", "head", 0.8, 0.0, 0.2, 42))
 shot(BURST - 0.2, BURST + 1.5, lambda u, t: look(V(-4.6, -3.7, BD + 1.2), V(BX, BY, BD + 0.7), 24))
-shot(BURST + 1.5, FIRE1 + 0.5, lambda u, t: look(V(-4.4, -4.3, BD + 1.2), bone("ash", "RightForeArm"), 40))
+shot(BURST + 1.5, FIRE1 + 0.5, lambda u, t: look(V(-3.8, -3.6, BD + 1.5), bone("ash", "RightForeArm"), 30))
 shot(FIRE1 + 0.5, WAKE - 1, lambda u, t: front("baba", "head", 1.1, 0.05, 0.3, 42))
 shot(WAKE - 1, WAKE + 6, lambda u, t: front("baba", "head", 1.0, 0.0, -0.15, 45))
 shot(WAKE + 6, TUNNEL - 2, lambda u, t: look(V(-4.5, -3.0, BD + 1.4), V(-6.5, -4.4, BD + 1.0), 26))
@@ -108,3 +108,15 @@ def baba_thaw(t):
     if PALM_PT is None or t < PALM0 + 1.3: PALM_PT = CH["baba"].wp("Spine2").copy()
     if t < WAKE: return PALM_PT, 0.08 + 0.17 * smooth(PALM0 + 1.0, PALM1, t) + 0.1 * smooth(BURST, WAKE - 1, t)
     return PALM_PT, 0.55 + 3.0 * smooth(WAKE - 0.5, WAKE + 3.0, t)
+
+_hb0 = globals().get("_hb0") or hide_blockers
+def hide_blockers():
+    if LAST.get("nohide"):
+        while HIDDEN: HIDDEN.pop().hide_render = False
+        return
+    _hb0()
+if "SHOPL" not in globals():
+    bpy.ops.object.light_add(type="POINT", location=((HX0 + HX1) / 2 + 0.5, HY0 - 1.5, 2.2)); SHOPL = bpy.context.object
+    SHOPL.data.energy = 150; SHOPL.data.color = (1.0, 0.92, 0.8); SHOPL.data.shadow_soft_size = 0.5
+def ash_y_stairs(t):
+    return HY0 + 0.11 + RUN * ash_stair(t) if t >= DOWN0 else HY0 - 0.3
