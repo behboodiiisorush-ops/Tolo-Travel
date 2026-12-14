@@ -167,7 +167,7 @@ def talk_of(person, t):
     return any(a <= t <= b for a, b, w, x in CAPTIONS if w == person)
 
 
-TRAIN = [(0.0, -118.0), (2.0, -118.0), (11.0, -72.0), (18.0, -15.0), (22.0, -9.0), (END, -5.5)]
+TRAIN = [(0.0, -118.0), (2.0, -118.0), (11.0, -72.0), (18.0, -15.0), (22.0, -7.0), (END, -1.4)]
 
 
 def train_y(t):
@@ -178,6 +178,7 @@ def train_y(t):
 
 
 LENA_LIFT = (13.6, 15.0)
+PUSH = 19.2
 
 
 def anim_people():
@@ -194,11 +195,15 @@ def anim_people():
             u = seg(t, *LENA_LIFT)
             lena.pose(f, t, (lerp(0.6, 2.0, u), lerp(-0.4, -0.5, u), lerp(0.0, 1.0, u)), lerp(-90, -90, u),
                       reach=(160, -10), reach2=(160, 10), worry=cry, z=0.35 * math.sin(math.pi * u))
-        elif t < 19.0:
-            u = seg(t, 15.2, 17.5)
-            lena.pose(f, t, (lerp(2.0, 3.0, u), lerp(-0.5, 0.3, u), 1.0), -90, worry=cry, look=(0, -15))
+        elif t < PUSH:
+            lena.pose(f, t, (2.6, -0.6, 1.0), 120, worry=cry, look=(0, -10), reach=(60, 10))
+        elif t < PUSH + 0.9:
+            u = seg(t, PUSH, PUSH + 0.9)
+            lena.pose(f, t, (lerp(2.6, 0.5, u), lerp(-0.6, -0.9, u), lerp(1.0, 0.0, u) + 0.5 * math.sin(math.pi * u)),
+                      120, worry=cry, reach=(150, -40), reach2=(150, 40), lean=30 * u)
         else:
-            lena.pose(f, t, (40, 40, -20), 0)                          # gone: the platform is empty
+            lena.pose(f, t, (0.5, -0.9, 0), 160, crouch=1.0, worry=cry, reach=(110, -20), reach2=(110, 20),
+                      look=(0, 10))
         # the man on the platform
         if t < 12.6:
             man.pose(f, t, (3.2, 2.5, 1.0), -110, worry=1.5, look=(0, -10), reach=(70, 0) if t > 4 else None,
@@ -206,11 +211,17 @@ def anim_people():
         elif t < 16.0:
             man.pose(f, t, (2.25, -0.3, 1.0), -90, crouch=0.8, worry=1.8, reach=(150 if t < LENA_LIFT[1] else 60, -10),
                      reach2=(150 if t < LENA_LIFT[1] else 60, 10), talk=talk_of("Man", t), lean=-20)
-        elif t < 19.0:
-            u = seg(t, 16.0, 17.8)
-            man.pose(f, t, (lerp(2.25, 3.2, u), lerp(-0.3, 1.0, u), 1.0), -90, worry=1.8, reach=(40, 20), talk=False)
+        elif t < 17.6:
+            man.pose(f, t, (2.0, 0.35, 1.0), 90, crouch=0.8, worry=1.2, reach=(150, -10), reach2=(150, 10), lean=-20,
+                     talk=False)                                     # pulls me up
+        elif t < PUSH - 0.4:
+            man.pose(f, t, (2.95, 0.3, 1.0), 90, worry=0.6, look=(0, -5), talk=False)
+        elif t < PUSH + 0.6:
+            u = seg(t, PUSH - 0.4, PUSH + 0.2)
+            man.pose(f, t, (lerp(2.95, 2.3, u), 0.1, 1.0), 90, worry=-1.0, reach=(95, -15), reach2=(95, 15),
+                     lean=-25 * u, talk=False)                       # the push
         else:
-            man.pose(f, t, (40, 42, -20), 0, talk=False)
+            man.pose(f, t, (1.85, 0.1, 1.0), 90, worry=-1.0, look=(0, -45), talk=False)   # looks down at us, calm
         train.location = (0, train_y(t), 0)
         train.keyframe_insert("location", frame=f)
         k = 2.0 + 14.0 * seg(t, 10, END)
@@ -220,7 +231,7 @@ def anim_people():
         gy = seg(t, 21.8, 23.4)
         ghost.location = (lerp(0.6, 0.0, gy), 0.0, lerp(0.7, 0.0, gy))
         ghost.keyframe_insert("location", frame=f)
-        C.show(ghost_parts, f, t >= 21.6)
+        C.show(ghost_parts, f, False)
 
 
 # ---------------------------------------------------------- camera
@@ -240,10 +251,10 @@ k(9.9, (0.8, 0.2, 0.8), 95, -55); k(11.0, (0.8, 0.2, 0.8), 95, -55)
 k(11.4, (1.1, 0.4, 1.0), 168, -2); k(12.2, (1.1, 0.4, 1.0), 168, -2)
 k(12.6, (0.8, 0.2, 0.8), 95, -50); k(13.2, (0.9, 0.5, 1.4), 240, -12)
 k(14.3, (0.9, 0.5, 1.42), 242, 8)
-k(15.4, (0.9, 0.5, 1.45), 245, 22); k(16.8, (0.9, 0.5, 1.45), 258, 18)
-k(17.3, (0.9, 0.15, 1.45), 172, 0); k(18.9, (0.9, 0.15, 1.45), 172, 0)
-k(19.6, (0.95, 0.15, 1.45), 270, 30); k(21.6, (0.95, 0.15, 1.45), 272, 28)
-k(22.4, (0.85, 0.15, 1.45), 268, 16); k(END, (0.85, 0.15, 1.45), 268, 18)
+k(15.2, (0.9, 0.5, 1.45), 250, 25); k(16.0, (0.95, 0.35, 1.45), 270, 30)
+k(17.4, (2.1, 0.3, 2.55), 270, -5); k(17.9, (2.1, 0.3, 2.55), 209, -18); k(18.8, (2.1, 0.3, 2.55), 209, -18)
+k(19.2, (2.1, 0.3, 2.55), 268, 0); k(19.5, (1.8, 0.3, 2.3), 268, 25); k(20.2, (0.6, 0.2, 0.45), 270, 55)
+k(21.9, (0.6, 0.2, 0.45), 272, 48); k(22.6, (0.6, 0.2, 0.55), 176, 4); k(END, (0.6, 0.2, 0.55), 178, 6)
 
 
 def cam_state(t):
@@ -279,7 +290,7 @@ def anim_camera():
         pos, yaw, pitch = cam_state(t)
         amp = 0.6 + 3.0 * seg(t, 8, END) + (2.5 if 5.0 <= t < 8.4 else 0)
         n = lambda s: math.sin(t * 13 + s) * 0.5 + math.sin(t * 7.1 + 2 * s) * 0.35 + math.sin(t * 23 + s) * 0.15
-        land = 4.0 * math.exp(-(t - 9.3) * 8) * (t >= 9.3)
+        land = 4.0 * math.exp(-(t - 9.3) * 8) * (t >= 9.3) + 6.0 * math.exp(-(t - 20.2) * 8) * (t >= 20.2)
         cam.location = pos
         cam.rotation_euler = (D(90 + pitch + amp * n(1) - land), D(amp * 0.5 * n(4)), D(yaw + amp * n(7)))
         cam.keyframe_insert("location", frame=f)
@@ -295,10 +306,12 @@ def anim_camera():
             R, L = (0.07, -0.2 + w, -0.45), (-0.07, -0.2 - w, -0.45)     # pulling the shoe out of the rail
         elif 13.2 <= t < 15.2:
             R, L = (0.12, 0.08, -0.5), (-0.12, 0.08, -0.5)               # lifting her up
-        elif 19.6 <= t < 21.8:
-            R = (0.1, 0.12, -0.55)                                      # reaching up: nobody
-        elif t >= 21.8:
-            R = (0.2, -0.12, -0.55)
+        elif 15.2 <= t < 17.2:
+            R, L = (0.1, 0.15, -0.5), (-0.08, 0.1, -0.55)                # grabbing his hands
+        elif 19.3 <= t < 20.2:
+            R, L = (0.25, 0.2, -0.4), (-0.25, 0.2, -0.4)                 # thrown back, arms flung out
+        elif t >= 22.4:
+            R = (0.12, -0.1, -0.5)                                      # reaching for Lena
         arms.set(f, "L", L)
         arms.set(f, "R", R)
 

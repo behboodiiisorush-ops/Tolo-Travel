@@ -8,8 +8,9 @@ SCRIPT = [   # (key, speaker, text, delivery)
     ("a2", "arian", "صبر کن… صبر کن، الان درش میارم!", "[breathless]"),
     ("l3", "lena", "آرین، قطار داره میاد!", "[screaming]"),
     ("m1", "man", "بدش به من! زود باش، پسر!", "[shouting]"),
-    ("a3", "arian", "کمک… یکی دستمو بگیره!", "[terrified, breathless]"),
-    ("a4", "arian", "این… دست کی بود؟", "[whispers, shocked]"),
+    ("a3", "arian", "رسیدیم… لنا، حالت خوبه؟", "[breathless, relieved]"),
+    ("a4", "arian", "عوضی…!", "[shocked, furious]"),
+    ("l4", "lena", "آرین!!", "[screaming]"),
 ]
 NAMES = {"arian": "آرین", "lena": "لنا", "man": "مرد روی سکو"}
 if __name__ == "__main__":

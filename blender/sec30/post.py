@@ -15,8 +15,7 @@ TMP, OUT = os.path.join(HERE, "post_tmp"), os.path.join(HERE, "out")
 KEY = {"Me": "arian", "Lena": "lena", "Man": "man"}
 COL = {"arian": (140, 230, 140), "lena": (150, 200, 255), "man": (255, 200, 120)}
 POPS = [(5.5, "گیر کرد!", (255, 225, 40)), (9.1, "پریدم پایین!", (255, 255, 255)), (12.7, "درومد!", (120, 255, 140)),
-        (15.2, "۱۵ ثانیه!", (255, 70, 60)), (17.4, "تنها موندم…", (255, 255, 255)), (19.8, "کسی نیست!", (255, 70, 60)),
-        (24.2, "دست کی بود؟", (255, 225, 40))]
+        (15.6, "بالا!", (120, 255, 140)), (19.4, "هلمون داد!", (255, 70, 60)), (22.7, "قطار!!", (255, 225, 40))]
 FA = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 
 
@@ -103,7 +102,7 @@ def main():
                     "-shortest", "-c:v", "libx264", "-b:v", "10M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k", raw],
                    check=True)
     hooked = os.path.join(TMP, "hook.mp4")
-    prepend_hook(raw, 17.4, hooked, TITLE, "قطار داره میاد… و من پایینم", secs=4.0)
+    prepend_hook(raw, 19.0, hooked, TITLE, "نجاتمون داد… بعد هلمون داد!", secs=4.0)
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", hooked],
                                capture_output=True, text=True).stdout)
     out = os.path.join(OUT, "sec30_short.mp4")

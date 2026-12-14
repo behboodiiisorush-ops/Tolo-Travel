@@ -2,12 +2,12 @@
 
 ## آرین
 ```
-آرین: [shouting, panicked] لنا! دستمو بگیر! | [breathless] صبر کن… صبر کن، الان درش میارم! | [terrified, breathless] کمک… یکی دستمو بگیره! | [whispers, shocked] این… دست کی بود؟
+آرین: [shouting, panicked] لنا! دستمو بگیر! | [breathless] صبر کن… صبر کن، الان درش میارم! | [breathless, relieved] رسیدیم… لنا، حالت خوبه؟ | [shocked, furious] عوضی…!
 ```
 
 ## لنا
 ```
-لنا: [screaming, terrified] آرین! کمکم کن! | [crying] پام گیر کرده! نمی‌تونم درش بیارم! | [screaming] آرین، قطار داره میاد!
+لنا: [screaming, terrified] آرین! کمکم کن! | [crying] پام گیر کرده! نمی‌تونم درش بیارم! | [screaming] آرین، قطار داره میاد! | [screaming] آرین!!
 ```
 
 ## مرد روی سکو
