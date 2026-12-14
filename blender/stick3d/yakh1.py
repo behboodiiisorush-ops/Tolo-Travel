@@ -362,8 +362,10 @@ shot(31, 35, lambda u, t: look(V(12, 10 - 4 * u, 4.5), V(3, 0, 1.0), 24))
 shot(35, 39, lambda u, t: look(head("kazem") + V(1.5, -2.5, 0.1), head("kazem"), 40))
 shot(39, ALERT, lambda u, t: look(V(0.9, ash_y(t) - 1.7, 1.5), head("ash") - V(0, 0, 0.05), 40))
 # 3. the alert on every phone
+PH_OWNER = []
 def phone_cu(n):
     def f(u, t):
+        PH_OWNER.append(n)
         P = PHONES[n][0].matrix_world; p = P.translation; R3 = P.to_3x3().normalized()
         CAM.matrix_world = Matrix.Translation(p + R3.col[2] * (0.23 - 0.04 * u)) @ R3.to_4x4(); CAM.data.lens = 32
     return f
@@ -454,7 +456,11 @@ def hide_blockers():
                     if not o.hide_render: o.hide_render = True; HIDDEN.append(o)
                 break
 def render_at(t, path):
-    LAST.clear(); set_time(t); camera(t); hide_blockers()
+    LAST.clear(); PH_OWNER.clear(); set_time(t); camera(t); hide_blockers()
+    for n in PH_OWNER:                                   # the phone close-up: hide the owner's head and hair
+        ch = CH[n]
+        for o in [ch.HEAD] + [o for o in ch.face] + [ch.lips]:
+            if not o.hide_render: o.hide_render = True; HIDDEN.append(o)
     for o in FINGERS: o.hide_render = t < HAND
     sc.render.filepath = path; t0 = time.time(); bpy.ops.render.render(write_still=True)
     print("frame", path, round(time.time() - t0, 1), flush=True)
