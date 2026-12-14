@@ -106,3 +106,9 @@ blender/necklace/test/
 blender/necklace/post_tmp/
 blender/necklace/cast_necklace.blend
 blender/necklace/out/body_*.mp4
+blender/money/film.blend
+blender/money/frames/
+blender/money/test/
+blender/money/post_tmp/
+blender/money/cast_necklace.blend
+blender/money/out/body_*.mp4
