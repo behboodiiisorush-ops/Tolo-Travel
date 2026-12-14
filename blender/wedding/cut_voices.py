@@ -1,5 +1,6 @@
 """Cut the user's one-take ElevenLabs file (voices/raw/rezaei.mp3, Mard voice, all 17 lines in script order)
-into voices/Lnn.wav (story order), at the quietest point near each Whisper boundary; light per-character colour."""
+into voices/Lnn.wav (story order), at the quietest point near each Whisper boundary. The user checked every line:
+NO processing at all (no pitch, no loudness change) — only the cut."""
 import os, subprocess
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,7 +37,7 @@ for s, e, n, who in SEGS:
     seg = x[a:b]
     on = np.where(np.abs(seg) > 10 ** (-42 / 20))[0]
     seg = seg[max(0, on[0] - 480):on[-1] + 2400]
-    af = ([COLOUR[who]] if COLOUR[who] else []) + ["loudnorm=I=-16:TP=-1.5", "afade=t=in:d=0.015"]
+    af = ["afade=t=in:d=0.005"]   # only a 5 ms click guard
     out = os.path.join(HERE, "voices", f"L{n:02d}.wav")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-i", "pipe:0", "-af",
                     ",".join(af), "-ac", "2", "-ar", str(SR), out], input=seg.tobytes(), check=True)
