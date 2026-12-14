@@ -54,6 +54,15 @@
   speaker, all of that speaker's lines on ONE line, in story order**, each line with English delivery tags in brackets
   (e.g. `[whispers] [scared]`) and separated by ` | `. Build the film without voices (or with placeholder timings) and
   use his recordings as they are when they arrive (cut, loudnorm, fit captions + lips). Sound effects still come from ElevenLabs.
+- **NO REPEATED TEMPLATE — EVER (the user, 14 Dec 2026, permanent, every chat, every film and every idea list —
+  «دیگه پیشنهاد قالب تکراری نده اصلا ... قالب تکراری ممنوع باشه برای هر ویدیو مکان جدید»).** YouTube refuses to
+  monetize channels whose videos look mass-produced from one template ("inauthentic / repetitious content").
+  So every new film and every idea Claude suggests must have: a **new location** never used before in the channel
+  (check `blender/*/` and the films list first; not again «the family around the dinner table in a flat»), a new
+  story structure, new shots/camera plan, new lighting/weather/time of day and a new kind of sound design.
+  Never propose «like the previous one but with X instead of Y» (e.g. necklace → money). The permanent cast may
+  recur (that is a series, not a template), but never in the same set doing the same beats. Also vary the voices:
+  not the same voice-template (intro line, tags, pacing) in every video; prefer the user's own recordings.
 - **Mystery films («معما» / whodunit) — the answer is never told (the user, 14 Dec 2026):** the culprit is shown only
   by a hidden clue inside the film (e.g. 2 frames of light in the dark), with red herrings on the other suspects. The end
   card shows the suspects + «جوابت رو کامنت کن» and always says the answer is in the film:
