@@ -58,7 +58,7 @@ def fwd_of(facing):
 
 
 def facing_to(p, q):
-    d = Vector(q) - Vector(p)
+    d = Vector((q[0] - p[0], q[1] - p[1]))
     return math.degrees(math.atan2(-d.x, d.y))
 
 
@@ -296,7 +296,7 @@ DANCERS = {  # who: [(t0, t1, style, tempo)]
     "kian": [(18.9, 24.6, "clap", 2.0)], "me": [(DANCE0, SCR, "none", 2.0)], "g5": [(DANCE0, SCR, "none", 2.0)],
 }
 for i, (k, ch) in enumerate(GUESTS.items()):
-    tw = 17.6 + 0.35 * i + (G_DNC[k] - V(*G_TAB[k][0])).length / 1.3
+    tw = 17.6 + 0.35 * i + (V(*G_DNC[k]) - V(*G_TAB[k][0])).length / 1.3
     DANCERS[k] = [(tw + 0.3, SCR + 0.1 * i, ("high", "low", "snap", "clap")[i % 4], 2.0)]
 
 
@@ -661,12 +661,12 @@ fill = bpy.data.objects["Hall fill"]
 wash = bpy.data.objects["Stage wash"]
 chand_l = [L_ for _, L_ in H["chandeliers"]]
 for t, kf in ((0, 1.0), (DIM0, 1.0), (DIM1, 0.18), (UP0, 0.18), (UP1, 1.15)):
-    fill.data.energy = 180 * kf
+    fill.data.energy = 110 * kf
     fill.data.keyframe_insert("energy", frame=max(1, fr(t)))
     wash.data.energy = 420 * max(kf, 0.35)
     wash.data.keyframe_insert("energy", frame=max(1, fr(t)))
     for L_ in chand_l:
-        L_.data.energy = 180 * kf
+        L_.data.energy = 140 * kf
         L_.data.keyframe_insert("energy", frame=max(1, fr(t)))
 for i, s in enumerate(H["disco"]):
     for f in FR:
@@ -683,6 +683,10 @@ _md = ME.body.modifiers.new("Hide my head", "MASK")
 _md.vertex_group, _md.invert_vertex_group, _md.threshold = "head", True, 0.35
 for o in ME.objects:
     o.visible_glossy = False
+    if o.type in ("MESH", "CURVE", "CURVES"):          # my body only while my hands hold the phone
+        for t, v in ((0, True), (41.9, False), (43.7, True), (53.9, False), (55.5, True)):
+            o.hide_render = v
+            o.keyframe_insert("hide_render", frame=max(1, fr(t)))
 
 
 def my_eye():
@@ -702,7 +706,7 @@ CROWD_E = P_(V(2.6, 1.4, 1.5))
 LIGHTS = P_(V(0.4, 2.4, 3.7))
 TABLEV = P_(BOXTOP + V(0, 0, 0.02))
 CAM = [(0.0, CROWD_W, 0.08), (1.4, STAGE, 0.06), (3.5, HC["bride"], 0.12), (6.4, HC["rezaei"], 0.14),
-       (7.7, TABLEV, 0.12), (9.3, HC["rezaei"], 0.12), (9.9, HC["arin"], 0.12), (12.6, HC["mahsa"], 0.12),
+       (7.5, TABLEV, 0.22), (9.3, HC["rezaei"], 0.12), (9.9, HC["arin"], 0.12), (12.6, HC["mahsa"], 0.12),
        (16.4, HC["kian"], 0.12), (18.3, LIGHTS, 0.06), (19.6, HC["bride"], 0.1), (20.6, HC["mahsa"], 0.12),
        (21.3, CROWD_W, 0.08), (22.6, HC["g0"], 0.1), (23.6, CROWD_S, 0.07), (24.6, HC["kian"], 0.1),
        (25.6, CROWD_E, 0.08), (26.6, LIGHTS, 0.06), (SCR, HC["bride"], 0.35), (30.4, TABLEV, 0.25),
@@ -783,10 +787,11 @@ sc.render.use_persistent_data = True
 sc.view_settings.view_transform = "AgX"
 sc.view_settings.look = "AgX - Medium High Contrast"
 if "--still" in args:
-    which = args[args.index("--cam") + 1] if "--cam" in args else "main"
-    sc.camera = cam if which == "main" else PCAM[which]
     os.makedirs(os.path.join(HERE, "test"), exist_ok=True)
-    for tt in [float(v) for v in args[args.index("--still") + 1].split(",")]:
+    for item in args[args.index("--still") + 1].split(","):
+        which, tt = item.split("@") if "@" in item else ("main", item)
+        tt = float(tt)
+        sc.camera = cam if which == "main" else PCAM[which]
         sc.frame_set(fr(tt))
         sc.render.filepath = os.path.join(HERE, "test", f"{which}_{tt:06.2f}.png")
         bpy.ops.render.render(write_still=True)
