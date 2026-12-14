@@ -120,6 +120,15 @@
   Each Short gets its own hook, thumbnail and branding; deliver all three with the long video, labelled «روز ۱/۲/۳», and
   remind the user to set each Short's «Related video» to the long one. It's a trial: the user will judge the results
   after a few days — don't drop the other rules.
+- **NO REPEATED TEMPLATE — EVER (the user, 14 Dec 2026, permanent, every chat, every film and every idea list —
+  «دیگه پیشنهاد قالب تکراری نده اصلا ... قالب تکراری ممنوع باشه برای هر ویدیو مکان جدید»).** YouTube refuses to
+  monetize channels whose videos look mass-produced from one template ("inauthentic / repetitious content").
+  So every new film and every idea Claude suggests must have: a **new location** never used before in the channel
+  (check `blender/*/` and the films list first; not again «the family around the dinner table in a flat»), a new
+  story structure, new shots/camera plan, new lighting/weather/time of day and a new kind of sound design.
+  Never propose «like the previous one but with X instead of Y» (e.g. necklace → money). The permanent cast may
+  recur (that is a series, not a template), but never in the same set doing the same beats. Also vary the voices:
+  not the same voice-template (intro line, tags, pacing) in every video; prefer the user's own recordings.
 - **Always a Short thumbnail too** (the user, 2026-12-05: «از این به بعد هر ویدیویی ساختی یک تامبنیل هم براش بساز برای شرت»):
   every film gets a 1080x1920 thumbnail made with `blender/brand/thumb.py` (a dramatic frame, series pill, red episode
   badge, big title, yellow hook line, logo), e.g. `blender/hostage_school/ep3/thumb3.py`; check it by eye, deliver it with the videos.
