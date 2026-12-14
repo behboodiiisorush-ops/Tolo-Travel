@@ -14,7 +14,7 @@ FILM_END = 38.2        # last rendered moment; 38.2-44.2 = the question over the
 HOOK = 11.0            # Kazemi finds the vase without the money and screams
 
 # the intro after the hook: the answer of the previous film
-INTRO = 4.6            # seconds
+INTRO = 6.4            # seconds (the intro voice is ~5.9 s)
 INTRO1 = "جواب ویدیوی قبلی: آقای کاظمی بود بچه‌ها!"
 INTRO2 = "اگه ندیدی، برو ببین"
 INTRO_LINE = ("me", "[laughing] بچه‌ها جوابِ ویدیوی قبلی... آقای کاظمی بود! [excited] اگه ندیدی، برو ببین!")
@@ -30,8 +30,8 @@ LINES = [
     (19.4, 21.8, "mahsa", "من اصلاً از جام تکون نخوردم..."),
     (22.2, 24.8, "kian", "این کاغذ رسید نونواییه! به من چه!"),
     (25.2, 27.8, "mom", "چرا منو نگاه می‌کنی؟ من فقط کیفمو بستم!"),
-    (28.2, 30.8, "me", "اون زنگ... یه نقشه بود. دزد بین ماست."),
-    (31.2, 34.4, "kazemi", "پول پیش خونه‌م بود... تو رو خدا پسش بدید!"),
+    (28.15, 31.0, "me", "اون زنگ... یه نقشه بود. دزد بین ماست."),
+    (31.55, 34.6, "kazemi", "پول پیش خونه‌م بود... تو رو خدا پسش بدید!"),
 ]
 TAGS = ["[proud] [excited]", "[excited]", "[shouting]", "[whispers] [scared]", "[screaming] [panicked]",
         "[shouting] [angry]", "[defensive] [panicked]", "[sweet] [calm]", "[defensive] [shouting]", "[offended] [angry]",

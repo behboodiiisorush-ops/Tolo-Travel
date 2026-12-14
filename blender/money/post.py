@@ -1,7 +1,8 @@
-"""Post for «کی گردنبند رو برداشت؟» (captions.py): grade, Persian captions, brand on every frame, the end card (the four
-suspects frozen in a 2x2 grid + the question, the answer never given); then the 4 s hook.
+"""Post for «کی پول رو برداشت؟» (captions.py): grade, Persian captions, brand on every frame, the end card (the four
+suspects frozen in a 2x2 grid + the question, the answer never given); the intro card in front (the answer of the
+previous film: آقای کاظمی); then the 4 s hook (caption-free) in front of everything.
     ../cast/... frames in frames/f_0001.png ...      python3 post.py [--still t1,t2]   (stills -> test/p_<t>.jpg)
-    out/necklace_silent.mp4 / out/necklace_final.mp4 (sound.py first for the final)
+    out/money_silent.mp4 / money_sfx.mp4 / money_final.mp4 (sound.py first for the final)
 """
 import json, math, os, random, shutil, subprocess, sys
 import numpy as np
@@ -110,7 +111,7 @@ def caption(img, t):
 
 
 # the end card: the four suspects, each frozen on their own line (film times), 2x2
-SUSPECTS = [("arin", 16.2), ("mahsa", 19.0), ("kian", 22.6), ("kazemi", 25.8)]
+SUSPECTS = C.SUSPECTS
 _tiles = {}
 
 
@@ -190,24 +191,131 @@ def encode(pattern, out, audio=None):
     return out
 
 
+# ------------------------------------------------------------------ the intro card: the answer of the previous film
+KAZ = os.path.join(HERE, "..", "necklace", "out", "necklace_silent.mp4")   # «کی گردنبند رو برداشت؟» (4 s hook first)
+_intro = {}
+
+
+def intro_assets():
+    if not _intro:
+        p = os.path.join(TMP, "kazemi_prev.png")
+        if not os.path.exists(p):                     # Mr Kazemi in the previous film (his alibi line), no caption
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "29.8", "-i", KAZ, "-frames:v", "1", p], check=True)
+        im = Image.open(p).convert("RGB").resize((W, H), Image.LANCZOS)
+        _intro["photo"] = im.crop((60, 330, 1020, 1390))                     # 960 x 1060: face + body, no caption/logo
+        bg = im.resize((W // 8, H // 8)).filter(ImageFilter.GaussianBlur(3)).resize((W, H), Image.LANCZOS)
+        _intro["bg"] = Image.blend(Image.new("RGB", (W, H), (10, 6, 8)), bg, 0.45)
+    return _intro
+
+
+def intro_img(t):
+    A = intro_assets()
+    img = A["bg"].copy()
+    # the photo pops in with a small zoom
+    u = spring(seg(t, 0.05, 0.6))
+    sc = 0.62 + 0.08 * u + 0.02 * seg(t, 0.6, C.INTRO)
+    ph = A["photo"].resize((int(960 * sc), int(1060 * sc)), Image.LANCZOS)
+    if u > 0.01:
+        x, y = (W - ph.width) // 2, 710 + int(60 * (1 - u))
+        d = ImageDraw.Draw(img)
+        d.rectangle((x - 12, y - 12, x + ph.width + 11, y + ph.height + 11), fill=GOLD)
+        img.paste(ph, (x, y))
+    ov = layer()
+    d = ImageDraw.Draw(ov)
+    a1 = int(255 * seg(t, 0.15, 0.5))
+    fa(d, (W // 2, 430), "جواب ویدیوی قبلی:", font(70), GOLD + (a1,), anchor="mm", stroke_width=7, stroke_fill=(0, 0, 0, a1))
+    a2 = seg(t, 2.2, 2.5)                                      # with the voice: «... آقای کاظمی بود!»
+    if a2 > 0:
+        s2 = 1.0 + 0.25 * (1 - spring(seg(t, 2.2, 2.7)))
+        f2 = font(int(96 * s2))
+        fa(d, (W // 2, 575), "آقای کاظمی بود بچه‌ها!", f2, (255, 255, 255, int(255 * a2)), anchor="mm", stroke_width=9,
+           stroke_fill=(0, 0, 0, int(255 * a2)))
+    a3 = seg(t, 4.3, 4.6)                                      # «اگه ندیدی، برو ببین»
+    if a3 > 0:
+        yb = 1660 + int(6 * math.sin(t * 9))
+        fa(d, (W // 2, yb), C.INTRO2, font(78), (255, 225, 90, int(255 * a3)), anchor="mm", stroke_width=8,
+           stroke_fill=(0, 0, 0, int(255 * a3)))
+        ya = 1765 + int(14 * abs(math.sin(t * 6)))
+        d.polygon([(W // 2 - 46, ya), (W // 2 + 46, ya), (W // 2, ya + 56)], fill=(255, 225, 90, int(255 * a3)),
+                  outline=(0, 0, 0, int(255 * a3)), width=4)
+    img = comp(img, ov)
+    st = seg(t, 2.5, 2.75)                                     # a red «دزد!» stamp slams onto the photo
+    if st > 0:
+        sl = Image.new("RGBA", (520, 230), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(sl)
+        sd.rounded_rectangle((8, 8, 512, 222), radius=26, outline=(225, 30, 40, 235), width=14)
+        fa(sd, (260, 112), "دزد!", font(140), (225, 30, 40, 235), anchor="mm")
+        k = 1.0 + 1.3 * (1 - st)
+        sl = sl.resize((int(520 * k), int(230 * k)), Image.LANCZOS).rotate(14, expand=True, resample=Image.BICUBIC)
+        a = sl.split()[3].point(lambda v: int(v * st))
+        sl.putalpha(a)
+        img = img.convert("RGBA")
+        img.alpha_composite(sl, (W // 2 - sl.width // 2 + 120, 1340 - sl.height // 2))
+        img = img.convert("RGB")
+    if t < 0.25:
+        img = Image.blend(Image.new("RGB", (W, H)), img, t / 0.25)
+    if t > C.INTRO - 0.2:                                      # a white flash into the film
+        img = Image.blend(img, Image.new("RGB", (W, H), (255, 255, 255)), (t - (C.INTRO - 0.2)) / 0.2)
+    return brand.overlay(img, C.TITLE, t)
+
+
+def intro_frame(i):
+    out = os.path.join(TMP, f"i_{i:05d}.jpg")
+    if not (os.path.exists(out) and os.path.getsize(out) > 1000):
+        intro_img(i / FPS).save(out, quality=92)
+
+
+def hook_frame(k):
+    out = os.path.join(TMP, f"h_{k:05d}.jpg")
+    if not (os.path.exists(out) and os.path.getsize(out) > 1000):
+        global caption
+        keep, caption = caption, (lambda img, t: None)        # the hook has no captions (the big title sits there)
+        try:
+            frame_img(int(round(C.HOOK * FPS)) + k).save(out, quality=92)
+        finally:
+            caption = keep
+
+
+def concat(parts, out, audio):
+    ins = sum([["-i", p] for p in parts], [])
+    n = len(parts)
+    fc = "".join(f"[{i}:v]" + (f"[{i}:a]" if audio else "") for i in range(n)) + f"concat=n={n}:v=1:a={1 if audio else 0}"
+    fc += "[v][a]" if audio else "[v]"
+    maps = ["-map", "[v]"] + (["-map", "[a]", "-c:a", "aac", "-b:a", "192k"] if audio else [])
+    subprocess.run(["ffmpeg", "-v", "error", "-y"] + ins + ["-filter_complex", fc] + maps +
+                   ["-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], check=True)
+    return out
+
+
 def main():
     os.makedirs(TMP, exist_ok=True)
     os.makedirs(OUT, exist_ok=True)
     from multiprocessing import Pool
     with Pool(os.cpu_count()) as pool:
         pool.map(frame, range(int(C.END * FPS)), chunksize=8)
-    body = {"silent": encode(os.path.join(TMP, "c_%05d.jpg"), os.path.join(OUT, "body_silent.mp4"))}
-    for k, mix in (("final", "necklace_mix.wav"), ("sfx", "necklace_sfx.wav")):
-        if os.path.exists(os.path.join(OUT, mix)):
-            body[k] = encode(os.path.join(TMP, "c_%05d.jpg"), os.path.join(OUT, f"body_{k}.mp4"), os.path.join(OUT, mix))
-    for k, v in body.items():
-        brand.prepend_hook(v, C.HOOK, os.path.join(OUT, f"necklace_{k}.mp4"), C.TITLE, "گردنبندم کو؟!")
+        pool.map(intro_frame, range(int(C.INTRO * FPS)), chunksize=8)
+        pool.map(hook_frame, range(int(4 * FPS) + 2), chunksize=8)
+    versions = {"silent": (None, None), "sfx": ("money_sfx.wav", "money_intro_sfx.wav"),
+                "final": ("money_mix.wav", "money_intro_mix.wav")}
+    for k, (mix, imix) in versions.items():
+        if mix and not os.path.exists(os.path.join(OUT, mix)):
+            continue
+        au = (lambda f: os.path.join(OUT, f)) if mix else (lambda f: None)
+        body = encode(os.path.join(TMP, "c_%05d.jpg"), os.path.join(OUT, f"body_{k}.mp4"), au(mix) if mix else None)
+        intro = encode(os.path.join(TMP, "i_%05d.jpg"), os.path.join(OUT, f"body_intro_{k}.mp4"), au(imix) if mix else None)
+        full = concat([intro, body], os.path.join(OUT, f"body_full_{k}.mp4"), bool(mix))
+        hsrc = os.path.join(OUT, f"body_hook_{k}.mp4")      # caption-free hook picture + the film's sound there
+        a = ["-ss", str(C.HOOK), "-i", body, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-shortest"] if mix else []
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(TMP, "h_%05d.jpg")] + a +
+                       ["-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", hsrc], check=True)
+        brand.prepend_hook(full, 0.0, os.path.join(OUT, f"money_{k}.mp4"), C.TITLE, "پولم زیر گلدون نیست!", hook_src=hsrc)
+        print("done", k)
 
 
 if __name__ == "__main__":
     if "--still" in sys.argv:
         os.makedirs(os.path.join(HERE, "test"), exist_ok=True)
         for tt in [float(v) for v in sys.argv[sys.argv.index("--still") + 1].split(",")]:
-            frame_img(int(round(tt * FPS))).save(os.path.join(HERE, "test", f"p_{tt:06.2f}.jpg"), quality=88)
+            (intro_img(-tt) if tt < 0 else frame_img(int(round(tt * FPS)))).save(os.path.join(HERE, "test", f"p_{tt:06.2f}.jpg"), quality=88)
     else:
         main()
