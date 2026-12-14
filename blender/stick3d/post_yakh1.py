@@ -21,7 +21,7 @@ def frame(i):
     im = Image.open(os.path.join(RAW, f"r_{i:05d}.png")).convert("RGB")
     t = (i - 1) / FPS
     if t > FADE: im = Image.eval(im, lambda v, k=max(0.0, 1 - (t - FADE) / (END - FADE)): int(v * k))
-    brand.overlay(im, TITLE, t)
+    brand.overlay(im, TITLE, t); brand.studio_signature(im)
     im.save(dst + ".tmp.jpg", quality=92); os.replace(dst + ".tmp.jpg", dst)
 
 

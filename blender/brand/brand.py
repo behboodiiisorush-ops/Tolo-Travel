@@ -215,3 +215,23 @@ def cliffhanger_end(video_in, t_cut, video_out, text="ادامه‌اش رو ا�
                                                           "-pix_fmt", "yuv420p", "-movflags", "+faststart", video_out],
                    check=True)
     return video_out
+
+
+STUDIO_SIG = "AN ORIGINAL PRODUCTION BY AGETOBUDI STUDIO"
+def studio_signature(img):
+    """The fixed studio signature (user standard, 14 Dec 2026): small, bottom-left corner, same text and place in every
+    episode, its colour a light/dark tint of the scene behind it so it sits in the picture; never over faces/captions
+    (bottom-left is below the moving logo's range and left of the bottom captions' usual width)."""
+    W, H = img.size
+    u = min(W, H) / 1080.0
+    m = int(34 * u); f = _font(int(22 * u))
+    x0, y1 = m, H - m
+    tw = int(f.getlength(STUDIO_SIG)); th = int(30 * u)
+    box = img.convert("RGB").crop((x0, y1 - th, x0 + tw, y1)).resize((1, 1), Image.BOX).getpixel((0, 0))
+    lum = 0.2126 * box[0] + 0.7152 * box[1] + 0.0722 * box[2]
+    if lum < 128: col = tuple(int(c + (255 - c) * 0.75) for c in box) + (165,)   # light tint on a dark scene
+    else: col = tuple(int(c * 0.3) for c in box) + (165,)                         # dark tint on a light scene
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(layer).text((x0, y1), STUDIO_SIG, font=f, fill=col, anchor="ld")
+    img.paste(layer, (0, 0), layer)
+    return img
