@@ -54,6 +54,18 @@
   speaker, all of that speaker's lines on ONE line, in story order**, each line with English delivery tags in brackets
   (e.g. `[whispers] [scared]`) and separated by ` | `. Build the film without voices (or with placeholder timings) and
   use his recordings as they are when they arrive (cut, loudnorm, fit captions + lips). Sound effects still come from ElevenLabs.
+- **AGETOBUDI STUDIO standard (the user, 14 Dec 2026 — permanent, every chat, every new video):**
+  1. Every new video's final output carries the fixed signature `AN ORIGINAL PRODUCTION BY AGETOBUDI STUDIO`:
+     small and subtle in a corner, colour/opacity matched to the scene, identical in every episode, never covering
+     faces, captions or the story.
+  2. When a video is finished, write its dossier (e.g. `blender/<film>/DOSSIER.md`): title, date and episode, series,
+     story, script and dialogue, characters, reference images, settings/locations, software, important prompts,
+     camera/light/animation, voices/sound/music, editing and versions, project files and final outputs, completion and
+     publishing status. Anything missing is written as «نامشخص/ناقص» — never guessed or invented.
+  3. Every character, house, prop, setting and animation has one file and a unique ID; reusing it means referencing
+     that same asset (and logging what changed), not rebuilding a copy.
+  4. Every video has its own independent story, and its sources and outputs are archived. This is a record of the
+     creative process, not a guarantee of monetization.
 - **NO REPEATED TEMPLATE — EVER (the user, 14 Dec 2026, permanent, every chat, every film and every idea list —
   «دیگه پیشنهاد قالب تکراری نده اصلا ... قالب تکراری ممنوع باشه برای هر ویدیو مکان جدید»).** YouTube refuses to
   monetize channels whose videos look mass-produced from one template ("inauthentic / repetitious content").
