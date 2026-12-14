@@ -462,6 +462,22 @@ def render_at(t, path):
 if mode == "still":
     os.makedirs(os.path.join(HERE, "test"), exist_ok=True)
     for a in args: render_at(float(a), os.path.join(HERE, "test", f"y1_{float(a):06.2f}.png"))
+elif mode == "serve":                               # build once, then render whatever cmd file asks (test loop)
+    CMD = args[0]; DONE = CMD + ".done"
+    while True:
+        if os.path.exists(CMD):
+            lines = open(CMD).read().split("\n"); os.remove(CMD)
+            for ln in lines:
+                w = ln.split()
+                if not w: continue
+                if w[0] == "quit": sys.exit(0)
+                if w[0] == "exec": exec(" ".join(w[1:]), globals()); continue
+                if w[0] == "reload":                     # re-read the SHOTS from a file of shot() lines
+                    exec(open(w[1]).read(), globals()); continue
+                tt = float(w[1]); out = w[2]
+                render_at(tt, out)
+            open(DONE, "w").write("ok")
+        time.sleep(1)
 elif mode == "shots":
     for a, b, _ in SHOTS: print("SHOT", round(a, 2), round(b, 2))
 else:
