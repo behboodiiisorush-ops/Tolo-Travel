@@ -459,7 +459,7 @@ def render_at(t, path):
     LAST.clear(); PH_OWNER.clear(); set_time(t); camera(t); hide_blockers()
     for n in PH_OWNER:                                   # the phone close-up: hide the owner's head and hair
         ch = CH[n]
-        for o in [ch.HEAD] + [o for o in ch.face] + [ch.lips]:
+        for o in [ch.HEAD, ch.lips, getattr(ch, "mouth", ch.lips)] + list(ch.face) + ch.all_objects():
             if not o.hide_render: o.hide_render = True; HIDDEN.append(o)
     for o in FINGERS: o.hide_render = t < HAND
     sc.render.filepath = path; t0 = time.time(); bpy.ops.render.render(write_still=True)

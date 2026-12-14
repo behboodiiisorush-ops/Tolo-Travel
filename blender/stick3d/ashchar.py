@@ -94,7 +94,8 @@ class Character:
             low = min((arm.matrix_world @ bl[n].head).z for n in ("LeftToeBase", "RightToeBase")) - R * 1.3
             GROUND[arm.name] = low; sc.frame_set(int(cf), subframe=cf - int(cf))
         hip = arm.matrix_world @ self.bones["Hips"].head
-        self.M = (Matrix.Translation((pos[0], pos[1], -low)) @ Matrix.Rotation(yaw, 4, "Z") @
+        s_, z0 = getattr(self, "scale", 1.0), getattr(self, "z0", 0.0)       # a child is a smaller copy; z0 lifts off the ground
+        self.M = (Matrix.Translation((pos[0], pos[1], z0 - low * s_)) @ Matrix.Rotation(yaw, 4, "Z") @ Matrix.Scale(s_, 4) @
                   Matrix.Translation((-hip.x, -hip.y, 0)) @ arm.matrix_world)
         self.place(Vector((0, 0, 0)), mouth, blink)
 
@@ -225,8 +226,9 @@ class Character:
         fwd = up.cross(side).normalized(); xa = up.cross(fwd).normalized()
         return Matrix((xa, up, fwd)).transposed()
     def place(self, off, mouth=0.25, blink=1.0):
+        s_ = getattr(self, "scale", 1.0)
         for e, a, b, r, t0, t1 in self.parts:
-            e.radius = r
+            e.radius = r * s_
             if b is None:
                 p = self.wp(a) + off; d = (self.wp(a) - self.wp(a.replace("Hand", "ForeArm"))).normalized()
                 e.co = p + d * 0.05; continue
@@ -235,11 +237,12 @@ class Character:
             q0, q1 = p0.lerp(p1, t0), p0.lerp(p1, t1); d = q1 - q0
             e.co = (q0 + q1) / 2; e.size_x = max(d.length / 2, 1e-3); e.rotation = d.to_track_quat("X", "Z")
         hd, top = self.wp("Head") + off, self.wp("HeadTop_End") + off
-        self.HEAD.matrix_world = Matrix.Translation(hd + (top - hd) * 0.5) @ self.frame_of("Head", "HeadTop_End", off).to_4x4()
+        self.HEAD.matrix_world = (Matrix.Translation(hd + (top - hd) * 0.5) @ self.frame_of("Head", "HeadTop_End", off).to_4x4()
+                                  @ Matrix.Scale(s_, 4))
         cm = self.frame_of("Hips", "Neck", off)
         base = self.wp("Spine2") + off
         for _, o, loc, sc in self.chest:
-            o.matrix_world = Matrix.Translation(base + cm @ Vector(loc)) @ cm.to_4x4() @ Matrix.Diagonal((*sc, 1))
+            o.matrix_world = Matrix.Translation(base + cm @ (Vector(loc) * s_)) @ cm.to_4x4() @ Matrix.Diagonal((*(v * s_ for v in sc), 1))
         self.mouth.scale = (1.15, 0.2 + 0.55 * mouth, 0.45); self.lips.scale = (1.1, 0.3 + 0.7 * mouth, 1)
         if getattr(self, "lids", None):                 # detailed face: eyelids close, brows and tears show feelings
             ex = getattr(self, "expr", {})
@@ -298,7 +301,17 @@ def _frost_copy(orig, val_nodes):
     z = N.new("ShaderNodeMath"); z.operation = "ADD"; Lk.new(sep.outputs["Z"], z.inputs[0]); Lk.new(j.outputs[0], z.inputs[1])
     lv = N.new("ShaderNodeValue"); lv.outputs[0].default_value = -10.0; val_nodes.append(lv)
     f = N.new("ShaderNodeMath"); f.operation = "LESS_THAN"; Lk.new(z.outputs[0], f.inputs[0]); Lk.new(lv.outputs[0], f.inputs[1])
-    mx = N.new("ShaderNodeMixShader"); Lk.new(f.outputs[0], mx.inputs[0])
+    cx, cy, cz, rr = (N.new("ShaderNodeValue") for _ in range(4))
+    for v_, d_ in ((cx, 0.0), (cy, 0.0), (cz, -50.0), (rr, -1.0)): v_.outputs[0].default_value = d_
+    val_nodes.append((cx, cy, cz, rr))
+    cc = N.new("ShaderNodeCombineXYZ")
+    for i_, v_ in enumerate((cx, cy, cz)): Lk.new(v_.outputs[0], cc.inputs[i_])
+    dv = N.new("ShaderNodeVectorMath"); dv.operation = "DISTANCE"; Lk.new(geo.outputs["Position"], dv.inputs[0]); Lk.new(cc.outputs[0], dv.inputs[1])
+    dj = N.new("ShaderNodeMath"); dj.operation = "MULTIPLY_ADD"; Lk.new(nz.outputs["Fac"], dj.inputs[0])
+    dj.inputs[1].default_value = 0.18; Lk.new(dv.outputs["Value"], dj.inputs[2])
+    far = N.new("ShaderNodeMath"); far.operation = "GREATER_THAN"; Lk.new(dj.outputs[0], far.inputs[0]); Lk.new(rr.outputs[0], far.inputs[1])
+    both = N.new("ShaderNodeMath"); both.operation = "MULTIPLY"; Lk.new(f.outputs[0], both.inputs[0]); Lk.new(far.outputs[0], both.inputs[1])
+    mx = N.new("ShaderNodeMixShader"); Lk.new(both.outputs[0], mx.inputs[0])
     if src is not None: Lk.new(src, mx.inputs[1])
     Lk.new(ib.outputs[0], mx.inputs[2]); Lk.new(mx.outputs[0], out.inputs[0])
     return m
@@ -313,5 +326,13 @@ def frost(self, level):
                 k = s_.material.name
                 if k not in done: done[k] = _frost_copy(s_.material, self._fvals)
                 s_.material = done[k]
-    for v in self._fvals: v.outputs[0].default_value = level
+    for v in self._fvals:
+        if not isinstance(v, tuple): v.outputs[0].default_value = level
 Character.frost = frost
+def thaw(self, center, radius):
+    """Ash's touch: the ice melts in a growing ball of <radius> m around <center> (radius < 0: no thaw)"""
+    if not hasattr(self, "_fvals"): self.frost(-10.0)
+    for v in self._fvals:
+        if isinstance(v, tuple):
+            for node, val in zip(v, (center[0], center[1], center[2], radius)): node.outputs[0].default_value = val
+Character.thaw = thaw
