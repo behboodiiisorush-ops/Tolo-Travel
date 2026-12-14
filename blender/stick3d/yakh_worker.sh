@@ -1,7 +1,7 @@
 #!/bin/bash
 # One render worker for «یخ‌زدگی» Part 1: ./yakh_worker.sh K A B -> out/yakh1_part_KK.mp4 (frames A..B, crf 14)
 cd "$(dirname "$0")"
-K=$(printf %02d $1); A=$2; B=$3
+K=$(printf %02d $((10#$1))); A=$2; B=$3
 [ -x ../cast/vendor/venv/bin/python ] || bash ../cast/setup.sh
 mkdir -p frames/yakh1 out
 LOG=/tmp/yakh1_$K.log
