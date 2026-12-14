@@ -529,7 +529,6 @@ shot(WAKE + 6, TUNNEL - 2, lambda u, t: look(V(-4.5, -3.0, BD + 1.4), V(-6.5, -4
 shot(TUNNEL - 2, TUNNEL + 8, lambda u, t: look(V(-4.2, -3.2, BD + 1.3), V((TX0 + TX1) / 2, Y0, BD + 0.75), 30))
 shot(TUNNEL + 8, TUNNEL + 16, lambda u, t: look(head("ash") + V(0.3, 0.6, 0.0), head("ash"), 45))
 shot(TUNNEL + 16, END + 1, lambda u, t: look(V((TX0 + TX1) / 2, Y0 + 2.2 - 2.0 * u, BD + 0.85), V((TX0 + TX1) / 2, Y0 - 3.0, BD + 0.75), 32))
-exec(open(os.path.join(HERE, "yakh2_tune.py")).read())
 def camera(t):
     for a, b, fn in SHOTS:
         if a <= t < b: fn((t - a) / (b - a), t); return
@@ -561,6 +560,7 @@ def render_at(t, path_):
     sc.render.filepath = path_; t0 = time.time(); bpy.ops.render.render(write_still=True)
     print("frame", path_, round(time.time() - t0, 1), flush=True)
 
+exec(open(os.path.join(HERE, "yakh2_tune.py")).read())
 if mode == "still":
     os.makedirs(os.path.join(HERE, "test"), exist_ok=True)
     for a in args: render_at(float(a), os.path.join(HERE, "test", f"y2_{float(a):06.2f}.png"))
