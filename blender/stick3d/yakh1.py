@@ -21,7 +21,7 @@ for clip in CLIPS:
         if o.type == "MESH": bpy.data.objects.remove(o)
     ARM[clip] = next(o for o in new if o.type == "ARMATURE"); ARM[clip].name = "arm_" + clip
 
-S = 0.0
+S = float(os.environ.get("SHOP_Y", "-3.5"))     # the shop door; the Iranian street puts the deep shop here
 city.build(shop_y=S); city.skyline()
 for o in bpy.data.objects:                                   # the basement hatch starts closed
     if o.name.startswith("hatchlid"): LID = o
@@ -181,9 +181,9 @@ def frost_level(n, t):
 
 # Ash
 def ash_y(t):
-    if t < ALERT: return 30 - (t - 18)
-    if t < 52: return 6 - 0.6 * (t - ALERT)
-    return 0.0
+    if t < ALERT: return S + 30 - (t - 18)
+    if t < 52: return S + 6 - 0.6 * (t - ALERT)
+    return S
 LIE_X = -5.05
 def ash_layers(t):
     P = lambda t: (0.0, ash_y(t))
@@ -217,10 +217,10 @@ def ash_layers(t):
                        (HAND - 1.5, "terrified", HAND - 1.5, (B[0], B[1] - 0.5), math.pi, False)], t, blend=0.6)
 
 # Machi: behind the counter, ducks when people freeze, comes to Ash, warns, takes the torch
-M_BACK = (-5.2, S + 5.6); M_NEAR = (-6.9, S + 0.9)
+M_BACK = (-5.2, S + 4.78); M_NEAR = (-6.9, S + 0.9)
 def machi_path(t):
     if t < 140: return M_BACK
-    pts = [M_BACK, (-4.6, S + 5.75), (-4.25, S + 4.0), (-4.6, S + 1.5), M_NEAR]
+    pts = [M_BACK, (-4.15, S + 4.8), (-4.05, S + 3.5), (-4.6, S + 1.5), M_NEAR]
     u = smooth(140, 146.5, t) * (len(pts) - 1); i = min(int(u), len(pts) - 2)
     return lerp2(pts[i], pts[i + 1], u - i)
 def machi_yaw(t):
@@ -357,7 +357,7 @@ shot(9, 18, lambda u, t: look(V(-35 + 20 * u, -70 + 25 * u, 55 - 35 * u), V(6, 5
 # 2. street life
 shot(18, 23, lambda u, t: look(V(6.5, ash_y(t) - 9, 1.6), V(0, ash_y(t) + 1, 1.2), 30))
 shot(23, 27, lambda u, t: look(V(-1.6, ash_y(t) - 2.4 + 0.3 * u, 1.55), head("ash"), 45))
-shot(27, 31, lambda u, t: look(V(-2.55, S - 1.6 + 0.3 * u, 1.45), V(-5.2, S + 5.6, 1.4), 30))                       # Machi through the glass
+shot(27, 31, lambda u, t: look(V(-2.55, S - 1.6 + 0.3 * u, 1.45), V(-5.2, S + 4.78, 1.4), 30))                       # Machi through the glass
 shot(31, 35, lambda u, t: look(V(12, 10 - 4 * u, 4.5), V(3, 0, 1.0), 24))
 shot(35, 39, lambda u, t: look(head("kazem") + V(1.5, -2.5, 0.1), head("kazem"), 40))
 shot(39, ALERT, lambda u, t: look(V(0.9, ash_y(t) - 1.7, 1.5), head("ash") - V(0, 0, 0.05), 40))
@@ -365,7 +365,7 @@ shot(39, ALERT, lambda u, t: look(V(0.9, ash_y(t) - 1.7, 1.5), head("ash") - V(0
 def phone_cu(n):
     def f(u, t):
         P = PHONES[n][0].matrix_world; p = P.translation; R3 = P.to_3x3().normalized()
-        CAM.matrix_world = Matrix.Translation(p + R3.col[2] * (0.42 - 0.08 * u)) @ R3.to_4x4(); CAM.data.lens = 32
+        CAM.matrix_world = Matrix.Translation(p + R3.col[2] * (0.23 - 0.04 * u)) @ R3.to_4x4(); CAM.data.lens = 32
     return f
 shot(ALERT, ALERT + 2.5, phone_cu("ash"))
 shot(ALERT + 2.5, ALERT + 4, lambda u, t: look(head("ash") + V(0.25, -0.6, -0.12), head("ash"), 50))
