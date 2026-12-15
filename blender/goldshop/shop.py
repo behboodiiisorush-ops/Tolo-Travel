@@ -281,7 +281,7 @@ def build():
         P.box((cx, Y1 - 0.2, z), (5.0, 0.3, 0.012), M["glass"], "shelf")
         P.cyl((-2.3, Y1 - 0.06, z - 0.02), (-2.3, Y1 - 0.06, z), 0.01, M["trim"], "shelf pin")
         P.cyl((2.3, Y1 - 0.06, z - 0.02), (2.3, Y1 - 0.06, z), 0.01, M["trim"], "shelf pin")
-    for k, x in enumerate((-2.0, -1.0, 0.0, 1.0, 2.0)):
+    for k, x in enumerate((-2.1, -1.35, 0.75, 1.5, 2.2)):     # the middle (behind the ring tray) stays open: the clue
         bust(Vector((x, Y1 - 0.2, 1.06)), M, M["velvet_r"] if k % 2 else M["velvet_b"], M["gold"],
              gem=(M["gem_r"], M["gem_g"], M["gem_w"])[k % 3], name=f"bust {k}")
     for k, x in enumerate((-2.25, -1.65, -1.05, -0.45, 0.15, 0.75, 1.35, 1.95)):   # middle shelf: bangle towers
@@ -292,7 +292,7 @@ def build():
     for k, x in enumerate((-2.2, -1.6, -1.0, -0.4, 0.2, 0.8, 1.4, 2.0)):          # top shelf: chain boards
         chain_board(Vector((x, Y1 - 0.18, 2.162)), M, M["velvet_k"] if k % 2 else M["velvet_r"], n=4,
                     name=f"board {k}")
-    for x in (-1.5, -0.5, 0.5, 1.5):                                                # coins on the bottom shelf
+    for x in (-0.65, -0.05):                                                         # coins on the bottom shelf
         for i in range(2):
             for j in range(6):
                 inst(G["coin_big"], Vector((x - 0.18 + j * 0.035, Y1 - 0.12 - i * 0.05, 1.062)), (0, 0, 0), "coin")
@@ -372,11 +372,11 @@ def build():
     P.plane((-2.3, 3.55, CNT_H + 0.09), (0.18, 0.09), tex_mat("Card", "card.png", rough=0.5),
             rot=(math.pi / 2 - 0.3, 0, 0), name="Counter card")
     P.box((-2.3, 3.57, CNT_H + 0.05), (0.18, 0.03, 0.09), M["trim"], "card holder", rot=(-0.3, 0, 0))
-    # customer stools (two) in front of the counter
-    for x in (-1.6, 0.6):
-        P.cyl((x, 2.95, 0), (x, 2.95, 0.66), 0.025, M["trim"], "stool leg")
-        P.cyl((x, 2.95, 0.66), (x, 2.95, 0.72), 0.19, M["velvet_r"], "stool seat", 24)
-        P.cyl((x, 2.95, 0.01), (x, 2.95, 0.03), 0.2, M["trim"], "stool foot", 24)
+    # customer stools (two), pushed to the front corners (the customers stand)
+    for x, y in ((-2.45, 1.0), (2.6, 1.1)):
+        P.cyl((x, y, 0), (x, y, 0.66), 0.025, M["trim"], "stool leg")
+        P.cyl((x, y, 0.66), (x, y, 0.72), 0.19, M["velvet_r"], "stool seat", 24)
+        P.cyl((x, y, 0.01), (x, y, 0.03), 0.2, M["trim"], "stool foot", 24)
     # shop front: glass panels, brass frames, the door (pivot), sign over it, the arcade outside
     for x0_, x1_ in ((X0, DOOR_X0), (DOOR_X1, X1)):
         P.plane(((x0_ + x1_) / 2, Y0, 1.3), (x1_ - x0_, 2.6), M["glass"], rot=(math.pi / 2, 0, 0), name="Front glass")
