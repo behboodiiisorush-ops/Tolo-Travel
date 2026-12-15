@@ -1,0 +1,6 @@
+test/
+*.blend
+frames*/
+post_tmp/
+__pycache__/
+out/*.wav
