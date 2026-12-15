@@ -68,4 +68,14 @@ Blender (bpy 5.3) + MPFB/MakeHuman, Cycles CPU 540x960 (AgX Medium High Contrast
 `thumb_wedding.py`. Outputs in `out/`.
 
 ## 10. Versions, delivery and publishing
-نامشخص/ناقص (filled in on delivery)
+- Render: 15 Dec 2026, Cycles 16 samples + denoise. Main frames 1–1045 and 1299–1885, phone clips Arin 457–553,
+  Mahsa 529–625, Kian 601–697. Split across 6 helper sessions (branches `claude/wedding-frames-a…f`) and this machine.
+- Post fix: the 4 s hook was first missing (seek past the end of the hook clip); `prepend_hook(v, 0.0, …)` fixed it.
+- Outputs (1080x1920, 95.9 s = 4 s hook + 7.4 s intro + 84.5 s film/end card):
+  `out/wedding_final.mp4` (the user's voices + effects + music), `out/wedding_sfx.mp4` (effects + music, no voices),
+  `out/wedding_silent.mp4` (no sound), `out/wedding_thumb.png` (Short thumbnail, frame 664).
+- QC: faster-whisper small (fa) on the final mix: every line present and in order; voices are the user's recordings,
+  only cut, not processed.
+- Delivered to the user: 15 Dec 2026. Related video to set on upload: «گردنبند» (the user has not published «پول»).
+- Publishing date / YouTube link: نامشخص/ناقص
+- Known open item: the legs of the «خوش آمدید» easel pass in front of its text (hall.py); not re-rendered.

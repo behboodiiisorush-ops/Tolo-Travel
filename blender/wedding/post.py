@@ -375,7 +375,7 @@ def main():
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i",
                         os.path.join(TMP, "hook", "h_%04d.jpg")] + a +
                        ["-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", src], check=True)
-        brand.prepend_hook(v, t0, os.path.join(OUT, f"wedding_{k}.mp4"), C.TITLE, "جعبه‌ی سکه‌ها خالیه!",
+        brand.prepend_hook(v, 0.0, os.path.join(OUT, f"wedding_{k}.mp4"), C.TITLE, "جعبه‌ی سکه‌ها خالیه!",
                            hook_src=src)
         print("done", k)
 
