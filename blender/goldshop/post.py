@@ -200,7 +200,7 @@ def intro_frame(t):
 
 
 # ------------------------------------------------------------------ the end card: six suspects, no answer
-SUSPECTS = [("arin", 62.0), ("kazemi", 66.0), ("mom", 7.5), ("mahsa", 70.0), ("lady", 35.5), ("courier", 51.5)]
+SUSPECTS = [("arin", 63.0), ("kazemi", 66.0), ("mom", 7.5), ("mahsa", 70.0), ("lady", 35.5), ("courier", 51.5)]
 _tiles = {}
 
 
