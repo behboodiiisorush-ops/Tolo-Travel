@@ -8,7 +8,7 @@ Voices: the user's own ElevenLabs take (voices/raw/rezaei.mp3, intro.mp3), used 
 Times in film seconds (the 4 s hook and the intro card come in front, in post)."""
 TITLE = "سکه‌های عروس"
 INTRO = 7.4            # intro card after the hook: the answer of the previous film (voice L00, 7.0 s)
-INTRO1 = "راستی بچه‌ها، فیلم قبلی..."
+INTRO1 = "راستی بچه‌ها، جوابِ فیلم قبلی..."
 INTRO2 = "آقای کاظمی بود!"
 INTRO3 = "اگه ندیدی، برو ببین"
 

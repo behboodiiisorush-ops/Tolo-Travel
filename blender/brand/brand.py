@@ -215,3 +215,30 @@ def cliffhanger_end(video_in, t_cut, video_out, text="ادامه‌اش رو ا�
                                                           "-pix_fmt", "yuv420p", "-movflags", "+faststart", video_out],
                    check=True)
     return video_out
+
+
+# ---------------------------------------------------------------- AGETOBUDI STUDIO signature (the user, 14 Dec 2026)
+SIGNATURE = "AN ORIGINAL PRODUCTION BY AGETOBUDI STUDIO"
+SIG_FONT = os.path.join(HERE, "..", "fonts", "DejaVuSerif-Bold.ttf")
+
+
+def signature(img):
+    """The fixed studio signature, identical in every new video: small, bottom-left corner, letter-spaced,
+    its tone and opacity matched to the picture under it (light on dark scenes, dark on bright ones)."""
+    W, H = img.size
+    u = min(W, H) / 1080.0
+    key = ("sigf", int(17 * u))
+    if key not in _cache:
+        _cache[key] = ImageFont.truetype(SIG_FONT, int(17 * u))
+    f = _cache[key]
+    m = int(34 * u)
+    text = SIGNATURE
+    d0 = ImageDraw.Draw(img)
+    tw = d0.textlength(text, font=f)
+    box = (m, H - m - int(28 * u), int(m + tw), H - m)
+    lum = img.convert("L").crop(box).resize((1, 1), Image.BOX).getpixel((0, 0))
+    col = (255, 248, 235, 120) if lum < 150 else (30, 24, 20, 120)
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(layer).text((m, H - m), text, font=f, fill=col, anchor="ld")
+    img.paste(layer, (0, 0), layer)
+    return img
