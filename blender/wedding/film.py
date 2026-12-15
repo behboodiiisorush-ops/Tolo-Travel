@@ -207,13 +207,14 @@ DANCE0, DANCE1 = C.DANCE
 SCR = C.SCREAM
 
 # --- positions (floor metres); facing 0 = +Y (towards the stage)
-P_ME0, P_ME1 = (0.4, 1.0), (1.0, 5.3)
+P_ME0, P_ME1 = (0.4, 1.0), (0.7, 4.55)
 P_BR0, P_BRD, P_BRT = (-0.55, 5.7), (-0.4, 4.6), (1.35, 6.25)
 P_GR0, P_GRD, P_GR1 = (0.25, 5.7), (-0.9, 4.0), (0.55, 6.15)
 P_RZ0, P_RZT, P_RZ1 = (2.7, 4.4), (1.75, 6.2), (-0.9, 4.3)
+P_RZG = (2.2, 6.45)         # where he gives the gift: right of the table, so the box is seen past him
 DOOR = (1.5, -5.6)
 P_AR0, P_ART, P_ARD, P_AR1 = (2.6, 4.0), (2.3, 5.45), (2.7, 3.4), (2.4, 4.9)
-P_MH0, P_MHD, P_MH1 = (-1.6, 3.6), (0.6, 3.6), (-0.2, 4.9)
+P_MH0, P_MHD, P_MH1 = (-1.6, 3.6), (0.6, 3.6), (-0.35, 5.6)
 P_KI0, P_KI1 = (4.4, 3.6), (2.2, 3.9)
 P_DJ = (5.85, 4.6)
 MH_SELFIE = 143.0                                 # Mahsa faces her phone (south-west): the clock + the table behind her
@@ -243,10 +244,10 @@ t_ = walk(GR, SCR + 0.4, [P_GRD, P_GR1], speed=1.6)
 idle(GR, t_, END, P_GR1, facing_to(P_GR1, P_BRT), "thinking", blend=8)
 # Mr Rezaei: brings the coin box, goes out (as he says) ... is at the table in Mahsa's selfie ... comes back later
 RZ_IN, RZ_OUT, RZ_BACK = 21.6, 25.6, 34.0
-idle(RZ, 0.0, 4.9, P_RZ0, facing_to(P_RZ0, P_RZT))
-t_ = walk(RZ, 4.9, [P_RZ0, P_RZT], speed=1.1)
-idle(RZ, t_, 9.9, P_RZT, 0.0)
-t_ = walk(RZ, 9.9, [P_RZT, (2.6, 0.8), DOOR], speed=1.25)
+idle(RZ, 0.0, 4.9, P_RZ0, facing_to(P_RZ0, P_RZG))
+t_ = walk(RZ, 4.9, [P_RZ0, P_RZG], speed=1.1)
+idle(RZ, t_, 9.9, P_RZG, facing_to(P_RZG, (1.75, 6.95)))
+t_ = walk(RZ, 9.9, [P_RZG, (2.6, 0.8), DOOR], speed=1.25)
 VIS["rezaei"] += [(t_, False), (RZ_IN, True), (RZ_OUT, False), (RZ_BACK, True)]
 idle(RZ, RZ_IN - 0.3, RZ_OUT + 0.2, P_RZT, -25.0, blend=0)
 idle(RZ, RZ_BACK - 0.2, END, P_RZ1, facing_to(P_RZ1, P_ME1), blend=0)
@@ -444,7 +445,7 @@ for f in FR:
         if w == "rezaei":
             # carry the gift box in both hands, put it down at BOX_ON_TABLE; at the table in the selfie: hand at the coins
             if t <= C.BOX_ON_TABLE + 0.6:
-                carry = (shl + shr) / 2 + fw * 0.32 - up * 0.22
+                carry = (shl + shr) / 2 + fw * 0.36 - up * 0.12
                 bp = carry.lerp(hall.BOX + V(0, 0, 0.055), seg(t, C.BOX_ON_TABLE - 0.9, C.BOX_ON_TABLE))
                 gift.location = bp
                 gift.rotation_euler = (0, 0, math.atan2(fw.y, fw.x) - math.pi / 2)
@@ -505,7 +506,7 @@ for f in FR:
         myph.keyframe_insert("location", frame=f)
         myph.keyframe_insert("rotation_euler", frame=f)
 for o in [myph] + list(myph.children):
-    for t, v in ((0, True), (41.9, False), (43.7, True), (53.9, False), (55.5, True)):
+    for t, v in ((0, True),):
         o.hide_render = v
         o.keyframe_insert("hide_render", frame=max(1, fr(t)))
 # the box: the gift (closed) until he puts it down, then the open box on the table; the coins vanish in the selfie
@@ -531,14 +532,21 @@ for w, vs in VIS.items():
 for o in MESHES:
     o.hide_viewport = not o["vis"]
 
-# Kian: a napkin-wrapped piece of cake in his jacket pocket (the bulge, red herring)
+# Kian: a napkin-wrapped piece of cake in his trouser pocket (the bulge, red herring): a lump in the dark cloth with a
+# corner of the white napkin sticking out
 sc.frame_set(fr(1.0))
-cake = P.sphere((0, 0, 0), 0.05, P.mat("Napkin", (0.95, 0.95, 0.93), 0.9), "Kian cake", scale=(1.0, 0.6, 1.3))
-cake.parent, cake.parent_type, cake.parent_bone = KI.rig, "BONE", "spine_01"
 bpy.context.view_layer.update()
-sp = KI.rig.matrix_world @ KI.rig.pose.bones["spine_01"].matrix
+th = KI.rig.matrix_world @ KI.rig.pose.bones["thigh_r"].matrix
 fwk, rtk = body_fwd(KI), Vector((body_fwd(KI).y, -body_fwd(KI).x, 0))
-cake.matrix_world = Matrix.Translation(sp.translation + fwk * 0.13 + rtk * 0.12 + V(0, 0, 0.02))
+pk = th.translation + fwk * 0.085 + rtk * 0.05 - V(0, 0, 0.1)
+bump = P.sphere((0, 0, 0), 0.05, P.mat("Kian pocket", (0.05, 0.05, 0.06), 0.8), "Kian pocket", scale=(1.1, 0.55, 1.4))
+nap = P.sphere((0, 0, 0), 0.018, P.mat("Napkin", (0.95, 0.95, 0.93), 0.9), "Kian napkin", scale=(1.3, 0.6, 1.0))
+for o, p_ in ((bump, pk), (nap, pk + fwk * 0.012 + V(0, 0, 0.07))):
+    o.parent, o.parent_type, o.parent_bone = KI.rig, "BONE", "thigh_r"
+    bpy.context.view_layer.update()
+    s_ = tuple(o.scale)
+    o.matrix_world = Matrix.Translation(p_) @ Matrix.Rotation(math.atan2(fwk.y, fwk.x) - math.pi / 2, 4, "Z") @ \
+        Matrix.Diagonal((s_[0], s_[1], s_[2], 1.0))
 
 # ------------------------------------------------------------------ heads look at what matters
 for o in MESHES:
@@ -686,7 +694,7 @@ _md.vertex_group, _md.invert_vertex_group, _md.threshold = "head", True, 0.35
 for o in ME.objects:
     o.visible_glossy = False
     if o.type in ("MESH", "CURVE", "CURVES"):          # my body only while my hands hold the phone
-        for t, v in ((0, True), (41.9, False), (43.7, True), (53.9, False), (55.5, True)):
+        for t, v in ((0, True),):
             o.hide_render = v
             o.keyframe_insert("hide_render", frame=max(1, fr(t)))
 
@@ -713,7 +721,7 @@ CAM = [(0.0, CROWD_W, 0.08), (1.4, STAGE, 0.06), (3.5, HC["bride"], 0.12), (6.4,
        (21.3, CROWD_W, 0.08), (22.6, HC["g0"], 0.1), (23.6, CROWD_S, 0.07), (24.6, HC["kian"], 0.1),
        (25.6, CROWD_E, 0.08), (26.6, LIGHTS, 0.06), (SCR, HC["bride"], 0.35), (30.4, TABLEV, 0.25),
        (32.7, DOORP, 0.12), (35.2, HC["bride"], 0.2), (38.5, HC["arin"], 0.2), (39.8, HC["mahsa"], 0.2),
-       (41.0, HC["kian"], 0.2), (42.2, P_(None), 0.2), (55.3, HC["arin"], 0.2), (58.8, HC["mahsa"], 0.2),
+       (41.0, HC["kian"], 0.2), (55.3, HC["arin"], 0.2), (58.8, HC["mahsa"], 0.2),
        (62.4, HC["kian"], 0.2), (63.4, lambda: KI.rig.matrix_world @ KI.rig.pose.bones["spine_01"].head
                                       + body_fwd(KI) * 0.15, 0.15), (64.3, HC["kian"], 0.15),
        (65.6, HC["rezaei"], 0.2), (75.7, TABLEV, 0.12)]
