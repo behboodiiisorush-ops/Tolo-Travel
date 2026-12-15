@@ -59,8 +59,18 @@ def mix(path):
         fc.append(f"[{i}:a]aformat=sample_rates=48000:channel_layouts=stereo,{tr}volume={g}dB,"
                   f"adelay={int(t * 1000)}|{int(t * 1000)}[a{i}]")
     fc.append("".join(f"[a{i}]" for i in range(len(ev))) + f"amix=inputs={len(ev)}:normalize=0,apad,atrim=0:{END},"
-              f"afade=t=out:st={END - 1.5}:d=1.5,loudnorm=I=-16:TP=-1.5:LRA=11[out]")
-    subprocess.run(cmd + ["-filter_complex", ";".join(fc), "-map", "[out]", "-ar", "48000", path], check=True)
+              f"afade=t=out:st={END - 1.5}:d=1.5[out]")
+    raw = path + ".raw.wav"
+    subprocess.run(cmd + ["-filter_complex", ";".join(fc), "-map", "[out]", "-ar", "48000", raw], check=True)
+    # two-pass loudness: one even gain for the whole part (one-pass loudnorm lifts the quiet start)
+    r = subprocess.run(["ffmpeg", "-i", raw, "-af", "loudnorm=I=-16:TP=-1.5:LRA=20:print_format=json", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    import json; m = json.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af",
+                    f"loudnorm=I=-16:TP=-1.5:LRA=20:linear=true:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
+                    f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}",
+                    "-ar", "48000", path], check=True)
+    os.remove(raw)
 
 
 def main():
