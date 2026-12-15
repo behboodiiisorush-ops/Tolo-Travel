@@ -207,6 +207,8 @@ _tiles = {}
 def tile(who, t, tw, th):
     if who not in _tiles:
         im = film_pic(t)
+        if who == "arin":                                     # his close shot is wider: zoom onto the face
+            im = im.crop((200, 300, 960, 1652)).resize((W, H), Image.LANCZOS)
         s = max(tw / W, th / (H * 0.42))
         im = im.resize((int(W * s), int(H * s)), Image.LANCZOS)
         x0 = (im.width - tw) // 2
