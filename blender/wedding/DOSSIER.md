@@ -77,5 +77,10 @@ Blender (bpy 5.3) + MPFB/MakeHuman, Cycles CPU 540x960 (AgX Medium High Contrast
 - QC: faster-whisper small (fa) on the final mix: every line present and in order; voices are the user's recordings,
   only cut, not processed.
 - Delivered to the user: 15 Dec 2026. Related video to set on upload: «گردنبند» (the user has not published «پول»).
-- Publishing date / YouTube link: نامشخص/ناقص
+- **Answer changed after publishing (the user, 15 Dec):** the rendered Mahsa selfie clip came out from a wrong camera
+  angle (no Mahsa face, no Rezaei at the box), so the planned clue (clock 22:14 + Rezaei at the box) is NOT in the film.
+  The user published the film as it is; the answer is now **Kian** — he hid the coins in the cake in his trouser pocket
+  (clues in the film: the pocket bulge + napkin, and his over-eager «این توی جیبم کیکه! کیک! ببین!»). Rezaei, Arin and
+  Mahsa are red herrings. Nothing was re-rendered. Cause of the wrong selfie camera: نامشخص/ناقص.
+- Published on YouTube: yes (15 Dec 2026); link: نامشخص/ناقص
 - Known open item: the legs of the «خوش آمدید» easel pass in front of its text (hall.py); not re-rendered.
