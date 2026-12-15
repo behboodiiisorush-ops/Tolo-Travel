@@ -757,7 +757,7 @@ SHOTS = [
     (60.2, face("arin", dist=1.6, side=0.15, h=-0.3, lens=32)),
     (64.2, face("kazemi", side=0.2, lens=45, fixed_fwd=fwd_of(KA_C))),
     (68.5, face("mahsa", side=-0.25, lens=50)),
-    (71.8, dict(face("mom", dist=1.5, side=-0.4, h=-0.35, lens=33), tgt=lambda: (HC["mom"]() + bag.matrix_world.translation) / 2)),
+    (71.8, dict(face("mom", dist=1.5, side=-0.4, h=0.05, lens=33), tgt=lambda: (HC["mom"]() + bag.matrix_world.translation) / 2)),
     (75.2, face("rezaei", dist=1.0, side=0.15, h=-0.5, lens=30)),                      # low angle: the angry seller
     (80.1, face("kazemi", side=-0.18, lens=55, fixed_fwd=fwd_of(KA_C))),
     (83.5, fixed((0.35, 3.75, 1.75), HC["rezaei"], 35)),

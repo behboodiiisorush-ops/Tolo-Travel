@@ -136,9 +136,9 @@ def comment_box(name, text, w):
 
 def arin_pic():
     if "arin" not in _bg:
-        im = film_pic(30.0)                                   # Arin's face in this film
+        im = film_pic(63.0)                                   # Arin's face in this film (the «من نبودم» close shot)
         s = 620
-        _bg["arin"] = im.crop((W // 2 - 330, 330, W // 2 + 330, 990)).resize((s, s), Image.LANCZOS)
+        _bg["arin"] = im.crop((320, 590, 840, 1110)).resize((s, s), Image.LANCZOS)
     return _bg["arin"]
 
 
@@ -200,7 +200,7 @@ def intro_frame(t):
 
 
 # ------------------------------------------------------------------ the end card: six suspects, no answer
-SUSPECTS = [("arin", 62.0), ("kazemi", 66.0), ("mom", 58.5), ("mahsa", 70.0), ("lady", 54.0), ("courier", 51.5)]
+SUSPECTS = [("arin", 62.0), ("kazemi", 66.0), ("mom", 7.5), ("mahsa", 70.0), ("lady", 35.5), ("courier", 51.5)]
 _tiles = {}
 
 
