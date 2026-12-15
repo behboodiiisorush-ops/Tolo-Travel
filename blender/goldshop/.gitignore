@@ -4,3 +4,6 @@ frames*/
 post_tmp/
 __pycache__/
 out/*.wav
+out/gold_final.mp4
+out/gold_sfx.mp4
+out/gold_silent.mp4

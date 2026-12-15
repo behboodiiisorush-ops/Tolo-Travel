@@ -85,9 +85,13 @@ All are in `cast_gold.blend`, built by `build_cast.py`.
 - **Scripts:** `shop.py`, `build_cast.py`, `film.py`, `captions.py`, `sound.py`, `post.py`, `thumb_gold.py`, `chain.sh`, `render_range.py`.
 - **Scene:** `film.blend`, kept as the parts `film.blend.part_*`.
 - **Effects:** `sfx/`.
-- **Outputs:** `out/gold_final.mp4`, `out/gold_sfx.mp4`, `out/gold_silent.mp4`, `out/gold_thumb.png`.
+- **Outputs:** `out/gold_final.mp4`, `out/gold_sfx.mp4`, `out/gold_silent.mp4` (stored in git as `.part_*`), `out/gold_thumb.png`.
 
 ## 10. Versions, delivery and publishing
-- v1 (sound effects only, no voices; and silent): نامشخص/ناقص (in progress).
+- v1, 15 Dec 2026 (≈ 23:40 Berlin): `out/gold_final.mp4` (= `gold_sfx.mp4`, sound effects only, no voices yet) and
+  `out/gold_silent.mp4`, 1080x1920, 103 s. They are stored in git as `*.mp4.part_*` (rebuild with `cat`). Fixes made
+  before delivery:
+  - Mom's bag shot camera raised, so her hair no longer reads black from below.
+  - Frontal portraits for Arin (intro), and for Mom, the woman and Arin (end card).
 - Version with the user's voices: نامشخص/ناقص.
 - Publishing on YouTube: نامشخص/ناقص.
