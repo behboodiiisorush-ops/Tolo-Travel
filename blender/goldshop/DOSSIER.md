@@ -1,0 +1,93 @@
+# DOSSIER — «کی انگشتر رو برداشت؟»
+
+AGETOBUDI STUDIO standard (CLAUDE.md, 14 Dec 2026). Missing items are marked «نامشخص/ناقص».
+
+## 1. Identity
+| Field | Value |
+|---|---|
+| Title | کی انگشتر رو برداشت؟ |
+| Asset ID (film) | `FILM-GOLDSHOP-01` |
+| Date | started 15 Dec 2026; delivery: see §10 |
+| Series / episode | «معما» whodunit Shorts (after «کی گردنبند رو برداشت؟» `blender/necklace/` and «سکه‌های عروس» `blender/wedding/`); episode number: نامشخص/ناقص |
+| Format | vertical Short 1080x1920, 24 fps: 4 s hook, then a 7 s intro, an 86.8 s film and an end card (to 92 s) |
+| Country / place | Iran: the gold shop «گالری طلای مهتاب» in a Tehran shopping arcade (پاساژ) in the evening. This location is new for the channel. |
+
+## 2. Story
+Mr Rezaei sells gold. Four customers are at his counter:
+- Mom and Mahsa are looking at sets and bangles.
+- Arin wants a cheap engagement ring.
+- Mr Kazemi says he is "just looking".
+
+Rezaei brings out three trays: the sets, the rings and the bridal sets. A courier comes in wanting a signature, and a woman asks the price of a coin. In the confusion Rezaei steps away. When he counts the rings again, one is missing. He locks the door: nobody leaves. Every suspect has an excuse. Rezaei turns to the CCTV monitor, and the film cuts on his face in the monitor light.
+
+**Hidden clue (never told):**
+- Mahsa took the ring.
+- In the back-wall mirror, over her head, her right hand slides the ring into her left sleeve (≈ 36.9–37.5 s).
+- The camera is behind her, so her back hides the direct view.
+
+**Red herrings:**
+- Kazemi has stolen before, and he drifts to the bridal tray.
+- Arin can't afford a ring.
+- Mom's bag flap snaps shut (37.55–37.8 s).
+- The courier and the woman came in during the confusion.
+
+**End card:** the 6 suspects, «به نظرت کار کیه؟», «جوابت رو کامنت کن» and «جوابش توی فیلمه! با دقت نگاه کن».
+
+**Intro (the user's request):** the answer to «سکه‌های عروس». Viewers' comments say «آرین!», then a red stamp reads «درسته! آرین بود», then «ولی این یکی... خیلی سخت‌تره!». The comment names are made up.
+
+## 3. Script and dialogue
+`captions.py` (`LINES`) holds 26 lines plus the intro line L00. The speakers are Rezaei, Mom, Mahsa, Arin, Kazemi, the courier and the woman.
+
+The user records the voices himself. The voice script was given to him in chat, one block per speaker. His recordings: نامشخص/ناقص (not received yet). Until they arrive, the timings are placeholders and the lips move on those times.
+
+## 4. Characters (asset IDs)
+| ID | Character | Source |
+|---|---|---|
+| `CHR-REZAEI-02` | آقای رضایی (seller) | permanent cast, shop clothes (same ID as in «سکه‌های عروس») |
+| `CHR-MAHSA` | مهسا (the thief) | permanent cast |
+| `CHR-MOM` | مامان | permanent cast |
+| `CHR-ARIN` | آرین | permanent cast (glasses) |
+| `CHR-KAZEMI` | آقای کاظمی | permanent cast |
+| `CHR-COURIER-01` | پیک (courier) | new: orange jacket, dark cap, no logo (`build_cast.py` key `courier`) |
+| `CHR-LADY-01` | خانمِ مشتری (customer) | new: dark green coat, no hijab (`build_cast.py` key `lady`) |
+
+All are in `cast_gold.blend`, built by `build_cast.py`.
+
+## 5. Settings / props (asset IDs)
+| ID | Asset | File |
+|---|---|---|
+| `SET-GOLDSHOP-01` | the gold shop: glass counters, gold walls, back mirror, busts with sets, coins, stools, glass door with an electric lock, CCTV monitor, arcade outside | `shop.py` |
+| `PRP-GOLD-TRAYS-01` | three velvet trays: sets, rings, bridal | `film.py` (`tray_group`) |
+| `PRP-RING-RED-01` | the stolen ring | `film.py` |
+| `PRP-MOM-BAG-01` | Mom's handbag with an animated flap | `film.py` |
+
+## 6. Camera / light / animation
+- **Camera:** free 3D camera with about 40 shots (`SHOTS` in `film.py`):
+  - an arcade push-in, orbits over the trays, low and high angles;
+  - a cut to every speaker's face;
+  - the clue shot at 36.0 s, high and behind Mahsa, looking at the mirror;
+  - the final face in the monitor light.
+- **Lights:** warm shop light and an arcade light (dimmed after the lock). The monitor glow rises at 84–85 s.
+- **Body motion:** Mixamo clips from `blender/mocap/` (walk, `dismissing_gesture`, `opening_door_inwards`, `nervously_look_around`, idle). Hands use IK on the trays, the bangle, the ring, the counting finger and the bag. Blinks are automatic. Lips follow the caption timings.
+
+## 7. Sound / music
+- **Effects:** ElevenLabs sound effects (`sfx/`, 17 clips): arcade, chime, door open/close, tray, bangles, steps, pen, hit, lock, rattle, drone, gasp, heart, pops, stamp, monitor.
+- **Mix:** `sound.py`. Effects are ducked 13 dB under the voices; loudnorm −16.
+- **Music:** no separate music track, only the drone and hits.
+- **Voices:** the user's recordings, نامشخص/ناقص.
+
+## 8. Software and important settings
+- **Blender:** bpy 5.3 with MPFB/MakeHuman.
+- **Render:** Cycles CPU at 540x960, 16 samples with denoise, AgX Medium High Contrast. Rendered in parts: this session plus 6 helper sessions (`chain.sh`, `render_range.py`).
+- **Post:** Python with Pillow (raqm, Vazirmatn) and ffmpeg (`post.py`). Branding comes from `blender/brand/brand.py`: overlay, signature and prepend_hook. The thumbnail is `thumb_gold.py`.
+
+## 9. Files
+- **Scripts:** `shop.py`, `build_cast.py`, `film.py`, `captions.py`, `sound.py`, `post.py`, `thumb_gold.py`, `chain.sh`, `render_range.py`.
+- **Scene:** `film.blend`, kept as the parts `film.blend.part_*`.
+- **Effects:** `sfx/`.
+- **Outputs:** `out/gold_final.mp4`, `out/gold_sfx.mp4`, `out/gold_silent.mp4`, `out/gold_thumb.png`.
+
+## 10. Versions, delivery and publishing
+- v1 (sound effects only, no voices; and silent): نامشخص/ناقص (in progress).
+- Version with the user's voices: نامشخص/ناقص.
+- Publishing on YouTube: نامشخص/ناقص.
