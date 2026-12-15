@@ -539,9 +539,9 @@ bpy.context.view_layer.update()
 th = KI.rig.matrix_world @ KI.rig.pose.bones["thigh_r"].matrix
 fwk, rtk = body_fwd(KI), Vector((body_fwd(KI).y, -body_fwd(KI).x, 0))
 pk = th.translation + fwk * 0.085 + rtk * 0.05 - V(0, 0, 0.1)
-bump = P.sphere((0, 0, 0), 0.05, P.mat("Kian pocket", (0.05, 0.05, 0.06), 0.8), "Kian pocket", scale=(1.1, 0.55, 1.4))
-nap = P.sphere((0, 0, 0), 0.018, P.mat("Napkin", (0.95, 0.95, 0.93), 0.9), "Kian napkin", scale=(1.3, 0.6, 1.0))
-for o, p_ in ((bump, pk), (nap, pk + fwk * 0.012 + V(0, 0, 0.07))):
+bump = P.sphere((0, 0, 0), 0.068, P.mat("Kian pocket", (0.05, 0.05, 0.06), 0.8), "Kian pocket", scale=(1.1, 0.55, 1.4))
+nap = P.sphere((0, 0, 0), 0.026, P.mat("Napkin", (0.95, 0.95, 0.93), 0.9), "Kian napkin", scale=(1.3, 0.6, 1.0))
+for o, p_ in ((bump, pk), (nap, pk + fwk * 0.02 + V(0, 0, 0.09))):
     o.parent, o.parent_type, o.parent_bone = KI.rig, "BONE", "thigh_r"
     bpy.context.view_layer.update()
     s_ = tuple(o.scale)
