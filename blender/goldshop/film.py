@@ -352,7 +352,7 @@ TRAY["rings"] = tray_group("Rings", b_rings)
 stolen = shop.inst(G["ring_red"], V(0, 0, 0), (0, 0, 0.1), "THE ring")
 stolen.scale = (1.5, 1.5, 1.5)
 # the clue: while the ring is in her fingers its red stone catches the light (a small red sparkle in the mirror)
-glint = P.sphere(V(0, 0, -20), 0.009, P.mat("Ring glint", (1.0, 0.25, 0.2), emit=(1.0, 0.3, 0.25), strength=60.0), "THE ring glint")
+glint = P.sphere(V(0, 0, -20), 0.012, P.mat("Ring glint", (1.0, 0.25, 0.2), emit=(1.0, 0.3, 0.25), strength=90.0), "THE ring glint")
 
 
 def b_bridal():
@@ -467,17 +467,17 @@ for f in FR:
             # THE THEFT: right hand -> the ring -> under the left cuff (left forearm across the waist)
             if th0 - 0.6 <= t <= th1 + 0.6:
                 # left forearm resting on the counter edge (above the glass, so the mirror shows the cuff)
-                wrist = shl + fw * 0.36 + rt * 0.10 - up * 0.24
+                wrist = shl + fw * 0.42 + rt * 0.10 - up * 0.12
                 tl, wl = wrist, min(seg(t, th0 - 0.6, th0 - 0.2), 1 - seg(t, th1 + 0.2, th1 + 0.6))
                 ring = RING_ON()
                 rest = shr + fw * 0.12 - up * 0.45
-                lift = ring + up * 0.07
+                lift = ring + up * 0.2 - fw * 0.08
                 if t < th0 + 0.2:
                     tr_ = rest.lerp(ring + up * 0.03, seg(t, th0 - 0.3, th0 + 0.2))
-                elif t < th0 + 0.5:
-                    tr_ = (ring + up * 0.03).lerp(lift, seg(t, th0 + 0.25, th0 + 0.5))
+                elif t < th0 + 0.75:
+                    tr_ = (ring + up * 0.03).lerp(lift, seg(t, th0 + 0.25, th0 + 0.55))
                 elif t < th1 - 0.05:
-                    tr_ = lift.lerp(wrist + rt * 0.03, seg(t, th0 + 0.55, th1 - 0.15))
+                    tr_ = lift.lerp(wrist + rt * 0.03, seg(t, th0 + 0.75, th1 - 0.15))
                 else:
                     tr_ = (wrist + rt * 0.03).lerp(rest, seg(t, th1, th1 + 0.4))
                 wr = min(seg(t, th0 - 0.4, th0 - 0.1), 1 - seg(t, th1 + 0.2, th1 + 0.6))
@@ -499,7 +499,7 @@ for f in FR:
         stolen.location = V(0, 0, -20)
     stolen.keyframe_insert("location", frame=f)
     lit = th0 + 0.3 <= t <= th1 - 0.15
-    glint.location = stolen.location + V(0, 0, 0.018) if lit else V(0, 0, -20)
+    glint.location = stolen.location + V(0, 0.045, 0.02) if lit else V(0, 0, -20)
     glint.keyframe_insert("location", frame=f)
 for (w, side), (e, c, keys) in IKT.items():
     for f in sorted(keys):
@@ -754,7 +754,7 @@ SHOTS = [
     (30.5, fixed((0.4, 2.3, 1.65), DOORP, 30)),                                         # the door: two people come in
     (31.8, fixed((2.05, 3.95, 1.68), HC["courier"], 38)),                               # the courier walks up
     (34.0, face("lady", side=0.2, lens=48, fixed_fwd=fwd_of(LA_TO))),
-    (36.0, fixed((-0.12, 1.8, 2.0), L(V(0.0, 8.35, 1.12)), 60, p1=(-0.12, 2.0, 1.98))),  # THE wide shot: high, right behind
+    (36.0, fixed((-0.12, 1.8, 2.0), L(V(0.0, 8.35, 1.18)), 95, p1=(-0.12, 2.0, 1.98))),  # THE wide shot: high, right behind
     # Mahsa (her back hides her hands; only the mirror over her head shows them)
     (39.6, fixed((1.3, 2.55, 1.6), HC["rezaei"], 38)),
     (42.0, fixed((0.1, 3.2, 1.78), TRAYP["rings"], 32, p1=(0.1, 3.32, 1.62))),     # top-down: counting
