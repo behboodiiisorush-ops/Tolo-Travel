@@ -38,7 +38,7 @@ Rezaei brings out three trays: the sets, the rings and the bridal sets. A courie
 ## 3. Script and dialogue
 `captions.py` (`LINES`) holds 26 lines plus the intro line L00. The speakers are Rezaei, Mom, Mahsa, Arin, Kazemi, the courier and the woman.
 
-The user records the voices himself. The voice script was given to him in chat, one block per speaker. His recordings: نامشخص/ناقص (not received yet). Until they arrive, the timings are placeholders and the lips move on those times.
+At first the user planned to record the voices himself. On 16 Dec he asked Claude to generate them instead: measured, clear, without mistakes and human-sounding («شمرده ... بدون غلط ... انسانی»). The lines were generated with ElevenLabs (see §7). A few caption times were moved by 0.1–1.15 s so that no two lines overlap (L03–L09, L13, L17). The lips were rendered on the old caption times (boolean talking), so they can be up to ~1 s off on those lines.
 
 ## 4. Characters (asset IDs)
 | ID | Character | Source |
@@ -74,7 +74,10 @@ All are in `cast_gold.blend`, built by `build_cast.py`.
 - **Effects:** ElevenLabs sound effects (`sfx/`, 17 clips): arcade, chime, door open/close, tray, bangles, steps, pen, hit, lock, rattle, drone, gasp, heart, pops, stamp, monitor.
 - **Mix:** `sound.py`. Effects are ducked 13 dB under the voices; loudnorm −16.
 - **Music:** no separate music track, only the drone and hits.
-- **Voices:** the user's recordings, نامشخص/ناقص.
+- **Voices (v2, 16 Dec):** ElevenLabs `eleven_v3` with `language_code: "fa"`, flow `A6unoxQOrUw6ewOgajHE`, one take per line (`voices/raw/Lnn.mp3`).
+  - Voices by character: intro L00 Arash `Mn0jJ3FC9Ijz7lQe8ELI`; Rezaei Kasra `A61IUh0giTaWzZ84XQwV`; Mom Hengameh `9HVxKdwDzPJv4huwQfAt`; Mahsa Sara `RBEKbcQ62sKk2tsmPsAU`; Arin amir `4COD2AbGomb4Znu8FPyr`; Kazemi Javid `TXoBVQ9S1J8PyUCOfL3s`; courier Farshad `4Uw730VKF274NsJJmpdv`; the woman Leili `erDXAXYfyESLe4hXMyU3`.
+  - `voice.py` makes `voices/Lnn.wav`: trims silence, shortens pauses to 0.28 s, uses a gentle tempo (at most 1.18, 1.25 for L00/L04) and loudnorm −16. There is no pitch shift.
+  - QC: faster-whisper small finds language fa for every speaker (0.958–0.999). Speech is 17–41 dB over the ducked effects (`sound.py` prints QC lines).
 
 ## 8. Software and important settings
 - **Blender:** bpy 5.3 with MPFB/MakeHuman.
@@ -93,5 +96,8 @@ All are in `cast_gold.blend`, built by `build_cast.py`.
   before delivery:
   - Mom's bag shot camera raised, so her hair no longer reads black from below.
   - Frontal portraits for Arin (intro), and for Mom, the woman and Arin (end card).
-- Version with the user's voices: نامشخص/ناقص.
+- v2, 16 Dec 2026: the clue is made visible and the generated voices are added.
+  - The user said the theft could not be seen. The ring is now 1.5× bigger, with a small red glint while it is in Mahsa's hand, and her hand lifts it clearly to the left sleeve (`THEFT` 36.8–38.0).
+  - The clue shot is now 95 mm and aims at the back mirror. Frames 865–951 were re-rendered.
+  - Outputs: `out/gold_final.mp4` (voices + effects), `out/gold_sfx.mp4` and `out/gold_silent.mp4`.
 - Publishing on YouTube: نامشخص/ناقص.

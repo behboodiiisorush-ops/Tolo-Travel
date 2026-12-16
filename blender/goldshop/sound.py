@@ -136,3 +136,10 @@ for withv in (True, False):
         im *= db(-8)
         place(im, wav(p).copy(), 0.25)
     finish(im, os.path.join(HERE, "out", "gold_intro_mix.wav" if withv else "gold_intro_sfx.wav"))
+
+# QC: speech level over the ducked effects in every line (the rule: >= 10 dB)
+eff = mix * gd[:, None]
+for n, (a, b, who, text) in enumerate(C.LINES, 1):
+    i, j = int(a * SR), int(b * SR)
+    sv, se = np.sqrt(np.mean(vox[i:j] ** 2)) + 1e-9, np.sqrt(np.mean(eff[i:j] ** 2)) + 1e-9
+    print(f"QC L{n:02d} speech over effects {20 * np.log10(sv / se):5.1f} dB")
