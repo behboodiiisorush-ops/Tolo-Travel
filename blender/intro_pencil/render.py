@@ -126,9 +126,27 @@ def camera(t, f):
     z = full_zoom * (3.4 * (1 - pull) + 1.0 * pull)
     ctr = tips[f] * (1 - pull) + c * pull
     # slow drift while held, then a final push-in toward the figure / title
-    z *= 1 + 0.05 * ease(seg(t, 5.4, 8.6)) + 0.10 * ease(seg(t, 8.8, 12.0))
-    ctr = ctr + np.array([0, 0], np.float32)
+    z *= 1 + 0.05 * ease(seg(t, 5.4, 8.6)) + 0.06 * ease(seg(t, 8.8, 9.6))
+    # then ease back and lift the badge so the signature line fits below it
+    back = ease(seg(t, 9.5, 11.4))
+    z *= 1 - 0.17 * back
+    ctr = ctr + np.array([0, 140 * S * back], np.float32)
     return z, ctr
+
+# ---------- signature line ----------
+from PIL import Image, ImageDraw, ImageFont
+SIG = "AN ORIGINAL BY AGETOBUDI"
+fs = int(min(W, H) * 0.042)
+font = ImageFont.truetype('../fonts/Vazirmatn-FD-ExtraBold.ttf', fs)
+sp = int(fs * 0.32)
+wid = sum(font.getbbox(ch)[2] - font.getbbox(ch)[0] if ch != ' ' else fs // 3 for ch in SIG) + sp * (len(SIG) - 1)
+timg = Image.new('L', (wid + 40, fs * 2), 0); d = ImageDraw.Draw(timg); x = 20
+for ch in SIG:
+    if ch == ' ': x += fs // 3 + sp; continue
+    bb = font.getbbox(ch); d.text((x - bb[0], fs // 3), ch, font=font, fill=255); x += bb[2] - bb[0] + sp
+TXT = np.array(timg, np.float32) / 255
+TXT_GLOW = cv2.GaussianBlur(TXT, (0, 0), fs * 0.25)
+TY = int(H * (0.885 if W > H else 0.70))
 
 # ---------- embers ----------
 E = 160
@@ -188,6 +206,15 @@ for f in range(N):
             ey = H * (1.05 - ((emb['y'][j] + 1) / 2 * 0.3 + k * 0.12 * emb['v'][j]) % 1.1)
             a = max(0.0, min(1, k * 2) * (0.5 + 0.5 * math.sin(k * 6 + emb['ph'][j])))
             cv2.circle(img, (int(ex), int(ey)), int(emb['s'][j]), (60 * a, 110 * a, 255 * a), -1, cv2.LINE_AA)
+    # --- signature fades in, letters settle from a soft blur
+    sa = ease(seg(t, 10.0, 11.0))
+    if sa > 0:
+        th, tw = TXT.shape; x0 = (W - tw) // 2; y0 = TY - th // 2
+        blur = (1 - sa) * 6
+        tx = cv2.GaussianBlur(TXT, (0, 0), blur) if blur > 0.3 else TXT
+        reg = img[y0:y0 + th, x0:x0 + tw]
+        reg += (TXT_GLOW * sa * 0.8)[..., None] * np.array([20, 30, 230], np.float32)
+        reg[:] = reg * (1 - (tx * sa)[..., None]) + (tx * sa)[..., None] * np.array([235, 235, 240], np.float32)
     # --- pencil (+ soft shadow); flies off up-right after the last stroke
     if t < 7.4:
         tp, si = tip_at(L)
