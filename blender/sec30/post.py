@@ -91,6 +91,10 @@ def main():
         caption(img, t)
         img = img.convert("RGB")
         overlay(img, TITLE)
+        sig = ImageDraw.Draw(img, "RGBA")              # AGETOBUDI STUDIO standard: small, same corner every video
+        sig.text((W - 24, H - 22), "AN ORIGINAL PRODUCTION BY AGETOBUDI STUDIO",
+                 font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20),
+                 fill=(255, 255, 255, 150), anchor="rd", stroke_width=2, stroke_fill=(0, 0, 0, 120))
         img.save(os.path.join(TMP, f"c_{i:05d}.jpg"), quality=93)
     if test:
         for i in test:
