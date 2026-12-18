@@ -32,6 +32,14 @@
 - Older cartoon (toon) films: `blender/school_pov/`, `blender/train_pov/` — workflow skill `/film-toon`.
 
 ## Rules the user set
+- **FILM CHATS NEVER STOP (the user, 2026-12-18, permanent, every chat):** «وقتی من به چتی میگم یه فیلم رو بساز، اون چت
+  اصلا حق ایستادن نداره. حق داره خطا بکنه ولی خطاش رو باید دوباره اصلاح کنه. همه چیز رو صاف و خوشگل و بی آلایش تحویل من میده».
+  Once a film is asked for, work until the final versions are delivered: never end a turn mid-work or ask "shall I
+  continue?". When something fails, find the cause, fix it and redo the step; check your own result (frames, QC, Whisper)
+  before delivery. Stop only for a decision that truly needs the user, and then ask one short question with clear choices.
+  The supervisor chat «🛡️ ناظر» (skill `/nazer`, `.claude/skills/nazer/SKILL.md`) checks every film chat on a schedule,
+  wakes any chat that stopped early and reports to the user. A message from «ناظر» telling you to continue your film
+  follows this rule: continue. Answers it passes on are the user's own words, quoted.
 - No hijab on anyone. No flags, emblems, logos or anything that ties a shot to a real place.
 - The story never depends on the audience; a film may end with one question to the viewer.
 - **Voices and sound effects always come from ElevenLabs** (the connected ElevenLabs MCP tools, `mcp__ElevenLabs__*`):
