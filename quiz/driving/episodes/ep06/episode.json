@@ -9,7 +9,13 @@
     "badge": "+ ترجمه‌ی آلمانی",
     "footer": "یادگیری گواهینامه با Quiz · <b>@گواهینامه</b>"
   },
-  "accents": ["#ff2e88", "#ffc21a", "#22d3c5", "#ff5a36", "#a66bff"],
+  "accents": [
+    "#ff2e88",
+    "#ffc21a",
+    "#22d3c5",
+    "#ff5a36",
+    "#a66bff"
+  ],
   "voice": {
     "provider": "elevenlabs",
     "voice_id": "btWlswzMAoBbSI0PWhbz",
@@ -29,7 +35,12 @@
       "visual": "seatbelt_back",
       "text": "صندلی عقب هم کمربند لازمه؟",
       "say_q": "[curious] سوال اول! صندلی عقب هم باید کمربند ببندی؟",
-      "options": ["فقط توی اتوبان", "نه، لازم نیست", "بله، همیشه", "فقط بچه‌ها"],
+      "options": [
+        "فقط توی اتوبان",
+        "نه، لازم نیست",
+        "بله، همیشه",
+        "فقط بچه‌ها"
+      ],
       "answer": 2,
       "explain": "Alle Insassen müssen sich anschnallen – auch hinten.",
       "say_a": "[excited] بله، همیشه! همه‌ی سرنشین‌ها! به آلمانی: Anschnallpflicht!"
@@ -39,7 +50,12 @@
       "visual": "hazard_lights",
       "text": "چراغ فلاشر رو کِی روشن می‌کنی؟",
       "say_q": "[curious] سوال دوم! چراغ فلاشر رو کِی باید روشن کنی؟",
-      "options": ["ماشین خراب شده", "برای پارک دوبل", "برای تشکر", "زیر بارون"],
+      "options": [
+        "ماشین خراب شده",
+        "برای پارک دوبل",
+        "برای تشکر",
+        "زیر بارون"
+      ],
       "answer": 0,
       "explain": "Bei einer Panne oder am Stauende – nicht zum Falschparken.",
       "say_a": "[excited] وقتی ماشین خراب شده یا ته ترافیکی! نه برای پارک دوبل! به آلمانی: Warnblinklicht!"
@@ -49,7 +65,12 @@
       "visual": "blind_spot",
       "text": "قبل از عوض کردن خط چی کار کنی؟",
       "say_q": "[serious] سوال سوم! قبل از عوض کردن خط، چی کار می‌کنی؟",
-      "options": ["فقط راهنما می‌زنم", "فقط آینه رو می‌بینم", "بوق می‌زنم", "آینه + نگاه از شونه"],
+      "options": [
+        "فقط راهنما می‌زنم",
+        "فقط آینه رو می‌بینم",
+        "بوق می‌زنم",
+        "آینه + نگاه از شونه"
+      ],
       "answer": 3,
       "explain": "Spiegel, Blinker, Schulterblick – der tote Winkel!",
       "say_a": "[excited] آینه، راهنما، و یه نگاه از روی شونه! نقطه‌ی کور! به آلمانی: Schulterblick!"
@@ -59,7 +80,12 @@
       "visual": "overtake_right",
       "text": "توی اتوبان، سبقت از سمت راست؟",
       "say_q": "[dramatically] سوال چهارم! توی اتوبان، از سمت راست سبقت بگیری؟",
-      "options": ["آزاده", "ممنوعه", "فقط با بوق", "فقط شب‌ها"],
+      "options": [
+        "آزاده",
+        "ممنوعه",
+        "فقط با بوق",
+        "فقط شب‌ها"
+      ],
       "answer": 1,
       "explain": "Überholt wird links – rechts überholen ist verboten.",
       "say_a": "[excited] ممنوعه! سبقت فقط از چپ! به آلمانی: links überholen!"
@@ -69,7 +95,12 @@
       "visual": "cyclist_pass",
       "text": "داخل شهر: فاصله‌ی کناری با دوچرخه؟",
       "say_q": "[dramatically] سوال آخر، سخت‌ترینش! داخل شهر از دوچرخه سبقت می‌گیری. حداقل فاصله‌ی کناری؟",
-      "options": ["۵۰ سانتی‌متر", "۱ متر", "۱٫۵ متر", "۳ متر"],
+      "options": [
+        "۵۰ سانتی‌متر",
+        "۱ متر",
+        "۱٫۵ متر",
+        "۳ متر"
+      ],
       "answer": 2,
       "explain": "Innerorts mindestens 1,5 m, außerorts 2 m Seitenabstand.",
       "say_a": "[excited] یک و نیم متر! بیرون شهر دو متر! به آلمانی: Seitenabstand!"
@@ -98,11 +129,43 @@
     ],
     "outro": "Wie viele hattest du richtig? Schreib die Zahl in die Kommentare!",
     "options": [
-      ["Nur auf der Autobahn", "Nein, nicht nötig", "Ja, immer", "Nur Kinder"],
-      ["Bei einer Panne", "Zum Parken in zweiter Reihe", "Zum Bedanken", "Bei Regen"],
-      ["Nur blinken", "Nur in den Spiegel", "Hupen", "Spiegel + Schulterblick"],
-      ["Erlaubt", "Verboten", "Nur mit Hupen", "Nur nachts"],
-      ["50 cm", "1 m", "1,5 m", "3 m"]
+      [
+        "Nur auf der Autobahn",
+        "Nein, nicht nötig",
+        "Ja, immer",
+        "Nur Kinder"
+      ],
+      [
+        "Bei einer Panne",
+        "Zum Parken in zweiter Reihe",
+        "Zum Bedanken",
+        "Bei Regen"
+      ],
+      [
+        "Nur blinken",
+        "Nur in den Spiegel",
+        "Hupen",
+        "Spiegel + Schulterblick"
+      ],
+      [
+        "Erlaubt",
+        "Verboten",
+        "Nur mit Hupen",
+        "Nur nachts"
+      ],
+      [
+        "50 cm",
+        "1 m",
+        "1,5 m",
+        "3 m"
+      ]
+    ],
+    "qshort": [
+      "Müssen Sie sich auch hinten anschnallen?",
+      "Wann schalten Sie das Warnblinklicht ein?",
+      "Was tun Sie vor dem Fahrstreifenwechsel?",
+      "Dürfen Sie auf der Autobahn rechts überholen?",
+      "Seitenabstand zu Radfahrern innerorts?"
     ]
   }
 }

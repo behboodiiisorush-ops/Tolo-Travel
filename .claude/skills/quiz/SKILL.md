@@ -26,6 +26,8 @@ Everything lives in `quiz/driving/`:
   spoken in German (Latin letters in the prompt, e.g. «به آلمانی: Rechts vor links!»).
 - **German translation on screen, like ep01's subtitle version:** put a `subs` block in `episode.json` (intro, q[5], a[5], outro,
   options[5][4]) — German under every option + a German subtitle box for every spoken line. Example: `episodes/ep03/episode.json`.
+- **User rule (ep06): the question itself is also written in German on screen**, in yellow right under the Persian question
+  (spoken only in Persian). Put a short German question (≤ ~45 characters, one line) per question in `subs.qshort[5]`. Example: `episodes/ep06/episode.json`.
 - Length: 60–75 s is fine (Shorts allow up to 3 min); pass `--duration` to build.py so the countdown stays ≥ 2 s.
   Visual text inside SVGs (km/h, ‰, m) is forced LTR in the template.
 
