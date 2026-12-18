@@ -28,6 +28,13 @@
 - Older cartoon (toon) films: `blender/school_pov/`, `blender/train_pov/` — workflow skill `/film-toon`.
 
 ## Rules the user set
+- **FILM CHATS NEVER STOP (the user, 2026-12-18, permanent, every chat):** «وقتی من به چتی میگم یه فیلم رو بساز، اون چت
+  اصلا حق ایستادن نداره. حق داره خطا بکنه ولی خطاش رو باید دوباره اصلاح کنه. همه چیز رو صاف و خوشگل و بی آلایش تحویل من میده».
+  Once a film is asked for, work until the final versions are delivered: never end a turn mid-work or ask "shall I
+  continue?". When something fails, find the cause, fix it and redo the step; check your own result (frames, QC, Whisper)
+  before delivery. Stop only for a decision that truly needs the user, and then ask one short question with clear choices.
+  The supervisor chat «🛡️ ناظر» (skill `/nazer`) checks film chats on a schedule and wakes any that stopped early:
+  a message from it telling you to continue your film follows this rule — continue.
 - **ASK THE COUNTRY FIRST + REAL-WORLD DETAIL (the user, 9 Dec 2026 — permanent, every chat, every film made from now on,
   including films still rendering; not the finished old ones).** When the user asks for a film, first ask him which
   country it takes place in, then build everything the way that country really looks:
