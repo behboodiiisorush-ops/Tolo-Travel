@@ -1,0 +1,108 @@
+{
+  "id": "ep06",
+  "theme": "اشتباه‌های رایج",
+  "title": "کوییز رانندگی",
+  "subtitle": "سوال‌های امتحان تئوری آلمان",
+  "ui": {
+    "videoTitle": "یادگیری گواهینامه با Quiz",
+    "videoSub": "قسمت ۶ · اشتباه‌های رایج",
+    "badge": "+ ترجمه‌ی آلمانی",
+    "footer": "یادگیری گواهینامه با Quiz · <b>@گواهینامه</b>"
+  },
+  "accents": ["#ff2e88", "#ffc21a", "#22d3c5", "#ff5a36", "#a66bff"],
+  "voice": {
+    "provider": "elevenlabs",
+    "voice_id": "btWlswzMAoBbSI0PWhbz",
+    "name": "Meisam - Multilingual Persian",
+    "model": "eleven_v4"
+  },
+  "elevenlabs_flow": "LHllT7ZH60vE4aX0tVj6",
+  "takes": {
+    "music": "a"
+  },
+  "intro": {
+    "say": "[excited] قسمت شش! سوال‌های واقعی امتحان تئوری آلمان، همون اشتباه‌هایی که همه می‌کنن! [dramatically] هم رانندگی یاد بگیر، هم آلمانیت رو قوی کن!"
+  },
+  "questions": [
+    {
+      "id": "de-gurtpflicht-hinten",
+      "visual": "seatbelt_back",
+      "text": "صندلی عقب هم کمربند لازمه؟",
+      "say_q": "[curious] سوال اول! صندلی عقب هم باید کمربند ببندی؟",
+      "options": ["فقط توی اتوبان", "نه، لازم نیست", "بله، همیشه", "فقط بچه‌ها"],
+      "answer": 2,
+      "explain": "Alle Insassen müssen sich anschnallen – auch hinten.",
+      "say_a": "[excited] بله، همیشه! همه‌ی سرنشین‌ها! به آلمانی: Anschnallpflicht!"
+    },
+    {
+      "id": "de-warnblinklicht",
+      "visual": "hazard_lights",
+      "text": "چراغ فلاشر رو کِی روشن می‌کنی؟",
+      "say_q": "[curious] سوال دوم! چراغ فلاشر رو کِی باید روشن کنی؟",
+      "options": ["ماشین خراب شده", "برای پارک دوبل", "برای تشکر", "زیر بارون"],
+      "answer": 0,
+      "explain": "Bei einer Panne oder am Stauende – nicht zum Falschparken.",
+      "say_a": "[excited] وقتی ماشین خراب شده یا ته ترافیکی! نه برای پارک دوبل! به آلمانی: Warnblinklicht!"
+    },
+    {
+      "id": "de-schulterblick",
+      "visual": "blind_spot",
+      "text": "قبل از عوض کردن خط چی کار کنی؟",
+      "say_q": "[serious] سوال سوم! قبل از عوض کردن خط، چی کار می‌کنی؟",
+      "options": ["فقط راهنما می‌زنم", "فقط آینه رو می‌بینم", "بوق می‌زنم", "آینه + نگاه از شونه"],
+      "answer": 3,
+      "explain": "Spiegel, Blinker, Schulterblick – der tote Winkel!",
+      "say_a": "[excited] آینه، راهنما، و یه نگاه از روی شونه! نقطه‌ی کور! به آلمانی: Schulterblick!"
+    },
+    {
+      "id": "de-rechts-ueberholen-autobahn",
+      "visual": "overtake_right",
+      "text": "توی اتوبان، سبقت از سمت راست؟",
+      "say_q": "[dramatically] سوال چهارم! توی اتوبان، از سمت راست سبقت بگیری؟",
+      "options": ["آزاده", "ممنوعه", "فقط با بوق", "فقط شب‌ها"],
+      "answer": 1,
+      "explain": "Überholt wird links – rechts überholen ist verboten.",
+      "say_a": "[excited] ممنوعه! سبقت فقط از چپ! به آلمانی: links überholen!"
+    },
+    {
+      "id": "de-seitenabstand-radfahrer-1-5",
+      "visual": "cyclist_pass",
+      "text": "داخل شهر: فاصله‌ی کناری با دوچرخه؟",
+      "say_q": "[dramatically] سوال آخر، سخت‌ترینش! داخل شهر از دوچرخه سبقت می‌گیری. حداقل فاصله‌ی کناری؟",
+      "options": ["۵۰ سانتی‌متر", "۱ متر", "۱٫۵ متر", "۳ متر"],
+      "answer": 2,
+      "explain": "Innerorts mindestens 1,5 m, außerorts 2 m Seitenabstand.",
+      "say_a": "[excited] یک و نیم متر! بیرون شهر دو متر! به آلمانی: Seitenabstand!"
+    }
+  ],
+  "outro": {
+    "text": "چند تا رو درست گفتی؟",
+    "sub": "عددش رو تو کامنت بنویس",
+    "say": "[excited] خب راستشو بگو… چند تا رو درست زدی؟ [shouting] عددش رو تو کامنت بنویس!"
+  },
+  "subs": {
+    "intro": "Teil 6: Echte Fragen aus der Theorieprüfung – die häufigsten Fehler!",
+    "q": [
+      "Wer muss sich während der Fahrt anschnallen – auch hinten?",
+      "Wann dürfen Sie das Warnblinklicht einschalten?",
+      "Was müssen Sie vor einem Fahrstreifenwechsel tun?",
+      "Dürfen Sie auf der Autobahn rechts überholen?",
+      "Welchen Seitenabstand müssen Sie innerorts beim Überholen von Radfahrern mindestens einhalten?"
+    ],
+    "a": [
+      "Alle Insassen müssen sich anschnallen – auch hinten.",
+      "Bei einer Panne oder am Stauende – nicht zum Falschparken.",
+      "Spiegel, Blinker, Schulterblick – der tote Winkel!",
+      "Überholt wird links – rechts überholen ist verboten.",
+      "Innerorts mindestens 1,5 m, außerorts 2 m."
+    ],
+    "outro": "Wie viele hattest du richtig? Schreib die Zahl in die Kommentare!",
+    "options": [
+      ["Nur auf der Autobahn", "Nein, nicht nötig", "Ja, immer", "Nur Kinder"],
+      ["Bei einer Panne", "Zum Parken in zweiter Reihe", "Zum Bedanken", "Bei Regen"],
+      ["Nur blinken", "Nur in den Spiegel", "Hupen", "Spiegel + Schulterblick"],
+      ["Erlaubt", "Verboten", "Nur mit Hupen", "Nur nachts"],
+      ["50 cm", "1 m", "1,5 m", "3 m"]
+    ]
+  }
+}

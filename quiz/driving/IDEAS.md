@@ -8,17 +8,14 @@ flags or emblems. Each needs a visual the template can draw (add a new `visual` 
 - broken white line = you may change lanes / overtake when safe
 - zebra crossing with a pedestrian waiting = بایست و راه بده
 - green arrow + red light = only that direction may go
-- hazard lights: when to use them (stopped / danger), not for parking anywhere
 - fog: low beam, not high beam
 - aquaplaning: ease off the gas, don't brake hard, hold the wheel straight
-- seat belt in the back seat too
 - phone while driving: only hands-free / not at all
 - tyre tread / tyre pressure check when cold
 - children: child seat, never in front of an airbag
 - tired driver: stop and rest (coffee isn't enough)
 - night: dazzle from oncoming car → look at the right edge of the road
 - parking on a hill: turn wheels toward the curb (downhill)
-- blind spot: shoulder check before changing lane
 - motorcycle ahead: keep more distance
 - ice / black ice: gentle steering, no sudden braking
 - reversing: look back, not only mirrors
@@ -33,6 +30,6 @@ flags or emblems. Each needs a visual the template can draw (add a new `visual` 
 - ep03 «رانندگی در زمستان»: ice, fog lights, braking on snow, defrosting windows, tyres
 - ep04 «شب»: dazzle, high/low beam, tired driver, pedestrians in dark clothes, animals on the road
 - ep05 «تقاطع و دوربرگردان»: roundabout priority, green arrow, pedestrian crossing, school bus, railway crossing
-- ep06 «اشتباه‌های رایج»: blind spot, phone, seat belt in the back, child seat, hazard lights
+- ep06 «اشتباه‌های رایج»: DONE (seat belt in the back, hazard lights, shoulder check, no overtaking on the right, 1.5 m to cyclists)
 - ep07 «اضطراری»: emergency triangle, ABS braking, aquaplaning, engine warning light, flat tyre
 Give each themed episode its own accent colour and a new visual kind, so the template does not look the same each time.

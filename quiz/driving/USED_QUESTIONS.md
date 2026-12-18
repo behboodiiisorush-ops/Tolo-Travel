@@ -37,3 +37,8 @@ After an episode is built, append its questions here.
 | ep05 | de-nebel-sicht-50 | دید در مه زیر ۵۰ متر: حداکثر سرعت؟ | ۵۰ کیلومتر |
 | ep05 | de-schulbus-warnblinklicht | اتوبوس مدرسه با فلاشر: چطور رد میشی؟ | فقط با سرعت قدم (Schrittgeschwindigkeit) |
 | ep05 | de-profiltiefe-1-6 | عمق آج لاستیک، حداقل قانونی؟ | ۱٫۶ میلی‌متر |
+| ep06 | de-gurtpflicht-hinten | صندلی عقب هم کمربند لازمه؟ | بله، همیشه (Anschnallpflicht) |
+| ep06 | de-warnblinklicht | چراغ فلاشر رو کِی روشن می‌کنی؟ | وقتی ماشین خراب شده / ته ترافیک (Warnblinklicht) |
+| ep06 | de-schulterblick | قبل از عوض کردن خط چی کار کنی؟ | آینه + نگاه از روی شونه (Schulterblick) |
+| ep06 | de-rechts-ueberholen-autobahn | توی اتوبان، سبقت از سمت راست؟ | ممنوعه (links überholen) |
+| ep06 | de-seitenabstand-radfahrer-1-5 | داخل شهر: فاصله‌ی کناری با دوچرخه؟ | ۱٫۵ متر (بیرون شهر ۲ متر) |

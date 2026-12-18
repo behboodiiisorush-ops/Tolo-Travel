@@ -389,6 +389,79 @@ function visual(kind, lt){
       <text x="390" y="470" text-anchor="middle" font-size="54" fill="#ffd24a" font-family="M,sans-serif">? mm</text>
       <circle cx="120" cy="440" r="46" fill="none" stroke="#3a4260" stroke-width="18" transform="rotate(${rot} 120 440)" stroke-dasharray="24 12"/></svg>`;
   }
+  if(kind==='seatbelt_back'){
+    // back seat seen from the front: two passengers, the belt pulls across one of them, warning lamp blinks
+    const k = Math.min(1, Math.max(0,(lt-0.4)/1.4)), ph = Math.floor(lt*2.4)%2;
+    const bx = 150 + (370-150)*eOut(k), by = 170 + (430-170)*eOut(k);
+    const person = (x,shirt)=>`<g transform="translate(${x},0)"><circle cx="0" cy="190" r="46" fill="#f1c7a3"/>
+      <path d="M-40 168 q40 -62 80 0 q-8 -36 -40 -40 q-32 4 -40 40z" fill="#3a2a20"/>
+      <rect x="-70" y="240" width="140" height="190" rx="40" fill="${shirt}"/></g>`;
+    return `<svg viewBox="0 0 520 520"><rect width="520" height="520" fill="#1d2338"/>
+      <rect x="30" y="120" width="460" height="330" rx="40" fill="#4a4f66"/><rect x="30" y="400" width="460" height="120" rx="20" fill="#3a3f52"/>
+      ${person(150,'#3b8bff')}${person(370,'#ff5a36')}
+      <path d="M100 170 L${bx} ${by}" stroke="#222" stroke-width="22" stroke-linecap="round"/>
+      <path d="M100 170 L${bx} ${by}" stroke="#555" stroke-width="6" stroke-dasharray="10 10"/>
+      <g transform="translate(390,90)"><circle r="46" fill="${ph?'#ff2a2a':'#4a1010'}"/>
+      <circle cx="0" cy="-18" r="9" fill="#fff"/><path d="M-12 -6 h24 l6 30 h-36z M-18 6 L18 -2" stroke="#fff" stroke-width="5" fill="none"/></g>
+      <text x="370" y="345" text-anchor="middle" font-size="90" fill="#ffd24a" font-family="M,sans-serif" opacity="${.5+.5*Math.sin(lt*5)}">?</text></svg>`;
+  }
+  if(kind==='hazard_lights'){
+    // car from behind, stopped at the side, both orange lamps blinking + the red triangle hazard button
+    const ph = Math.floor(lt*2.6)%2, glow = ph?1:0.25, smoke = (lt*40)%120;
+    const lamp = x => `<rect x="${x}" y="300" width="70" height="34" rx="10" fill="#ffa21a" opacity="${glow}"/>${ph?`<circle cx="${x+35}" cy="317" r="70" fill="#ffa21a" opacity=".22"/>`:''}`;
+    return `<svg viewBox="0 0 520 520"><rect width="520" height="520" fill="#1b2236"/><rect y="400" width="520" height="120" fill="#3a3f52"/>
+      <rect x="0" y="392" width="520" height="10" fill="#fff" opacity=".7"/>
+      <ellipse cx="260" cy="${180-smoke}" rx="${40+smoke/3}" ry="${24+smoke/5}" fill="#cfd6ea" opacity="${.5-smoke/300}"/>
+      <path d="M110 250 q20 -90 80 -100 h140 q60 10 80 100z" fill="#2c6fe0"/><path d="M150 240 q16 -60 54 -68 h112 q38 8 54 68z" fill="#bfe3ff" opacity=".85"/>
+      <rect x="90" y="240" width="340" height="140" rx="34" fill="#3b8bff"/>${lamp(108)}${lamp(342)}
+      <rect x="215" y="320" width="90" height="34" rx="6" fill="#e9edf5"/>
+      <rect x="110" y="372" width="70" height="44" rx="10" fill="#111"/><rect x="340" y="372" width="70" height="44" rx="10" fill="#111"/>
+      <g transform="translate(260,95) scale(${1+0.08*ph})"><rect x="-52" y="-52" width="104" height="104" rx="22" fill="#222" stroke="#666" stroke-width="5"/>
+      <path d="M0 -32 L32 24 L-32 24 Z" fill="none" stroke="${ph?'#ff2a2a':'#7a1a1a'}" stroke-width="9" stroke-linejoin="round"/></g>
+      <text x="440" y="120" text-anchor="middle" font-size="80" fill="#ffd24a" font-family="M,sans-serif" opacity="${.5+.5*Math.sin(lt*5)}">?</text></svg>`;
+  }
+  if(kind==='blind_spot'){
+    // top-down two-lane road: our car signals left, a car hides in the blind spot; mirror cone vs. hidden zone
+    const ph = Math.floor(lt*2.6)%2, dash = (lt*220)%120, hy = 330 + 12*Math.sin(lt*1.4);
+    const car = (x,y,c,w)=>`<g transform="translate(${x},${y})"><rect x="-30" y="-52" width="60" height="104" rx="16" fill="${c}"/><rect x="-22" y="-36" width="44" height="24" rx="6" fill="${w}"/><rect x="-22" y="16" width="44" height="18" rx="5" fill="${w}" opacity=".8"/></g>`;
+    return `<svg viewBox="0 0 520 520"><rect width="520" height="520" fill="#3a8f4a"/><rect x="90" y="0" width="340" height="520" fill="#3a3f52"/>
+      ${[0,1,2,3,4,5].map(i=>`<rect x="255" y="${i*120-120+dash}" width="10" height="60" fill="#fff" opacity=".8"/>`).join('')}
+      <path d="M318 215 L200 470 L150 470 Z" fill="#ff2a2a" opacity="${.22+.12*ph}"/>
+      <path d="M318 215 L180 20 L120 120 Z" fill="#bfe3ff" opacity=".22"/>
+      ${car(175,hy,'#ffc21a','#fff6cf')}${car(345,200,'#3b8bff','#cfe8ff')}
+      <rect x="306" y="150" width="12" height="16" rx="3" fill="#ffa21a" opacity="${ph?1:.25}"/><rect x="306" y="236" width="12" height="16" rx="3" fill="#ffa21a" opacity="${ph?1:.25}"/>
+      <path d="M300 120 q-60 -10 -90 30" fill="none" stroke="#ffa21a" stroke-width="10" stroke-linecap="round" opacity="${ph?1:.4}"/><path d="M196 166 l14 -32 l18 26z" fill="#ffa21a" opacity="${ph?1:.4}"/>
+      <text x="170" y="250" text-anchor="middle" font-size="80" fill="#ffd24a" font-family="M,sans-serif" opacity="${.5+.5*Math.sin(lt*5)}">?</text></svg>`;
+  }
+  if(kind==='overtake_right'){
+    // top-down three-lane motorway: a slow car stays on the left, our car passes it on the right
+    const dash = (lt*260)%120, k = (lt*0.45)%1, oy = 470 - 400*k;
+    const car = (x,y,c,w)=>`<g transform="translate(${x},${y})"><rect x="-28" y="-48" width="56" height="96" rx="15" fill="${c}"/><rect x="-21" y="-34" width="42" height="22" rx="6" fill="${w}"/></g>`;
+    return `<svg viewBox="0 0 520 520"><rect width="520" height="520" fill="#3a8f4a"/><rect x="60" y="0" width="400" height="520" fill="#3a3f52"/>
+      <rect x="60" y="0" width="8" height="520" fill="#fff"/><rect x="452" y="0" width="8" height="520" fill="#fff"/>
+      ${[0,1,2,3,4,5].map(i=>`<rect x="190" y="${i*120-120+dash}" width="9" height="60" fill="#fff" opacity=".8"/><rect x="321" y="${i*120-120+dash}" width="9" height="60" fill="#fff" opacity=".8"/>`).join('')}
+      ${car(125,260,'#ffc21a','#fff6cf')}${car(390,oy,'#3b8bff','#cfe8ff')}
+      <path d="M390 500 C 390 380, 400 300, 390 120" fill="none" stroke="#ff2a2a" stroke-width="8" stroke-dasharray="18 14" opacity=".8"/>
+      <path d="M372 140 l18 -36 l18 36z" fill="#ff2a2a" opacity=".8"/>
+      <text x="260" y="120" text-anchor="middle" font-size="90" fill="#ffd24a" font-family="M,sans-serif" opacity="${.5+.5*Math.sin(lt*5)}">?</text>
+      <text x="125" y="380" text-anchor="middle" font-size="34" fill="#fff" font-family="M,sans-serif">80</text><text x="390" y="40" text-anchor="middle" font-size="34" fill="#fff" font-family="M,sans-serif">120</text></svg>`;
+  }
+  if(kind==='cyclist_pass'){
+    // top-down town road: a cyclist on the right, a car overtakes with a measured side gap
+    const k = Math.min(1, lt/2.2), cy = 520 - 260*eOut(k), pedal = Math.sin(lt*9)*6;
+    return `<svg viewBox="0 0 520 520"><rect width="520" height="520" fill="#9aa3b5"/><rect x="70" y="0" width="380" height="520" fill="#3a3f52"/>
+      <rect x="0" y="0" width="70" height="520" fill="#c9ccd6"/><rect x="450" y="0" width="70" height="520" fill="#c9ccd6"/>
+      ${[0,1,2,3,4,5].map(i=>`<rect x="255" y="${i*100}" width="10" height="55" fill="#fff" opacity=".6"/>`).join('')}
+      <g transform="translate(405,250)"><rect x="-6" y="-60" width="12" height="120" rx="6" fill="#111"/>
+      <circle cy="-46" r="16" fill="none" stroke="#111" stroke-width="6"/><circle cy="46" r="16" fill="none" stroke="#111" stroke-width="6"/>
+      <ellipse cx="0" cy="0" rx="26" ry="20" fill="#22d3c5"/><circle cy="-4" r="14" fill="#f1c7a3"/><circle cy="-6" r="13" fill="#ff5a36"/>
+      <rect x="${-30}" y="${-2+pedal}" width="10" height="8" fill="#111"/><rect x="20" y="${-2-pedal}" width="10" height="8" fill="#111"/></g>
+      <g transform="translate(270,${cy})"><rect x="-34" y="-58" width="68" height="116" rx="17" fill="#3b8bff"/><rect x="-25" y="-42" width="50" height="26" rx="6" fill="#cfe8ff"/><rect x="-25" y="18" width="50" height="20" rx="5" fill="#cfe8ff" opacity=".8"/></g>
+      <line x1="306" y1="${Math.min(cy,250)}" x2="390" y2="${Math.min(cy,250)}" stroke="#ffd24a" stroke-width="7"/>
+      <path d="M306 ${Math.min(cy,250)} l18 -12 v24z M390 ${Math.min(cy,250)} l-18 -12 v24z" fill="#ffd24a"/>
+      <g transform="translate(348,${Math.min(cy,250)-30})"><rect x="-58" y="-38" width="116" height="56" rx="14" fill="#1b2236" opacity=".85"/>
+      <text x="0" y="6" text-anchor="middle" font-size="40" fill="#ffd24a" font-family="M,sans-serif">? m</text></g></svg>`;
+  }
   if(kind==='phone_wheel'){
     const buzz = Math.sin(lt*40)*(Math.floor(lt*1.5)%2?3:0), ph = Math.floor(lt*1.5)%2;
     return `<svg viewBox="0 0 520 520"><circle cx="230" cy="300" r="170" fill="none" stroke="#1a1a1a" stroke-width="38"/>
@@ -585,7 +658,7 @@ function renderAt(t){
   let mode='intro', qi=-1;
   if(t >= TL.outro.start) mode='outro';
   else for(let i=0;i<qs.length;i++) if(t>=qs[i].start && t<qs[i].end){ mode='quiz'; qi=i; }
-  const accent = mode==='quiz' ? ACC[qi%ACC.length] : (mode==='intro' ? '#ff7a1a' : '#b06bff');
+  const accent = mode==='quiz' ? ((EP.accents||ACC)[qi%(EP.accents||ACC).length]) : (mode==='intro' ? '#ff7a1a' : '#b06bff');
   drawBg(t, accent, mode==='quiz' ? 0.35 : 0.9);
   let shake = 0, flash = 0;
 
