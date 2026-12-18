@@ -140,6 +140,13 @@
   («روز ۱ — معمایی») and remind the user to set each Short's «Related video» to the long one.
 - Persian captions: Vazirmatn font in `blender/fonts/`, Pillow with raqm.
 - Always give times to the user in Berlin time (Europe/Berlin), not UTC.
+- **Pencil intro for long films only** (the user, 2026-12-18: «این رو فقط برای فیلم های بلند استفاده میکنیم. اینکه اول
+  جای جذاب فیلم بلند رو نشون میدیم … و بعد لوگو میاد، همین 12 ثانیه میاد که یعنی داره فیلم ما شروع میشه»): every long film
+  (series episodes, «فیلم بلند», anything longer than a Short) opens like this: (1) a few seconds of the most exciting
+  moment of that film as a hook, (2) the 12-second channel intro `blender/intro_pencil/intro_169.mp4` (a pencil sketches
+  the logo, colour bleeds in, the red ring ignites, «AN ORIGINAL BY AGETOBUDI» under the logo; `intro_916.mp4` for vertical,
+  `silent_*.mp4` for the silent versions), (3) the film. Use the file as it is: no corner logo or title over the intro.
+  Never on Shorts or films up to 2 minutes. Made in the «🛡️ ناظر» chat (`render.py`, ElevenLabs effects in `sfx/`).
 - When a film is finished (final mp4s made), tell the user with a push notification (PushNotification tool,
   status "proactive", one short Persian line with the film's name) and send the videos with SendUserFile
   (status "proactive") so they reach the phone with a sound.
