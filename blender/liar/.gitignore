@@ -1,0 +1,11 @@
+frames/
+post_tmp/
+__pycache__/
+*.blend
+*.blend1
+test/
+parts/
+out/
+*.log
+fx.wav
+mix.wav

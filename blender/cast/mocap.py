@@ -168,13 +168,42 @@ def apply(ch, clip, start=1, length=None, speed=1.0, offset=(0, 0, 0), facing=0.
         loc = rest.to_quaternion().inverted() @ d_arm
         keys.append(("pelvis", "location", f, tuple(loc)))
     LAST[tgt.name] = (start + n - 1, dict(prevq), last_z)
-    # write all keys
+    # write all keys (straight into the F-curves: keyframe_insert per bone per frame was 80% of the build time)
+    data = {}
     for name, path, f, val in keys:
-        pb = tgt.pose.bones[name]
         if path == "rotation_quaternion":
-            pb.rotation_mode = "QUATERNION"
-            pb.rotation_quaternion = val
-        else:
-            pb.location = val
-        pb.keyframe_insert(path, frame=f)
+            tgt.pose.bones[name].rotation_mode = "QUATERNION"
+        dp = f'pose.bones["{name}"].{path}'
+        for i, v in enumerate(val):
+            data.setdefault((dp, i), []).append((f, v))
+    bulk_keys(tgt, data)
     return n
+
+
+def bulk_keys(obj, data):
+    """data: {(data_path, index): [(frame, value), ...]} -> Bezier keys; replaces existing keys on those frames"""
+    import numpy as np
+    if not data:
+        return
+    if obj.animation_data is None or obj.animation_data.action is None:
+        (dp, i), lst = next(iter(data.items()))
+        obj.keyframe_insert(dp, index=i, frame=lst[0][0])
+    act = obj.animation_data.action
+    for (dp, i), lst in data.items():
+        fc = act.fcurve_ensure_for_datablock(obj, dp, index=i)
+        new = np.array(lst, np.float64)
+        kp = fc.keyframe_points
+        m = len(kp)
+        if m:
+            co = np.zeros(2 * m, np.float32)
+            kp.foreach_get("co", co)
+            co = co.reshape(-1, 2).astype(np.float64)
+            keep = ~np.isin(np.round(co[:, 0]), np.round(new[:, 0]))
+            allk = np.concatenate([co[keep], new])
+        else:
+            allk = new
+        allk = allk[np.argsort(allk[:, 0], kind="stable")]
+        kp.clear()
+        kp.add(len(allk))
+        kp.foreach_set("co", allk.astype(np.float32).ravel())
+        fc.update()

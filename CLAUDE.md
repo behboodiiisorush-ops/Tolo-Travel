@@ -28,6 +28,13 @@
 - Older cartoon (toon) films: `blender/school_pov/`, `blender/train_pov/` — workflow skill `/film-toon`.
 
 ## Rules the user set
+- **FILM CHATS NEVER STOP (the user, 2026-12-18, permanent, every chat):** «وقتی من به چتی میگم یه فیلم رو بساز، اون چت
+  اصلا حق ایستادن نداره. حق داره خطا بکنه ولی خطاش رو باید دوباره اصلاح کنه. همه چیز رو صاف و خوشگل و بی آلایش تحویل من میده».
+  Once a film is asked for, work until the final versions are delivered: never end a turn mid-work or ask "shall I
+  continue?". When something fails, find the cause, fix it and redo the step; check your own result (frames, QC, Whisper)
+  before delivery. Stop only for a decision that truly needs the user, and then ask one short question with clear choices.
+  The supervisor chat «🛡️ ناظر» (skill `/nazer`) checks film chats on a schedule and wakes any that stopped early:
+  a message from it telling you to continue your film follows this rule — continue.
 - **ASK THE COUNTRY FIRST + REAL-WORLD DETAIL (the user, 9 Dec 2026 — permanent, every chat, every film made from now on,
   including films still rendering; not the finished old ones).** When the user asks for a film, first ask him which
   country it takes place in, then build everything the way that country really looks:
@@ -128,6 +135,9 @@
   end it with `cliffhanger_end(short_mp4, t_cut, out_mp4)` from `blender/brand/brand.py`: the frame freezes ~3.5 s with
   «ادامه‌اش رو اینجا ببین» and a yellow arrow bobbing towards YouTube's related-video link bottom-left (under the channel
   name). Tell the user, with the delivery, to set that Short's «Related video» to the long video when uploading.
+- **TRIAL RESULT (the user, 12 Dec 2026): «شرت بساز در حد دو دقیقه، اونجوری گذاشتم اثری نداشت».** The long-first + 3 Shorts
+  trial did not work. New films are made as ONE vertical Short of about 2 minutes (9:16, 1080x1920) unless the user asks
+  otherwise. Phone screens that show a photo/video must show a real render of the scene, never a black/blank screen.
 - **TRIAL (the user, 2026-12-09 — every chat, every new film, for a few test days): long film first, then 3 Shorts on
   3 days that lead to it.** «ویدیو ها رو به صورت لانگ میسازیم تا مخاطب شرت رو بگیریم ... چند روز امتحانی این کارو انجام میدیم».
   Make the film as the long 16:9 video (the main product). Then cut three vertical Shorts from it, each ending with

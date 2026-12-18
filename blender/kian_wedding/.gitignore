@@ -1,0 +1,6 @@
+frames/
+out/
+test/r_*
+__pycache__/
+*.wav
+post_tmp/
