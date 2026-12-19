@@ -88,7 +88,13 @@ def load(cam, f, size):
     p = os.path.join(SRC, cam, f"f_{f:04d}.png")
     if not os.path.exists(p):                              # (test runs before the render is in)
         return Image.new("RGB", size, (40, 30, 25) if cam == "K" else (20, 25, 40))
-    return Image.open(p).convert("RGB").resize(size, Image.LANCZOS)
+    im = Image.open(p).convert("RGB").resize(size, Image.LANCZOS)
+    if cam == "K":                                         # inside: lift the dark smoke a little (gamma 0.8)
+        im = im.point(LIFT)
+    return im
+
+
+LIFT = [min(255, int(255 * (v / 255) ** 0.8 * 1.08)) for v in range(256)] * 3
 
 
 def band(img, h):
