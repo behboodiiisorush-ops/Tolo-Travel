@@ -6,7 +6,7 @@ this script exports (screen_b.json). Natural 28 mm lens, no fisheye.
     ../cast/bpy.sh film_b.py --save          -> b.blend + screen_b.json
 """
 import bpy, sys, os, math, random, json
-from mathutils import Vector
+from mathutils import Vector, Quaternion
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "cast"))
@@ -460,7 +460,7 @@ for i, (x, y) in enumerate([(-15, -6), (-15.4, -4.6), (-17, 13)]):
     P.box((x, y, 0.07 + 0.15 * (i % 2)), (1.2, 1.0, 0.14), DECK, "Pallet")
 P.box((-16.5, -11, 0.7), (1.8, 3.2, 1.4), P.mat("Skip", (0.2, 0.32, 0.22), 0.6, 0.4), "Skip")
 SIREN = []
-for c, (x, y) in (((1.0, 0.05, 0.05), (-24, 16)), ((0.1, 0.25, 1.0), (-25, 13))):
+for c, (x, y) in (((1.0, 0.05, 0.05), (-19, -2.5)), ((0.1, 0.25, 1.0), (-20, 3.0))):
     l = bpy.data.objects.new("Siren light", bpy.data.lights.new("Siren light", "POINT"))
     sc.collection.objects.link(l)
     l.location = (x, y, 2.5)
@@ -491,8 +491,8 @@ pd.operation = "MULTIPLY"
 pn.links.new(pmul.outputs[0], pd.inputs[0])
 pn.links.new(pd.outputs[0], pvv.inputs["Density"])
 pn.links.new(pvv.outputs[0], pout.inputs["Volume"])
-for t, s, d_, x in ((0, 0.01, 0.0, -XW - 0.2), (T_OPEN, 0.01, 0.0, -XW - 0.2), (T_OPEN + 0.9, 1.4, 1.6, -XW - 1.3),
-                    (T_OPEN + 3.0, 2.6, 2.0, -XW - 2.0), (END, 3.6, 2.6, -XW - 2.3)):
+for t, s, d_, x in ((0, 0.01, 0.0, -XW - 0.2), (T_OPEN, 0.01, 0.0, -XW - 0.2), (T_OPEN + 0.9, 1.4, 0.7, -XW - 1.3),
+                    (T_OPEN + 3.0, 2.6, 0.5, -XW - 2.0), (END, 3.6, 0.45, -XW - 2.3)):
     puff.scale = (s, s, s * 0.8)
     puff.location = (x, DOOR_Y + 0.2, 0.2 + s * 0.75)
     puff.keyframe_insert("scale", frame=max(1, fr(t)))
@@ -606,13 +606,13 @@ for o in SLEEP:
 
 # facing: 0 = +y, 90 = -x, -90 = +x, 180 = -y.  Aisle x = 0, fire at the back (-y), the door at x = -10, y = 0
 M0 = V(0.2, -8.6)
-M_BLUE = V(0.75, BLUE_BAY[1] + 0.3)
+M_BLUE = V(0.15, BLUE_BAY[1] + 0.3)
 M_STOP = V(0.0, -0.2)                    # the cross aisle: the rack falls 2.7 m ahead of me
 M_DOOR = V(-XW + 0.7, DOOR_Y + 0.12)
 stand(me, 0.0, 8.4, M0, 165, "terrified", src=0.0, speed=0.9)              # facing the fire at the back
 stand(me, 8.4, 14.3, M0, 0, "nervously_look_around", src=0.5, speed=0.9)
 t_ = walk_path(me, 14.3, [M0, V(0.35, -7.0), M_BLUE], speed=0.85, clip_speed=0.95)
-stand(me, t_, 25.6, M_BLUE, -25, "nervously_look_around", src=2.0, speed=0.8)
+stand(me, t_, 25.6, M_BLUE, -50, "nervously_look_around", src=2.0, speed=0.8)
 crouch_len = path_len([M_BLUE, V(0.15, -2.4), M_STOP])
 walk_path(me, 25.6, [M_BLUE, V(0.15, -2.4), M_STOP], speed=crouch_len / (T_COLLAPSE - 25.6 + 0.2), name="sneak_walk",
           clip_speed=1.0, t_stop=T_COLLAPSE + 0.25)
@@ -625,6 +625,31 @@ walk_path(me, T_KNOCK0 + 0.6, [M_STOP, V(-1.0, 0.0), V(-6.0, 0.1), M_DOOR], spee
 stand(me, T_PULL, T_PULL + 1.3, M_DOOR, 90, "sit_to_stand", loop=False, speed=1.4, src=0.8)
 stand(me, T_PULL + 1.3, END, M_DOOR, 90, "breathing_idle", speed=1.3)
 print("STAGE motion", round(time.time() - _T0), flush=True)
+
+
+def all_fcurves(act):
+    if getattr(act, "layers", None):
+        for lay in act.layers:
+            for st in lay.strips:
+                for cb in st.channelbags:
+                    for fc in list(cb.fcurves):
+                        yield cb.fcurves, fc
+    else:
+        for fc in list(act.fcurves):
+            yield act.fcurves, fc
+
+
+FING = [f"{n}_0{i}_r" for n in ("index", "middle", "ring", "pinky") for i in (1, 2, 3)] + ["thumb_02_r", "thumb_03_r"]
+act = rig_me.animation_data.action
+for coll, fc in all_fcurves(act):
+    if any(f'"{n}"' in fc.data_path for n in FING):
+        coll.remove(fc)
+CURL = float(os.environ.get("CURL", "24"))
+for n in FING:
+    pb = rig_me.pose.bones[n]
+    pb.rotation_mode = "QUATERNION"
+    ang = math.radians(CURL * (0.45 if n.startswith("thumb") else (0.8 if n.endswith("01_r") else 1.0)))
+    pb.rotation_quaternion = Quaternion((1, 0, 0), ang if "thumb" not in n else -ang * 0.6)
 
 
 def body_fwd(ch):
@@ -656,7 +681,7 @@ em = glow.node_tree.nodes.get("Emission") or next(n for n in glow.node_tree.node
 # the battery dies: flashlight and screen stutter, then black
 for t, e, s_ in ((0, 70, 2.5), (T("b13_me_one") - 0.1, 70, 2.5), (T("b13_me_one") + 0.3, 30, 1.6), (T("b13_me_one") + 0.5, 70, 2.5),
                  (T_DEAD - 0.6, 55, 2.2), (T_DEAD - 0.35, 10, 0.8), (T_DEAD - 0.2, 45, 2.0), (T_DEAD, 0, 0.0)):
-    flash.data.energy = e
+    flash.data.energy = e * 2.2
     flash.data.keyframe_insert("energy", frame=max(1, fr(t)))
     em.inputs["Strength"].default_value = s_
     em.inputs["Strength"].keyframe_insert("default_value", frame=max(1, fr(t)))
@@ -687,14 +712,14 @@ FIRE_PT = V(0.5, -13.0, 1.9)
 CAM = [(0.0, P_(FIRE_PT), 0.3), (1.0, PHONE_PT, 0.35), (3.6, P_(V(3.0, -12.0, 2.4)), 0.25), (6.2, P_(V(-3.5, -12.5, 1.8)), 0.15),
        (8.6, "walk", 0.2), (10.3, P_(V(0.0, -3.5, 5.0)), 0.2), (12.4, "walk", 0.25), (15.8, PHONE_PT, 0.35),
        (17.0, P_(V(-2.0, -4.5, 1.4)), 0.3), (18.0, P_(V(2.0, -5.0, 1.6)), 0.3),
-       (T("b05_me_blue") - 0.2, P_(V(BLUE_BAY[0], BLUE_BAY[1] - 0.2, 1.5)), 0.35), (T("b06_arian_down") + 0.2, P_(V(0.4, -3.0, 4.6)), 0.3),
+       (T("b05_me_blue") - 0.2, P_(V(BLUE_BAY[0], BLUE_BAY[1] + 1.6, 1.4)), 0.35), (T("b06_arian_down") + 0.2, P_(V(0.4, -3.0, 4.6)), 0.3),
        (25.4, "walk", 0.25), (T_COLLAPSE - 0.7, P_(V(-0.9, FALL_BAY[1], 2.2)), 0.45), (T_COLLAPSE + 0.6, P_(V(-0.2, FALL_BAY[1], 0.6)), 0.3),
        (T("b08_arian_answer") + 0.4, P_(V(0.8, FALL_BAY[1] + 0.6, 1.4)), 0.12),
        (T("b09_me_two") - 0.3, PHONE_PT, 0.4), (T("b10_arian_knock") + 1.0, P_(V(-6.0, 0.1, 1.0)), 0.25),
        (T_KNOCK0 + 0.6, "walk", 0.2), (T("b11_me_hear") + 0.5, P_(V(-XW, DOOR_Y, 2.2)), 0.25), (T("b12_arian_closer"), "walk", 0.2),
        (T("b13_me_one") - 0.3, PHONE_PT, 0.4), (E("b13_me_one") + 0.3, "walk", 0.25),
        (T_PULL - 0.4, P_(V(-XW, DOOR_Y + 0.15, 1.1)), 0.3), (T_DEAD - 0.9, PHONE_PT, 0.45),
-       (T_DEAD + 0.8, P_(V(-XW, DOOR_Y + 0.1, 1.4)), 0.25), (T_OPEN + 0.5, P_(V(-20.0, 3.0, 1.4)), 0.12)]
+       (T_DEAD + 0.8, P_(V(-XW, DOOR_Y + 0.1, 1.4)), 0.25), (T_OPEN + 0.5, P_(V(-20.0, 0.6, 1.5)), 0.12)]
 LENS = 28.0
 HOLD_SIDE = -0.07                     # phone a little right of centre
 
@@ -712,7 +737,7 @@ fill = bpy.data.objects.new("Cam fill", bpy.data.lights.new("Cam fill", "POINT")
 sc.collection.objects.link(fill)
 fill.parent = cam
 fill.location = (0.3, 0.35, 0.25)
-fill.data.energy, fill.data.color, fill.data.shadow_soft_size, fill.data.use_shadow = 6, (1.0, 0.6, 0.35), 0.4, False
+fill.data.energy, fill.data.color, fill.data.shadow_soft_size, fill.data.use_shadow = 22, (1.0, 0.6, 0.35), 0.4, False
 for o in MESHES:
     o.hide_viewport = True
 COUGH = [(a, b) for a, b, who, text, fn in LINES if who == "me"]
@@ -731,13 +756,20 @@ for f in FR:
             cur, sp = x, s_
     look_phone = sum(seg(t, a_ - 0.3, a_ + 0.3) * (1 - seg(t, b_ - 0.3, b_ + 0.3))
                      for (a_, x, _), (b_, _, _) in zip(CAM, CAM[1:]) if x is PHONE_PT)
-    hold = eye + bf * (0.36 - 0.06 * look_phone) + Vector((0, 0, -0.2 + 0.05 * look_phone)) + side * -HOLD_SIDE
+    hf = bf if d_prev is None else Vector((d_prev.x, d_prev.y, 0)).normalized()
+    if hf.angle(bf) > math.radians(55):
+        hf = bf.lerp(hf, math.radians(55) / hf.angle(bf)).normalized()
+    side = hf.cross(Vector((0, 0, 1)))
+    hold = eye + hf * (0.38 - 0.03 * look_phone) + Vector((0, 0, -0.2 + 0.05 * look_phone)) + side * -HOLD_SIDE
+    drop = seg(t, T_DEAD + 1.0, T_DEAD + 2.0)        # the dead phone goes down: the door in front of me
+    hold += Vector((0, 0, -0.42 * drop)) - hf * 0.1 * drop
     tgt_h.location = hold - (hold - eye).normalized() * 0.09
     tgt_h.keyframe_insert("location", frame=f)
     bpy.context.view_layer.update()
     hb = rig_me.pose.bones["hand_r"]
     h0, h1 = rig_me.matrix_world @ hb.head, rig_me.matrix_world @ hb.tail
-    p = h1 + (h1 - h0).normalized() * 0.05 + Vector((0, 0, 0.03))
+    p = h1 + (h1 - h0).normalized() * 0.045 + Vector((0, 0, 0.03))
+    p = p + (eye - p).normalized() * 0.075          # in front of the palm: the fingers wrap its edges
     phone.location = p
     phone.rotation_quaternion = (eye - p).normalized().to_track_quat("-Y", "Z")
     phone.keyframe_insert("location", frame=f)
