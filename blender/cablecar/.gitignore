@@ -1,0 +1,10 @@
+test/
+*.blend
+*.blend1
+frames*/
+post_tmp/
+__pycache__/
+out/*.wav
+out/cable_final.mp4
+out/cable_sfx.mp4
+out/cable_silent.mp4
