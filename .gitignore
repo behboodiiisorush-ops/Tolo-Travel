@@ -114,3 +114,10 @@ blender/one_sound/post_tmp/
 blender/one_sound/*.blend*
 blender/one_sound/voice/lines/
 yesterday/
+blender/upstairs/frames/
+blender/upstairs/test/
+blender/upstairs/out/
+blender/upstairs/post_tmp/
+blender/upstairs/*.blend*
+blender/upstairs/__pycache__/
+blender/upstairs/voice/lines/
