@@ -60,7 +60,7 @@ for j, k in enumerate(keys):
         x = ff(x, f"atempo={tempo:.3f}")
     x = ff(x, "loudnorm=I=-16:TP=-1.5:LRA=7")
     if k in CEILING:                                  # through the concrete ceiling: muffled, a little boomy
-        x = ff(x, "lowpass=f=900,lowpass=f=1400,equalizer=f=160:t=q:w=1:g=4,aecho=0.8:0.5:35:0.25,volume=0.8")
+        x = ff(x, "lowpass=f=2200,equalizer=f=160:t=q:w=1:g=3,aecho=0.8:0.4:30:0.18")
     d = len(x) / SR
     start = max(st, prev_end + 0.12)
     if start + d > nxt - 0.1:

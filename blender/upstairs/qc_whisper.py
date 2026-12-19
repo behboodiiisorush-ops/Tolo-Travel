@@ -4,10 +4,12 @@ import difflib, os, re, subprocess, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from captions import LINES, KEY_OF  # noqa: E402
+from captions import LINES  # noqa: E402
+import json
+KEY_OF = json.load(open(os.path.join(HERE, "voice", "placed.json")))
 from faster_whisper import WhisperModel  # noqa: E402
 SR = 16000
-raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(HERE, "out", "voice.wav"), "-ac", "1", "-ar", str(SR),
+raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(HERE, "out", "up_story_voice.wav"), "-ac", "1", "-ar", str(SR),
                       "-f", "f32le", "-"], capture_output=True, check=True).stdout
 audio = np.frombuffer(raw, np.float32)
 model = WhisperModel("small", device="cpu", compute_type="int8")
