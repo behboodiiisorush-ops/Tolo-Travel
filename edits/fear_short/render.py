@@ -182,15 +182,11 @@ def frame(f):
                   scale=2 - ease(t1), alpha=min(1, t1 * 1.5), blur=max(0, (1 - t1) * 8))
         t2 = (j - 16) / 8
         if t2 > 0:
-            line = text_img('برادرِ', FA, 170, (255, 255, 255), 8, (10, 10, 10))
-            dead = text_img('مرگ است', FA, 170, RED, 8, (10, 10, 10))
-            tw = line.shape[1] + dead.shape[1] + 30
-            xr = W / 2 + tw / 2
-            paste(c, line, xr - line.shape[1] / 2, 960, scale=1.5 - .5 * ease(t2), alpha=min(1, t2 * 1.5))
-            t3 = (j - 24) / 8
-            if t3 > 0:
-                paste(c, dead, xr - line.shape[1] - 30 - dead.shape[1] / 2, 960, scale=1.6 - .6 * ease(t3),
-                      alpha=min(1, t3 * 1.5), blur=max(0, (1 - t3) * 6))
+            full = text_img('برادرِ مرگ است', FA, 170, (255, 255, 255), 8, (10, 10, 10)).copy()
+            red = text_img('برادرِ مرگ است', FA, 170, RED, 8, (10, 10, 10))
+            dw = text_img('مرگ است', FA, 170, RED, 8, (10, 10, 10)).shape[1] - 8
+            full[:, :dw] = red[:, :dw]          # RTL: «مرگ است» is the left part of the line
+            paste(c, full, W / 2, 960, scale=1.5 - .5 * ease(t2), alpha=min(1, t2 * 1.5))
         t4 = (j - 34) / 10
         if t4 > 0:
             paste(c, text_img('FEAR IS THE BROTHER OF DEATH', IN, 44, (240, 240, 240), 3), W / 2, 1110, alpha=min(1, t4))
