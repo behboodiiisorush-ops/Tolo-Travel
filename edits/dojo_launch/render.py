@@ -7,7 +7,7 @@ import sys, math, subprocess, functools, glob, os
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 
-W, H, FPS, NF = 1080, 1920, 30, 900
+W, H, FPS, NF = 1080, 1920, 30, 1020
 B = 15                                   # frames per beat
 WHITE = np.array([255, 255, 255], np.float32)
 BLACK = np.array([8, 8, 10], np.float32)
@@ -670,7 +670,8 @@ def sec_G(f):
     return img
 
 # ================================================================== SECTION H  810-900: slogan + logo + name
-ev(810, 'slam'); ev(817, 'slam'); ev(825, 'slam2'); ev(840, 'boom'); ev(858, 'type')
+HO = 120   # the slogan section was moved back by the trophy section
+ev(930, 'slam'); ev(937, 'slam'); ev(945, 'slam2'); ev(960, 'boom'); ev(978, 'type')
 def sec_H(f):
     img = bg(f)
     k = f - 810
@@ -700,8 +701,104 @@ def sec_H(f):
     if f >= 894: img = img * (1 - (f - 893) / 7)
     return img
 
+
+# ================================================================== SECTION T  810-930: the user's trophy in 3D
+import cup3d
+TT0 = 810
+ev(810, 'trophy_in'); ev(825, 'boom'); ev(839, 'spin'); ev(855, 'hit'); ev(869, 'spin'); ev(885, 'slam2')
+ev(900, 'shine'); ev(914, 'riser_s'); ev(915, 'spin')
+FOC_TOP = 330.0                       # texture row of the bowl (close-up target)
+
+def cup_cam(k):
+    """k = frames since 810 (float) -> theta, scale, focus row, roll"""
+    th0 = 0.35
+    if k < 15:
+        u = eOut(k / 15); return -6 * math.pi * (1 - u), lerp(0.10, 0.95, u), cup3d.TH / 2, -25 * (1 - u)
+    if k < 30:
+        u = (k - 15) / 15; return th0 * eOut(u), lerp(.95, 1.0, u), cup3d.TH / 2, 0
+    if k < 45:
+        u = eIO((k - 30) / 15)
+        return th0 + 4 * math.pi * u, lerp(1.0, 2.4, u), lerp(cup3d.TH / 2, FOC_TOP, u), 12 * math.sin(u * math.pi)
+    if k < 60:
+        u = (k - 45) / 15; return th0 + 4 * math.pi - 0.6 * u, lerp(2.4, 2.6, u), FOC_TOP, -3 * u
+    if k < 75:
+        u = eIO((k - 60) / 15)
+        return th0 + 4 * math.pi - .6 + (2 * math.pi + .25) * u, lerp(2.6, 0.9, eOut((k - 60) / 15)), lerp(FOC_TOP, cup3d.TH / 2, u), lerp(-3, 0, u) - 10 * math.sin(u * math.pi)
+    base = th0 + 6 * math.pi - .35
+    if k < 105:
+        u = (k - 75) / 30; return base + .7 * u, lerp(.9, 1.0, u), cup3d.TH / 2, 0
+    u = eIn((k - 105) / 15)
+    return base + .7 + 2 * math.pi * u, lerp(1.0, 4.5, u), lerp(cup3d.TH / 2, FOC_TOP + 120, u), 0
+
+_r = np.random.default_rng(21)
+ORB = [(_r.uniform(0, 2 * np.pi), _r.choice([330, 400, 470]), _r.uniform(-.35, .15), _r.uniform(2, 6)) for _ in range(70)]
+ryy, rxx = np.mgrid[0:H // 4, 0:W // 4].astype(np.float32)
+
+def stage(f, cx, cy, sc, pulse):
+    img = bg(f)
+    d = np.sqrt(((xx - cx) / 1.0) ** 2 + ((yy - cy) / 1.3) ** 2)
+    img += (np.exp(-d / (380 * max(sc, .5))) * (70 + 60 * pulse))[..., None] * np.array([0.35, 0.65, 1.0], np.float32)
+    ang = np.arctan2(ryy * 4 - cy, rxx * 4 - cx)
+    rays = ((np.sin(ang * 14 + f * .07) + 1) / 2) ** 10 * np.exp(-np.hypot(rxx * 4 - cx, ryy * 4 - cy) / 900)
+    rays = cv2.resize(rays.astype(np.float32), (W, H))[..., None]
+    img += rays * (90 + 120 * pulse) * np.array([0.4, 0.75, 1.0], np.float32)
+    return img
+
+def orbit_layer(img, f, k, cx, ycen, sc, theta, front):
+    m = np.zeros((H, W), np.float32)
+    for (a0, rr, hh, sz) in ORB:
+        ps = a0 + theta * 1.0 + k * 0.05
+        z = math.cos(ps)
+        if (z > 0) != front: continue
+        x = cx + rr * sc * math.sin(ps); y = ycen + hh * 400 * sc + rr * sc * .22 * z
+        r = sz * sc * (1 + .5 * z)
+        if -20 < x < W + 20 and -20 < y < H + 20:
+            cv2.circle(m, (int(x), int(y)), max(1, int(r)), 1., -1, cv2.LINE_AA)
+    m = m[..., None]
+    img = glow(img, m, np.array([60, 190, 255], np.float32), 8, .9)
+    return paint(img, m, np.array([170, 235, 255], np.float32), .95)
+
+def floor_ring(img, cx, y, sc, a, extra=0):
+    m = np.zeros((H, W), np.float32)
+    cv2.ellipse(m, (int(cx), int(y)), (int(320 * sc + extra), int(70 * sc + extra * .22)), 0, 0, 360, 1., max(2, int(5 * sc)), cv2.LINE_AA)
+    m = m[..., None]
+    img = glow(img, m, ORANGE, 16, a); return paint(img, m, np.array([150, 210, 255], np.float32), a)
+
+def sec_T(f):
+    k = f - TT0
+    th, sc, foc, roll = cup_cam(k)
+    thp = cup_cam(k - .6)[0]
+    dth = abs(th - thp)
+    n = int(clamp(dth / .1, 1, 7))
+    thetas = [lerp(thp, th, (j + 1) / n) for j in range(n)] if n > 1 else None
+    cx = W / 2; cyc = 930 + (cup3d.TH / 2 - foc) * sc          # screen y of the cup's centre
+    base_y = cyc + cup3d.TH / 2 * sc
+    pulse = max([math.exp(-(f - t) / 3) for t in (825, 855, 885, 900) if f >= t] + [0])
+    img = stage(f, cx, cyc - 120 * sc, sc, pulse)
+    img = floor_ring(img, cx, base_y, sc, .8)
+    for t in (825, 885):
+        if 0 <= f - t < 16: img = floor_ring(img, cx, base_y, sc, 1 - (f - t) / 16, (f - t) * 60)
+    img = orbit_layer(img, f, k, cx, cyc, sc, th, False)
+    col, a = cup3d.render(th, sc, cx, cyc, roll, thetas)
+    img = img * (1 - a) + col
+    img = orbit_layer(img, f, k, cx, cyc, sc, th, True)
+    if 0 <= f - 900 < 12:     # shine sweep across the cup
+        u = (f - 900) / 12
+        band = np.exp(-((xx - lerp(-300, W + 300, u) + (yy - cyc) * .5) / 60) ** 2)[..., None]
+        img = img + band * a * 200
+    img = sparks(img, f, 825, cx, base_y, 31, 40, np.array([80, 200, 255], np.float32), 12, 160)
+    img = sparks(img, f, 885, cx, base_y, 32, 40, np.array([80, 200, 255], np.float32), 12, 160)
+    img = rings(img, f, 855, cx, cyc, WHITE, 3, 900, 12)
+    # zoom blur on the fast moves
+    if k < 10: img = zoom_blur(img, .35 * (1 - k / 10), cx, cyc)
+    if 60 <= k < 72: img = zoom_blur(img, .25 * math.sin((k - 60) / 12 * math.pi), cx, cyc)
+    if k >= 105: img = zoom_blur(img, .4 * eIn((k - 105) / 15), cx, 930)
+    if k < 2: img = img * .3 + 255 * .7
+    if k >= 117: img = img + (k - 116) / 3 * 255
+    return img
+
 SECTIONS = [(0, 90, sec_A), (90, 240, sec_B), (240, 330, sec_C), (330, 480, sec_D), (480, 570, sec_E),
-            (570, 630, sec_F), (630, 810, sec_G), (810, 900, sec_H)]
+            (570, 630, sec_F), (630, 810, sec_G), (810, 930, sec_T), (930, 1020, lambda f: sec_H(f - HO))]
 
 # ------------------------------------------------------------------ global juice
 HARD = sorted(set(t for t, k in EV if k in ('hit', 'boom', 'slam', 'slam2', 'tap', 'click', 'split', 'crack', 'crack2', 'splash', 'bloom', 'pop')))

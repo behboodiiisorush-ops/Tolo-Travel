@@ -126,7 +126,7 @@ for b in range(bars):
         for s in range(0, 16, 4): add(cowbell(riff[s] + 12, .15), t0 + s * S16, .12, rev=.5)
     elif f0 < 630:                      # half-time
         halftime(t0); bar_bass(t0, root)
-    elif f0 < 810:                      # drop 2, max
+    elif f0 < 930:                      # drop 2, max (+ trophy)
         bar_groove(t0, 2); bar_bass(t0, root)
     else:
         pad(t0, 2.1, root + 12)
@@ -153,10 +153,15 @@ for f, k in sorted(R.EV):
     elif k in ('crack', 'crack2'): add(crack(), t, .9); add(impact(), t, .5)
     elif k == 'bloom': add(chime(), t, .9, rev=.6); add(impact(), t, .4)
     elif k == 'tap': add(tap(), t, .9); add(click(), t, .5)
+    elif k == 'trophy_in': add(boom(), t, .8, rev=.3); add(whoosh(.5, True), t - .3, .6); add(shimmer(1.6), t + .4, .9, rev=.6)
+    elif k == 'spin':
+        for j in range(5): add(whoosh(.18), t + j * .09, .45, (-1) ** j * .7)
+    elif k == 'shine': add(shimmer(1.4), t, 1.0, rev=.6)
     elif k == 'type':
         for j in range(17): add(click(), t + j * 14 / 17 / R.FPS, .35)
 add(riser(2.2), T(72) - 2.2, .6)
 add(riser(1.5), T(810) - 1.5, .6)
+add(riser(1.5), T(930) - 1.5, .5)
 # stutter before drop 2 and before slogan
 for j in range(8): add(hat(.02), T(615) + j * S16 / 2, .12)
 
