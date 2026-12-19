@@ -55,10 +55,9 @@
   speaker's lines on ONE line in story order, English delivery tags in [ ] (e.g. [whispers] [scared]), lines separated
   by " | ". Build the film without voices until his recording arrives, then cut it (Whisper word times) and use it as it
   is (loudness matching only), e.g. `blender/twelve/ep1/fit_user.py`. Sound effects still come from ElevenLabs.
-- **Voices and sound effects always come from ElevenLabs** (the connected ElevenLabs MCP tools, `mcp__ElevenLabs__*`):
+- **Voices always come from ElevenLabs** (the connected ElevenLabs MCP tools, `mcp__ElevenLabs__*`; effects: Soundsnap, see below):
   Claude generates every spoken line (one fixed voice per character — designed once with `creative_design_voice` +
-  `creative_save_designed_voice` and reused across films, never a voice_id from memory) and every sound effect
-  (no synthesised numpy effects any more). Keep `talking=True` lip movement on the lines in `captions.py` and fit
+  `creative_save_designed_voice` and reused across films, never a voice_id from memory) (no synthesised numpy effects). Keep `talking=True` lip movement on the lines in `captions.py` and fit
   captions + lips to the generated lengths. Also keep a version without sound. If the ElevenLabs tools are not
   available in a chat, say so to the user instead of falling back silently.
 - **Voices must be clear and easy to understand** (the user rejected «واگن آخر ۶» v1): for Persian use
@@ -95,18 +94,22 @@
 - **Use the voices exactly as ElevenLabs makes them** (the user, 2026-11-27: «از صداهای ساخته شده در elevenlabs استفاده کن،
   هیچ وقت از خودت نساز»): never make or change a voice yourself — no pitch-shifting, no phone/door/radio filters on
   voices; only loudness matching. Pick the character's fixed ElevenLabs voice from `blender/voices/VOICES.md`.
-- **Every sound is a real ElevenLabs sound effect — never a fake/synthesised one** (the user: door sounds so far were
-  bad). Make one effect per action with a precise prompt: what it is made of, size, distance, how it moves, e.g.
-  "heavy steel bunker door, latch clicks, slow creaking open, metal echo in a concrete room, close" or
-  "old wooden apartment door handle turns, door creaks open slowly, quiet hallway". Separate clips for unlock, open,
-  creak, slam, knock, footsteps, breathing etc.; place each exactly on the frame it happens; listen to the take
-  and regenerate a bad one. Never reuse a generic "door" sound for every door.
+- **SOUND EFFECTS COME FROM SOUNDSNAP, VOICES FROM ELEVENLABS (the user, 2026-12-19, every chat, every film):**
+  «وقتی من ساوند اسنپ رو خریداری کردم تمام صداها رو از اونجا داری ... نیازی نیست مثل 11 Labs جدا بخریم. فقط صدای بازیگرا
+  رو از 11 Labs تهیه میکنیم». Every sound effect, ambience and music sting comes from the user's Soundsnap subscription
+  (2M+ real recorded sounds); ElevenLabs is used ONLY for the actors' spoken lines (rules above). Do not generate effects
+  with ElevenLabs any more. Download only the sounds a film needs, one by one (Soundsnap's licence forbids bulk/automated
+  mass downloading — never try to download the whole catalogue). Pick one real sound per action, matching material, size,
+  distance and movement (e.g. "heavy steel door slam, concrete room" — never one generic "door" for every door); place each
+  exactly on its frame; listen and replace a bad one. If this chat cannot reach Soundsnap, tell the user and ask him to put
+  the needed files in a shared Google Drive folder (drive.google.com is reachable) instead of falling back silently.
 - **SOUND-EFFECT LIBRARY — save and reuse (the user, 2026-12-19, every chat, every film):** «این صدا رو که میسازی سیو بزن
   تا دفعه دیگه صدا نسازیم، همونا رو استفاده کنیم. صدای آژیر، آتش، سرفه و کوبیدن به در و اینجور چیزا».
-  All ElevenLabs effects live in `blender/sfx_library/` (`<category>/<film>__<name>.mp3`, list in `SFX.md`, data in
-  `index.json`). Before generating an effect, look there and reuse one that really fits the action (length, distance,
-  material). Generate only what is missing, then copy every new effect into the library and add it to `index.json` with
-  its ElevenLabs prompt, and to `SFX.md`. Commit the library with the film.
+  All effects live in `blender/sfx_library/` (`<category>/<film>__<name>.mp3`, list in `SFX.md`, data in `index.json`;
+  the 215 older ElevenLabs effects are there too and may still be reused). Before getting a sound, look there and reuse one
+  that really fits the action (length, distance, material). Fetch from Soundsnap only what is missing, then copy every new
+  sound into the library and add it to `index.json` (with `source: "soundsnap"`, its Soundsnap title/ID) and `SFX.md`.
+  Commit the library with the film, and also to the default branch `claude/stick-figure-jo3vsw` so every chat has it.
 - **Branding on every video** (all versions, every frame): the film's name in the top-right corner and the channel
   logo (`blender/brand/agetobudi_logo_round.png`, the user's «داستان‌های POV — Agetobudi» logo) in the top-left.
   Use `overlay(img, title)` from `blender/brand/brand.py` in post (works for vertical and 16:9).
