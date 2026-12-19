@@ -4,3 +4,5 @@ out/still_*
 up.log
 src/cup.mov
 src/cup_up.png
+src/cup*.mov
+src/cup*_up.png

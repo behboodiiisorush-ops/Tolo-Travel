@@ -1,4 +1,4 @@
-"""120 BPM hard phonk-style score + SFX for the DOJO launch edit, synced to render.EV. -> audio/mix.wav"""
+"""120 BPM hard phonk-style score + SFX for the Kyokushin karate launch edit, synced to render.EV. -> audio/mix.wav"""
 import numpy as np, wave, os
 import render as R
 
@@ -126,7 +126,7 @@ for b in range(bars):
         for s in range(0, 16, 4): add(cowbell(riff[s] + 12, .15), t0 + s * S16, .12, rev=.5)
     elif f0 < 630:                      # half-time
         halftime(t0); bar_bass(t0, root)
-    elif f0 < 930:                      # drop 2, max (+ trophy)
+    elif f0 < 1110:                     # drop 2, max (film / cup / carousel)
         bar_groove(t0, 2); bar_bass(t0, root)
     else:
         pad(t0, 2.1, root + 12)
@@ -160,8 +160,7 @@ for f, k in sorted(R.EV):
     elif k == 'type':
         for j in range(17): add(click(), t + j * 14 / 17 / R.FPS, .35)
 add(riser(2.2), T(72) - 2.2, .6)
-add(riser(1.5), T(810) - 1.5, .6)
-add(riser(1.5), T(930) - 1.5, .5)
+add(riser(1.5), T(1110) - 1.5, .5)
 # stutter before drop 2 and before slogan
 for j in range(8): add(hat(.02), T(615) + j * S16 / 2, .12)
 

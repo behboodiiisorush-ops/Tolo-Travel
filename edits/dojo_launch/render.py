@@ -1,4 +1,4 @@
-"""«DOJO» — 30 s over-the-top launch-film edit of the user's karate + mountain footage (TikTok 9:16).
+"""«KYOKUSHIN KARATE» — 40 s over-the-top launch-film edit of the user's karate + mountain footage (TikTok 9:16).
 120 BPM, 30 fps -> one beat = 15 frames. Black, bold white type, orange accent, heavy shake/juice.
 Footage: Real-ESRGAN x4 caches (../dojo_edit/cache + cache/K_*.jpg).
 Usage: python3 render.py [--still f,f,..] | [--range a:b out.mp4]
@@ -7,7 +7,7 @@ import sys, math, subprocess, functools, glob, os
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 
-W, H, FPS, NF = 1080, 1920, 30, 1020
+W, H, FPS, NF = 1080, 1920, 30, 1200
 B = 15                                   # frames per beat
 WHITE = np.array([255, 255, 255], np.float32)
 BLACK = np.array([8, 8, 10], np.float32)
@@ -231,26 +231,28 @@ EV = []          # (frame, kind)
 def ev(f, k): EV.append((f, k))
 
 # ================================================================== SECTION A  0-90: wordmark
-LET = 'DOJO'
+LET = 'KARATE'
 SZ_A = fit(LET, 820)
 FA_ = font(ANTON, SZ_A)
-_tot = sum(FA_.getlength(c) for c in LET) + 14 * 3
+_tot = sum(FA_.getlength(c) for c in LET) + 14 * (len(LET) - 1)
 LX = []; _x0 = W / 2 - _tot / 2
 for c in LET: LX.append(_x0); _x0 += FA_.getlength(c) + 14
 LMASK = [tm(c, ANTON, SZ_A, int(LX[i]), 960, 'lm') for i, c in enumerate(LET)]
 LBOX = []
 for m in LMASK:
     ys, xs = np.where(m[..., 0] > .5); LBOX.append((xs.min(), ys.min(), xs.max(), ys.max()))
-LAND = [6, 21, 36, 51]
-LDIR = [(-1, 0), (0, -1), (0, 1), (1, 0)]
+LAND = [6, 14, 21, 29, 36, 44]          # one letter per half beat
+LDIR = [(-1, 0), (0, -1), (0, 1), (1, 0), (-.7, -.7), (.7, .7)]
+MAT = [0, 1, 2, 3, 0, 1]                # chrome, fire, footage, neon outline
 for L in LAND: ev(L, 'slam')
 ev(72, 'boom')
 
 def letter_fill(i, f):
     x0, y0, x1, y1 = LBOX[i]
-    if i == 0: return chrome_tex(f, y0, y1)
-    if i == 1: return fire_tex(f)
-    if i == 2: return foot('kB', (f * 3) % 135, z=1.1)
+    mi = MAT[i]
+    if mi == 0: return chrome_tex(f, y0, y1)
+    if mi == 1: return fire_tex(f)
+    if mi == 2: return foot('kB', (f * 3) % 135, z=1.1)
     return None
 
 def wall(f, zoom=1.0, cx=W / 2, cy=H / 2):
@@ -286,7 +288,7 @@ def sec_A(f):
         img = wall(f, lerp(1.5, 1.0, eOut(u)))
         if f < t_ex + 3: img = img * .3 + 255 * .7
     # sub glow behind the word
-    for i in range(4):
+    for i in range(len(LET)):
         L = LAND[i]; k = f - (L - 7)
         if k < 0: continue
         if f < L:
@@ -300,14 +302,14 @@ def sec_A(f):
         if f >= t_ex:
             u = eIn((f - t_ex) / 14)
             x0, y0, x1, y1 = LBOX[i]; lx, ly = (x0 + x1) / 2 - W / 2, (y0 + y1) / 2 - H / 2
-            ang = math.atan2(ly - 40 + (i - 1.5) * 60, lx + 1e-3)
+            ang = math.atan2(ly - 40 + (i - 2.5) * 50, lx + 1e-3)
             dx, dy = math.cos(ang) * 1800 * u, math.sin(ang) * 1800 * u - 300 * u
-            sc = 1 + 3 * u; rot = (i - 1.5) * 50 * u; a = 1 - clamp(u * 1.4)
+            sc = 1 + 3 * u; rot = (i - 2.5) * 40 * u; a = 1 - clamp(u * 1.4)
             if a <= 0: continue
         x0, y0, x1, y1 = LBOX[i]; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         m = xf(LMASK[i], sc, rot, dx, dy, cx, cy)
         fill = letter_fill(i, f)
-        if i == 3:
+        if MAT[i] == 3:
             edge = np.clip(LMASK[i] - cv2.erode(LMASK[i], np.ones((15, 15)))[..., None], 0, 1)
             em = xf(edge, sc, rot, dx, dy, cx, cy)
             img = glow(img, em, ORANGE, 22, a * 1.2)
@@ -315,14 +317,20 @@ def sec_A(f):
             img = paint(img, em, WHITE, a)
         else:
             fl = xf(fill, sc, rot, dx, dy, cx, cy)
-            if i == 1: img = glow(img, m, ORANGE, 30, a * .9)
-            img = img * (1 - m * a) + fl * m * a
+            if MAT[i] == 1: img = glow(img, m, ORANGE, 30, a * .9)
+            if MAT[i] == 2:     # footage letter: brighter + white edge so it reads
+                fl = fl * .75 + 70
+                edge = np.clip(LMASK[i] - cv2.erode(LMASK[i], np.ones((9, 9)))[..., None], 0, 1)
+                img = img * (1 - m * a) + fl * m * a
+                img = paint(img, xf(edge, sc, rot, dx, dy, cx, cy), WHITE, a)
+            else:
+                img = img * (1 - m * a) + fl * m * a
         if f < L and k > 0:   # motion trail
             img = paint(img, xf(LMASK[i], sc * 1.04, rot, dx * 1.15, dy * 1.15, cx, cy), WHITE, .25 * a)
-        img = sparks(img, f, L, cx, cy, i, 22, WHITE if i != 1 else ORANGE, 9, 120)
+        img = sparks(img, f, L, cx, cy, i, 22, WHITE if MAT[i] != 1 else ORANGE, 9, 120)
         img = rings(img, f, L, cx, cy, WHITE, 2, 520, 10)
     if f >= t_ex: img = zoom_blur(img, 0.35 * (1 - clamp((f - t_ex) / 10)))
-    for i in range(4):
+    for i in range(len(LET)):
         if f < LAND[i] and f >= LAND[i] - 7:
             img = zoom_blur(img, .12)
     return img
@@ -452,7 +460,9 @@ def logo(img, f, f0, y=900, a=1.0, scale=1.0):
     rm = ring_mask(W / 2, y, r, 16 * sc, 0, 360 * u)
     img = glow(img, rm, ORANGE, 20, a)
     img = paint(img, rm, WHITE, a)
-    m = xf(tm('DOJO', ANTON, fit('DOJO', 380), W // 2, int(y)), sc, cy=y)
+    m = xf(tm('KYOKUSHIN', ANTON, fit('KYOKUSHIN', 430), W // 2, int(y - 25)), sc, cy=y)
+    m2 = xf(tm('KARATE', ANTON, 64, W // 2, int(y + 85), 'mm', 14), sc, cy=y)
+    img = paint(img, m2, ORANGE, a * clamp((k - 3) / 4))
     img = paint(img, m, WHITE, a * clamp(k / 4))
     ang = (k * 9 - 90) * math.pi / 180
     img = glow(img, circle_mask(W / 2 + math.cos(ang) * r, y + math.sin(ang) * r, 18 * sc), ORANGE, 14, a)
@@ -625,53 +635,209 @@ def sec_F(f):
         img = rings(img, f, t, x + 0, y + 40, WHITE, 2, 260, 9)
     return img
 
-# ================================================================== SECTION G  630-810: rapid showcase
-CUTS = [  # (start, len, clip, i0, i1, transition, word, freeze_at_lf)
-    (630, 15, 'K', 852, 866, 'zoom', 'HIT.', None),
-    (645, 15, 'kD', 40, 76, 'whip', None, 11),
-    (660, 15, 'm120', 400, 445, 'glitch', None, 9),
-    (675, 15, 'kC', 20, 60, 'flash', None, 10),
-    (690, 15, 'K', 1310, 1325, 'zoom', 'AGAIN.', None),
-    (705, 15, 'kA', 80, 112, 'whip', None, 10),
-    (720, 7, 'kB', 50, 68, 'glitch', None, None),
-    (727, 8, 'kA', 220, 236, 'flash', None, None),
-    (735, 15, 'm120', 150, 192, 'zoom', None, 11),
-    (750, 15, 'K', 864, 880, 'whip', 'HARDER.', None),
-    (765, 15, 'kB', 40, 80, 'glitch', None, 11),
-    (780, 8, 'kD', 50, 76, 'flash', None, None),
-    (788, 7, 'kC', 40, 56, 'whip', None, None),
-    (795, 15, 'K', 1326, 1341, 'zoom', None, None),
+# ================================================================== SECTION X  630-990: film, cup, film, cup ... (6 pairs)
+import cups
+PAIR = 60                     # 2 beats film + 2 beats cup
+X0 = 630
+FILM = [  # (clip, i0, i1, transition, word, freeze local frame, freeze idx)
+    ('K', 852, 866, 'zoom', 'HIT.', None, None),
+    ('kD', 40, 76, 'whip', None, 11, 76),
+    ('m120', 400, 445, 'glitch', None, 9, 437),
+    ('kC', 20, 60, 'flash', None, 10, 56),
+    ('K', 1310, 1325, 'zoom', 'AGAIN.', None, None),
+    ('kA', 80, 112, 'whip', None, 10, 104),
+    ('kB', 40, 80, 'glitch', None, 11, 68),
+    ('m120', 150, 192, 'flash', None, 11, 188),
+    ('K', 864, 880, 'whip', 'HARDER.', None, None),
+    ('kA', 212, 260, 'zoom', None, 8, 232),
+    ('kD', 50, 76, 'glitch', None, None, None),
+    ('K', 1326, 1341, 'flash', None, None, None),
 ]
-for c in CUTS:
-    ev(c[0], 'whoosh' if c[5] in ('whip', 'zoom') else 'glitch')
-    if c[7] is not None: ev(c[0] + c[7], 'hit')
-    if c[6]: ev(c[0], 'slam')
+CUP_ORDER = [3, 4, 2, 5, 6, 1]           # the round gold one with the ribbons (1) is the last and biggest
+TINT = [np.array(c, np.float32) for c in ([0.35, 0.65, 1.0], [0.3, 0.3, 1.0], [1.0, 0.8, 0.3], [1.0, 0.4, 0.8],
+                                          [0.5, 1.0, 0.5], [0.25, 0.55, 1.0])]
+for j in range(6):
+    b = X0 + j * PAIR
+    for q in range(2):
+        cl, i0, i1, tr, word, fz, fzi = FILM[2 * j + q]
+        ev(b + q * 15, 'whoosh' if tr in ('whip', 'zoom') else 'glitch')
+        if fz is not None: ev(b + q * 15 + fz, 'hit')
+        if word: ev(b + q * 15, 'slam')
+    c0 = b + 30
+    ev(c0, 'trophy_in'); ev(c0 + 6, 'slam2' if j % 2 else 'boom'); ev(c0 + 15, 'spin'); ev(c0 + 25, 'whoosh')
 
-def sec_G(f):
-    for (s, n, c, i0, i1, tr, word, fz) in CUTS:
-        if s <= f < s + n: break
+def film_cut(f, s, n, cut):
+    (c, i0, i1, tr, word, fz, fzi) = cut
     k = f - s
     if fz is not None and k >= fz:
-        i = lerp(i0, i1, fz / n) if c != 'm120' else {660: 437, 735: 188}.get(s, lerp(i0, i1, fz / n))
-        ez = 1.12 + .03 * (k - fz)
+        i = fzi; ez = 1.12 + .03 * (k - fz)
     else:
         i = lerp(i0, i1, k / n); ez = 1 + .02 * k
-    img = foot(c, i, ez, dx=0)
+    img = foot(c, i, ez)
     if fz is not None and k >= fz:
-        kk = k - fz
-        if kk < 2: img = img * .4 + 255 * .6
+        if k - fz < 2: img = img * .4 + 255 * .6
         img = rings(img, f, s + fz, W / 2, H * .5, ORANGE if s % 2 else WHITE, 3, 900, 8)
     a = 1 - clamp(k / 6)
     if tr == 'zoom': img = zoom_blur(img, .3 * a)
-    elif tr == 'whip': img = whip(img, (1 if s % 2 else -1) * 260 * a ** 2)
+    elif tr == 'whip': img = whip(img, (1 if (s // 15) % 2 else -1) * 260 * a ** 2)
     elif tr == 'glitch': img = glitch(img, f, a * 1.5)
     elif tr == 'flash' and k < 3: img = img * .3 + 255 * .7 * (1 - k / 3)
     if word: img = slam_text(img, f, s, word, 520, 820, life=12)
     return img
 
+_r2 = np.random.default_rng(21)
+ORB = [(_r2.uniform(0, 2 * np.pi), _r2.choice([330, 400, 470]), _r2.uniform(-.35, .15), _r2.uniform(2, 6)) for _ in range(70)]
+ryy, rxx = np.mgrid[0:H // 4, 0:W // 4].astype(np.float32)
+
+def stage(f, cx, cy, sc, pulse, tint):
+    img = bg(f)
+    d = np.sqrt((xx - cx) ** 2 + ((yy - cy) / 1.3) ** 2)
+    img += (np.exp(-d / (380 * max(sc, .5))) * (70 + 60 * pulse))[..., None] * tint
+    ang = np.arctan2(ryy * 4 - cy, rxx * 4 - cx)
+    rays = ((np.sin(ang * 14 + f * .07) + 1) / 2) ** 10 * np.exp(-np.hypot(rxx * 4 - cx, ryy * 4 - cy) / 900)
+    rays = cv2.resize(rays.astype(np.float32), (W, H))[..., None]
+    return img + rays * (80 + 120 * pulse) * tint
+
+def orbit_layer(img, k, cx, ycen, sc, theta, front, tint):
+    m = np.zeros((H, W), np.float32)
+    for (a0, rr, hh, sz) in ORB:
+        ps = a0 + theta + k * 0.05
+        z = math.cos(ps)
+        if (z > 0) != front: continue
+        x = cx + rr * sc * math.sin(ps); y = ycen + hh * 400 * sc + rr * sc * .22 * z
+        if -20 < x < W + 20 and -20 < y < H + 20:
+            cv2.circle(m, (int(x), int(y)), max(1, int(sz * sc * (1 + .5 * z))), 1., -1, cv2.LINE_AA)
+    m = m[..., None]
+    img = glow(img, m, tint * 200, 8, .9)
+    return paint(img, m, np.array([200, 240, 255], np.float32), .95)
+
+def floor_ring(img, cx, y, sc, a, tint, extra=0):
+    m = np.zeros((H, W), np.float32)
+    cv2.ellipse(m, (int(cx), int(y)), (int(320 * sc + extra), int(70 * sc + extra * .22)), 0, 0, 360, 1., max(2, int(5 * sc)), cv2.LINE_AA)
+    m = m[..., None]
+    img = glow(img, m, tint * 255, 16, a); return paint(img, m, np.array([200, 230, 255], np.float32), a)
+
+CUP_H = 1080
+def cup_cam(k, j):
+    """k: 0..30 local frame of a cup slot, j: slot (entrance style) -> theta, zoom, focus(0..1 of height), roll, dx, dy"""
+    st = j % 6
+    if k < 6:   # entrance, lands on k = 6
+        u = eOut(k / 6)
+        th = -4 * math.pi * (1 - u)
+        if st in (0, 5): return th, lerp(.08, 1, u), .5, -20 * (1 - u), 0, 0
+        if st == 1: return th * .5, 1, .5, 0, 0, -1500 * (1 - eIn(k / 6))
+        if st == 2: return th, 1, .5, 25 * (1 - u), 1300 * (1 - u), 0
+        if st == 3: return th * 1.5, lerp(.5, 1, u), .5, 0, 0, 1400 * (1 - u)
+        return th, lerp(2.5, 1, u), .5, 360 * (1 - u), 0, 0
+    if k < 15:
+        u = (k - 6) / 9; return .5 * eOut(u) * (1 if j % 2 else -1), 1 + .04 * u, .5, 0, 0, 0
+    if k < 24:   # super fast orbit + zoom into the cup
+        u = eIO((k - 15) / 9)
+        sgn = 1 if j % 2 else -1
+        return sgn * (.5 + 4 * math.pi * u), lerp(1.04, 1.9, u), lerp(.5, .27, u), 10 * sgn * math.sin(u * math.pi), 0, 0
+    u = eIn((k - 24) / 6)           # exit: blast through / whip out
+    sgn = 1 if j % 2 else -1
+    th = sgn * (.5 + 4 * math.pi + 2 * math.pi * u)
+    if j % 2: return th, lerp(1.9, 5, u), lerp(.27, .4, u), 0, 0, 0
+    return th, 1.9, .27, -15 * u, -1600 * u * sgn, 0
+
+def cup_frame(f, j, n_cup, k, tint):
+    th, z, foc, roll, dx, dy = cup_cam(k, j)
+    thp = cup_cam(max(0, k - .6), j)[0]
+    nb = int(clamp(abs(th - thp) / .1, 1, 7))
+    thetas = [lerp(thp, th, (q + 1) / nb) for q in range(nb)] if nb > 1 else None
+    hgt = CUP_H * z
+    cx = W / 2 + dx; cyc = 940 + (0.5 - foc) * hgt + dy
+    base_y = cyc + hgt / 2
+    t_land = f - k + 6
+    pulse = math.exp(-(f - t_land) / 3) if f >= t_land else 0
+    img = stage(f, cx, cyc - 150 * z, z, pulse, tint)
+    img = floor_ring(img, cx, base_y, z, .8, tint)
+    if 0 <= f - t_land < 14: img = floor_ring(img, cx, base_y, z, 1 - (f - t_land) / 14, tint, (f - t_land) * 70)
+    img = orbit_layer(img, k, cx, cyc, z, th, False, tint)
+    col, a = cups.get(n_cup).render(th, hgt, cx, cyc, roll, thetas)
+    img = img * (1 - a) + col
+    img = orbit_layer(img, k, cx, cyc, z, th, True, tint)
+    if 8 <= k < 14:   # shine sweep
+        u = (k - 8) / 6
+        band = np.exp(-((xx - lerp(-300, W + 300, u) + (yy - cyc) * .5) / 60) ** 2)[..., None]
+        img = img + band * a * 180
+    img = sparks(img, f, t_land, cx, base_y, 31 + j, 40, tint * 255, 12, 160)
+    if k < 6: img = zoom_blur(img, .3 * (1 - k / 6), cx, cyc)
+    if k >= 24:
+        uu = (k - 24) / 6
+        img = zoom_blur(img, .45 * uu, cx, cyc) if j % 2 else whip(img, -1600 * uu * (1 if j % 2 else -1) * .3)
+        if k >= 28: img = img + (k - 27) / 3 * 160
+    if k < 2: img = img * .4 + 255 * .6 * (1 - k / 2)
+    return img
+
+def sec_X(f):
+    j = (f - X0) // PAIR; k = (f - X0) % PAIR
+    if k < 30:
+        q = k // 15
+        return film_cut(f, X0 + j * PAIR + q * 15, 15, FILM[2 * j + q])
+    return cup_frame(f, j, CUP_ORDER[j], k - 30, TINT[j])
+
+# ================================================================== SECTION R  990-1110: carousel of all six cups
+R0 = 990
+ev(990, 'trophy_in'); ev(1000, 'boom')
+for b in range(1020, 1080, 15): ev(b, 'slam')
+ev(1080, 'riser_s'); ev(1095, 'spin')
+
+def carousel_psi(k):
+    return _cpsi(k) + (2 * math.pi + math.pi / 3 - (.4 + 4 * math.pi / 3))   # cup 1 ends in front
+
+def _cpsi(k):
+    if k < 10: return -4 * math.pi * (1 - eOut(k / 10))
+    if k < 30: return .02 * (k - 10)
+    if k < 90:   # one cup forward per beat, snappy
+        st = (k - 30) // 15; u = eOut(((k - 30) % 15) / 5)
+        return .4 + (st + u) * (2 * math.pi / 6)
+    return .4 + 4 * (2 * math.pi / 6) + .01 * (k - 90)
+
+def sec_R(f):
+    k = f - R0
+    psi = carousel_psi(k); psip = carousel_psi(max(0, k - .6))
+    zoom = 1 + (eIn((k - 96) / 24) * 3.2 if k > 96 else 0)
+    cxw, cyw = W / 2, 1060
+    FLOOR = 1450
+    pulse = max([math.exp(-(f - t) / 3) for t in [1000] + list(range(1020, 1080, 15)) if f >= t] + [0])
+    img = stage(f, cxw, 850, 1.3, pulse, np.array([0.35, 0.7, 1.0], np.float32))
+    m = np.zeros((H, W), np.float32)
+    cv2.ellipse(m, (int(cxw), int(FLOOR)), (480, 125), 0, 0, 360, 1., 6, cv2.LINE_AA)
+    m = m[..., None]; img = glow(img, m, ORANGE, 18, .9); img = paint(img, m, WHITE, .8)
+    items = []
+    for q, n_cup in enumerate(CUP_ORDER):
+        ps = psi + q * 2 * math.pi / 6
+        z = math.cos(ps)
+        items.append((z, q, n_cup, ps))
+    items.sort()
+    for z, q, n_cup, ps in items:
+        x = cxw + 410 * math.sin(ps)
+        hgt = 900 * (.62 + .38 * z)
+        yb = FLOOR + 110 * z            # base on the floor ellipse
+        th = k * .25 + q
+        dps = abs(psi - psip)
+        thetas = [th - .12 * t for t in range(3)] if dps > .15 else None
+        col, a = cups.get(n_cup).render(th, hgt, x, yb - hgt / 2, 0, thetas, reflect=True)
+        shade = .5 + .5 * (z + 1) / 2
+        img = img * (1 - a) + col * shade
+    if k < 10: img = zoom_blur(img, .3 * (1 - k / 10), cxw, cyw)
+    if 1000 <= f < 1003: img = img + (1 - (f - 1000) / 3) * 180
+    img = sparks(img, f, 1000, cxw, FLOOR, 77, 50, ORANGE, 14, 200)
+    for t in range(1020, 1080, 15):
+        img = rings(img, f, t, cxw, FLOOR, WHITE, 2, 700, 10)
+    img = orbit_layer(img, k, cxw, cyw, 1.6, psi, True, np.array([0.35, 0.7, 1.0], np.float32))
+    if zoom > 1:   # dive into the front cup, flash into the slogan
+        img = xf(img, zoom, cx=cxw, cy=1110)
+        img = zoom_blur(img, .4 * (zoom - 1) / 3.2, cxw, 1110)
+        if k >= 116: img = img + (k - 115) / 4 * 255
+    return img
+
+
 # ================================================================== SECTION H  810-900: slogan + logo + name
-HO = 120   # the slogan section was moved back by the trophy section
-ev(930, 'slam'); ev(937, 'slam'); ev(945, 'slam2'); ev(960, 'boom'); ev(978, 'type')
+HO = 300   # the slogan section starts at 1110 (its code counts from 810)
+ev(1110, 'slam'); ev(1117, 'slam'); ev(1125, 'slam2'); ev(1140, 'boom'); ev(1158, 'type')
 def sec_H(f):
     img = bg(f)
     k = f - 810
@@ -690,115 +856,22 @@ def sec_H(f):
     img = rings(img, f, 840, W / 2, 820, WHITE, 3, 900, 14)
     if f < 843: img = img + (1 - (f - 840) / 3) * 200
     name = 'FARAMARZ BEHBOODI'
+    sm = tm('SENSEI', ANTON, 60, W // 2, 1215, 'mm', 18)
+    img = paint(img, xf(sm, 1 + .4 * math.exp(-max(0, f - 855) / 2), cy=1215), ORANGE, clamp((f - 855) / 3))
     n = int(clamp((f - 858) / 14) * len(name) + .999)
     if n > 0:
-        m = tm(name[:n] + ' ' * (len(name) - n), ANTON, 74, W // 2, 1290, 'mm', 10)
+        m = tm(name[:n] + ' ' * (len(name) - n), ANTON, 74, W // 2, 1300, 'mm', 10)
         img = glow(img, m, ORANGE, 16, .5)
         img = paint(img, m, WHITE)
         ul = np.zeros((H, W, 1), np.float32); wv = int(clamp((f - 868) / 10) * 300)
-        ul[1350:1356, W // 2 - wv:W // 2 + wv] = 1
+        ul[1360:1366, W // 2 - wv:W // 2 + wv] = 1
         img = paint(img, ul, ORANGE)
     if f >= 894: img = img * (1 - (f - 893) / 7)
     return img
 
 
-# ================================================================== SECTION T  810-930: the user's trophy in 3D
-import cup3d
-TT0 = 810
-ev(810, 'trophy_in'); ev(825, 'boom'); ev(839, 'spin'); ev(855, 'hit'); ev(869, 'spin'); ev(885, 'slam2')
-ev(900, 'shine'); ev(914, 'riser_s'); ev(915, 'spin')
-FOC_TOP = 330.0                       # texture row of the bowl (close-up target)
-
-def cup_cam(k):
-    """k = frames since 810 (float) -> theta, scale, focus row, roll"""
-    th0 = 0.35
-    if k < 15:
-        u = eOut(k / 15); return -6 * math.pi * (1 - u), lerp(0.10, 0.95, u), cup3d.TH / 2, -25 * (1 - u)
-    if k < 30:
-        u = (k - 15) / 15; return th0 * eOut(u), lerp(.95, 1.0, u), cup3d.TH / 2, 0
-    if k < 45:
-        u = eIO((k - 30) / 15)
-        return th0 + 4 * math.pi * u, lerp(1.0, 2.4, u), lerp(cup3d.TH / 2, FOC_TOP, u), 12 * math.sin(u * math.pi)
-    if k < 60:
-        u = (k - 45) / 15; return th0 + 4 * math.pi - 0.6 * u, lerp(2.4, 2.6, u), FOC_TOP, -3 * u
-    if k < 75:
-        u = eIO((k - 60) / 15)
-        return th0 + 4 * math.pi - .6 + (2 * math.pi + .25) * u, lerp(2.6, 0.9, eOut((k - 60) / 15)), lerp(FOC_TOP, cup3d.TH / 2, u), lerp(-3, 0, u) - 10 * math.sin(u * math.pi)
-    base = th0 + 6 * math.pi - .35
-    if k < 105:
-        u = (k - 75) / 30; return base + .7 * u, lerp(.9, 1.0, u), cup3d.TH / 2, 0
-    u = eIn((k - 105) / 15)
-    return base + .7 + 2 * math.pi * u, lerp(1.0, 4.5, u), lerp(cup3d.TH / 2, FOC_TOP + 120, u), 0
-
-_r = np.random.default_rng(21)
-ORB = [(_r.uniform(0, 2 * np.pi), _r.choice([330, 400, 470]), _r.uniform(-.35, .15), _r.uniform(2, 6)) for _ in range(70)]
-ryy, rxx = np.mgrid[0:H // 4, 0:W // 4].astype(np.float32)
-
-def stage(f, cx, cy, sc, pulse):
-    img = bg(f)
-    d = np.sqrt(((xx - cx) / 1.0) ** 2 + ((yy - cy) / 1.3) ** 2)
-    img += (np.exp(-d / (380 * max(sc, .5))) * (70 + 60 * pulse))[..., None] * np.array([0.35, 0.65, 1.0], np.float32)
-    ang = np.arctan2(ryy * 4 - cy, rxx * 4 - cx)
-    rays = ((np.sin(ang * 14 + f * .07) + 1) / 2) ** 10 * np.exp(-np.hypot(rxx * 4 - cx, ryy * 4 - cy) / 900)
-    rays = cv2.resize(rays.astype(np.float32), (W, H))[..., None]
-    img += rays * (90 + 120 * pulse) * np.array([0.4, 0.75, 1.0], np.float32)
-    return img
-
-def orbit_layer(img, f, k, cx, ycen, sc, theta, front):
-    m = np.zeros((H, W), np.float32)
-    for (a0, rr, hh, sz) in ORB:
-        ps = a0 + theta * 1.0 + k * 0.05
-        z = math.cos(ps)
-        if (z > 0) != front: continue
-        x = cx + rr * sc * math.sin(ps); y = ycen + hh * 400 * sc + rr * sc * .22 * z
-        r = sz * sc * (1 + .5 * z)
-        if -20 < x < W + 20 and -20 < y < H + 20:
-            cv2.circle(m, (int(x), int(y)), max(1, int(r)), 1., -1, cv2.LINE_AA)
-    m = m[..., None]
-    img = glow(img, m, np.array([60, 190, 255], np.float32), 8, .9)
-    return paint(img, m, np.array([170, 235, 255], np.float32), .95)
-
-def floor_ring(img, cx, y, sc, a, extra=0):
-    m = np.zeros((H, W), np.float32)
-    cv2.ellipse(m, (int(cx), int(y)), (int(320 * sc + extra), int(70 * sc + extra * .22)), 0, 0, 360, 1., max(2, int(5 * sc)), cv2.LINE_AA)
-    m = m[..., None]
-    img = glow(img, m, ORANGE, 16, a); return paint(img, m, np.array([150, 210, 255], np.float32), a)
-
-def sec_T(f):
-    k = f - TT0
-    th, sc, foc, roll = cup_cam(k)
-    thp = cup_cam(k - .6)[0]
-    dth = abs(th - thp)
-    n = int(clamp(dth / .1, 1, 7))
-    thetas = [lerp(thp, th, (j + 1) / n) for j in range(n)] if n > 1 else None
-    cx = W / 2; cyc = 930 + (cup3d.TH / 2 - foc) * sc          # screen y of the cup's centre
-    base_y = cyc + cup3d.TH / 2 * sc
-    pulse = max([math.exp(-(f - t) / 3) for t in (825, 855, 885, 900) if f >= t] + [0])
-    img = stage(f, cx, cyc - 120 * sc, sc, pulse)
-    img = floor_ring(img, cx, base_y, sc, .8)
-    for t in (825, 885):
-        if 0 <= f - t < 16: img = floor_ring(img, cx, base_y, sc, 1 - (f - t) / 16, (f - t) * 60)
-    img = orbit_layer(img, f, k, cx, cyc, sc, th, False)
-    col, a = cup3d.render(th, sc, cx, cyc, roll, thetas)
-    img = img * (1 - a) + col
-    img = orbit_layer(img, f, k, cx, cyc, sc, th, True)
-    if 0 <= f - 900 < 12:     # shine sweep across the cup
-        u = (f - 900) / 12
-        band = np.exp(-((xx - lerp(-300, W + 300, u) + (yy - cyc) * .5) / 60) ** 2)[..., None]
-        img = img + band * a * 200
-    img = sparks(img, f, 825, cx, base_y, 31, 40, np.array([80, 200, 255], np.float32), 12, 160)
-    img = sparks(img, f, 885, cx, base_y, 32, 40, np.array([80, 200, 255], np.float32), 12, 160)
-    img = rings(img, f, 855, cx, cyc, WHITE, 3, 900, 12)
-    # zoom blur on the fast moves
-    if k < 10: img = zoom_blur(img, .35 * (1 - k / 10), cx, cyc)
-    if 60 <= k < 72: img = zoom_blur(img, .25 * math.sin((k - 60) / 12 * math.pi), cx, cyc)
-    if k >= 105: img = zoom_blur(img, .4 * eIn((k - 105) / 15), cx, 930)
-    if k < 2: img = img * .3 + 255 * .7
-    if k >= 117: img = img + (k - 116) / 3 * 255
-    return img
-
 SECTIONS = [(0, 90, sec_A), (90, 240, sec_B), (240, 330, sec_C), (330, 480, sec_D), (480, 570, sec_E),
-            (570, 630, sec_F), (630, 810, sec_G), (810, 930, sec_T), (930, 1020, lambda f: sec_H(f - HO))]
+            (570, 630, sec_F), (630, 990, sec_X), (990, 1110, sec_R), (1110, 1200, lambda f: sec_H(f - HO))]
 
 # ------------------------------------------------------------------ global juice
 HARD = sorted(set(t for t, k in EV if k in ('hit', 'boom', 'slam', 'slam2', 'tap', 'click', 'split', 'crack', 'crack2', 'splash', 'bloom', 'pop')))
