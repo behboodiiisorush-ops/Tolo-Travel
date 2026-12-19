@@ -56,3 +56,4 @@ series/*/*/out/mix.wav
 series/*/*/out/still_*
 series/*/*/out/parts.txt
 series/*/*/out/short_*
+motion/*/out/

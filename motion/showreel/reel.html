@@ -46,7 +46,7 @@ function s1(t){
   X.restore();
   // dot then line
   const d = eBack(lin(t,0,.22)), L = eExpo(lin(t,.22,.55));
-  const lw = lerp(0, 1500, L), lh = lerp(36*d, 6, L);
+  const lw = lerp(0, 1500, L), lh = Math.max(0.01, lerp(36*Math.max(0,d), 6, L));
   const open = eExpo(lin(t,.55,.95));
   X.fillStyle = C.ink;
   if(open < 1){ X.beginPath(); X.roundRect(W/2-lw/2-lh/2, H/2-lh/2 - open*150, lw+lh, lh, lh/2); X.fill();
@@ -165,7 +165,7 @@ function s5(t){
   for(let i=0;i<=5;i++){ const y=y0-i*ch/5; X.beginPath(); X.moveTo(x0,y); X.lineTo(x0+cw,y); X.stroke(); }
   const vals=[.22,.35,.3,.48,.42,.6,.55,.72,.66,.84,.78,.97];
   vals.forEach((v,i)=>{ const k = eBack(lin(t, .08+i*.045, .48+i*.045)); const bw=58, x=x0+20+i*82, h=v*ch*k;
-    X.fillStyle = i===11? C.coral : C.bg; X.beginPath(); X.roundRect(x, y0-h, bw, h, [14,14,0,0]); X.fill(); });
+    if(h<=1) return; X.fillStyle = i===11? C.coral : C.bg; X.beginPath(); X.roundRect(x, y0-h, bw, h, [14,14,0,0]); X.fill(); });
   // line chart
   const lk = eIO(lin(t,.5,1.4)); X.strokeStyle=C.blue; X.lineWidth=8; X.lineJoin='round'; X.beginPath();
   const n = vals.length; let last=[x0,y0];
