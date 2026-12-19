@@ -252,59 +252,87 @@ P_ME, P_MH, P_AR, P_KI = (-0.35, -SY), (0.35, -SY), (-0.35, SY), (0.35, SY)
 BOOTH_L = V(W["tal"]["booth"]["c"].x, W["tal"]["booth"]["c"].y - Y_STOP)        # the booth in cabin-local coords
 OUT = {"me": (2.2, -3.1), "mahsa": (1.3, -2.9), "arin": (3.15, -2.55), "kian": (1.7, -1.05)}
 
-# Me (POV): seat A left; lunge to my knees to hold Kian; back; out onto the platform at the end
+# Me (POV): seat A left; thrown to my knees by the lurch (dazed); I crawl to Arin's boots too late; then to the door
 sit(ME, 0.0, 46.95, P_ME, 0.0)
 K_ME = (-0.42, -0.12)
-idle(ME, 46.95, 56.3, K_ME, facing_to(K_ME, (0.5, 0.1)), "kneeling_idle", blend=10, src0=0.4)
-sit(ME, 56.3, 88.0, P_ME, 0.0, blend=22)
-t_ = stand_up(ME, 88.0, P_ME, 0.0)
-t_ = walk(ME, t_, [(P_ME[0], P_ME[1] + 0.3), (0.55, -0.05), (1.45, -0.05), (2.3, -1.2), OUT["me"]], speed=1.05)
-_f_ki = facing_to(OUT["me"], OUT["kian"])                   # I turn to Kian when he asks, then back to the booth
-idle(ME, t_, 94.9, OUT["me"], facing_to(OUT["me"], BOOTH_L), turn_from=facing_to((2.3, -1.2), OUT["me"]))
-idle(ME, 94.9, 96.7, OUT["me"], _f_ki, turn_from=facing_to(OUT["me"], BOOTH_L), turn=0.6)
-idle(ME, 96.7, END, OUT["me"], facing_to(OUT["me"], BOOTH_L), turn_from=_f_ki, turn=0.7)
-# Mahsa: seat A right (by the door); films with her phone; covers her face; out
-sit(MH, 0.0, 87.2, P_MH, 0.0)
-t_ = stand_up(MH, 87.2, P_MH, 0.0, speed=1.4)
-t_ = walk(MH, t_, [(P_MH[0], P_MH[1] + 0.3), (0.7, 0.0), (1.4, 0.0), OUT["mahsa"]], speed=1.0)
-idle(MH, t_, END, OUT["mahsa"], facing_to(OUT["mahsa"], BOOTH_L), turn_from=facing_to((1.4, 0.0), OUT["mahsa"]))
-# Arin: seat B left (by the intercom on the -X wall); stands to shut the door; sits; out
+idle(ME, 46.95, C.ME_REACH[0], K_ME, facing_to(K_ME, (0.5, 0.1)), "kneeling_idle", blend=10, src0=0.4)
+ME_C1 = (-0.12, 0.1)                     # where my crawl ends: at Arin's boots
+ME_DOOR = (0.5, 0.0)                     # kneeling in the open door after they fall
+t_ = walk(ME, C.ME_REACH[0], [K_ME, ME_C1], speed=0.11, name="crawling", blend=10)
+idle(ME, t_, C.FALL + 0.1, ME_C1, facing_to(ME_C1, (0.9, 0.25)), "kneeling_idle", blend=8,
+     turn_from=facing_to(K_ME, ME_C1), turn=0.5)
+t_ = walk(ME, C.FALL + 0.1, [ME_C1, ME_DOOR], speed=0.75, name="crawling", blend=6)
+idle(ME, t_, END, ME_DOOR, -90.0, "kneeling_idle", blend=8, turn_from=facing_to(ME_C1, ME_DOOR), turn=0.4)
+# Mahsa: seat A right (by the door); films with her phone; frozen with her face in her hands — she does not help
+sit(MH, 0.0, END, P_MH, 0.0)
+# Arin (sick, a fever): seat B left; dives onto his belly in the door and holds Kian's wrists; is dragged out
 for a, b_, nm in ((0.0, 0.9, "sitting_idle"), (0.9, 4.2, "sitting_talking"), (4.2, 12.4, "sitting_idle"),
-                  (12.4, 16.6, "sitting_talking"), (16.6, 50.4, "sitting_idle")):
+                  (12.4, 16.6, "sitting_talking"), (16.6, C.ARIN_DIVE[0], "sitting_idle")):
     sit(AR, a, b_, P_AR, 180.0, nm, blend=8 if a else 0)
-t_ = stand_up(AR, 50.4, P_AR, 180.0, speed=1.7)
-P_ARD = (0.6, 0.3)
-t_ = walk(AR, t_, [(P_AR[0], P_AR[1] - 0.15), (0.1, 0.36), P_ARD], speed=0.9)
-ARIN_PUSH = t_
-idle(AR, t_, 55.9, P_ARD, -90.0, turn_from=facing_to((0.1, 0.36), P_ARD), turn=0.4)
-t_ = walk(AR, 55.9, [P_ARD, (0.0, 0.36), (P_AR[0], P_AR[1] - 0.12)], speed=0.9)
-t_ = sit_down(AR, t_, P_AR, 180.0)
-sit(AR, t_, 90.4, P_AR, 180.0, blend=10)
-t_ = stand_up(AR, 90.4, P_AR, 180.0, speed=1.4)
-t_ = walk(AR, t_, [(P_AR[0], P_AR[1] - 0.35), (0.6, -0.05), (1.5, -0.05), OUT["arin"]], speed=1.05)
-idle(AR, t_, END, OUT["arin"], facing_to(OUT["arin"], BOOTH_L), turn_from=facing_to((1.5, -0.05), OUT["arin"]))
-# Kian: seat B right (next to the door): slips to his knees at the door gap, is pulled in, back to his seat
+A_LIE = V(0.2, 0.34)                      # his hips; his head and arms hang over the sill
+A_DIR = (V(1.15, 0.13) - A_LIE).normalized()
+F_LIE = facing_to(A_LIE, (1.15, 0.13))
+idle(AR, C.ARIN_DIVE[0], C.FALL, P_AR, F_LIE, "zombie_crawl", blend=7, src0=1.2, turn_from=180.0, turn=0.6,
+     move=(C.ARIN_DIVE[0], C.ARIN_DIVE[1], tuple(A_LIE)))
+idle(AR, C.FALL, END, A_LIE, F_LIE, "terrified", blend=4, src0=6.0)
+# Kian: seat B right (next to the door): thrown to his knees, slides out of the door, hangs on the sill
 sit(KI, 0.0, 46.8, P_KI, 180.0)
-K_KI0, K_KI1, K_KI2 = (0.66, 0.12), (0.8, 0.13), (0.2, 0.06)
-idle(KI, 46.8, 56.6, K_KI0, 90.0, "kneeling_idle", blend=8, src0=0.1, turn_from=150.0, turn=0.4,
-     move=(47.2, 49.5, K_KI1))
-_kp = [(56.6, None)]
-o_ = overl(49.5, 56.6)
-if o_:                                    # the pull: slide the kneeling root from K_KI1 to K_KI2 (49.6 - 51.3)
-    for fc in cast_fcurves(KI.rig):
-        if fc.data_path == "location" and fc.array_index in (0, 1):
-            for kp_ in fc.keyframe_points:
-                t = tof(kp_.co.x)
-                if 49.5 <= t <= 56.6:
-                    u = seg(t, 49.6, 51.3)
-                    v0 = K_KI1[fc.array_index]
-                    v1 = K_KI2[fc.array_index]
-                    kp_.co.y = v0 + (v1 - v0) * u
-                    kp_.handle_left.y = kp_.handle_right.y = kp_.co.y
-sit(KI, 56.6, 89.8, P_KI, 180.0, blend=24)
-t_ = stand_up(KI, 89.8, P_KI, 180.0, speed=1.2)
-t_ = walk(KI, t_, [(P_KI[0], P_KI[1] - 0.35), (0.7, 0.05), OUT["kian"]], speed=0.8)
-idle(KI, t_, END, OUT["kian"], facing_to(OUT["kian"], (0.0, 0.0)) + 160.0, turn_from=facing_to((0.7, 0.05), OUT["kian"]))
+K_KI0 = (0.66, 0.12)
+idle(KI, 46.8, 47.6, K_KI0, 90.0, "kneeling_idle", blend=8, src0=0.1, turn_from=150.0, turn=0.4)
+K_OUT = V(1.36, 0.14, -2.55)              # hanging outside the door, chin at the sill (the clip's hips sit high)
+idle(KI, 47.6, C.FALL, K_OUT.xy, 90.0, "climbing_ladder", blend=5)
+idle(KI, C.FALL, END, K_OUT.xy, 90.0, "terrified", blend=4, src0=6.5)
+
+
+def root_keys(ch, t0, t1, fn):
+    """overwrite the rig's root (cabin-local) on frames t0..t1: fn(t) -> 4x4 local matrix"""
+    rig = ch.rig
+    a, b = max(F0, fr(t0)), min(FEND, fr(t1))
+    if b < a:
+        return
+    rig.rotation_mode = "XYZ"
+    prev = None
+    for f in range(a, b + 1):
+        m = fn(tof(f))
+        loc, rot = m.translation, m.to_euler("XYZ", prev) if prev else m.to_euler("XYZ")
+        prev = rot
+        rig.location, rig.rotation_euler = loc, rot
+        rig.keyframe_insert("location", frame=f)
+        rig.keyframe_insert("rotation_euler", frame=f)
+
+
+def flat_m(p, facing):
+    return Matrix.Translation(V(*p) if len(p) == 3 else V(p[0], p[1], 0)) @ \
+        Matrix.Rotation(math.radians(facing) + math.pi, 4, "Z")
+
+
+def kian_root(t):
+    u = seg(t, C.KIAN_OUT[0], C.KIAN_OUT[1])
+    ug = min(1.0, max(0.0, (t - C.KIAN_OUT[0]) / (C.KIAN_OUT[1] - C.KIAN_OUT[0]))) ** 2
+    p = V(K_KI0[0] + (K_OUT.x - K_KI0[0]) * u, K_KI0[1] + (K_OUT.y - K_KI0[1]) * u, K_OUT.z * ug)
+    us = seg(t, C.SLIP[0], C.SLIP[1])                       # Arin can't hold him: he sinks
+    p += V(0.12, 0, -0.38) * us + V(0, 0, 0.03 * math.sin(t * 2.3))
+    return flat_m(p, 90.0)
+
+
+for f_ in range(max(F0, fr(C.KIAN_OUT[0])), min(FEND, fr(C.KIAN_OUT[0])) + 1):
+    KI.rig.rotation_mode = "XYZ"
+    sc.frame_set(f_ - 1)
+    for i_ in (0, 1):
+        KI.rig.keyframe_insert("rotation_euler", index=i_, frame=f_ - 1)
+        AR.rig.keyframe_insert("rotation_euler", index=i_, frame=f_ - 1)
+root_keys(KI, C.KIAN_OUT[0], C.FALL, kian_root)
+
+
+def arin_root(t):
+    u = seg(t, C.ARIN_DIVE[0], C.ARIN_DIVE[1])
+    p = V(P_AR[0], P_AR[1]).lerp(A_LIE, u)
+    p += A_DIR * 0.85 * seg(t, C.SLIP[0], C.SLIP[1])
+    rz = (180.0 + ((F_LIE - 180.0 + 180) % 360 - 180) * seg(t, C.ARIN_DIVE[0], C.ARIN_DIVE[0] + 0.6))
+    return flat_m((p.x, p.y), rz)
+
+
+root_keys(AR, C.SLIP[0], C.FALL, arin_root)
 
 # ------------------------------------------------------------------ the cabin's motion along the rope
 S_START = 14.0
@@ -345,15 +373,12 @@ def integrate(vc, vc2):
 
 
 # solve the two cruise speeds so that we stop over the gorge and arrive in the valley station
+V1_MOVE2 = 68.8                                   # (v1's restart time: the solve stays exactly as in v1)
 vc = 7.3
 for _ in range(3):
     ts, vs, ss = integrate(vc, 10.0)
-    vc *= (S_STOP_GOAL - S_START) / (ss[int(C.MOVE2 / DT)] - S_START)
-vc2 = 10.0
-for _ in range(4):
-    ts, vs, ss = integrate(vc, vc2)
-    gone = ss[-1] - ss[int(C.MOVE2 / DT)]
-    vc2 *= (S_ARR - SLIP - ss[int(C.MOVE2 / DT)]) / gone
+    vc *= (S_STOP_GOAL - S_START) / (ss[int(V1_MOVE2 / DT)] - S_START)
+vc2 = 0.0                                         # v2: the cabin never moves again
 ts, vs, ss = integrate(vc, vc2)
 ss = ss + SLIP * np.array([seg(t, C.CRACK, C.CRACK + 0.22) for t in ts])
 acc = np.gradient(np.gradient(ss, DT), DT)
@@ -381,8 +406,8 @@ def kick(t, t0, amp, dur=0.25):
 force_p = acc.copy()
 force_p += np.array([kick(t, C.PYLON - 0.1, 3.0, 0.15) - kick(t, C.CRACK, 9.0, 0.08) for t in ts])
 pitch = pend(force_p, lambda t: 0.32 if t < 80 else 1.2, lambda t: 0.0)
-ROLL_EQ = [(0.0, 0.0), (C.CRACK, math.radians(9)), (46.55, math.radians(12.5)), (C.MOVE2, math.radians(10)),
-           (78.0, math.radians(4)), (83.6, 0.0)]
+ROLL_EQ = [(0.0, 0.0), (C.CRACK, math.radians(9)), (46.55, math.radians(12.5)),
+           (C.FALL, math.radians(8.5))]          # v2: two people gone from the door side, the cabin swings back
 
 
 def roll_eq(t):
@@ -390,7 +415,7 @@ def roll_eq(t):
     for i, (a, x) in enumerate(ROLL_EQ):
         if t >= a:
             nxt = ROLL_EQ[i + 1] if i + 1 < len(ROLL_EQ) else None
-            if nxt and a >= C.MOVE2:
+            if nxt and a >= 1000.0:
                 v = x + (nxt[1] - x) * seg(t, a, nxt[0])
             else:
                 v = x
@@ -398,9 +423,10 @@ def roll_eq(t):
 
 
 force_r = np.array([kick(t, C.GUST, 6.0, 0.5) + kick(t, C.GUST + 1.4, -3.0, 0.5) + kick(t, 46.55, 4.0, 0.12)
-                    + kick(t, 30.0, 1.2, 0.8) + kick(t, 58.0, -1.0, 0.8) for t in ts])
+                    + kick(t, 30.0, 1.2, 0.8) + kick(t, C.KIAN_OUT[0] + 0.4, 1.4, 0.3)
+                    + kick(t, C.FALL, -5.0, 0.25) for t in ts])
 roll = pend(-force_r, lambda t: 0.5 if t < 83 else 2.5, roll_eq, k=1.0)
-drop = np.array([-0.28 * seg(t, C.CRACK, C.CRACK + 0.12) + 0.28 * seg(t, 78.0, 83.6) * (t > 60) for t in ts])
+drop = np.array([-0.28 * seg(t, C.CRACK, C.CRACK + 0.12) + 0.05 * seg(t, C.FALL, C.FALL + 0.3) for t in ts])
 # tiny high-frequency rumble while moving (rope over the sheaves)
 rng = np.random.RandomState(3)
 rumble = np.convolve(rng.randn(len(ts)), np.ones(30) / 30, "same") * 0.004
@@ -454,12 +480,41 @@ for f in range(1, FEND + 1):
 for r, x_, off, o in OTHERS:
     CB.slide_doors(o, 1, 0, 0)
 
+# ------------------------------------------------------------------ v2: Arin and Kian fall into the gorge
+def fall_keys(ch, v_l, axis_l, spin, hip):
+    sc.frame_set(fr(C.FALL))
+    m0 = cabin_matrix(C.FALL) @ ch.rig.matrix_basis.copy()
+    R0 = cabin_matrix(C.FALL).to_3x3()
+    v_w, ax_w = R0 @ v_l, (R0 @ axis_l).normalized()
+    c_w = m0.to_3x3() @ V(0, 0, hip)                           # tumble about the hips, not the feet
+    p0, rot0 = m0.translation.copy(), m0.to_3x3()
+
+    def fn(t):
+        dt = t - C.FALL
+        R_ = Matrix.Rotation(spin * dt, 3, ax_w)
+        p = p0 + c_w - R_ @ c_w + v_w * dt + V(0, 0, -4.905 * dt * dt)
+        return cabin_matrix(t).inverted() @ (Matrix.Translation(p) @ (R_ @ rot0).to_4x4())
+    root_keys(ch, C.FALL + 1.0 / FPS, C.FALL + 4.6, fn)
+
+
+if F1 >= fr(C.FALL):
+    fall_keys(AR, V(3.0, 0.05, -0.4), V(0.1, 1.0, 0), 2.6, 0.2)       # head first over the sill
+    fall_keys(KI, V(2.3, -0.05, -0.8), V(0, -1.0, 0.2), 1.7, 1.6)
+for ch in (AR, KI):                                                    # gone into the dark
+    pre = ch.rig.name.replace("_rig", "")
+    obs = set(ch.objects) | {o for o in bpy.data.objects if o.name.startswith(pre + " ") or o.name.startswith(pre + ".")}
+    for o in obs:
+        if o.type in ("MESH", "CURVE", "CURVES") and not o.hide_render:
+            o.keyframe_insert("hide_render", frame=1)
+            o.hide_render = True
+            o.keyframe_insert("hide_render", frame=fr(C.FALL + 4.5))
+            o.hide_render = False
+
 # ------------------------------------------------------------------ doors, display, lights
 la, lb = GON["doors"]
 for t, a_, b_ in ((0.0, 0.38, 0.38), (C.DOORS_SHUT[0], 0.38, 0.38), (C.DOORS_SHUT[1], 0.0, 0.0),
-                  (C.DOOR_GAP[0], 0.0, 0.0), (C.DOOR_GAP[1], 0.0, 0.32), (ARIN_PUSH + 0.3, 0.0, 0.32),
-                  (C.DOOR_SHUT2, 0.0, 0.0), (C.DOORS_OPEN, 0.0, 0.0), (C.DOORS_OPEN + 1.1, 0.38, 0.38),
-                  (96.6, 0.38, 0.38), (97.9, 0.0, 0.0)):
+                  (C.DOOR_GAP[0], 0.0, 0.0), (C.DOOR_GAP[1], 0.0, 0.32), (C.DOORS_BANG[0], 0.0, 0.32),
+                  (C.DOORS_BANG[1], 0.4, 0.4), (C.DOORS_BANG[1] + 0.12, 0.37, 0.38), (C.DOORS_BANG[1] + 0.3, 0.38, 0.38)):
     CB.slide_doors(GON, max(1, fr(t)), a_, b_)
 
 
@@ -469,11 +524,19 @@ def gap_of(t):
 
 CB.show_display(GON, 0, 1)
 CB.show_display(GON, 1, fr(C.STOP + 0.4))
-CB.show_display(GON, 2, fr(C.MOVE2 - 0.2))
+CB.show_display(GON, 3, fr(C.POWER_OFF + 0.1))         # v2: all power dies, the display goes black
 led, red = GON["led"], GON["red"]
 led_em = GON["led_mat"].node_tree.nodes["Emission"].inputs["Strength"]
 red_em = GON["red_mat"].node_tree.nodes["Emission"].inputs["Strength"]
 LED_E, LED_S = led.data.energy, led_em.default_value
+# v2: the red emergency light spills out of the open door and down into the dark, so the two falling bodies show
+spill = bpy.data.objects.new("Red spill out of the door", bpy.data.lights.new("Red spill out of the door", "SPOT"))
+sc.collection.objects.link(spill)
+spill.parent = red.parent
+spill.location = (1.05, 0.0, 1.9)
+spill.rotation_euler = (0.0, math.radians(-40), 0.0)       # -Z axis turned out (+X) and down
+spill.data.spot_size, spill.data.spot_blend = math.radians(110), 0.6
+spill.data.color, spill.data.shadow_soft_size = (1.0, 0.16, 0.08), 0.3
 for f in range(1, FEND + 1):
     t = tof(f)
     on = 1.0
@@ -484,12 +547,16 @@ for f in range(1, FEND + 1):
     elif C.LIGHTS_ON <= t < C.LIGHTS_ON + 0.5:
         on = 1.0 if int(t * 17) % 2 == 0 else 0.3
     rv = 0.0
-    if C.RED_ON <= t < C.LIGHTS_ON + 0.4:
+    if C.RED_ON <= t < C.POWER_OFF + 0.45:
         rv = 0.75 + 0.25 * math.sin((t - C.RED_ON) * 2.2)
+        if t >= C.POWER_OFF:                                             # it stutters and dies
+            rv *= 1.0 if int(t * 15) % 3 else 0.1
     led.data.energy = LED_E * on
     led_em.default_value = LED_S * on
-    red.data.energy = 85.0 * rv
+    red.data.energy = (85.0 + 70.0 * seg(t, 46.8, 47.6)) * rv          # v2: brighter in the new part
     red_em.default_value = 40.0 * rv
+    spill.data.energy = 2500.0 * rv * seg(t, C.FALL - 0.4, C.FALL - 0.1)
+    spill.data.keyframe_insert("energy", frame=f)
     led.data.keyframe_insert("energy", frame=f)
     led_em.keyframe_insert("default_value", frame=f)
     red.data.keyframe_insert("energy", frame=f)
@@ -627,8 +694,42 @@ BOOTH_W = W["tal"]["booth"]["c"] + V(0, 0, 1.2)
 CLOCK_W = V(W["tal"]["xa"] + 0.5, (W["tal"]["ya"] + W["tal"]["yb"]) / 2 + 6, alps.Z_TAL + 5.2)
 
 
+def grip(t, side, who="arin"):
+    """where Arin's hands hold Kian's wrists on the sill (cabin-local); it slides out and down when he slips"""
+    us = seg(t, C.SLIP[0], C.SLIP[1])
+    y = 0.13 + (0.1 if side == "l" else -0.1) * (1 if who == "arin" else -1)
+    return V(1.13, y, -0.02) + V(0.22, 0.0, -0.34) * us + (V(0.04, 0, -0.06) if who == "kian" else V(0, 0, 0))
+
+
+def gaze2(w, t):
+    """v2 (from 46.8 s)"""
+    if w == "kian":
+        if t < C.HANG:
+            return GAP_L + V(0.3, 0, -0.4)
+        return head_l(AR) if t < C.FALL else None
+    if w == "arin":
+        if t < C.ARIN_DIVE[1]:
+            return head_l(KI)
+        return head_l(KI) if t < C.FALL else None
+    if w == "mahsa":
+        if t < 56.4:
+            return V(0.35, 0.3, 0.3)                                       # her face in her hands
+        if t < 58.6:
+            return head_l(AR)
+        if t < 61.4:                                                       # «نمی‌تونم...»: shaking her head
+            return head_l(AR) + V(0, 0.6 * math.sin((t - 58.6) * 6.5), 0)
+        if t < C.FALL + 2.6:
+            return GAP_L + V(0.3, 0, -0.6)
+        if t < C.TORCH + 0.4:
+            return V(0.35, 0.3, 0.3)
+        return head_l(ME)
+    return None
+
+
 def gaze(w, t):
     """what w looks at (a cabin-local point or None)"""
+    if t >= 46.8:
+        return gaze2(w, t)
     if t >= 88.0:
         if w == "kian" and t < 95.0:
             return to_local(BOOTH_W, t)
@@ -712,7 +813,8 @@ for f in FR:
         fw = fwd_l(MH)
         rt = Vector((fw.y, -fw.x, 0))
         tg.location = hm + fw * 0.12 + rt * sx + V(0, 0, -0.12)
-        c.influence = seg(t, 45.2, 45.8) * (1 - seg(t, 60.6, 61.4))
+        c.influence = max(seg(t, 45.2, 45.8) * (1 - seg(t, 56.2, 56.8)),
+                          seg(t, C.FALL + 2.4, C.FALL + 3.0) * (1 - seg(t, 68.4, 69.0)))
         tg.keyframe_insert("location", frame=f)
         c.keyframe_insert("influence", frame=f)
     # --- Arin: the intercom (right hand), then both hands on the sliding door
@@ -721,26 +823,22 @@ for f in FR:
         tg.location = INTERCOM_L + V(0.06, 0, 0) + (V(0.07, 0, 0) if 28.6 <= t < 28.9 else V(0, 0, 0))
         c.influence = seg(t, 28.2, 28.6) * (1 - seg(t, 33.5, 34.1))
     else:
-        tg.location = V(1.04, gap_of(t) + 0.04, 1.08)
-        c.influence = seg(t, ARIN_PUSH - 0.2, ARIN_PUSH + 0.3) * (1 - seg(t, 55.5, 55.9))
+        tg.location = grip(t, "r")
+        c.influence = seg(t, C.ARIN_DIVE[1] - 0.3, C.ARIN_DIVE[1] + 0.1) * (1 - seg(t, C.FALL, C.FALL + 0.2))
     tg.keyframe_insert("location", frame=f)
     c.keyframe_insert("influence", frame=f)
     tg, c, _ = ik(AR, "l")
-    tg.location = V(1.04, gap_of(t) + 0.04, 1.32)
-    c.influence = seg(t, ARIN_PUSH - 0.2, ARIN_PUSH + 0.3) * (1 - seg(t, 55.5, 55.9))
+    tg.location = grip(t, "l")
+    c.influence = seg(t, C.ARIN_DIVE[1] - 0.3, C.ARIN_DIVE[1] + 0.1) * (1 - seg(t, C.FALL, C.FALL + 0.2))
     tg.keyframe_insert("location", frame=f)
     c.keyframe_insert("influence", frame=f)
-    # --- me and Kian: hands meet (49.3 - 53.6)
-    hk = head_l(KI)
-    hme = bone_local(ME, "neck_01")
-    G = hme.lerp(hk, 0.5) + V(0, 0, -0.32)
-    for side, sy in (("l", 0.05), ("r", -0.05)):
-        for ch_, k_ in ((ME, 1), (KI, -1)):
-            tg, c, _ = ik(ch_, side)
-            tg.location = G + V(0, sy * k_, 0) + (hk - hme).normalized() * 0.03 * k_
-            c.influence = seg(t, C.GRAB - 0.35, C.GRAB) * (1 - seg(t, 53.4, 54.2))
-            tg.keyframe_insert("location", frame=f)
-            c.keyframe_insert("influence", frame=f)
+    # --- Kian: his hands on the sill / in Arin's hands (v2)
+    for side in ("l", "r"):
+        tg, c, _ = ik(KI, side)
+        tg.location = grip(t, side, "kian")
+        c.influence = seg(t, C.HANG - 0.3, C.HANG + 0.1) * (1 - seg(t, C.FALL, C.FALL + 0.2))
+        tg.keyframe_insert("location", frame=f)
+        c.keyframe_insert("influence", frame=f)
     # --- my phone (right hand): «Kein Netz»
     # --- the heads
     for w, tgn in NECKT.items():
@@ -784,9 +882,9 @@ def talking(w, t):
     return False
 
 
-WORRY = {"arin": [(0, 0.0), (C.STOP, 0.9), (C.CRACK, 1.8), (61.0, 1.2), (C.MOVE2, 0.5), (C.ARRIVE, 0.6), (92.0, 1.4)],
-         "mahsa": [(0, 0.0), (C.STOP, 1.2), (C.CRACK, 2.0), (C.MOVE2, 1.0), (89.0, 0.6), (92.0, 1.5)],
-         "kian": [(0, 0.8), (C.STOP, 1.6), (C.CRACK, 2.0), (C.MOVE2, 1.3), (89.0, 0.8), (93.0, 1.9)],
+WORRY = {"arin": [(0, 0.0), (C.STOP, 0.9), (C.CRACK, 1.8), (61.0, 2.0)],
+         "mahsa": [(0, 0.0), (C.STOP, 1.2), (C.CRACK, 2.0)],
+         "kian": [(0, 0.8), (C.STOP, 1.6), (C.CRACK, 2.0)],
          "me": [(0, 0.0)]}
 SMILE = {"arin": [(0, 0.8), (C.STOP, 0.0)], "mahsa": [(0, 0.9), (C.STOP, 0.0), (89.0, 0.3), (92.0, 0.0)],
          "kian": [(0, 0.0)], "me": [(0, 0.0)]}
@@ -805,7 +903,10 @@ for w, ch in CH.items():
     for f in FR:
         t = tof(f)
         st = dict(t=t, seed=ch.seed, worry=step(WORRY.get(w, []), t), smile=step(SMILE.get(w, []), t),
-                  talking=talking(w, t), zombie=0.0, scream=0.0)
+                  talking=talking(w, t), zombie=0.0,
+                  scream=0.0)
+        if ((w == "kian" and C.HANG <= t < C.FALL + 1) or (w == "arin" and C.SLIP[0] <= t)) and not st["talking"]:
+            st["scream"] = 0.5
         fc_ = anim.face(st)
         if w == "kian" and 9.6 <= t < 16.5:                               # eyes squeezed shut
             fc_["eye-left-closure"] = fc_["eye-right-closure"] = 0.95
@@ -890,28 +991,20 @@ CAM = [
     (C.PHONE_OUT, ("PHF", None), 0.4),         # ... and falls into the dark
     (45.0, Hc("mahsa"), 0.45),
     (46.7, Hc("kian"), 0.5),
-    (C.GRAB - 0.3, ("G", None), 0.4),          # our hands
-    (50.7, Hc("kian"), 0.35),
-    (52.0, Hc("arin"), 0.35),                  # Arin shoves the door shut
-    (53.4, Lc(V(0.97, 0.12, 1.2)), 0.35),
-    (55.5, Hc("mahsa"), 0.3),
-    (60.9, Hc("arin"), 0.3),
-    (65.0, Hc("kian"), 0.35),
-    (68.0, Lc(V(0.0, 0.0, 2.05)), 0.35),       # the light comes back
-    (68.6, Lc(DISP_L), 0.4),
-    (69.4, Hc("arin"), 0.35),
-    (72.2, Wc(TAL_W), 0.1),                    # out of the front: the valley station
-    (76.0, Hc("mahsa"), 0.25),
-    (78.2, Wc(TAL_W), 0.15),
-    (83.4, Wc(BOOTH_W), 0.12),                 # rolling in: the dark booth
-    (86.6, Lc(V(1.1, 0.0, 1.2)), 0.3),         # the doors open
-    (88.4, ("WALK", None), 0.12),
-    (88.9, Hc("mahsa"), 0.25),
-    (90.6, Wc(BOOTH_W), 0.15),                 # nobody inside, the chair
-    (91.9, Hc("arin"), 0.3),
-    (93.6, Wc(CLOCK_W), 0.2),                  # 18:47
-    (94.8, Hc("kian"), 0.35),
-    (96.9, Wc(BOOTH_W + V(0.1, 0.4, -0.35)), 0.22),  # the chair turns
+    (47.0, Lc(V(0.95, 0.12, 0.1)), 0.45),       # thrown down, dazed: the doors bang open, Kian slides out
+    (48.4, ("GRIP", None), 0.3),               # his hands on the sill, Arin's hands on his wrists
+    (49.7, Hc("arin"), 0.3),                   # «گرفتمت!»
+    (51.4, Hc("kian"), 0.3),                   # «آرین! ولم نکن!»
+    (53.7, ("GRIP", None), 0.25),
+    (55.2, Hc("arin"), 0.3),                   # coughing, «زور ندارم!»
+    (56.9, Hc("mahsa"), 0.35),                 # «نمی‌تونم...»
+    (59.4, ("BOOT", None), 0.3),               # crawling: Arin's boots, my hand
+    (61.9, ("GRIP", None), 0.4),               # the hands slip
+    (C.FALL + 0.6, ("FALLING", None), 0.45),   # down into the dark
+    (C.POWER_OFF - 0.15, ("RED", None), 0.35), # the red lamp dies
+    (C.TORCH + 0.3, Hc("mahsa"), 0.22),        # torch: Mahsa
+    (71.3, Lc(V(1.05, 0.05, 0.45)), 0.15),     # the open door, snow blowing in
+    (73.0, ("ABYSS", None), 0.06),             # down into the gorge: nothing
 ]
 
 
@@ -932,6 +1025,18 @@ def resolve(tgt, t, eye_w):
         return PH_FALL.matrix_world.translation
     if kind == "G":
         return M_ @ IKT[("me", "r")][0].location
+    if kind == "GRIP":
+        return M_ @ (grip(t, "l").lerp(grip(t, "r"), 0.5) + V(-0.1, 0, 0.05))
+    if kind == "BOOT":
+        return M_ @ (bone_local(AR, "foot_l").lerp(bone_local(AR, "foot_r"), 0.5) + V(0.15, 0, 0.1))
+    if kind == "FALLING":
+        if t < C.FALL + 0.9:
+            return M_ @ (grip(t, "l") + V(0.3, 0, -0.6))
+        return AR.rig.matrix_world.translation.lerp(KI.rig.matrix_world.translation, 0.5)
+    if kind == "RED":
+        return red.matrix_world.translation
+    if kind == "ABYSS":
+        return M_ @ V(6.0, 0.4, -40.0)
     if kind == "WALK":
         return M_ @ (head_l(ME) + fwd_l(ME) * 3.0 + V(0, 0, -0.4))
 
@@ -953,7 +1058,16 @@ sc.camera = cam
 cam.rotation_mode = "QUATERNION"
 cam.data.lens, cam.data.sensor_width, cam.data.clip_start = 26, 36, 0.04
 SHAKE = [(C.LEAVE, 0.012, 0.5), (C.PYLON - 0.1, 0.03, 0.6), (C.STOP, 0.05, 0.8), (C.CRACK, 0.09, 0.9),
-         (46.55, 0.05, 0.6), (C.GRAB, 0.03, 0.8), (C.DOOR_SHUT2, 0.02, 0.4), (C.MOVE2, 0.04, 0.8)]
+         (46.55, 0.05, 0.6), (C.DOORS_BANG[1], 0.05, 0.7), (C.SLIP[0], 0.02, 1.2), (C.FALL, 0.06, 0.7),
+         (C.POWER_OFF, 0.02, 0.5)]
+torch_l = bpy.data.objects.new("My phone torch", bpy.data.lights.new("My phone torch", "SPOT"))
+sc.collection.objects.link(torch_l)
+torch_l.parent = PH_ME
+torch_l.location = (0.0, 0.05, -0.006)
+torch_l.data.spot_size, torch_l.data.spot_blend = math.radians(70), 0.55
+torch_l.data.color, torch_l.data.shadow_soft_size = (1.0, 0.95, 0.88), 0.01
+sc.frame_set(fr(C.SLIP[0]))
+BOOT0 = bone_local(AR, "foot_l").lerp(bone_local(AR, "foot_r"), 0.5)     # where his boots were when I reached
 d_prev = q_prev = None
 for f in FR:
     t = tof(f)
@@ -967,9 +1081,24 @@ for f in FR:
     # my phone in my right hand, in front of my eyes (33.4 - 37.8)
     up_ = seg(t, C.PHONE_UP - 0.4, C.PHONE_UP + 0.2) * (1 - seg(t, C.PHONE_DOWN, C.PHONE_DOWN + 0.5))
     fw = fwd_l(ME)
-    ph_l = el + fw * 0.3 + V(0.06, 0, -0.17) + V(0, 0, -0.35) * (1 - up_)
-    PH_ME.location = ph_l
-    PH_ME.rotation_quaternion = (fw.to_track_quat("Y", "Z") @ Euler((math.radians(55), 0, 0)).to_quaternion())
+    rt = Vector((fw.y, -fw.x, 0))
+    # v2: dazed after the lurch (my eyes drift down), leaning out of the door to look down
+    lean = (seg(t, C.FALL + 0.6, C.FALL + 1.2) * (1 - seg(t, C.POWER_OFF - 0.4, C.POWER_OFF + 0.4))
+            + seg(t, 72.6, 73.6))
+    el = el.lerp(V(1.38, el.y * 0.5, 0.7), lean)         # head out over the sill, looking down past the hull
+    torch = seg(t, C.TORCH - 0.7, C.TORCH - 0.15)
+    if torch > 0:                                    # v2: my phone torch, low in my right hand, aimed where I look
+        ph_l = el + fw * 0.34 + rt * 0.13 + V(0, 0, -0.3) + V(0, 0, -0.35) * (1 - torch)
+        dl = (M_.inverted().to_3x3() @ d_prev) if d_prev is not None else fw
+        PH_ME.location = ph_l
+        PH_ME.rotation_quaternion = (dl.normalized() + V(0, 0, 0.12)).to_track_quat("-Z", "Y")
+        up_ = 0.0
+    else:
+        ph_l = el + fw * 0.3 + rt * 0.06 + V(0, 0, -0.17) + V(0, 0, -0.35) * (1 - up_)
+        PH_ME.location = ph_l
+        PH_ME.rotation_quaternion = (fw.to_track_quat("Y", "Z") @ Euler((math.radians(55), 0, 0)).to_quaternion())
+    torch_l.data.energy = 18.0 * (1.0 if t >= C.TORCH else 0.0)
+    torch_l.data.keyframe_insert("energy", frame=f)
     PH_ME.keyframe_insert("location", frame=f)
     PH_ME.keyframe_insert("rotation_quaternion", frame=f)
     ph_light.data.energy = 0.6 * up_
@@ -978,8 +1107,16 @@ for f in FR:
     if t < 45.0:
         tg.location = ph_l + V(0.05, -0.03, -0.15)
         c.influence = up_
-        tg.keyframe_insert("location", frame=f)
-        c.keyframe_insert("influence", frame=f)
+    else:                                            # v2: reaching for Arin's boot (too late), later the torch
+        reach = seg(t, C.SLIP[0] - 0.8, C.SLIP[0] - 0.2) * (1 - seg(t, C.FALL + 0.3, C.FALL + 0.8))
+        if torch > 0:
+            tg.location = ph_l + rt * 0.03 - fw * 0.03 + V(0, 0, -0.12)
+            c.influence = torch
+        else:
+            tg.location = BOOT0 + V(-0.05, 0, 0.04)
+            c.influence = reach
+    tg.keyframe_insert("location", frame=f)
+    c.keyframe_insert("influence", frame=f)
     sc.frame_set(f)
     eye = M_ @ el
     for t0, amp, dur in SHAKE:
@@ -1033,7 +1170,8 @@ if "--probe" in args:
     for tt in args[args.index("--probe") + 1].split(","):
         sc.frame_set(fr(float(tt)))
         for w, ch in CH.items():
-            print("PROBE", tt, w, tuple(round(v, 2) for v in head_l(ch)), flush=True)
+            print("PROBE", tt, w, tuple(round(v, 2) for v in head_l(ch)), "root", tuple(round(v, 2) for v in ch.rig.location),
+                  tuple(round(math.degrees(v)) for v in ch.rig.rotation_euler), flush=True)
 if "--rays" in args:                      # which objects fill the POV frame (a 5x7 grid of rays from the camera)
     dg = bpy.context.evaluated_depsgraph_get()
     for tt in args[args.index("--rays") + 1].split(","):

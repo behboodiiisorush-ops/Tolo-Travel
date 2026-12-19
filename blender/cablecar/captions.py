@@ -7,7 +7,7 @@ shut. Long silence. The lights come back, the cabin rolls down to the valley sta
 dark, the clock says 18:47, the sign says the last ride was at 17:30. «پس کی کابین رو راه انداخت؟»"""
 
 TITLE = "آخرین تله‌کابین"
-FILM_END = 99.0
+FILM_END = 78.0
 
 # (start, end, speaker, text)   speakers: me (POV), arin, mahsa, kian
 LINES = [
@@ -22,16 +22,13 @@ LINES = [
     (38.2, 42.5, "kian", "صدا رو شنیدین؟ اون بالا... داره صدا میده!"),
     (45.0, 47.2, "mahsa", "گوشیم! گوشیم افتاد!"),
     (47.6, 49.4, "kian", "دارم می‌افتم! کمک!"),
-    (49.6, 52.2, "me", "کیان! دستمو بگیر! ولت نمی‌کنم!"),
-    (52.6, 55.3, "arin", "درو ببند! زود باش... هُل بده!"),
-    (57.2, 61.2, "mahsa", "می‌خوام برم خونه... خواهش می‌کنم..."),
-    (61.35, 64.95, "arin", "آروم باش... الان درستش می‌کنن... حتماً یکی دیده."),
-    (65.2, 67.8, "kian", "اگه دوباره سُر بخوره چی؟"),
-    (69.4, 71.8, "arin", "راه افتاد! داره راه میفته!"),
-    (79.0, 81.6, "me", "ایستگاه رو ببین! داریم می‌رسیم..."),
-    (89.0, 91.9, "mahsa", "رسیدیم... رسیدیم..."),
-    (92.0, 94.75, "arin", "صبر کن... اینجا که هیچ‌کس نیست..."),
-    (95.0, 97.95, "kian", "پس... کی کابینو راه انداخت؟"),
+    (49.6, 53.0, "arin", "گرفتمت! گرفتمت کیان!"),
+    (53.1, 55.3, "kian", "آرین! ولم نکن!"),
+    (55.4, 58.5, "arin", "مهسا! کمکم کن! زور ندارم!"),
+    (58.6, 61.0, "mahsa", "نمی‌تونم... نمی‌تونم!"),
+    (60.9, 63.9, "me", "آرین! دارم میام! ولش نکن!"),
+    (68.8, 71.0, "mahsa", "آرین... کیان..."),
+    (72.2, 74.6, "me", "حالا... حالا چیکار کنیم؟!"),
 ]
 NAMES = {"me": "من", "arin": "آرین", "mahsa": "مهسا", "kian": "کیان"}
 
@@ -50,16 +47,13 @@ PROMPTS = [
     "[terrified] [whispers] صدا رو شنیدین؟ اون بالا... داره صدا میده!",
     "[screaming] گوشیم! گوشیم افتاد!",
     "[screaming] [panicked] دارم می‌افتم! کمک!",
-    "[shouting] [desperate] کیان! دستمو بگیر! ولت نمی‌کنم!",
-    "[straining] [shouting] درو ببند! زود باش... هُل بده!",
-    "[crying] [whispers] می‌خوام برم خونه... خواهش می‌کنم...",
-    "[shaky] [softly] آروم باش... الان درستش می‌کنن... حتماً یکی دیده.",
-    "[whispers] [scared] اگه دوباره سُر بخوره چی؟",
-    "[gasps] [relieved] راه افتاد! داره راه میفته!",
-    "[breathless] [hopeful] ایستگاه رو ببین! داریم می‌رسیم...",
-    "[crying] [relieved] رسیدیم... رسیدیم...",
-    "[confused] [whispers] صبر کن... اینجا که هیچ‌کس نیست...",
-    "[scared] [whispers] پس... کی کابینو راه انداخت؟",
+    "[straining] [coughs] گرفتمت! گرفتمت کیان!",
+    "[screaming] [terrified] آرین! ولم نکن!",
+    "[coughing] [weak] [desperate] مهسا! کمکم کن! زور ندارم!",
+    "[crying] [terrified] نمی‌تونم... نمی‌تونم!",
+    "[shouting] [desperate] آرین! دارم میام! ولش نکن!",
+    "[crying] [whispers] آرین... کیان...",
+    "[breathless] [terrified] حالا... حالا چیکار کنیم؟!",
 ]
 
 # ---------------------------------------------------------------- story events (film seconds)
@@ -79,15 +73,20 @@ CRACK = 42.5               # CRACK: the cabin drops ~1.4 m and tilts towards the
 DOOR_GAP = (42.7, 43.4)    # the door slides open a gap (0.32 m)
 PHONE_DROP = 43.0          # Mahsa's phone leaves her hand, slides and falls out
 PHONE_OUT = 44.2
-KIAN_SLIDE = 46.8          # Kian slides off the bench towards the gap
-GRAB = 49.3                # my hands catch his wrist and jacket
-ARIN_DOOR = (51.4, 55.6)   # Arin forces the door shut
-DOOR_SHUT2 = 55.4
-PULL_BACK = 55.6           # Kian is pulled back in
-LIGHTS_ON = 68.2           # the light comes back, the display says BETRIEB
-MOVE2 = 68.8               # the cabin moves again
-ARRIVE = 85.0              # into the valley station
-DOORS_OPEN = 87.0
-STEP_OUT = 88.0            # we step out onto the platform
-BOOTH = 91.2               # I look at the dark booth: nobody; the clock 18:47
-END_Q = "به نظرت کی کابین رو راه انداخت؟"
+# ---- v2 (the user, 19 Dec: «در کابین باز میشه ... ارین ک اصلا مریض ... اون دو نفر میوفتن ... تله کابین خاموش میشه»)
+# everything before 46.8 s is the v1 film unchanged (its frames are reused)
+COUGHS = [26.6, 35.6]      # Arin coughs off-screen (he is sick, with a fever)
+LURCH = 46.55              # the second lurch (already in v1): the cabin rolls further towards the door side
+DOORS_BANG = (46.9, 47.25) # both door leaves bang fully open
+KIAN_OUT = (47.2, 48.2)    # Kian is thrown off the bench, slides across the floor and over the sill
+HANG = 48.2                # Kian hangs outside, forearms on the sill
+ARIN_DIVE = (47.6, 48.6)   # Arin throws himself down on his belly at the door and grabs Kian's wrists
+ME_REACH = (57.5, 63.0)    # I crawl from the back of the cabin towards Arin's boots
+SLIP = (62.2, 63.4)        # Arin (sick, no strength) is dragged over the sill
+FALL = 63.4                # both fall into the gorge
+POWER_OFF = 66.0           # all power dies: the red lamp, the display, the hum
+TORCH = 67.6               # my phone torch
+MOVE2 = 1000.0             # (v1: the cabin moved again; in v2 it never does)
+LIGHTS_ON = 1000.0
+ARRIVE = DOORS_OPEN = STEP_OUT = BOOTH = 1000.0
+END_Q = "به نظرت الان باید چکار کنیم؟"

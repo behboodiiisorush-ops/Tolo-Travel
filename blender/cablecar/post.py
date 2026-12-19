@@ -1,6 +1,6 @@
 """Post for «آخرین تله‌کابین» (captions.py).
-Timeline of the delivered video: 4 s hook (the CRACK, the door slides open) | the film (POV, Persian captions) |
-end card (the empty booth, the question). Brand (logo + title) and the AGETOBUDI STUDIO signature on every frame.
+Timeline of the delivered video: 4 s hook (v2: the hands slip, Arin and Kian fall) | the film (POV, Persian captions) |
+end card (the dark cabin, the question). Brand (logo + title) and the AGETOBUDI STUDIO signature on every frame.
     frames/main/f_XXXX.png   (render_range.py)
     python3 post.py [--still t1,t2]     (film seconds; stills -> test/p_<t>.jpg)
     -> out/cable_final.mp4 (generated voices + effects), out/cable_sfx.mp4 (effects only), out/cable_silent.mp4
@@ -20,8 +20,8 @@ COL = {"me": (150, 215, 255), "mahsa": (255, 160, 205), "arin": (255, 225, 100),
 ICE = (190, 225, 255)
 RED = (225, 35, 45)
 CARD = 4.5                     # seconds of the end card
-HOOK_T0 = 42.2                 # the hook: CRACK -> the door slides open -> the phone falls
-HOOK_SUB = "وسطِ آسمون... در باز شد!"
+HOOK_T0 = 60.2                 # v2 hook: «ولش نکن!» -> the hands slip -> they fall into the dark
+HOOK_SUB = "دستش داره ول میشه!"
 _fc = {}
 
 
@@ -97,14 +97,18 @@ def src_frame(cam, f):
 
 
 def film_pic(t):
-    return grade(src_frame("main", fr(t)).resize((W, H), Image.LANCZOS))
+    img = grade(src_frame("main", fr(t)).resize((W, H), Image.LANCZOS))
+    daze = seg(t, 46.85, 47.05) * (1 - seg(t, 47.4, 50.2))           # v2: I hit my head in the lurch
+    if daze > 0.01:
+        img = img.filter(ImageFilter.GaussianBlur(9 * daze))
+        img = Image.blend(img, Image.new("RGB", img.size), 0.35 * daze)
+    return img
 
 
 def caption(img, t):
     d = ImageDraw.Draw(img)
-    for a, b, who, text in C.LINES:
-        if not (a <= t <= b):
-            continue
+    cur = [ln for ln in C.LINES if ln[0] <= t <= ln[1]]
+    for a, b, who, text in cur[-1:]:                                    # overlapping lines: the newest one
         f, fs = font(64), font(40)
         lines = wrap(d, text, f, W - 170)
         y = 1520 - 42 * (len(lines) - 1)
@@ -133,7 +137,7 @@ def question_card(t):
     for k, ln in enumerate(lines):
         fa(d, (W // 2, 760 + k * 120), ln, f, (255, 255, 255, int(255 * u1)), anchor="mm", stroke_width=9,
            stroke_fill=(0, 0, 0, int(255 * u1)))
-    fa(d, (W // 2, 760 + len(lines) * 120 + 90), "کابینِ ساعت ۱۷:۳۰ آخرین بود...", font(56),
+    fa(d, (W // 2, 760 + len(lines) * 120 + 90), "برق نیست... در بازه... زیر پامون دره‌ست", font(56),
        ICE + (int(255 * u2),), anchor="mm", stroke_width=6, stroke_fill=(0, 0, 0, int(255 * u2)))
     fa(d, (W // 2, 1330), "جوابت رو کامنت کن", font(74), RED + (int(255 * u3),), anchor="mm",
        stroke_width=7, stroke_fill=(0, 0, 0, int(255 * u3)))

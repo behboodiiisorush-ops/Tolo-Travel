@@ -20,3 +20,11 @@ hit MZurnXpQYvcps5fZ67nk
 breathing DfNOutdU1ZYYTexsqFON
 chair GJzfNSAQBPK3pZeRu2jh
 footsteps AEQRLrXZtQ7hyfq6uw26
+doors_bang gxgzx0uhNno2oYxTKqXf (v2)
+body_slide N7rxwindJ8gKxFyZwdUI (v2)
+fall_screams 5WkWOXVlkIZlgGiU8vUl (v2)
+power_down DmF1Q8BBv5louuhoNcIh (v2)
+open_door_wind hM0UyQ8asEyKXBHegEJd (v2)
+cough HK5jWx0HHl2nGZtONvCr (v2)
+grip_slip m7h2JS3YSpl80iF9hvYY (v2)
+torch_on sjMPrRwB4mUTi8WmDV0O (v2)

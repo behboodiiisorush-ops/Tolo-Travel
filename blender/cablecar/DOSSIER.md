@@ -9,7 +9,7 @@ AGETOBUDI STUDIO standard (CLAUDE.md, 14 Dec 2026). Missing items are marked «�
 | Asset ID (film) | `FILM-CABLECAR-01` |
 | Date | started 18 Dec 2026; delivery: see §10 |
 | Series / episode | stand-alone POV thriller Short (idea no. 2 from the 18 Dec idea list «مخاطبام هیجان رو دوست دارن»); episode number: نامشخص/ناقص |
-| Format | vertical Short 1080x1920, 24 fps: 4 s hook, then the 99 s film and a 4.5 s end card |
+| Format | vertical Short 1080x1920, 24 fps. v1: 4 s hook + 99 s film + 4.5 s end card. **v2: 4 s hook + 78 s film + 4.5 s end card** |
 | Country / place | Switzerland (the user: «سوئیس باشه انگار ما اومدیم مسافرت»). A gondola line over a snowy gorge at dusk, with a German-language mountain station (Bergstation) and valley station (Talstation) and a chalet village. This location is new for the channel. |
 
 ## 2. Story
@@ -25,8 +25,18 @@ We are on a winter trip to Switzerland. We catch the last gondola of the day dow
 
 **End question:** «به نظرت کی کابین رو راه انداخت؟». The answer is not given; the film ends on the question.
 
+### Story v2 (the user, 19 Dec 2026, after v1: «هووک قوی نداشت ... در کابین باز میشه و یک نفر میخواد بیوفته نفر بعدی دستش رو میگیره و مهسا کمک نمیکنه اون دو نفر میوفتن و ارین ک اصلا مریض هیچ زوری نداره ... و کلا تله کابین خاموش میشه و وایمیسته»; the user's answers: the two who fall = Kian + Arin; at the end «من» says the question out loud, then the card; change this same film)
+Steps 1–5 are the same as v1, and frames up to 46.8 s are reused. Arin is sick: he coughs off-screen at 26.6 s and 35.6 s, and again while he holds Kian.
+6. The second lurch throws me onto my knees and I'm dazed (the picture blurs). Both doors bang fully open and Kian slides out over the sill, hanging on by his arms.
+7. Arin throws himself on his belly in the door and holds Kian's wrists: «گرفتمت!». Then, coughing and weak: «مهسا! کمکم کن! زور ندارم!»
+8. Mahsa stays frozen in her seat: «نمی‌تونم... نمی‌تونم!»
+9. I crawl to Arin's boots: «آرین! دارم میام! ولش نکن!». My hand is too late. Arin is dragged over the sill, and both fall into the dark gorge.
+10. All the power dies: the red lamp, the display and the hum. Only the wind comes through the open door. I switch on my phone torch, Mahsa whispers «آرین... کیان...», and I say «حالا... حالا چیکار کنیم؟!»
+
+**End question v2:** «به نظرت الان باید چکار کنیم؟» (card subline «برق نیست... در بازه... زیر پامون دره‌ست»).
+
 ## 3. Script and dialogue
-`captions.py` (`LINES`) holds 21 lines in story order. The speakers are me, Arin, Mahsa and Kian. The v3 delivery tags are in `PROMPTS`.
+`captions.py` (`LINES`) holds 21 lines in v1 and **18 in v2**: L01–L11 are kept, L02 is regenerated, and L12–L18 are new. The speakers are me, Arin, Mahsa and Kian. The v3 delivery tags are in `PROMPTS`.
 
 ## 4. Characters (asset IDs)
 | ID | Character | Source |
@@ -91,4 +101,12 @@ All four are in `cast_cable.blend`, built by `build_cast.py` with the realistic 
   - The booth's lower panel was solid and hid the chair; it is now four thin walls.
   - Characters collided when leaving the cabin; the exit order is now staggered.
   - The red light was too dark and the sky was too black; both were raised.
+- **v2, 19 Dec 2026 (the user's new ending, see §2):**
+  - The story changes from 46.8 s on.
+  - L02 is regenerated with «کُلِّ» written with its diacritics (the user: «کُلِ اینجوری خوونده میشه»); frames 143–270 are re-rendered for the lips.
+  - New lines L12–L18: eleven_v3, fa, strong excitement tags (the user: «صداها حتما باید هیجان داشته باشن»). faster-whisper finds language fa for every speaker (arin 0.982, mahsa 0.989, kian 0.948, me 0.974).
+  - New ElevenLabs effects: doors_bang, body_slide, fall_screams, power_down, open_door_wind, cough, grip_slip, torch_on (ids in `sfx/sessions.txt`).
+  - The cabin never restarts. It swings back when the two fall, the red lamp dies at the power cut, and the light then comes from my phone torch.
+  - Hook: 60.2 s («ولش نکن!» → the hands slip → the fall), sub-line «دستش داره ول میشه!».
+  - v1 scripts are in git history (commit 2028f6d6).
 - Publishing on YouTube: نامشخص/ناقص.
