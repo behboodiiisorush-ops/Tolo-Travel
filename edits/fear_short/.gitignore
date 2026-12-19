@@ -1,0 +1,5 @@
+cache/
+audio/
+src/
+out/still_*
+*.log
