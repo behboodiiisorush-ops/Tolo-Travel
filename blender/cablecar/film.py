@@ -250,7 +250,7 @@ print("KEYING bodies", flush=True)
 SY = CB.BENCH_Y + 0.17
 P_ME, P_MH, P_AR, P_KI = (-0.35, -SY), (0.35, -SY), (-0.35, SY), (0.35, SY)
 BOOTH_L = V(W["tal"]["booth"]["c"].x, W["tal"]["booth"]["c"].y - Y_STOP)        # the booth in cabin-local coords
-OUT = {"me": (2.4, -3.9), "mahsa": (1.3, -2.9), "arin": (3.15, -2.55), "kian": (1.7, -1.05)}
+OUT = {"me": (2.2, -3.1), "mahsa": (1.3, -2.9), "arin": (3.15, -2.55), "kian": (1.7, -1.05)}
 
 # Me (POV): seat A left; lunge to my knees to hold Kian; back; out onto the platform at the end
 sit(ME, 0.0, 46.95, P_ME, 0.0)
@@ -259,7 +259,10 @@ idle(ME, 46.95, 56.3, K_ME, facing_to(K_ME, (0.5, 0.1)), "kneeling_idle", blend=
 sit(ME, 56.3, 88.0, P_ME, 0.0, blend=22)
 t_ = stand_up(ME, 88.0, P_ME, 0.0)
 t_ = walk(ME, t_, [(P_ME[0], P_ME[1] + 0.3), (0.55, -0.05), (1.45, -0.05), (2.3, -1.2), OUT["me"]], speed=1.05)
-idle(ME, t_, END, OUT["me"], facing_to(OUT["me"], BOOTH_L), turn_from=facing_to((2.3, -1.2), OUT["me"]))
+_f_ki = facing_to(OUT["me"], OUT["kian"])                   # I turn to Kian when he asks, then back to the booth
+idle(ME, t_, 94.9, OUT["me"], facing_to(OUT["me"], BOOTH_L), turn_from=facing_to((2.3, -1.2), OUT["me"]))
+idle(ME, 94.9, 96.7, OUT["me"], _f_ki, turn_from=facing_to(OUT["me"], BOOTH_L), turn=0.6)
+idle(ME, 96.7, END, OUT["me"], facing_to(OUT["me"], BOOTH_L), turn_from=_f_ki, turn=0.7)
 # Mahsa: seat A right (by the door); films with her phone; covers her face; out
 sit(MH, 0.0, 87.2, P_MH, 0.0)
 t_ = stand_up(MH, 87.2, P_MH, 0.0, speed=1.4)
@@ -276,8 +279,8 @@ ARIN_PUSH = t_
 idle(AR, t_, 55.9, P_ARD, -90.0, turn_from=facing_to((0.1, 0.36), P_ARD), turn=0.4)
 t_ = walk(AR, 55.9, [P_ARD, (0.0, 0.36), (P_AR[0], P_AR[1] - 0.12)], speed=0.9)
 t_ = sit_down(AR, t_, P_AR, 180.0)
-sit(AR, t_, 88.6, P_AR, 180.0, blend=10)
-t_ = stand_up(AR, 88.6, P_AR, 180.0, speed=1.4)
+sit(AR, t_, 90.4, P_AR, 180.0, blend=10)
+t_ = stand_up(AR, 90.4, P_AR, 180.0, speed=1.4)
 t_ = walk(AR, t_, [(P_AR[0], P_AR[1] - 0.35), (0.6, -0.05), (1.5, -0.05), OUT["arin"]], speed=1.05)
 idle(AR, t_, END, OUT["arin"], facing_to(OUT["arin"], BOOTH_L), turn_from=facing_to((1.5, -0.05), OUT["arin"]))
 # Kian: seat B right (next to the door): slips to his knees at the door gap, is pulled in, back to his seat
@@ -298,8 +301,8 @@ if o_:                                    # the pull: slide the kneeling root fr
                     v1 = K_KI2[fc.array_index]
                     kp_.co.y = v0 + (v1 - v0) * u
                     kp_.handle_left.y = kp_.handle_right.y = kp_.co.y
-sit(KI, 56.6, 88.0, P_KI, 180.0, blend=24)
-t_ = stand_up(KI, 88.0, P_KI, 180.0, speed=1.2)
+sit(KI, 56.6, 89.8, P_KI, 180.0, blend=24)
+t_ = stand_up(KI, 89.8, P_KI, 180.0, speed=1.2)
 t_ = walk(KI, t_, [(P_KI[0], P_KI[1] - 0.35), (0.7, 0.05), OUT["kian"]], speed=0.8)
 idle(KI, t_, END, OUT["kian"], facing_to(OUT["kian"], (0.0, 0.0)) + 160.0, turn_from=facing_to((0.7, 0.05), OUT["kian"]))
 
@@ -812,7 +815,9 @@ for w, ch in CH.items():
     ch.flush()
 
 # ------------------------------------------------------------------ me: no head in my own eyes
-for o in ME.objects:
+_mine = list(ME.objects) + [o for o in bpy.data.objects if (o.name.startswith("Me ") or o.name.startswith("Me."))
+                           and o not in ME.objects]          # (scalp, hair cards, brows are loose objects)
+for o in _mine:
     nm = o.name.lower()
     if o.type in ("MESH", "CURVE") and o is not ME.body and not any(s in nm for s in ("hooded", "jeans", "trousers",
                                                                                       "boots", "jacket")):
@@ -820,8 +825,12 @@ for o in ME.objects:
             o.animation_data_clear()
         o.hide_render = True
         o.hide_viewport = True
+_hv = ME.body.vertex_groups.new(name="pov_hide")             # head + neck: no neck stump when I look over my shoulder
+_gi = {ME.body.vertex_groups[n].index for n in ("head", "neck") if n in ME.body.vertex_groups}
+_hv.add([v.index for v in ME.body.data.vertices if any(g.group in _gi and g.weight > 0.35 for g in v.groups)], 1.0,
+        "REPLACE")
 _md = ME.body.modifiers.new("Hide my head", "MASK")
-_md.vertex_group, _md.invert_vertex_group, _md.threshold = "head", True, 0.35
+_md.vertex_group, _md.invert_vertex_group, _md.threshold = "pov_hide", True, 0.5
 for o in ME.objects:
     if "hooded" in o.name.lower() or "jacket" in o.name.lower():           # the hood would hang in front of my eyes
         vg = o.vertex_groups.get("head") or o.vertex_groups.get("neck")
@@ -861,11 +870,11 @@ CAM = [
     (0.9, Hc("arin"), 0.35),
     (3.6, Lc(V(-0.1, 4.0, 0.9)), 0.12),        # out of the front: the platform runs out, the gorge opens
     (5.9, Hc("mahsa"), 0.35),
-    (7.6, Wc(GORGE_W), 0.08),                  # down into the gorge
+    (7.6, Lc(V(1.0, 0.7, 1.2)), 0.08),         # down into the gorge, out of the side window
     (9.5, Hc("kian"), 0.35),
     (12.5, Hc("arin"), 0.35),
     (14.4, Wc(PYLON_W), 0.12),                 # the pylon comes at us, the sheaves pass overhead
-    (15.2, Lc(V(0.4, 3.0, 0.9)), 0.2),         # it passes above the roof: back out of the front
+    (15.2, Hc("kian"), 0.3),                   # it passes above the roof: Kian shuts his eyes
     (16.6, Wc(GORGE_W + V(30, 0, 0)), 0.1),
     (19.6, Lc(V(0.2, 2.5, 1.6)), 0.4),         # STOP: thrown forward
     (20.4, Hc("mahsa"), 0.45),
@@ -875,7 +884,7 @@ CAM = [
     (29.6, Hc("arin"), 0.35),
     (33.3, ("PH", None), 0.4),                 # my phone: Kein Netz
     (37.9, Hc("kian"), 0.4),
-    (39.1, Lc(CLAMP_L + V(0, 0.3, 0)), 0.15),  # the creak above us
+    (39.1, Lc(V(0.0, 0.15, 2.0)), 0.15),  # the creak above us
     (C.CRACK, Lc(GAP_L), 0.55),                # CRACK: the door slides open
     (43.0, ("PHM", None), 0.5),                # Mahsa's phone slides out
     (C.PHONE_OUT, ("PHF", None), 0.4),         # ... and falls into the dark
@@ -902,7 +911,7 @@ CAM = [
     (91.9, Hc("arin"), 0.3),
     (93.6, Wc(CLOCK_W), 0.2),                  # 18:47
     (94.8, Hc("kian"), 0.35),
-    (97.4, Wc(BOOTH_W + V(0.1, 0.4, -0.35)), 0.1),  # the chair turns
+    (96.9, Wc(BOOTH_W + V(0.1, 0.4, -0.35)), 0.22),  # the chair turns
 ]
 
 
@@ -1025,6 +1034,21 @@ if "--probe" in args:
         sc.frame_set(fr(float(tt)))
         for w, ch in CH.items():
             print("PROBE", tt, w, tuple(round(v, 2) for v in head_l(ch)), flush=True)
+if "--rays" in args:                      # which objects fill the POV frame (a 5x7 grid of rays from the camera)
+    dg = bpy.context.evaluated_depsgraph_get()
+    for tt in args[args.index("--rays") + 1].split(","):
+        sc.frame_set(fr(float(tt)))
+        dg = bpy.context.evaluated_depsgraph_get()
+        mw = cam.matrix_world
+        hits = {}
+        for iy in range(7):
+            for ix in range(5):
+                v_ = V(((ix + 0.5) / 5 - 0.5) * 36 * 9 / 16, ((iy + 0.5) / 7 - 0.5) * 36, -cam.data.lens)
+                d_ = (mw.to_3x3() @ v_).normalized()
+                ok, loc, nrm, idx, ob_, _ = sc.ray_cast(dg, mw.translation, d_)
+                k_ = ob_.name if ok else "-"
+                hits[k_] = hits.get(k_, 0) + 1
+        print("RAYS", tt, sorted(hits.items(), key=lambda x: -x[1]), flush=True)
 if "--dbgcam" in args:                    # a fixed camera in cabin-local coordinates, for checking the staging
     v_ = [float(x) for x in args[args.index("--dbgcam") + 1].split(",")]
     cam.animation_data_clear()

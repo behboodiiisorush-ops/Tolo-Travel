@@ -349,7 +349,7 @@ def forest(M, ter):
 def pylon(M, y=Y_PYL, ztop=Z_PYL):
     zg = H(0, y) - 1.0
     mb = MB()
-    hgt = ztop - zg - 2.4
+    hgt = ztop - zg + 1.5            # the tower top and its crossarm stand ABOVE the rope: cabins pass under
     base_w, top_w = 7.0, 2.4
     xc = (LINE_X + RET_X) / 2
     def leg(sx, sy, u):
@@ -376,11 +376,11 @@ def pylon(M, y=Y_PYL, ztop=Z_PYL):
     zt = zg + hgt
     mb.box(V(xc, y, zt + 0.5), (11.5, 1.0, 1.0), 0)
     for x in (LINE_X, RET_X):
-        mb.box(V(x, y, zt + 1.3), (0.5, 6.0, 0.35), 1)                 # the balance beam
-        for k in range(6):
+        mb.box(V(x, y, ztop + 0.75), (0.5, 6.0, 0.3), 1)               # the balance beam
+        for k in range(6):                                              # hold-down sheaves riding on the rope
             yy = y - 2.5 + k
-            mb.tube(V(x - 0.18, yy, ztop - 0.32), V(x + 0.18, yy, ztop - 0.32), 0.3, 1, 14)
-        mb.box(V(x, y, zt + 0.95), (0.3, 0.3, 0.8), 0)
+            mb.tube(V(x - 0.18, yy, ztop + 0.32), V(x + 0.18, yy, ztop + 0.32), 0.3, 1, 14)
+        mb.box(V(x, y, (ztop + 0.75 + zt) / 2), (0.3, 0.3, zt - ztop - 0.65), 0)
     # maintenance ladder and platform
     for k in range(int(hgt / 0.35)):
         zz = zg + 0.4 + k * 0.35
@@ -533,7 +533,10 @@ def booth(M, c):
     for sx in (-1, 1):
         for sy in (-1, 1):
             mb.box(c + V(sx * w / 2, sy * d / 2, h / 2), (0.08, 0.08, h), 0)
-    mb.box(c + V(0, 0, 0.5), (w, d, 1.0), 1, taper=1.0)                 # lower panels
+    for sx in (-1, 1):                                                    # lower panels (hollow: 4 thin walls)
+        mb.box(c + V(sx * (w / 2 - 0.03), 0, 0.45), (0.06, d, 0.8), 1)
+    for sy in (-1, 1):
+        mb.box(c + V(0, sy * (d / 2 - 0.03), 0.45), (w, 0.06, 0.8), 1)
     mb.box(c + V(-w / 2 + 0.4, 0, 0.82), (0.7, d - 0.3, 0.06), 2)       # desk
     for k in range(3):
         mb.box(c + V(-w / 2 + 0.22, -0.8 + k * 0.8, 1.15), (0.06, 0.62, 0.4), 3)   # dark monitors
@@ -551,12 +554,15 @@ def booth(M, c):
     ob = mb.build("Booth", [M["steel_d"], M["red"], M["wood_d"], M["rubber"], M["rubber"]])
     g = MB()
     for sx in (-1, 1):
-        g.box(c + V(sx * w / 2, 0, 1.0 + (h - 1.0) / 2), (0.02, d, h - 1.0), 0)
+        g.box(c + V(sx * w / 2, 0, 0.85 + (h - 0.85) / 2), (0.02, d, h - 0.85), 0)
     for sy in (-1, 1):
-        g.box(c + V(0, sy * d / 2, 1.0 + (h - 1.0) / 2), (w, 0.02, h - 1.0), 0)
+        g.box(c + V(0, sy * d / 2, 0.85 + (h - 0.85) / 2), (w, 0.02, h - 0.85), 0)
     g.build("Booth glass", [M["glass"]])
     # a mug left on the desk, the cap of the operator on the panel
     P.cyl(c + V(-w / 2 + 0.5, 0.9, 0.85), c + V(-w / 2 + 0.5, 0.9, 0.95), 0.04, M["frame"], "Booth mug")
+    # one monitor left on standby: a faint cold glow over the empty chair (so the turning chair reads in the dark)
+    P.area_light(c + V(-w / 2 + 0.3, 0.0, 1.2), c + V(0.1, 0.4, 0.6), 22.0, size=0.5, size_y=0.35,
+                 color=(0.55, 0.75, 1.0), name="Booth monitor glow")
     return dict(obj=ob, chair=chair, c=c)
 
 
