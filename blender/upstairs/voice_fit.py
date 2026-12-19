@@ -49,6 +49,8 @@ for j, k in enumerate(keys):
     nxt = KEY_OF[keys[j + 1]][0] if j + 1 < len(keys) else st + 99
     src = os.path.join(V, "user", f"{k}.wav")
     if not os.path.exists(src):
+        src = os.path.join(V, "el", f"{k}.mp3")      # the user, 19 Dec: «خودت بگیر» -> ElevenLabs v3 + fa
+    if not os.path.exists(src):
         print(f"{k:6s} MISSING")
         continue
     x = compact(decode(src))
