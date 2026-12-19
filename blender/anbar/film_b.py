@@ -693,6 +693,13 @@ for t, e, s_ in ((0, 70, 2.5), (T("b13_me_one") - 0.1, 70, 2.5), (T("b13_me_one"
 tgt_h = P.empty("Phone hand target")
 ik = rig_me.pose.bones["lowerarm_r"].constraints.new("IK")
 ik.target, ik.chain_count = tgt_h, 2
+# the hand keeps one real grip on the phone all film long (taken from a good frame): its rotation follows the phone
+Q_REL = Quaternion((0.79464, 0.52016, -0.31302, -0.00032))
+LOC_H = Vector((0.01583, 0.12943, 0.06311))           # the phone's centre in my hand's space
+hand_or = P.empty("Hand orient")
+hand_or.rotation_mode = "QUATERNION"
+cr = rig_me.pose.bones["hand_r"].constraints.new("COPY_ROTATION")
+cr.target, cr.target_space, cr.owner_space = hand_or, "WORLD", "WORLD"
 tgt_l = P.empty("Left hand target", (-XW + 0.02, DOOR_Y + 0.2, 1.0))
 ikl = rig_me.pose.bones["lowerarm_l"].constraints.new("IK")
 ikl.target, ikl.chain_count = tgt_l, 2
@@ -769,13 +776,13 @@ for f in FR:
     hold += Vector((0, 0, -0.42 * drop)) - hf * 0.1 * drop
     tgt_h.location = hold - (hold - eye).normalized() * 0.09
     tgt_h.keyframe_insert("location", frame=f)
+    hand_or.rotation_quaternion = (eye - hold).normalized().to_track_quat("-Y", "Z") @ Q_REL
+    hand_or.keyframe_insert("rotation_quaternion", frame=f)
     bpy.context.view_layer.update()
-    hb = rig_me.pose.bones["hand_r"]
-    h0, h1 = rig_me.matrix_world @ hb.head, rig_me.matrix_world @ hb.tail
-    p = h1 + (h1 - h0).normalized() * 0.045 + Vector((0, 0, PH_UP))
-    p = p + (eye - p).normalized() * PH_OFF + side * PH_SIDE   # its back on my palm: the fingers wrap its edge
+    hm = rig_me.matrix_world @ rig_me.pose.bones["hand_r"].matrix
+    p = hm @ LOC_H                                    # its back on my palm: the fingers wrap its edge
     phone.location = p
-    phone.rotation_quaternion = (eye - p).normalized().to_track_quat("-Y", "Z")
+    phone.rotation_quaternion = hm.to_quaternion() @ Q_REL.inverted()
     phone.keyframe_insert("location", frame=f)
     phone.keyframe_insert("rotation_quaternion", frame=f)
     bpy.context.view_layer.update()
