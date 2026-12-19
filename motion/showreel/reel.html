@@ -1,0 +1,318 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: M; src: url('../../blender/fonts/Montserrat-ExtraBold.woff2') format('woff2'); }
+html,body { margin:0; background:#07070c; overflow:hidden; }
+canvas { display:block; }
+</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// 15 s motion reel. Everything is a pure function of time: renderAt(t).
+// 128 BPM, 8 scenes of one bar each (1.875 s), cuts on the downbeat.
+const W = 1920, H = 1080, BPM = 128, BEAT = 60/BPM, BAR = BEAT*4, DUR = 15;
+const cv = document.getElementById('c'), X = cv.getContext('2d');
+const off = document.createElement('canvas'); off.width = W; off.height = H; const O = off.getContext('2d');
+const C = { bg:'#07070c', ink:'#f4f1ea', blue:'#3d4bff', coral:'#ff4f3d', lime:'#c6ff2e', violet:'#9b5cff', cyan:'#27e1ff' };
+
+const clamp = (x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lin = (t,a,b)=>clamp((t-a)/(b-a));
+const lerp = (a,b,k)=>a+(b-a)*k;
+const eOut = x=>1-Math.pow(1-x,3), eIn = x=>x*x*x, eIO = x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eExpo = x=>x>=1?1:1-Math.pow(2,-10*x);
+const eBack = x=>{const c=1.7;x-=1;return 1+(c+1)*x*x*x+c*x*x;};
+const eElastic = x=>x<=0?0:x>=1?1:Math.pow(2,-10*x)*Math.sin((x*10-.75)*2.0944)+1;
+function rnd(seed){ let s=seed>>>0||1; return ()=>(s=(s*1664525+1013904223)>>>0)/4294967296; }
+const font = (px)=>`${px}px M`;
+
+// beat helpers: phase within current beat, and a decaying pulse on each beat
+const beatPulse = t => Math.exp(-((t%BEAT))*9);
+const barPulse = t => Math.exp(-((t%BAR))*5);
+
+function text(s, x, y, px, color, align='center', ls=0, base='middle'){
+  X.font = font(px); X.fillStyle = color; X.textAlign = align; X.textBaseline = base; X.letterSpacing = ls+'px'; X.fillText(s,x,y); X.letterSpacing='0px';
+}
+
+/* ======================= SCENES ======================= */
+
+// 1 — IGNITION: dot → line → masked letter reveal
+function s1(t){
+  X.fillStyle = C.bg; X.fillRect(0,0,W,H);
+  // radial ticks spin in
+  const tk = eOut(lin(t,.15,1.0));
+  X.save(); X.translate(W/2,H/2); X.rotate(-1.2*(1-tk) + t*.15);
+  for(let i=0;i<72;i++){ const a=i/72*Math.PI*2, r1=430, r2=r1+(i%6?14:36)*tk;
+    X.strokeStyle = `rgba(244,241,234,${.35*tk})`; X.lineWidth = i%6?2:4;
+    X.beginPath(); X.moveTo(Math.cos(a)*r1,Math.sin(a)*r1); X.lineTo(Math.cos(a)*r2,Math.sin(a)*r2); X.stroke(); }
+  X.restore();
+  // dot then line
+  const d = eBack(lin(t,0,.22)), L = eExpo(lin(t,.22,.55));
+  const lw = lerp(0, 1500, L), lh = lerp(36*d, 6, L);
+  const open = eExpo(lin(t,.55,.95));
+  X.fillStyle = C.ink;
+  if(open < 1){ X.beginPath(); X.roundRect(W/2-lw/2-lh/2, H/2-lh/2 - open*150, lw+lh, lh, lh/2); X.fill();
+    X.beginPath(); X.roundRect(W/2-lw/2-lh/2, H/2-lh/2 + open*150, lw+lh, lh, lh/2); X.fill(); }
+  // letters revealed between the two halves
+  if(open>0){
+    X.save(); X.beginPath(); X.rect(0, H/2-open*150, W, open*300); X.clip();
+    const word = 'MOTION'; X.font = font(250); X.letterSpacing = '-6px';
+    const full = X.measureText(word).width; let x = W/2 - full/2;
+    for(let i=0;i<word.length;i++){
+      const ch = word[i], w = X.measureText(ch).width - 6;
+      const k = eExpo(lin(t, .6+i*.05, 1.0+i*.05));
+      X.fillStyle = i===1 ? C.coral : C.ink; X.textAlign='left'; X.textBaseline='middle';
+      X.fillText(ch, x, H/2 + 8 + (1-k)*260); x += w;
+    }
+    X.letterSpacing='0px'; X.restore();
+  }
+  const sub = lin(t,1.15,1.5);
+  if(sub>0){ const s='DESIGN  ·  TIMING  ·  CRAFT'; const n=Math.floor(sub*s.length);
+    text(s.slice(0,n), W/2, H/2+235, 34, C.ink, 'center', 14); }
+}
+
+// 2 — MORPH: one polygon morphing circle → square → triangle → star on each beat, with echo trails
+function shapeR(kind, a){
+  const n = kind===1?4: kind===2?3: kind===3?5: 0;
+  if(kind===0) return 1;
+  if(kind===3){ const k = (a/(Math.PI*2)*10)%1; return lerp(1,.45, Math.abs(k*2-1)<.5? 1-Math.abs(k*2-1)*2 : 0) ; }
+  const seg = Math.PI*2/n, x = ((a%seg)+seg)%seg - seg/2; return Math.cos(Math.PI/n)/Math.cos(x);
+}
+function s2(t){
+  const bi = Math.min(3, Math.floor(t/BEAT)), bt = (t - bi*BEAT)/BEAT;
+  const bgs = [C.blue, C.coral, C.violet, C.lime];
+  X.fillStyle = bgs[bi]; X.fillRect(0,0,W,H);
+  // big rotating type behind
+  X.save(); X.globalAlpha=.13; text(['CIRCLE','SQUARE','TRIANGLE','STAR'][bi], W/2+(bt-.5)*-300, H/2, 330, '#000', 'center', -8); X.restore();
+  const from = Math.max(0,bi-1), to = bi, k = bi===0 ? 1 : eElastic(clamp(bt*1.6));
+  const rot = t*1.4 + bi*.6;
+  for(let e=11;e>=0;e--){
+    const tt = t - e*.025, rr = (300 + 40*beatPulse(t))*(1 - e*.045);
+    X.save(); X.translate(W/2 + Math.sin(tt*2)*40*e/11, H/2); X.rotate(rot - e*.06);
+    X.beginPath();
+    for(let i=0;i<=180;i++){ const a = i/180*Math.PI*2; const r = rr*lerp(shapeR(from,a), shapeR(to,a), k);
+      i? X.lineTo(Math.cos(a)*r, Math.sin(a)*r) : X.moveTo(Math.cos(a)*r, Math.sin(a)*r); }
+    X.closePath();
+    if(e===0){ const g = X.createLinearGradient(-rr,-rr,rr,rr); g.addColorStop(0,'#fff'); g.addColorStop(1, '#ffe9df'); X.fillStyle=g; X.fill(); }
+    else { X.strokeStyle = `rgba(255,255,255,${.5-e*.04})`; X.lineWidth = 3; X.stroke(); }
+    X.restore();
+  }
+  // orbiting dots
+  for(let i=0;i<6;i++){ const a=t*2.2+i*Math.PI/3, r=430; X.fillStyle='#fff';
+    X.beginPath(); X.arc(W/2+Math.cos(a)*r, H/2+Math.sin(a)*r*.55, 10+6*beatPulse(t), 0, 7); X.fill(); }
+}
+
+// 3 — KINETIC TYPE: a word slams in on every beat with RGB split and stretch
+function s3(t){
+  const words = ['TIMING','SPACING','WEIGHT','RHYTHM'];
+  const bi = Math.min(3, Math.floor(t/BEAT)), bt = (t - bi*BEAT);
+  const dark = bi%2===0;
+  X.fillStyle = dark ? C.bg : C.lime; X.fillRect(0,0,W,H);
+  // stripes
+  X.save(); X.translate(W/2,H/2); X.rotate(-.35);
+  for(let i=-12;i<12;i++){ X.fillStyle = dark? 'rgba(255,255,255,.04)':'rgba(0,0,0,.06)'; X.fillRect(i*170 + (t*600)%170, -1400, 60, 2800); }
+  X.restore();
+  const k = eExpo(clamp(bt/.22)), sc = lerp(2.4, 1, k), sy = lerp(.4, 1, eElastic(clamp(bt/.4)));
+  const split = (1-k)*40 + 6*beatPulse(t);
+  X.save(); X.translate(W/2, H/2); X.scale(sc, sc*sy);
+  X.font = font(260); X.textAlign='center'; X.textBaseline='middle'; X.letterSpacing='-10px';
+  if(dark){
+    X.globalCompositeOperation='lighter';
+    X.fillStyle = '#ff2a4f'; X.fillText(words[bi], -split, 0);
+    X.fillStyle = '#2affd5'; X.fillText(words[bi], split, 0);
+    X.fillStyle = '#4048ff'; X.fillText(words[bi], 0, split*.6);
+    X.globalCompositeOperation='source-over';
+    X.fillStyle = C.ink; X.globalAlpha = k; X.fillText(words[bi], 0, 0); X.globalAlpha=1;
+  } else { X.fillStyle = '#000'; X.fillText(words[bi], 0, 0); }
+  X.letterSpacing='0px'; X.restore();
+  // counter tag
+  text(`0${bi+1} / 04`, 140, H-120, 34, dark? C.ink:'#000', 'left', 6);
+  // underline sweeping
+  const u = eExpo(lin(bt, .05, .35)); X.fillStyle = dark? C.coral : '#000';
+  X.fillRect(W/2 - 600*u, H/2 + 170, 1200*u, 12);
+}
+
+// 4 — PARTICLES: chaos converges into "60 FPS", then bursts
+let PTS = null;
+function buildPts(){
+  O.clearRect(0,0,W,H); O.fillStyle='#fff'; O.font=font(360); O.textAlign='center'; O.textBaseline='middle'; O.fillText('60FPS', W/2, H/2);
+  const d = O.getImageData(0,0,W,H).data, pts=[];
+  for(let y=0;y<H;y+=9) for(let x=0;x<W;x+=9) if(d[(y*W+x)*4+3]>128) pts.push([x,y]);
+  const r = rnd(42); PTS = pts.map(p=>({tx:p[0], ty:p[1], sx:r()*W*1.4-W*.2, sy:r()*H*1.4-H*.2, d:r()*.35, a:r()*Math.PI*2, v:200+r()*900, hue:r()}));
+}
+function s4(t){
+  if(!PTS) buildPts();
+  X.fillStyle = C.bg; X.fillRect(0,0,W,H);
+  // faint grid
+  X.strokeStyle='rgba(255,255,255,.05)'; X.lineWidth=1;
+  for(let x=0;x<W;x+=80){ X.beginPath(); X.moveTo(x,0); X.lineTo(x,H); X.stroke(); }
+  for(let y=0;y<H;y+=80){ X.beginPath(); X.moveTo(0,y); X.lineTo(W,y); X.stroke(); }
+  const burst = lin(t, 1.45, 1.875);
+  for(const p of PTS){
+    const k = eIO(lin(t, .05+p.d, .85+p.d));
+    let x = lerp(p.sx + Math.sin(t*3+p.a)*40, p.tx, k), y = lerp(p.sy + Math.cos(t*2.6+p.a)*40, p.ty, k);
+    if(k>=1){ x += Math.sin(t*6+p.a)*1.5; y += Math.cos(t*5+p.a)*1.5; }
+    if(burst>0){ const b = eIn(burst); x += Math.cos(p.a)*p.v*b; y += Math.sin(p.a)*p.v*b; }
+    const c = p.tx/W; X.fillStyle = `hsl(${lerp(230, 360, c)}, 100%, ${55+20*beatPulse(t)}%)`;
+    X.fillRect(x-3, y-3, 6, 6);
+  }
+  text('PARTICLE SYSTEMS', W/2, H-130, 30, 'rgba(244,241,234,.7)', 'center', 18);
+}
+
+// 5 — DATA: bars, a drawn line chart, a donut and a counter
+function s5(t){
+  X.fillStyle = C.ink; X.fillRect(0,0,W,H);
+  const x0=160, y0=860, cw=1000, ch=560;
+  X.strokeStyle='rgba(0,0,0,.08)'; X.lineWidth=2;
+  for(let i=0;i<=5;i++){ const y=y0-i*ch/5; X.beginPath(); X.moveTo(x0,y); X.lineTo(x0+cw,y); X.stroke(); }
+  const vals=[.22,.35,.3,.48,.42,.6,.55,.72,.66,.84,.78,.97];
+  vals.forEach((v,i)=>{ const k = eBack(lin(t, .08+i*.045, .48+i*.045)); const bw=58, x=x0+20+i*82, h=v*ch*k;
+    X.fillStyle = i===11? C.coral : C.bg; X.beginPath(); X.roundRect(x, y0-h, bw, h, [14,14,0,0]); X.fill(); });
+  // line chart
+  const lk = eIO(lin(t,.5,1.4)); X.strokeStyle=C.blue; X.lineWidth=8; X.lineJoin='round'; X.beginPath();
+  const n = vals.length; let last=[x0,y0];
+  for(let i=0;i<n;i++){ const f = i/(n-1); if(f>lk) break; const x=x0+49+i*82, y=y0-vals[i]*ch-60; i?X.lineTo(x,y):X.moveTo(x,y); last=[x,y]; }
+  X.stroke(); X.fillStyle=C.blue; X.beginPath(); X.arc(last[0], last[1], 16+6*beatPulse(t), 0, 7); X.fill();
+  // donut + counter
+  const cx=1520, cy=470, R=230, dk = eExpo(lin(t,.3,1.5));
+  X.lineWidth=56; X.strokeStyle='rgba(0,0,0,.08)'; X.beginPath(); X.arc(cx,cy,R,0,7); X.stroke();
+  X.strokeStyle=C.coral; X.lineCap='round'; X.beginPath(); X.arc(cx,cy,R,-Math.PI/2, -Math.PI/2 + Math.PI*2*.97*dk); X.stroke(); X.lineCap='butt';
+  text(Math.round(97*dk)+'%', cx, cy+6, 140, C.bg, 'center', -4);
+  text('RETENTION', cx, cy+110, 28, 'rgba(7,7,12,.55)', 'center', 10);
+  const views = Math.round(1000000*eExpo(lin(t,.2,1.6)));
+  text(views.toLocaleString('en-US'), cx, 860, 92, C.bg, 'center', -2);
+  text('VIEWS', cx, 935, 28, 'rgba(7,7,12,.55)', 'center', 10);
+  text('DATA, ANIMATED', x0, 160, 54, C.bg, 'left', 2);
+}
+
+// 6 — TUNNEL: infinite zoom through rotating frames
+function s6(t){
+  X.fillStyle = C.bg; X.fillRect(0,0,W,H);
+  const N = 22, sp = .9;
+  for(let i=N-1;i>=0;i--){
+    const z = ((i/N) + t*sp/N*3.2) % 1, s = Math.pow(z, 2.6)*2600 + 6;
+    const ang = (i*.18) + t*.8 + Math.sin(t*2+i)*.05;
+    X.save(); X.translate(W/2 + Math.sin(t*1.5)*40*(1-z), H/2 + Math.cos(t*1.2)*30*(1-z)); X.rotate(ang);
+    X.strokeStyle = i%3===0 ? C.lime : i%3===1 ? C.violet : C.cyan; X.globalAlpha = clamp(z*2.2)*(1-clamp((z-.85)*6));
+    X.lineWidth = 2 + z*22; X.strokeRect(-s/2, -s/2*.62, s, s*.62); X.restore();
+  }
+  X.globalAlpha=1;
+  const k = eBack(lin(t,.2,.6)), out = lin(t,1.5,1.85);
+  X.save(); X.translate(W/2, H/2); X.scale(k*(1+out*3), k*(1+out*3)); X.globalAlpha = 1-out;
+  text('DEPTH', 0, 0, 220, C.ink, 'center', 30); X.restore(); X.globalAlpha=1;
+}
+
+// 7 — GOO: metaball blobs (blur + contrast), knocked-out type
+function s7(t){
+  O.globalCompositeOperation='source-over';
+  O.fillStyle='#000'; O.fillRect(0,0,W,H);
+  O.filter='blur(34px)'; O.fillStyle='#fff';
+  const r = rnd(7);
+  for(let i=0;i<9;i++){
+    const a = t*(0.9+r()*1.2)+i*0.7, rad = 180 + 260*r(), sz = 90+r()*90 + 25*beatPulse(t+i*.05);
+    const merge = eIO(lin(t, 1.0, 1.7)); // all blobs collapse into one at the end
+    const x = lerp(W/2 + Math.cos(a)*rad*1.5, W/2, merge), y = lerp(H/2 + Math.sin(a*1.3)*rad*.8, H/2, merge);
+    O.beginPath(); O.arc(x, y, lerp(sz, 260, merge), 0, 7); O.fill();
+  }
+  O.filter='none';
+  X.fillStyle = C.coral; X.fillRect(0,0,W,H);
+  X.save(); X.filter='contrast(28)'; X.globalCompositeOperation='screen'; X.drawImage(off,0,0); X.restore();
+  X.filter='none'; X.globalCompositeOperation='multiply';
+  const g = X.createLinearGradient(0,0,W,H); g.addColorStop(0, C.violet); g.addColorStop(1, C.blue);
+  X.fillStyle=g; X.fillRect(0,0,W,H); X.globalCompositeOperation='source-over';
+  // type over goo
+  const k = eExpo(lin(t,.1,.5));
+  X.save(); X.globalCompositeOperation='difference'; text('FLOW', W/2, H/2 + (1-k)*120, 300, '#fff', 'center', 40*(1-k)+4); X.restore();
+  text('ORGANIC MOTION', W/2, H-120, 30, C.ink, 'center', 18);
+}
+
+// 8 — SIGNATURE: monogram ring draws, name tightens, hold
+function s8(t){
+  X.fillStyle = C.bg; X.fillRect(0,0,W,H);
+  // glow
+  const gl = X.createRadialGradient(W/2,H/2-60,0,W/2,H/2-60,700); gl.addColorStop(0,'rgba(61,75,255,.35)'); gl.addColorStop(1,'rgba(61,75,255,0)');
+  X.fillStyle=gl; X.fillRect(0,0,W,H);
+  const cx=W/2, cy=H/2-130, R=120;
+  const rk = eExpo(lin(t,0,.6));
+  X.lineWidth=14; X.strokeStyle=C.ink; X.lineCap='round';
+  X.beginPath(); X.arc(cx,cy,R, -Math.PI/2, -Math.PI/2 + Math.PI*2*rk); X.stroke();
+  // inner mark: play-triangle that pops
+  const pk = eBack(lin(t,.35,.7));
+  X.save(); X.translate(cx+8,cy); X.scale(pk,pk); X.fillStyle=C.coral; X.beginPath(); X.moveTo(-40,-55); X.lineTo(62,0); X.lineTo(-40,55); X.closePath(); X.fill(); X.restore();
+  // orbit spark
+  if(rk>0){ const a=-Math.PI/2 + Math.PI*2*rk + t*2; X.fillStyle=C.lime; X.beginPath(); X.arc(cx+Math.cos(a)*R, cy+Math.sin(a)*R, 12, 0, 7); X.fill(); }
+  X.lineCap='butt';
+  const nk = eExpo(lin(t,.45,1.1));
+  if(nk>0){ X.save(); X.globalAlpha=nk; text('CLAUDE', cx, cy+250, 130, C.ink, 'center', lerp(80, 14, nk)); X.restore(); }
+  const sk = lin(t,.85,1.3);
+  if(sk>0){ X.save(); X.globalAlpha=sk; text('MOTION DESIGN  ·  SHOWREEL 2026', cx, cy+355, 32, 'rgba(244,241,234,.75)', 'center', 12); X.restore();
+    const lw = eExpo(sk)*520; X.fillStyle=C.coral; X.fillRect(cx-lw/2, cy+410, lw, 5); }
+}
+
+const SCENES = [s1,s2,s3,s4,s5,s6,s7,s8];
+const LABELS = ['IGNITION','MORPH','KINETIC TYPE','PARTICLES','DATA','DEPTH','GOO','SIGNATURE'];
+
+/* ======================= TRANSITIONS ======================= */
+// Each cut gets its own transition, centred on the downbeat; the overlay fully covers the frame at the cut.
+function transition(i, k){ // i = index of the cut (1..7), k in [-1,1], 0 = the cut
+  const a = 1-Math.abs(k); if(a<=0) return;
+  X.save();
+  if(i===1){ // diagonal slab
+    X.fillStyle=C.lime; X.translate(W/2,H/2); X.rotate(-.5); const x = k*2600; X.fillRect(x-1300, -1600, 2600, 3200);
+  } else if(i===2){ // iris
+    X.fillStyle=C.bg; X.beginPath(); X.arc(W/2,H/2, eIO(a)*1200, 0, 7); X.fill();
+  } else if(i===3){ // venetian blinds
+    X.fillStyle=C.ink; const n=10; for(let j=0;j<n;j++){ const h=H/n; const kk=clamp(a*1.3 - j*.03); X.fillRect(0, j*h + h*(1-kk)/2, W, h*kk+1); }
+  } else if(i===4){ // vertical wipe in two colours
+    const x = k*W*1.1; X.fillStyle=C.coral; X.fillRect(x-W*.55, 0, W*1.1, H); X.fillStyle=C.blue; X.fillRect(x-W*.55+ (k<0?-1:1)*120, 0, 120, H);
+  } else if(i===5){ // shutter squares
+    X.fillStyle=C.bg; const n=8, m=5, s=W/n; for(let x=0;x<n;x++) for(let y=0;y<m;y++){ const kk=clamp(a*1.6 - (x+y)*.06); const sz=s*kk*1.02; X.fillRect(x*s + (s-sz)/2, y*(H/m) + (H/m-sz*(H/m)/s)/2, sz, sz*(H/m)/s+1); }
+  } else if(i===6){ // zoom ring
+    X.strokeStyle=C.coral; X.lineWidth = eIO(a)*2400; X.beginPath(); X.arc(W/2,H/2, 1200*(1-eIO(a))+10, 0, 7); X.stroke(); X.fillStyle=C.coral; if(a>.97) X.fillRect(0,0,W,H);
+  } else { // horizontal slices
+    X.fillStyle=C.violet; for(let j=0;j<6;j++){ const dir=j%2?1:-1; X.fillRect(k*dir*W*1.2 - (dir>0?0:0), j*H/6, W, H/6+1); }
+  }
+  X.restore();
+}
+
+/* ======================= HUD ======================= */
+function hud(t, si){
+  const lt = (t - si*BAR)/BAR;
+  const dark = true; X.save(); X.globalCompositeOperation = 'difference';
+  const col = 'rgba(244,241,234,.85)';
+  X.strokeStyle = col; X.lineWidth = 3; const m=46, L=46;
+  [[m,m,1,1],[W-m,m,-1,1],[m,H-m,1,-1],[W-m,H-m,-1,-1]].forEach(([x,y,dx,dy])=>{ X.beginPath(); X.moveTo(x+dx*L,y); X.lineTo(x,y); X.lineTo(x,y+dy*L); X.stroke(); });
+  const f = Math.floor(t*60), tc = `00:00:${String(Math.floor(t)).padStart(2,'0')}:${String(f%60).padStart(2,'0')}`;
+  text(tc, W-90, H-80, 24, col, 'right', 4);
+  text(`${String(si+1).padStart(2,'0')} — ${LABELS[si]}`, 90, 82, 24, col, 'left', 6);
+  text('REEL / 2026', W-90, 82, 24, col, 'right', 6);
+  // progress
+  X.fillStyle = dark ? 'rgba(244,241,234,.15)':'rgba(7,7,12,.12)'; X.fillRect(90, H-48, W-180, 4);
+  X.fillStyle = C.coral; X.fillRect(90, H-48, (W-180)*t/DUR, 4);
+  // beat dots
+  for(let b=0;b<4;b++){ const on = Math.floor(lt*4)===b; X.fillStyle = on? C.coral : col; X.globalAlpha = on?1:.35;
+    X.beginPath(); X.arc(90 + b*22, H-80, on?7:5, 0, 7); X.fill(); }
+  X.globalAlpha=1; X.restore();
+}
+
+function renderAt(t){
+  t = clamp(t, 0, DUR - 1e-6);
+  const si = Math.min(7, Math.floor(t/BAR)), lt = t - si*BAR;
+  // camera: punch-in on each beat + slow drift
+  const p = beatPulse(t)*.012 + barPulse(t)*.02;
+  X.setTransform(1,0,0,1,0,0);
+  X.save(); X.translate(W/2,H/2); X.scale(1+p, 1+p); X.rotate(Math.sin(t*.7)*.004); X.translate(-W/2,-H/2);
+  SCENES[si](lt);
+  X.restore();
+  // transitions around each cut (±0.16 s)
+  const TW = .16;
+  for(let i=1;i<8;i++){ const k = (t - i*BAR)/TW; if(k>-1 && k<1) transition(i, k); }
+  hud(t, si);
+  // film grain + vignette
+  const vg = X.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*1.05); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,.45)');
+  X.fillStyle=vg; X.fillRect(0,0,W,H);
+  const r = rnd(Math.floor(t*60)+1); X.fillStyle='rgba(255,255,255,.035)';
+  for(let i=0;i<500;i++) X.fillRect(r()*W, r()*H, 2, 2);
+  // fade out the last 0.35 s
+  const fo = lin(t, DUR-.35, DUR); if(fo>0){ X.fillStyle=`rgba(0,0,0,${fo})`; X.fillRect(0,0,W,H); }
+}
+window.renderAt = renderAt; window.DUR = DUR;
+</script></body></html>
