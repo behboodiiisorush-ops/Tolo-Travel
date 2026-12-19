@@ -3,7 +3,7 @@
 cd "$(dirname "$0")"
 J=$1; A=$2; B=$3
 [ -x ../cast/vendor/venv/bin/python ] || bash ../cast/setup.sh
-if [ ! -s b.blend ]; then git fetch -q origin claude/anbar-blend-b && git show FETCH_HEAD:blender/anbar/b.blend.xz | xz -d > b.blend; fi
+if [ ! -s b.blend ]; then git fetch -q origin claude/anbar-blend-b2 && git show FETCH_HEAD:blender/anbar/b.blend.xz | xz -d > b.blend; fi
 mkdir -p frames/B out
 LOG=/tmp/anbarb_$J.log
 missing() { local m=0; for f in $(seq $A $B); do [ -s frames/B/f_$(printf %04d $f).png ] || m=$((m+1)); done; echo $m; }
