@@ -284,7 +284,7 @@ def bedroom():
         parent_keep(o, piv)
     piv.rotation_mode = "XYZ"
     # light: moonlight + city glow through the window, the bedside lamp (night 3)
-    light("SPOT", (X0 - 1.2, -0.5, 0.2), 900, (1.0, 0.62, 0.32), size=0.05, rot=(0, D(-130), 0), name="Street lamp")
+    light("SPOT", (X0 - 1.2, -0.5, 0.2), 550, (1.0, 0.62, 0.32), size=0.05, rot=(0, D(-130), 0), name="Street lamp")
     bpy.context.object.data.spot_size = D(28)
     moon = light("AREA", (X0 + 0.3, -0.5, 1.6), 5, (0.55, 0.65, 1.0), size=1.4, rot=(0, D(-90), 0), name="Moon")
     fill = light("AREA", (0.5, -0.5, H - 0.1), 0.8, (0.5, 0.55, 0.8), size=2.5, name="Bedroom fill")
@@ -369,8 +369,8 @@ def stairwell():
     fixt = toon("Fixture", (0.95, 0.95, 0.92), 0.6)
     ball((21.5, 0.8, 5.72), 0.2, fixt, "lamp globe", scale=(1, 1, 0.4))
     ball((21.5, 7.8, 5.72), 0.2, fixt, "lamp globe", scale=(1, 1, 0.4))
-    l1 = light("AREA", (21.5, 1.5, 5.6), 80, (1.0, 0.95, 0.85), size=1.2, rot=(0, 0, 0), name="Stair lamp low")
-    l2 = light("AREA", (21.5, 6.8, 5.6), 95, (1.0, 0.95, 0.85), size=1.2, name="Stair lamp high")
+    l1 = light("AREA", (21.5, 1.5, 5.6), 40, (1.0, 0.95, 0.85), size=1.2, rot=(0, 0, 0), name="Stair lamp low")
+    l2 = light("AREA", (21.5, 6.8, 5.6), 48, (1.0, 0.95, 0.85), size=1.2, name="Stair lamp high")
     under = light("AREA", (DOOR_X, DOOR_Y + 0.3, UP + 0.05), 3, (1.0, 0.7, 0.4), size=0.8, name="Under door")
     return dict(ndoor=ndoor, lamps=(l1, l2), BTN=BTN, under=under)
 
@@ -452,8 +452,8 @@ def living():
                 toon("Used strip", (0.96, 0.95, 0.9), 0.2), "used strip")
         s.rotation_euler = (0, 0, D(20 * k - 30))
     # light: warm ceiling lamp + the floor lamp
-    light("AREA", (22.0, 11.2, UP + 2.65), 85, (1.0, 0.82, 0.6), size=2.2, name="Living ceiling light")
-    light("POINT", (24.6, 13.15, UP + 1.6), 22, (1.0, 0.75, 0.45), size=0.15, name="Floor lamp")
+    light("AREA", (22.0, 11.2, UP + 2.65), 40, (1.0, 0.82, 0.6), size=2.2, name="Living ceiling light")
+    light("POINT", (24.6, 13.15, UP + 1.6), 14, (1.0, 0.75, 0.45), size=0.15, name="Floor lamp")
     return dict(otto=otto)
 
 
@@ -663,7 +663,7 @@ def build():
         B["pendant"].keyframe_insert("rotation_euler", frame=f)
         if f == 1 or abs(t - T_DIP) < 0.5 / FPS or abs(t - T_N3) < 0.5 / FPS:
             pass
-        key_energy(B["lamp"], f, 25.0 if T_DIP + 0.9 <= t < T_CUT2 else 0.0)
+        key_energy(B["lamp"], f, 15.0 if T_DIP + 0.9 <= t < T_CUT2 else 0.0)
 
         # -------- the bedroom door (I open it on my way out)
         B["door"].rotation_euler = (0, 0, D(80) * seg(t, T_CUT1 - 1.2, T_CUT1 - 0.2))
@@ -671,7 +671,7 @@ def build():
 
         # -------- the stair timer light
         on = not (T_LOFF <= t < T_LON)
-        for l, e in zip(S["lamps"], (80, 95)):
+        for l, e in zip(S["lamps"], (40, 48)):
             key_energy(l, f, e if on else 0.0)
 
         # -------- the neighbours' door: opens inward

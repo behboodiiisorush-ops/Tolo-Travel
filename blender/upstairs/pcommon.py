@@ -59,7 +59,7 @@ def toon(name, color, glow=0.2):
                 t.inputs[k].default_value = v
     e = nt.nodes.new("ShaderNodeEmission")
     e.inputs["Color"].default_value = (*color, 1)
-    e.inputs["Strength"].default_value = glow * 0.45
+    e.inputs["Strength"].default_value = glow * 0.25
     add = nt.nodes.new("ShaderNodeAddShader")
     nt.links.new(t.outputs[0], add.inputs[0])
     nt.links.new(e.outputs[0], add.inputs[1])

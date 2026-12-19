@@ -9,8 +9,8 @@ n=0; want=0
 for f in $(seq $((A | 1)) 2 $B); do want=$((want + 1)); [ -s frames/f_$(printf %04d $f).jpg ] && n=$((n + 1)); done
 [ "$n" -eq "$want" ] || { echo "MISSING FRAMES: $n of $want"; exit 1; }
 cd ../..
-git checkout -B claude/upstairs-frames-$X
+git checkout -B claude/upstairs-lit-$X
 git add -f $(for f in $(seq $((A | 1)) 2 $B); do echo blender/upstairs/frames/f_$(printf %04d $f).jpg; done)
 git commit -qm "«صدای طبقه‌ی بالا» frames $A-$B"
-for k in 1 2 3 4; do git push -u origin claude/upstairs-frames-$X && break; sleep $((k * 5)); done
+for k in 1 2 3 4; do git push -u origin claude/upstairs-lit-$X && break; sleep $((k * 5)); done
 echo "WORKER_DONE $X $A $B"
