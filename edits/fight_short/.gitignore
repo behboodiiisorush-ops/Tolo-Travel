@@ -4,3 +4,5 @@ src/
 out/still_*
 *.log
 nohup.out
+run.log
+prep*.log

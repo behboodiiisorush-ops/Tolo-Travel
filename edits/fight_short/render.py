@@ -89,8 +89,14 @@ TRK = {int(k): v for k, v in json.load(open('cache/track.json')).items()}
 
 
 def hmask(n):
-    p = f'cache/hmask/{n:04d}.png'
-    return cv2.imread(p, 0).astype(np.float32) / 255 if os.path.exists(p) else None
+    # union of the human-only mask and the general mask: never darken a fighter
+    out = None
+    for d_ in ('hmask', 'mask'):
+        p = f'cache/{d_}/{n:04d}.png'
+        if os.path.exists(p):
+            m = cv2.imread(p, 0).astype(np.float32) / 255
+            out = m if out is None else np.maximum(out, m)
+    return out
 
 
 @functools.lru_cache(8)
@@ -99,12 +105,12 @@ def up_frame(n):
     im = cv2.resize(cv2.imread(f'cache/up/{n:04d}.jpg'), (PW, PH), interpolation=cv2.INTER_AREA).astype(np.float32)
     x0 = int(round(CX[n] - 144))
     mm = hmask(n)
-    for dn in (-3, -2, -1, 1, 2, 3):
+    for dn in (-2, -1, 1, 2):
         q = hmask(n + dn)
         if q is not None:
             mm = np.maximum(mm, q)
     pm = (mm[:, x0:x0 + 288] > 0.3).astype(np.uint8)
-    pm = cv2.dilate(pm, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13)))
+    pm = cv2.dilate(pm, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11)))
     pm = cv2.GaussianBlur(pm.astype(np.float32), (0, 0), 4)
     ft = TRK[n][2]
     wall = np.zeros((360, 288), np.float32); wall[:ft + 6] = 1
