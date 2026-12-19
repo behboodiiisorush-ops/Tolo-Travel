@@ -128,8 +128,8 @@ def question_card(t):
     ov = layer()
     d = ImageDraw.Draw(ov)
     u1, u2, u3 = seg(t, 0.5, 1.1), seg(t, 1.4, 2.0), seg(t, 2.2, 2.8)
-    f = font(88)
-    lines = wrap(d, C.END_Q, f, W - 140)
+    f = font(76)
+    lines = wrap(d, C.END_Q, f, W - 100)
     for k, ln in enumerate(lines):
         fa(d, (W // 2, 760 + k * 120), ln, f, (255, 255, 255, int(255 * u1)), anchor="mm", stroke_width=9,
            stroke_fill=(0, 0, 0, int(255 * u1)))
