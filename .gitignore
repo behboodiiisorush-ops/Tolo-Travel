@@ -129,3 +129,10 @@ blender/last_seat/*.blend
 blender/last_seat/*.blend1
 blender/last_seat/voices_raw/t09/
 blender/last_seat/test_log*.txt
+blender/anbar/frames/
+blender/anbar/test/
+blender/anbar/out/
+blender/anbar/a.blend
+blender/anbar/cast_a.blend
+blender/anbar/a.blend1
+blender/anbar/__pycache__/
