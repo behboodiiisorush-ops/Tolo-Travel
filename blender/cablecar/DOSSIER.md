@@ -81,7 +81,9 @@ All four are in `cast_cable.blend`, built by `build_cast.py` with the realistic 
 - **Outputs:** `out/cable_final.mp4`, `out/cable_sfx.mp4`, `out/cable_silent.mp4` (stored in git as `.part_*`), `out/cable_thumb.png`.
 
 ## 10. Versions, delivery and publishing
-- v1: still rendering on 19 Dec 2026. The delivery time: نامشخص/ناقص.
+- v1, 19 Dec 2026 (≈ 18:00 Berlin): `out/cable_final.mp4` (voices + effects), `out/cable_sfx.mp4` (effects only),
+  `out/cable_silent.mp4`, 1080x1920, 107.5 s (4 s hook + 99 s film + 4.5 s end card); stored in git as `*.mp4.part_*`
+  (rebuild with `cat`). Rendered by this session + 6 helper sessions (frames on `claude/cablecar-frames-a…f`).
 - Fixes made before the render, after the POV still checks:
   - My own hair, scalp and brows were in front of the camera; they are now hidden.
   - The pylon crossarm went through the cabin; it now stands above the rope.
