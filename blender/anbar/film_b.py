@@ -644,12 +644,16 @@ act = rig_me.animation_data.action
 for coll, fc in all_fcurves(act):
     if any(f'"{n}"' in fc.data_path for n in FING):
         coll.remove(fc)
-CURL = float(os.environ.get("CURL", "24"))
+CURL = float(os.environ.get("CURL", "65"))
+PH_OFF = float(os.environ.get("PH_OFF", "0.04"))
+PH_SIDE = float(os.environ.get("PH_SIDE", "-0.03"))
+THUMB = float(os.environ.get("THUMB", "0.2"))
+PH_UP = float(os.environ.get("PH_UP", "0.065"))
 for n in FING:
     pb = rig_me.pose.bones[n]
     pb.rotation_mode = "QUATERNION"
     ang = math.radians(CURL * (0.45 if n.startswith("thumb") else (0.8 if n.endswith("01_r") else 1.0)))
-    pb.rotation_quaternion = Quaternion((1, 0, 0), ang if "thumb" not in n else -ang * 0.6)
+    pb.rotation_quaternion = Quaternion((1, 0, 0), ang if "thumb" not in n else -ang * THUMB)
 
 
 def body_fwd(ch):
@@ -768,8 +772,8 @@ for f in FR:
     bpy.context.view_layer.update()
     hb = rig_me.pose.bones["hand_r"]
     h0, h1 = rig_me.matrix_world @ hb.head, rig_me.matrix_world @ hb.tail
-    p = h1 + (h1 - h0).normalized() * 0.045 + Vector((0, 0, 0.03))
-    p = p + (eye - p).normalized() * 0.075          # in front of the palm: the fingers wrap its edges
+    p = h1 + (h1 - h0).normalized() * 0.045 + Vector((0, 0, PH_UP))
+    p = p + (eye - p).normalized() * PH_OFF + side * PH_SIDE   # its back on my palm: the fingers wrap its edge
     phone.location = p
     phone.rotation_quaternion = (eye - p).normalized().to_track_quat("-Y", "Z")
     phone.keyframe_insert("location", frame=f)
