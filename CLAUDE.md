@@ -101,6 +101,12 @@
   "old wooden apartment door handle turns, door creaks open slowly, quiet hallway". Separate clips for unlock, open,
   creak, slam, knock, footsteps, breathing etc.; place each exactly on the frame it happens; listen to the take
   and regenerate a bad one. Never reuse a generic "door" sound for every door.
+- **SOUND-EFFECT LIBRARY — save and reuse (the user, 2026-12-19, every chat, every film):** «این صدا رو که میسازی سیو بزن
+  تا دفعه دیگه صدا نسازیم، همونا رو استفاده کنیم. صدای آژیر، آتش، سرفه و کوبیدن به در و اینجور چیزا».
+  All ElevenLabs effects live in `blender/sfx_library/` (`<category>/<film>__<name>.mp3`, list in `SFX.md`, data in
+  `index.json`). Before generating an effect, look there and reuse one that really fits the action (length, distance,
+  material). Generate only what is missing, then copy every new effect into the library and add it to `index.json` with
+  its ElevenLabs prompt, and to `SFX.md`. Commit the library with the film.
 - **Branding on every video** (all versions, every frame): the film's name in the top-right corner and the channel
   logo (`blender/brand/agetobudi_logo_round.png`, the user's «داستان‌های POV — Agetobudi» logo) in the top-left.
   Use `overlay(img, title)` from `blender/brand/brand.py` in post (works for vertical and 16:9).
