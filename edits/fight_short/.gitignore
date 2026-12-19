@@ -1,0 +1,6 @@
+cache/
+audio/
+src/
+out/still_*
+*.log
+nohup.out
