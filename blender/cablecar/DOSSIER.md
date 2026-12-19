@@ -110,3 +110,5 @@ All four are in `cast_cable.blend`, built by `build_cast.py` with the realistic 
   - Hook: 60.2 s («ولش نکن!» → the hands slip → the fall), sub-line «دستش داره ول میشه!».
   - v1 scripts are in git history (commit 2028f6d6).
 - Publishing on YouTube: نامشخص/ناقص.
+
+- 2026-12-19 (v2 final): frames 143–270 and 1124–1873 re-rendered (6 helper sessions + this one); red spill light out of the open door so the fall is visible; post re-run (86.5 s with the 4 s hook and the end card); thumbnail = Kian hanging (frame 1297), «کیان از کابین آویزونه!».
